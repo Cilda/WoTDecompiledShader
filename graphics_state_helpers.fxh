@@ -79,3 +79,14 @@ SamplerState SS_PROJECTION_DECALS
 // =========================================================================
 
 #define TECHNIQUE_COLOR_TRANSPARENT technique Color < int renderType = 0; int channelType = 0; int skinned = 0; int instanced = 0; int dualUV = 0; >
+
+// 1バイトごとにパックされた法線/方向データを [-1, 1] の範囲に解凍する関数
+float3 UnpackNormal(uint packed)
+{
+    float3 n;
+    n.x = (float)(packed & 0xFF);
+    n.y = (float)((packed >> 8) & 0xFF);
+    n.z = (float)((packed >> 16) & 0xFF);
+    // 1 / 127 = 0.0078740157... (パック時に 127倍されているデータを復元)
+    return n * 0.007874f - 1.0f;
+}

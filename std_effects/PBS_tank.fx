@@ -157,17 +157,6 @@ static const float4 icb[8] = {
     float4(0, 1.0, -1.0, 0)
 };
 
-// 1バイトごとにパックされた法線/方向データを [-1, 1] の範囲に解凍する関数
-float3 UnpackNormal(uint packed)
-{
-    float3 n;
-    n.x = (float)(packed & 0xFF);
-    n.y = (float)((packed >> 8) & 0xFF);
-    n.z = (float)((packed >> 16) & 0xFF);
-    // 1 / 127 = 0.0078740157... (パック時に 127倍されているデータを復元)
-    return n * 0.007874f - 1.0f;
-}
-
 // クォータニオンから回転行列を生成し、デカール空間の投影テクスチャ座標と境界フェードを計算する関数
 float4 ComputeDecal(float3 pos, float3 normal, float4 q, float4 posDoubleSided, float4 scaleMaxAngleCos)
 {
