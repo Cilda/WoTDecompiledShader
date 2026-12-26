@@ -96,9 +96,9 @@ shared ubuffer PerFrame
     FogParams g_fogParams : FogParams;
     VFogParams g_volumetricFogParams : VolumetricFogParams;
     WindParamsPack g_windParams : WindParams;
-    float4 g_HDRParams : HDRParams;
-    float4 g_envLumMultipliers : EnvLumMultipliers;
-    float4 g_gammaCorrection : GammaCorrection;
+    float4 g_HDRParams : HDRParams = float4(0.0, 1.0, 1.0, 1.0);
+    float4 g_envLumMultipliers : EnvLumMultipliers = float4(1.0, 1.0, 1.0, 1.0);
+    float4 g_gammaCorrection : GammaCorrection = float4(1.0, 1.0, 0.0, 0.0);
     float4 g_shadowBlendParams : ShadowBlendParams;
     float4 g_asmParams : AsmParams;
     float4 g_specularParams : SpecularParams;
@@ -180,17 +180,17 @@ float4 g_mipInvSize;
 float g_mip;
 
 // --- selection variables ($Selection) ---
-selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
-selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
-selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
-selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
-selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
-selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
-selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
-selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
-selection bool g_useWireFrame : UseWireFrame = false : [true, false];
-selection bool doubleSided < int exposed = 1; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
-selection int srcBlend < int exposed = 1; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+shared selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
+shared selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
+shared selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
+shared selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
+shared selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
+shared selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
+shared selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
+shared selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
+shared selection bool g_useWireFrame : UseWireFrame = false : [true, false];
+selection bool doubleSided < bool exposed = true; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
+selection int srcBlend < bool exposed = true; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -201,7 +201,7 @@ selection int srcBlend < int exposed = 1; string name = "Source Blend"; string d
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 5 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int destBlend < int exposed = 1; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+selection int destBlend < bool exposed = true; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -212,56 +212,56 @@ selection int destBlend < int exposed = 1; string name = "Destination Blend"; st
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 6 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int texAddressMode < int exposed = 1; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
+selection int texAddressMode < bool exposed = true; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
 
-Texture2D g_GBufferChannel0 : GBufferChannel0;
-Texture2D g_GBufferChannel1 : GBufferChannel1;
-Texture2D g_GBufferChannel2 : GBufferChannel2;
-Texture2D g_GBufferChannel3 : GBufferChannel3;
-Texture2D g_GBufferChannel4 : GBufferChannel4;
-Texture2D g_PMREM : PMREM;
-Texture2D g_EnvBRDFLut : EnvBRDFLut;
-Texture2D g_normalsGGXRough : NormalsGGXRough;
-Texture2D g_hierarchicalZMap : HierarchicalZMap;
-Texture2D g_staticDirtNormalMap : StaticDirtNormal;
-Texture2D g_hammersleyLUT : HammersleyLUT;
-Texture2D g_noiseMap : NoiseMap;
-Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
-Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
-Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
-Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
-Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
-Texture2D g_SSRMap : SSRmap;
-Texture2D g_SSRSourceMap : SSRSourcemap;
-Texture2D g_decalsBuffer0 : DecalsBuffer0;
-Texture2D g_decalsBuffer1 : DecalsBuffer1;
-Texture2D g_decalsBuffer2 : DecalsBuffer2;
-Texture2D g_decalsBuffer3 : DecalsBuffer3;
-Texture2D g_decalsBufferDepth : DecalsBufferDepth;
-Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
-Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
-Texture2D g_ditherTexture : DitherTexture;
-Texture2D g_moments : OITMoments;
-Texture2D g_opticalDepth : OITOpticalDepth;
-Texture3D g_volumetricFogTexture : VolumetricFogTexture;
-Texture2D g_asmIndexTexture : AsmIndexTexture;
-Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
-Texture2D g_asmDemTexture : AsmDemTexture;
-Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
-Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
-Texture3D g_shGrid3D : SHGrid;
-Texture3D g_localLightsFrustum : LocalLightsFrustum;
+shared Texture2D g_GBufferChannel0 : GBufferChannel0;
+shared Texture2D g_GBufferChannel1 : GBufferChannel1;
+shared Texture2D g_GBufferChannel2 : GBufferChannel2;
+shared Texture2D g_GBufferChannel3 : GBufferChannel3;
+shared Texture2D g_GBufferChannel4 : GBufferChannel4;
+shared Texture2D g_PMREM : PMREM;
+shared Texture2D g_EnvBRDFLut : EnvBRDFLut;
+shared Texture2D g_normalsGGXRough : NormalsGGXRough;
+shared Texture2D g_hierarchicalZMap : HierarchicalZMap;
+shared Texture2D g_staticDirtNormalMap : StaticDirtNormal;
+shared Texture2D g_hammersleyLUT : HammersleyLUT;
+shared Texture2D g_noiseMap : NoiseMap;
+shared Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
+shared Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
+shared Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
+shared Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
+shared Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
+shared Texture2D g_SSRMap : SSRmap;
+shared Texture2D g_SSRSourceMap : SSRSourcemap;
+shared Texture2D g_decalsBuffer0 : DecalsBuffer0;
+shared Texture2D g_decalsBuffer1 : DecalsBuffer1;
+shared Texture2D g_decalsBuffer2 : DecalsBuffer2;
+shared Texture2D g_decalsBuffer3 : DecalsBuffer3;
+shared Texture2D g_decalsBufferDepth : DecalsBufferDepth;
+shared Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
+shared Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
+shared Texture2D g_ditherTexture : DitherTexture;
+shared Texture2D g_moments : OITMoments;
+shared Texture2D g_opticalDepth : OITOpticalDepth;
+shared Texture3D g_volumetricFogTexture : VolumetricFogTexture;
+shared Texture2D g_asmIndexTexture : AsmIndexTexture;
+shared Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
+shared Texture2D g_asmDemTexture : AsmDemTexture;
+shared Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
+shared Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
+shared Texture3D g_shGrid3D : SHGrid;
+shared Texture3D g_localLightsFrustum : LocalLightsFrustum;
 StructuredBuffer g_lightIndexList : LightIndexList;
-Texture2D g_forceFieldTexture : ForceFieldTexture;
-Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
-Texture2D g_atlasTilesHM : TerrainAtlasHM;
-Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
-Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
-Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
-Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
-Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
+shared Texture2D g_forceFieldTexture : ForceFieldTexture;
+shared Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
+shared Texture2D g_atlasTilesHM : TerrainAtlasHM;
+shared Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
+shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
+shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
+shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
+shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 Texture2D g_prevMipMap;
 Texture2D g_hardwareDepthMap;
 Texture2D g_debugSRV;
@@ -359,614 +359,166 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    uint4 r0 = 0u;
-    float4 fxo_shader_fxo_cb_0[74];
-    fxo_shader_fxo_cb_0[0] = float4(g_viewMat[0][0], g_viewMat[0][1], g_viewMat[0][2], g_viewMat[0][3]);
-    fxo_shader_fxo_cb_0[1] = float4(g_viewMat[1][0], g_viewMat[1][1], g_viewMat[1][2], g_viewMat[1][3]);
-    fxo_shader_fxo_cb_0[2] = float4(g_viewMat[2][0], g_viewMat[2][1], g_viewMat[2][2], g_viewMat[2][3]);
-    fxo_shader_fxo_cb_0[3] = float4(g_viewMat[3][0], g_viewMat[3][1], g_viewMat[3][2], g_viewMat[3][3]);
-    fxo_shader_fxo_cb_0[4] = float4(g_invViewMat[0][0], g_invViewMat[0][1], g_invViewMat[0][2], g_invViewMat[0][3]);
-    fxo_shader_fxo_cb_0[5] = float4(g_invViewMat[1][0], g_invViewMat[1][1], g_invViewMat[1][2], g_invViewMat[1][3]);
-    fxo_shader_fxo_cb_0[6] = float4(g_invViewMat[2][0], g_invViewMat[2][1], g_invViewMat[2][2], g_invViewMat[2][3]);
-    fxo_shader_fxo_cb_0[7] = float4(g_invViewMat[3][0], g_invViewMat[3][1], g_invViewMat[3][2], g_invViewMat[3][3]);
-    fxo_shader_fxo_cb_0[8] = float4(g_projMat[0][0], g_projMat[0][1], g_projMat[0][2], g_projMat[0][3]);
-    fxo_shader_fxo_cb_0[9] = float4(g_projMat[1][0], g_projMat[1][1], g_projMat[1][2], g_projMat[1][3]);
-    fxo_shader_fxo_cb_0[10] = float4(g_projMat[2][0], g_projMat[2][1], g_projMat[2][2], g_projMat[2][3]);
-    fxo_shader_fxo_cb_0[11] = float4(g_projMat[3][0], g_projMat[3][1], g_projMat[3][2], g_projMat[3][3]);
-    fxo_shader_fxo_cb_0[12] = float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[13] = float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[14] = float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[15] = float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[16] = float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[17] = float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[18] = float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[19] = float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[20] = float4(g_lastViewProjMat[0][0], g_lastViewProjMat[0][1], g_lastViewProjMat[0][2], g_lastViewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[21] = float4(g_lastViewProjMat[1][0], g_lastViewProjMat[1][1], g_lastViewProjMat[1][2], g_lastViewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[22] = float4(g_lastViewProjMat[2][0], g_lastViewProjMat[2][1], g_lastViewProjMat[2][2], g_lastViewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[23] = float4(g_lastViewProjMat[3][0], g_lastViewProjMat[3][1], g_lastViewProjMat[3][2], g_lastViewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[24] = float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[25] = float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[26] = float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[27] = float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[28] = float4(g_jitteredProjMat[0][0], g_jitteredProjMat[0][1], g_jitteredProjMat[0][2], g_jitteredProjMat[0][3]);
-    fxo_shader_fxo_cb_0[29] = float4(g_jitteredProjMat[1][0], g_jitteredProjMat[1][1], g_jitteredProjMat[1][2], g_jitteredProjMat[1][3]);
-    fxo_shader_fxo_cb_0[30] = float4(g_jitteredProjMat[2][0], g_jitteredProjMat[2][1], g_jitteredProjMat[2][2], g_jitteredProjMat[2][3]);
-    fxo_shader_fxo_cb_0[31] = float4(g_jitteredProjMat[3][0], g_jitteredProjMat[3][1], g_jitteredProjMat[3][2], g_jitteredProjMat[3][3]);
-    fxo_shader_fxo_cb_0[32] = float4(g_environmentMat[0][0], g_environmentMat[0][1], g_environmentMat[0][2], g_environmentMat[0][3]);
-    fxo_shader_fxo_cb_0[33] = float4(g_environmentMat[1][0], g_environmentMat[1][1], g_environmentMat[1][2], g_environmentMat[1][3]);
-    fxo_shader_fxo_cb_0[34] = float4(g_environmentMat[2][0], g_environmentMat[2][1], g_environmentMat[2][2], g_environmentMat[2][3]);
-    fxo_shader_fxo_cb_0[35] = float4(g_environmentMat[3][0], g_environmentMat[3][1], g_environmentMat[3][2], g_environmentMat[3][3]);
-    fxo_shader_fxo_cb_0[36] = float4(g_cameraDirsWS[0][0], g_cameraDirsWS[0][1], g_cameraDirsWS[0][2], g_cameraDirsWS[0][3]);
-    fxo_shader_fxo_cb_0[37] = float4(g_cameraDirsWS[1][0], g_cameraDirsWS[1][1], g_cameraDirsWS[1][2], g_cameraDirsWS[1][3]);
-    fxo_shader_fxo_cb_0[38] = float4(g_cameraDirsWS[2][0], g_cameraDirsWS[2][1], g_cameraDirsWS[2][2], g_cameraDirsWS[2][3]);
-    fxo_shader_fxo_cb_0[39] = float4(g_cameraDirsWS[3][0], g_cameraDirsWS[3][1], g_cameraDirsWS[3][2], g_cameraDirsWS[3][3]);
-    fxo_shader_fxo_cb_0[40] = float4(g_cameraDirsVS[0][0], g_cameraDirsVS[0][1], g_cameraDirsVS[0][2], g_cameraDirsVS[0][3]);
-    fxo_shader_fxo_cb_0[41] = float4(g_cameraDirsVS[1][0], g_cameraDirsVS[1][1], g_cameraDirsVS[1][2], g_cameraDirsVS[1][3]);
-    fxo_shader_fxo_cb_0[42] = float4(g_cameraDirsVS[2][0], g_cameraDirsVS[2][1], g_cameraDirsVS[2][2], g_cameraDirsVS[2][3]);
-    fxo_shader_fxo_cb_0[43] = float4(g_cameraDirsVS[3][0], g_cameraDirsVS[3][1], g_cameraDirsVS[3][2], g_cameraDirsVS[3][3]);
-    fxo_shader_fxo_cb_0[44] = float4(g_asmDistantIndexTexMat[0][0], g_asmDistantIndexTexMat[0][1], g_asmDistantIndexTexMat[0][2], g_asmDistantIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[45] = float4(g_asmDistantIndexTexMat[1][0], g_asmDistantIndexTexMat[1][1], g_asmDistantIndexTexMat[1][2], g_asmDistantIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[46] = float4(g_asmDistantIndexTexMat[2][0], g_asmDistantIndexTexMat[2][1], g_asmDistantIndexTexMat[2][2], g_asmDistantIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[47] = float4(g_asmDistantIndexTexMat[3][0], g_asmDistantIndexTexMat[3][1], g_asmDistantIndexTexMat[3][2], g_asmDistantIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[48] = float4(g_asmIndexTexMat[0][0], g_asmIndexTexMat[0][1], g_asmIndexTexMat[0][2], g_asmIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[49] = float4(g_asmIndexTexMat[1][0], g_asmIndexTexMat[1][1], g_asmIndexTexMat[1][2], g_asmIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[50] = float4(g_asmIndexTexMat[2][0], g_asmIndexTexMat[2][1], g_asmIndexTexMat[2][2], g_asmIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[51] = float4(g_asmIndexTexMat[3][0], g_asmIndexTexMat[3][1], g_asmIndexTexMat[3][2], g_asmIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[52] = float4(g_asmInvDistantIndexTexMat[0][0], g_asmInvDistantIndexTexMat[0][1], g_asmInvDistantIndexTexMat[0][2], g_asmInvDistantIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[53] = float4(g_asmInvDistantIndexTexMat[1][0], g_asmInvDistantIndexTexMat[1][1], g_asmInvDistantIndexTexMat[1][2], g_asmInvDistantIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[54] = float4(g_asmInvDistantIndexTexMat[2][0], g_asmInvDistantIndexTexMat[2][1], g_asmInvDistantIndexTexMat[2][2], g_asmInvDistantIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[55] = float4(g_asmInvDistantIndexTexMat[3][0], g_asmInvDistantIndexTexMat[3][1], g_asmInvDistantIndexTexMat[3][2], g_asmInvDistantIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[56] = float4(g_asmInvIndexTexMat[0][0], g_asmInvIndexTexMat[0][1], g_asmInvIndexTexMat[0][2], g_asmInvIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[57] = float4(g_asmInvIndexTexMat[1][0], g_asmInvIndexTexMat[1][1], g_asmInvIndexTexMat[1][2], g_asmInvIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[58] = float4(g_asmInvIndexTexMat[2][0], g_asmInvIndexTexMat[2][1], g_asmInvIndexTexMat[2][2], g_asmInvIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[59] = float4(g_asmInvIndexTexMat[3][0], g_asmInvIndexTexMat[3][1], g_asmInvIndexTexMat[3][2], g_asmInvIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[60] = float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]);
-    fxo_shader_fxo_cb_0[61] = float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]);
-    fxo_shader_fxo_cb_0[62] = float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]);
-    fxo_shader_fxo_cb_0[63] = float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]);
-    fxo_shader_fxo_cb_0[64] = float4(g_fogParamsView.x, g_fogParamsView.y, g_fogParamsView.z, g_fogParamsView.w);
-    fxo_shader_fxo_cb_0[65] = float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w);
-    fxo_shader_fxo_cb_0[66] = float4(g_lastCameraPos.x, g_lastCameraPos.y, g_lastCameraPos.z, g_lastCameraPos.w);
-    fxo_shader_fxo_cb_0[67] = float4(g_lodCameraPos.x, g_lodCameraPos.y, g_lodCameraPos.z, g_lodCameraPos.w);
-    fxo_shader_fxo_cb_0[68] = float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f);
-    fxo_shader_fxo_cb_0[69] = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w);
-    fxo_shader_fxo_cb_0[70] = float4(g_farPlane.x, g_farPlane.y, g_farPlane.z, g_farPlane.w);
-    fxo_shader_fxo_cb_0[71] = float4(g_shadowAlgoParams.x, g_shadowAlgoParams.y, g_shadowAlgoParams.z, g_shadowAlgoParams.w);
-    fxo_shader_fxo_cb_0[72] = float4(g_clipPlane.x, g_clipPlane.y, g_clipPlane.z, g_clipPlane.w);
-    fxo_shader_fxo_cb_0[73] = float4(asfloat((g_clipPlaneEnable) ? 0xffffffffu : 0u), 0.0f, 0.0f, 0.0f);
-
-    v0.xyzw = input.position0;
-    v1.xy = input.texcoord0;
-
-    o0.xy = (v0.xyxx).xy;
-    o0.zw = (float4(0.0f, 0.0f, 0.0f, 1.0f)).zw;
-    r0.x = asuint((asfloat(uint4(v0.zzzz)))).x;
-    o1.xyz = (fxo_shader_fxo_cb_0[(36 + asuint((asfloat(r0.xxxx)).x))].xyzx).xyz;
-    o2.xy = (v1.xyxx).xy;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyz;
-    output.texcoord1 = o2.xy;
+    output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
+    output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
+    output.texcoord1 = input.texcoord0;
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyz = input.texcoord0;
-    v2.xy = input.texcoord1;
-
-    r0.x = asuint((trunc(float4(g_mip, 0.0f, 0.0f, 0.0f).xxxx))).x;
-    r0.x = asuint((tex2Dlod(g_debugSRVSampler, float4(v2.xyxx.xy, 0.0f, asfloat(r0.xxxx).x)).xyzw)).x;
-    r0.x = asuint((min(asfloat(r0.xxxx), float4(g_debugRemapRangeStart, g_debugRemapRangeEnd, 0.0f, 0.0f).yyyy))).x;
-    precise float4 fxo_shader_fxo_precise_288 = asfloat(r0.xxxx) + (-float4(g_debugRemapRangeStart, g_debugRemapRangeEnd, 0.0f, 0.0f).xxxx);
-    r0.x = asuint((fxo_shader_fxo_precise_288)).x;
-    precise float4 fxo_shader_fxo_precise_460 = asfloat(r0.xxxx) / float4(g_debugRemapRangeStart, g_debugRemapRangeEnd, 0.0f, 0.0f).yyyy;
-    o0.xyzw = (fxo_shader_fxo_precise_460).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = (min(tex2Dlod(g_debugSRVSampler, float4(input.texcoord1, 0.0, trunc(g_mip))).x,
+        g_debugRemapRangeEnd) - g_debugRemapRangeStart) / g_debugRemapRangeEnd;
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-
-    v0.xyzw = input.position0;
-    v1.xy = input.texcoord0;
-
-    o0.xy = (v0.xyxx).xy;
-    o0.zw = (float4(0.0f, 0.0f, 0.0f, 1.0f)).zw;
-    o1.xy = (v1.xyxx).xy;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xy;
+    output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
+    output.texcoord0 = input.texcoord0;
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 oDepth = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xw = asuint((float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).zzzw)).xw;
-    r0.yz = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).yz;
-    precise float4 fxo_shader_fxo_precise_151 = mad(float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).zwzz, float4(-0.5f, -0.5f, 0.0f, 0.0f), v1.xyxx);
-    r1.xy = asuint((fxo_shader_fxo_precise_151)).xy;
-    precise float4 fxo_shader_fxo_precise_347 = saturate(asfloat(r0.xyzw) + asfloat(r1.xyxy));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_347)).xyzw;
-    precise float4 fxo_shader_fxo_precise_479 = asfloat(r0.xyzw) * float4(g_prevMipMapDRRParams.x, g_prevMipMapDRRParams.y, g_prevMipMapDRRParams.z, g_prevMipMapDRRParams.w).xyxy;
-    r0.xyzw = asuint((fxo_shader_fxo_precise_479)).xyzw;
-    r2.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r0.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    r0.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    r0.yz = asuint((saturate(asfloat(r1.xxyx)))).yz;
-    precise float4 fxo_shader_fxo_precise_987 = saturate(asfloat(r1.xyxx) + float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).zwzz);
-    r1.xy = asuint((fxo_shader_fxo_precise_987)).xy;
-    precise float4 fxo_shader_fxo_precise_1170 = asfloat(r1.xyxx) * float4(g_prevMipMapDRRParams.x, g_prevMipMapDRRParams.y, g_prevMipMapDRRParams.z, g_prevMipMapDRRParams.w).xyxx;
-    r1.xy = asuint((fxo_shader_fxo_precise_1170)).xy;
-    r1.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1505 = asfloat(r0.yyzy) * float4(g_prevMipMapDRRParams.x, g_prevMipMapDRRParams.y, g_prevMipMapDRRParams.z, g_prevMipMapDRRParams.w).xxyx;
-    r0.yz = asuint((fxo_shader_fxo_precise_1505)).yz;
-    r3.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r0.yzyy).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    r0.y = asuint((max(asfloat(r2.xxxx), asfloat(r3.xxxx)))).y;
-    r0.x = asuint((max(asfloat(r0.yyyy), asfloat(r0.xxxx)))).x;
-    r0.xyzw = asuint((max(asfloat(r0.xxxx), asfloat(r1.xxxx)))).xyzw;
-    precise float4 fxo_shader_fxo_precise_2038 = (-abs(asfloat(r0.wwww))) + (0.999f).xxxx;
-    r1.x = asuint((fxo_shader_fxo_precise_2038)).x;
-    r1.x = asuint((asfloat((asfloat(r1.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-    if (asuint((asfloat(r1.xxxx)).x) != 0u) {
+    float2 sum = input.texcoord0 - g_TAAParams.zw * 0.5;
+    float2 product1 = saturate(0.0 + sum) * g_prevMipMapDRRParams.xy;
+    float2 product = saturate(g_TAAParams.zw + sum) * g_prevMipMapDRRParams.xy;
+    float4 prevMipMapSample = tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(product1.x, product.y), 0.0, 0.0));
+    float4 prevMipMapSample1 = tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(product.x, product1.y), 0.0, 0.0));
+    float4 prevMipMapSample2 = tex2Dlod(g_prevMipMapPOINTSampler, float4(product, 0.0, 0.0));
+    float value = max(max(max(prevMipMapSample.x,
+        tex2Dlod(g_prevMipMapPOINTSampler, float4(saturate(sum) * g_prevMipMapDRRParams.xy, 0.0, 0.0)).x),
+        prevMipMapSample1.x), prevMipMapSample2.x);
+    if (0.999 - abs(value) < 0.0)
+    {
         discard;
     }
-    o0.xyzw = (asfloat(r0.xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_2352 = (-float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zxzz) + float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xzxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_2352)).xy;
-    precise float4 fxo_shader_fxo_precise_2609 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xzxx / asfloat(r0.xyxx);
-    r0.xy = asuint((fxo_shader_fxo_precise_2609)).xy;
-    precise float4 fxo_shader_fxo_precise_2796 = asfloat(r0.yyyy) / asfloat(r0.wwww);
-    r0.y = asuint((fxo_shader_fxo_precise_2796)).y;
-    precise float4 fxo_shader_fxo_precise_2914 = asfloat(r0.xxxx) + asfloat(r0.yyyy);
-    r0.x = asuint((fxo_shader_fxo_precise_2914)).x;
-    precise float4 fxo_shader_fxo_precise_3032 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-    oDepth.x = (fxo_shader_fxo_precise_3032).x;
-    output.sv_target0 = o0.xyzw;
-    output.sv_depth0 = oDepth.x;
+    float2 ratio = g_farNearPlane.xz / (g_farNearPlane.xz - g_farNearPlane.zx);
+    output.sv_target0 = value;
+    output.sv_depth0 = 1.0 - (ratio.x + ratio.y / value);
     return output;
 }
 
 VS_OUTPUT fxo_entry4(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    uint4 r0 = 0u;
-    float4 fxo_shader_fxo_cb_0[74];
-    fxo_shader_fxo_cb_0[0] = float4(g_viewMat[0][0], g_viewMat[0][1], g_viewMat[0][2], g_viewMat[0][3]);
-    fxo_shader_fxo_cb_0[1] = float4(g_viewMat[1][0], g_viewMat[1][1], g_viewMat[1][2], g_viewMat[1][3]);
-    fxo_shader_fxo_cb_0[2] = float4(g_viewMat[2][0], g_viewMat[2][1], g_viewMat[2][2], g_viewMat[2][3]);
-    fxo_shader_fxo_cb_0[3] = float4(g_viewMat[3][0], g_viewMat[3][1], g_viewMat[3][2], g_viewMat[3][3]);
-    fxo_shader_fxo_cb_0[4] = float4(g_invViewMat[0][0], g_invViewMat[0][1], g_invViewMat[0][2], g_invViewMat[0][3]);
-    fxo_shader_fxo_cb_0[5] = float4(g_invViewMat[1][0], g_invViewMat[1][1], g_invViewMat[1][2], g_invViewMat[1][3]);
-    fxo_shader_fxo_cb_0[6] = float4(g_invViewMat[2][0], g_invViewMat[2][1], g_invViewMat[2][2], g_invViewMat[2][3]);
-    fxo_shader_fxo_cb_0[7] = float4(g_invViewMat[3][0], g_invViewMat[3][1], g_invViewMat[3][2], g_invViewMat[3][3]);
-    fxo_shader_fxo_cb_0[8] = float4(g_projMat[0][0], g_projMat[0][1], g_projMat[0][2], g_projMat[0][3]);
-    fxo_shader_fxo_cb_0[9] = float4(g_projMat[1][0], g_projMat[1][1], g_projMat[1][2], g_projMat[1][3]);
-    fxo_shader_fxo_cb_0[10] = float4(g_projMat[2][0], g_projMat[2][1], g_projMat[2][2], g_projMat[2][3]);
-    fxo_shader_fxo_cb_0[11] = float4(g_projMat[3][0], g_projMat[3][1], g_projMat[3][2], g_projMat[3][3]);
-    fxo_shader_fxo_cb_0[12] = float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[13] = float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[14] = float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[15] = float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[16] = float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[17] = float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[18] = float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[19] = float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[20] = float4(g_lastViewProjMat[0][0], g_lastViewProjMat[0][1], g_lastViewProjMat[0][2], g_lastViewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[21] = float4(g_lastViewProjMat[1][0], g_lastViewProjMat[1][1], g_lastViewProjMat[1][2], g_lastViewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[22] = float4(g_lastViewProjMat[2][0], g_lastViewProjMat[2][1], g_lastViewProjMat[2][2], g_lastViewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[23] = float4(g_lastViewProjMat[3][0], g_lastViewProjMat[3][1], g_lastViewProjMat[3][2], g_lastViewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[24] = float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]);
-    fxo_shader_fxo_cb_0[25] = float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]);
-    fxo_shader_fxo_cb_0[26] = float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]);
-    fxo_shader_fxo_cb_0[27] = float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]);
-    fxo_shader_fxo_cb_0[28] = float4(g_jitteredProjMat[0][0], g_jitteredProjMat[0][1], g_jitteredProjMat[0][2], g_jitteredProjMat[0][3]);
-    fxo_shader_fxo_cb_0[29] = float4(g_jitteredProjMat[1][0], g_jitteredProjMat[1][1], g_jitteredProjMat[1][2], g_jitteredProjMat[1][3]);
-    fxo_shader_fxo_cb_0[30] = float4(g_jitteredProjMat[2][0], g_jitteredProjMat[2][1], g_jitteredProjMat[2][2], g_jitteredProjMat[2][3]);
-    fxo_shader_fxo_cb_0[31] = float4(g_jitteredProjMat[3][0], g_jitteredProjMat[3][1], g_jitteredProjMat[3][2], g_jitteredProjMat[3][3]);
-    fxo_shader_fxo_cb_0[32] = float4(g_environmentMat[0][0], g_environmentMat[0][1], g_environmentMat[0][2], g_environmentMat[0][3]);
-    fxo_shader_fxo_cb_0[33] = float4(g_environmentMat[1][0], g_environmentMat[1][1], g_environmentMat[1][2], g_environmentMat[1][3]);
-    fxo_shader_fxo_cb_0[34] = float4(g_environmentMat[2][0], g_environmentMat[2][1], g_environmentMat[2][2], g_environmentMat[2][3]);
-    fxo_shader_fxo_cb_0[35] = float4(g_environmentMat[3][0], g_environmentMat[3][1], g_environmentMat[3][2], g_environmentMat[3][3]);
-    fxo_shader_fxo_cb_0[36] = float4(g_cameraDirsWS[0][0], g_cameraDirsWS[0][1], g_cameraDirsWS[0][2], g_cameraDirsWS[0][3]);
-    fxo_shader_fxo_cb_0[37] = float4(g_cameraDirsWS[1][0], g_cameraDirsWS[1][1], g_cameraDirsWS[1][2], g_cameraDirsWS[1][3]);
-    fxo_shader_fxo_cb_0[38] = float4(g_cameraDirsWS[2][0], g_cameraDirsWS[2][1], g_cameraDirsWS[2][2], g_cameraDirsWS[2][3]);
-    fxo_shader_fxo_cb_0[39] = float4(g_cameraDirsWS[3][0], g_cameraDirsWS[3][1], g_cameraDirsWS[3][2], g_cameraDirsWS[3][3]);
-    fxo_shader_fxo_cb_0[40] = float4(g_cameraDirsVS[0][0], g_cameraDirsVS[0][1], g_cameraDirsVS[0][2], g_cameraDirsVS[0][3]);
-    fxo_shader_fxo_cb_0[41] = float4(g_cameraDirsVS[1][0], g_cameraDirsVS[1][1], g_cameraDirsVS[1][2], g_cameraDirsVS[1][3]);
-    fxo_shader_fxo_cb_0[42] = float4(g_cameraDirsVS[2][0], g_cameraDirsVS[2][1], g_cameraDirsVS[2][2], g_cameraDirsVS[2][3]);
-    fxo_shader_fxo_cb_0[43] = float4(g_cameraDirsVS[3][0], g_cameraDirsVS[3][1], g_cameraDirsVS[3][2], g_cameraDirsVS[3][3]);
-    fxo_shader_fxo_cb_0[44] = float4(g_asmDistantIndexTexMat[0][0], g_asmDistantIndexTexMat[0][1], g_asmDistantIndexTexMat[0][2], g_asmDistantIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[45] = float4(g_asmDistantIndexTexMat[1][0], g_asmDistantIndexTexMat[1][1], g_asmDistantIndexTexMat[1][2], g_asmDistantIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[46] = float4(g_asmDistantIndexTexMat[2][0], g_asmDistantIndexTexMat[2][1], g_asmDistantIndexTexMat[2][2], g_asmDistantIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[47] = float4(g_asmDistantIndexTexMat[3][0], g_asmDistantIndexTexMat[3][1], g_asmDistantIndexTexMat[3][2], g_asmDistantIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[48] = float4(g_asmIndexTexMat[0][0], g_asmIndexTexMat[0][1], g_asmIndexTexMat[0][2], g_asmIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[49] = float4(g_asmIndexTexMat[1][0], g_asmIndexTexMat[1][1], g_asmIndexTexMat[1][2], g_asmIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[50] = float4(g_asmIndexTexMat[2][0], g_asmIndexTexMat[2][1], g_asmIndexTexMat[2][2], g_asmIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[51] = float4(g_asmIndexTexMat[3][0], g_asmIndexTexMat[3][1], g_asmIndexTexMat[3][2], g_asmIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[52] = float4(g_asmInvDistantIndexTexMat[0][0], g_asmInvDistantIndexTexMat[0][1], g_asmInvDistantIndexTexMat[0][2], g_asmInvDistantIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[53] = float4(g_asmInvDistantIndexTexMat[1][0], g_asmInvDistantIndexTexMat[1][1], g_asmInvDistantIndexTexMat[1][2], g_asmInvDistantIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[54] = float4(g_asmInvDistantIndexTexMat[2][0], g_asmInvDistantIndexTexMat[2][1], g_asmInvDistantIndexTexMat[2][2], g_asmInvDistantIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[55] = float4(g_asmInvDistantIndexTexMat[3][0], g_asmInvDistantIndexTexMat[3][1], g_asmInvDistantIndexTexMat[3][2], g_asmInvDistantIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[56] = float4(g_asmInvIndexTexMat[0][0], g_asmInvIndexTexMat[0][1], g_asmInvIndexTexMat[0][2], g_asmInvIndexTexMat[0][3]);
-    fxo_shader_fxo_cb_0[57] = float4(g_asmInvIndexTexMat[1][0], g_asmInvIndexTexMat[1][1], g_asmInvIndexTexMat[1][2], g_asmInvIndexTexMat[1][3]);
-    fxo_shader_fxo_cb_0[58] = float4(g_asmInvIndexTexMat[2][0], g_asmInvIndexTexMat[2][1], g_asmInvIndexTexMat[2][2], g_asmInvIndexTexMat[2][3]);
-    fxo_shader_fxo_cb_0[59] = float4(g_asmInvIndexTexMat[3][0], g_asmInvIndexTexMat[3][1], g_asmInvIndexTexMat[3][2], g_asmInvIndexTexMat[3][3]);
-    fxo_shader_fxo_cb_0[60] = float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]);
-    fxo_shader_fxo_cb_0[61] = float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]);
-    fxo_shader_fxo_cb_0[62] = float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]);
-    fxo_shader_fxo_cb_0[63] = float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]);
-    fxo_shader_fxo_cb_0[64] = float4(g_fogParamsView.x, g_fogParamsView.y, g_fogParamsView.z, g_fogParamsView.w);
-    fxo_shader_fxo_cb_0[65] = float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w);
-    fxo_shader_fxo_cb_0[66] = float4(g_lastCameraPos.x, g_lastCameraPos.y, g_lastCameraPos.z, g_lastCameraPos.w);
-    fxo_shader_fxo_cb_0[67] = float4(g_lodCameraPos.x, g_lodCameraPos.y, g_lodCameraPos.z, g_lodCameraPos.w);
-    fxo_shader_fxo_cb_0[68] = float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f);
-    fxo_shader_fxo_cb_0[69] = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w);
-    fxo_shader_fxo_cb_0[70] = float4(g_farPlane.x, g_farPlane.y, g_farPlane.z, g_farPlane.w);
-    fxo_shader_fxo_cb_0[71] = float4(g_shadowAlgoParams.x, g_shadowAlgoParams.y, g_shadowAlgoParams.z, g_shadowAlgoParams.w);
-    fxo_shader_fxo_cb_0[72] = float4(g_clipPlane.x, g_clipPlane.y, g_clipPlane.z, g_clipPlane.w);
-    fxo_shader_fxo_cb_0[73] = float4(asfloat((g_clipPlaneEnable) ? 0xffffffffu : 0u), 0.0f, 0.0f, 0.0f);
-
-    v0.xyzw = input.position0;
-    v1.xy = input.texcoord0;
-
-    o0.xy = (v0.xyxx).xy;
-    o0.zw = (float4(0.0f, 0.0f, 0.0f, 1.0f)).zw;
-    r0.x = asuint((asfloat(uint4(v0.zzzz)))).x;
-    o1.xyz = (fxo_shader_fxo_cb_0[(36 + asuint((asfloat(r0.xxxx)).x))].xyzx).xyz;
-    o2.xy = (v1.xyxx).xy;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyz;
-    output.texcoord1 = o2.xy;
+    output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
+    output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
+    output.texcoord1 = input.texcoord0;
     return output;
 }
 
 PS_OUTPUT fxo_entry5(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyz = input.texcoord0;
-    v2.xy = input.texcoord1;
-
-    precise float4 fxo_shader_fxo_precise_0 = mad((-float4(g_mipInvSize.x, g_mipInvSize.y, g_mipInvSize.z, g_mipInvSize.w).xyxx), float4(0.5f, 0.5f, 0.0f, 0.0f), v2.xyxx);
-    r0.xy = asuint((fxo_shader_fxo_precise_0)).xy;
-    r1.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r0.xyxx).xy, 0.0f, float4(g_mip, 0.0f, 0.0f, 0.0f).xxxx.x)).xyzw)).xyzw;
-    r0.z = asuint((float4(g_mip, 0.0f, 0.0f, 0.0f).xxxx)).z;
-    r2.xy = asuint((float4(g_mipInvSize.x, g_mipInvSize.y, g_mipInvSize.z, g_mipInvSize.w).xyxx)).xy;
-    r2.z = asuint(((0.0f).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_542 = asfloat(r0.xxyz) + asfloat(r2.zzyz);
-    r1.yzw = asuint((fxo_shader_fxo_precise_542)).yzw;
-    r3.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r1.yzyy).xy, 0.0f, asfloat(r1.wwww).x)).xyzw)).xyzw;
-    r0.w = asuint((max(asfloat(r1.xxxx), asfloat(r3.xxxx)))).w;
-    precise float4 fxo_shader_fxo_precise_851 = asfloat(r0.xyzx) + asfloat(r2.xzzx);
-    r1.xyz = asuint((fxo_shader_fxo_precise_851)).xyz;
-    precise float4 fxo_shader_fxo_precise_971 = asfloat(r0.xyzx) + asfloat(r2.xyzx);
-    r0.xyz = asuint((fxo_shader_fxo_precise_971)).xyz;
-    r2.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r0.xyxx).xy, 0.0f, asfloat(r0.zzzz).x)).xyzw)).xyzw;
-    r1.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r1.xyxx).xy, 0.0f, asfloat(r1.zzzz).x)).xyzw)).xyzw;
-    r0.x = asuint((max(asfloat(r0.wwww), asfloat(r1.xxxx)))).x;
-    o0.xyzw = (max(asfloat(r0.xxxx), asfloat(r2.xxxx))).xyzw;
-    output.sv_target0 = o0.xyzw;
+    float2 sum = input.texcoord1 - g_mipInvSize.xy * 0.5;
+    float4 prevMipMapSample = tex2Dlod(g_prevMipMapPOINTSampler, float4(sum, 0.0, g_mip));
+    float sum3 = g_mip + 0.0;
+    float2 sum2 = sum + g_mipInvSize.xy;
+    float2 sum1 = sum + 0.0;
+    float4 prevMipMapSample1 = tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum1.x, sum2.y), 0.0, sum3));
+    output.sv_target0 = max(max(max(prevMipMapSample.x, prevMipMapSample1.x),
+        tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum2.x, sum1.y), 0.0, sum3)).x),
+        tex2Dlod(g_prevMipMapPOINTSampler, float4(sum2, 0.0, sum3)).x);
     return output;
 }
 
 PS_OUTPUT fxo_entry6(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyz = input.texcoord0;
-    v2.xy = input.texcoord1;
-
-    r0.xw = asuint((float4(g_mipInvSize.x, g_mipInvSize.y, g_mipInvSize.z, g_mipInvSize.w).xxxy)).xw;
-    r0.yz = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).yz;
-    precise float4 fxo_shader_fxo_precise_155 = mad((-float4(g_mipInvSize.x, g_mipInvSize.y, g_mipInvSize.z, g_mipInvSize.w).xyxx), float4(0.5f, 0.5f, 0.0f, 0.0f), v2.xyxx);
-    r1.xy = asuint((fxo_shader_fxo_precise_155)).xy;
-    precise float4 fxo_shader_fxo_precise_358 = asfloat(r0.xyzw) + asfloat(r1.xyxy);
-    r0.xyzw = asuint((fxo_shader_fxo_precise_358)).xyzw;
-    r2.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r0.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    r0.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_718 = (-float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx) + float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz;
-    r0.y = asuint((fxo_shader_fxo_precise_718)).y;
-    precise float4 fxo_shader_fxo_precise_971 = mad(asfloat(r2.xxxx), asfloat(r0.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-    r0.z = asuint((fxo_shader_fxo_precise_971)).z;
-    r2.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1296 = asfloat(r1.xyxx) + float4(g_mipInvSize.x, g_mipInvSize.y, g_mipInvSize.z, g_mipInvSize.w).xyxx;
-    r1.xy = asuint((fxo_shader_fxo_precise_1296)).xy;
-    r1.xyzw = asuint((tex2Dlod(g_prevMipMapPOINTSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1595 = mad(asfloat(r1.xxxx), asfloat(r0.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-    r0.w = asuint((fxo_shader_fxo_precise_1595)).w;
-    precise float4 fxo_shader_fxo_precise_1802 = mad(asfloat(r2.xxxx), asfloat(r0.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-    r1.x = asuint((fxo_shader_fxo_precise_1802)).x;
-    precise float4 fxo_shader_fxo_precise_2009 = mad(asfloat(r0.xxxx), asfloat(r0.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-    r0.x = asuint((fxo_shader_fxo_precise_2009)).x;
-    precise float4 fxo_shader_fxo_precise_2216 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r0.xxzw);
-    r0.xzw = asuint((fxo_shader_fxo_precise_2216)).xzw;
-    precise float4 fxo_shader_fxo_precise_2405 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r1.xxxx);
-    r0.y = asuint((fxo_shader_fxo_precise_2405)).y;
-    r0.y = asuint((max(asfloat(r0.yyyy), asfloat(r0.zzzz)))).y;
-    r0.x = asuint((max(asfloat(r0.yyyy), asfloat(r0.xxxx)))).x;
-    o0.xyzw = (max(asfloat(r0.xxxx), asfloat(r0.wwww))).xyzw;
-    output.sv_target0 = o0.xyzw;
+    float2 sum = input.texcoord1 - g_mipInvSize.xy * 0.5;
+    float2 sum2 = 0.0 + sum;
+    float2 sum1 = g_mipInvSize.xy + sum;
+    float blended = lerp(g_farNearPlane.x, g_farNearPlane.z,
+        tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum2.x, sum1.y), 0.0, 0.0)).x);
+    float blended1 = lerp(g_farNearPlane.x, g_farNearPlane.z,
+        tex2Dlod(g_prevMipMapPOINTSampler, float4(sum1, 0.0, 0.0)).x);
+    float blended2 = lerp(g_farNearPlane.x, g_farNearPlane.z,
+        tex2Dlod(g_prevMipMapPOINTSampler, float4(sum, 0.0, 0.0)).x);
+    float blended3 = lerp(g_farNearPlane.x, g_farNearPlane.z,
+        tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum1.x, sum2.y), 0.0, 0.0)).x);
+    output.sv_target0 = max(max(max(g_farNearPlane.z / blended2, g_farNearPlane.z / blended), g_farNearPlane.z
+        / blended3), g_farNearPlane.z / blended1);
     return output;
 }
 
 PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xy = asuint((saturate(v1.xyxx))).xy;
-    precise float4 fxo_shader_fxo_precise_44 = asfloat(r0.xyxx) * float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_44)).xy;
-    r0.xyzw = asuint((tex2Dlod(g_GBufferChannel0Sampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_334 = asfloat(r0.wwww) * (255.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_334)).x;
-    r0.x = asuint((ceil(asfloat(r0.xxxx)))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_576 = asfloat(r0.xxxx) + (-128.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_576)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_864 = asfloat(r0.xxxx) + (-64.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_864)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_1152 = asfloat(r0.xxxx) + (-32.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_1152)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat(int4(asfloat(r0.xxxx))))).y;
-    r0.z = asuint((asfloat(asuint(asfloat(r0.yyyy)) ^ asuint((asfloat(8u)).xxxx)))).z;
-    r0.y = asuint((asfloat(asuint(max(asint(asfloat(r0.yyyy)), asint((-asfloat(r0.yyyy)))))))).y;
-    r0.y = (r0.yyyy >> ((3u).xxxx & 31u)).y;
-    r0.w = asuint((asfloat(0u - asuint(asfloat(r0.yyyy))))).w;
-    r0.z = (r0.zzzz & (2147483648u).xxxx).z;
-    r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-    r0.y = asuint((float4(asint(r0.yyyy)))).y;
-    precise float4 fxo_shader_fxo_precise_1883 = mad((-asfloat(r0.yyyy)), (8.0f).xxxx, asfloat(r0.xxxx));
-    r0.x = asuint((fxo_shader_fxo_precise_1883)).x;
-    r0.xy = asuint((asfloat((asfloat(r0.xxxx) != float4(3.0f, 7.0f, 0.0f, 0.0f)) ? 0xffffffffu : 0u))).xy;
-    r0.x = (r0.yyyy & r0.xxxx).x;
-    if (asuint((asfloat(r0.xxxx)).x) != 0u) {
+    float value = ceil(tex2Dlod(g_GBufferChannel0Sampler,
+        float4(saturate(input.texcoord0) * g_DRRParams.xy, 0.0, 0.0)).w * 255.0);
+    float value1 = value >= 128.0 ? value - 128.0 : value;
+    float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
+    float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+    bool2 condition = value3 - float(int(value3) / 8) * 8.0 != float2(3.0, 7.0);
+    if (condition.y && condition.x)
+    {
         discard;
     }
-    o0.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = 0.0;
     return output;
 }
 
 PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xy = asuint((saturate(v1.xyxx))).xy;
-    precise float4 fxo_shader_fxo_precise_44 = asfloat(r0.xyxx) * float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_44)).xy;
-    r0.xyzw = asuint((tex2Dlod(g_GBufferChannel0Sampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_334 = asfloat(r0.wwww) * (255.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_334)).x;
-    r0.x = asuint((ceil(asfloat(r0.xxxx)))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_576 = asfloat(r0.xxxx) + (-128.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_576)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.z = asuint((asfloat((asfloat(r0.xxxx) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    precise float4 fxo_shader_fxo_precise_864 = asfloat(r0.xxxx) + (-64.0f).xxxx;
-    r0.w = asuint((fxo_shader_fxo_precise_864)).w;
-    r0.x = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.xxxx))).x;
-    r0.z = asuint((asfloat((asfloat(r0.xxxx) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    precise float4 fxo_shader_fxo_precise_1152 = asfloat(r0.xxxx) + (-32.0f).xxxx;
-    r0.w = asuint((fxo_shader_fxo_precise_1152)).w;
-    r0.x = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.xxxx))).x;
-    r0.z = asuint((asfloat(int4(asfloat(r0.xxxx))))).z;
-    r0.w = asuint((asfloat(asuint(asfloat(r0.zzzz)) ^ asuint((asfloat(8u)).xxxx)))).w;
-    r0.z = asuint((asfloat(asuint(max(asint(asfloat(r0.zzzz)), asint((-asfloat(r0.zzzz)))))))).z;
-    r0.z = (r0.zzzz >> ((3u).xxxx & 31u)).z;
-    r1.x = asuint((asfloat(0u - asuint(asfloat(r0.zzzz))))).x;
-    r0.w = (r0.wwww & (2147483648u).xxxx).w;
-    r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.xxxx) : asfloat(r0.zzzz))).z;
-    r0.z = asuint((float4(asint(r0.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_1883 = mad((-asfloat(r0.zzzz)), (8.0f).xxxx, asfloat(r0.xxxx));
-    r0.x = asuint((fxo_shader_fxo_precise_1883)).x;
-    r0.xz = asuint((asfloat((asfloat(r0.xxxx) != float4(4.0f, 0.0f, 5.0f, 0.0f)) ? 0xffffffffu : 0u))).xz;
-    r0.x = (r0.zzzz & r0.xxxx).x;
-    r0.y = asuint((asfloat(~asuint(asfloat(r0.yyyy))))).y;
-    r0.x = (r0.yyyy & r0.xxxx).x;
-    if (asuint((asfloat(r0.xxxx)).x) != 0u) {
+    float value = ceil(tex2Dlod(g_GBufferChannel0Sampler,
+        float4(saturate(input.texcoord0) * g_DRRParams.xy, 0.0, 0.0)).w * 255.0);
+    bool condition = value >= 128.0;
+    float value1 = condition ? value - 128.0 : value;
+    float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
+    float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+    bool2 condition1 = value3 - float(int(value3) / 8) * 8.0 != float2(4.0, 5.0);
+    if (!condition && condition1.y && condition1.x)
+    {
         discard;
     }
-    o0.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = 0.0;
     return output;
 }
 
 PS_OUTPUT fxo_entry9(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xy = asuint((saturate(v1.xyxx))).xy;
-    precise float4 fxo_shader_fxo_precise_44 = asfloat(r0.xyxx) * float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_44)).xy;
-    r0.xyzw = asuint((tex2Dlod(g_GBufferChannel0Sampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_334 = asfloat(r0.wwww) * (255.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_334)).x;
-    r0.x = asuint((ceil(asfloat(r0.xxxx)))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_576 = asfloat(r0.xxxx) + (-128.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_576)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_864 = asfloat(r0.xxxx) + (-64.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_864)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_1152 = asfloat(r0.xxxx) + (-32.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_1152)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat(int4(asfloat(r0.xxxx))))).y;
-    r0.z = asuint((asfloat(asuint(asfloat(r0.yyyy)) ^ asuint((asfloat(8u)).xxxx)))).z;
-    r0.y = asuint((asfloat(asuint(max(asint(asfloat(r0.yyyy)), asint((-asfloat(r0.yyyy)))))))).y;
-    r0.y = (r0.yyyy >> ((3u).xxxx & 31u)).y;
-    r0.w = asuint((asfloat(0u - asuint(asfloat(r0.yyyy))))).w;
-    r0.z = (r0.zzzz & (2147483648u).xxxx).z;
-    r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-    r0.y = asuint((float4(asint(r0.yyyy)))).y;
-    precise float4 fxo_shader_fxo_precise_1883 = mad((-asfloat(r0.yyyy)), (8.0f).xxxx, asfloat(r0.xxxx));
-    r0.x = asuint((fxo_shader_fxo_precise_1883)).x;
-    r0.x = asuint((asfloat((asfloat(r0.xxxx) != (1.0f).xxxx) ? 0xffffffffu : 0u))).x;
-    if (asuint((asfloat(r0.xxxx)).x) != 0u) {
+    float value = ceil(tex2Dlod(g_GBufferChannel0Sampler,
+        float4(saturate(input.texcoord0) * g_DRRParams.xy, 0.0, 0.0)).w * 255.0);
+    float value1 = value >= 128.0 ? value - 128.0 : value;
+    float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
+    float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+    if (value3 - float(int(value3) / 8) * 8.0 != 1.0)
+    {
         discard;
     }
-    o0.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = 0.0;
     return output;
 }
 
 PS_OUTPUT fxo_entry10(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xy = asuint((saturate(v1.xyxx))).xy;
-    precise float4 fxo_shader_fxo_precise_44 = asfloat(r0.xyxx) * float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_44)).xy;
-    r0.xyzw = asuint((tex2Dlod(g_GBufferChannel0Sampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_334 = asfloat(r0.wwww) * (255.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_334)).x;
-    r0.x = asuint((ceil(asfloat(r0.xxxx)))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_576 = asfloat(r0.xxxx) + (-128.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_576)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_864 = asfloat(r0.xxxx) + (-64.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_864)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_1152 = asfloat(r0.xxxx) + (-32.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_1152)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat(int4(asfloat(r0.xxxx))))).y;
-    r0.z = asuint((asfloat(asuint(asfloat(r0.yyyy)) ^ asuint((asfloat(8u)).xxxx)))).z;
-    r0.y = asuint((asfloat(asuint(max(asint(asfloat(r0.yyyy)), asint((-asfloat(r0.yyyy)))))))).y;
-    r0.y = (r0.yyyy >> ((3u).xxxx & 31u)).y;
-    r0.w = asuint((asfloat(0u - asuint(asfloat(r0.yyyy))))).w;
-    r0.z = (r0.zzzz & (2147483648u).xxxx).z;
-    r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-    r0.y = asuint((float4(asint(r0.yyyy)))).y;
-    precise float4 fxo_shader_fxo_precise_1883 = mad((-asfloat(r0.yyyy)), (8.0f).xxxx, asfloat(r0.xxxx));
-    r0.x = asuint((fxo_shader_fxo_precise_1883)).x;
-    r0.x = asuint((asfloat((asfloat(r0.xxxx) != (2.0f).xxxx) ? 0xffffffffu : 0u))).x;
-    if (asuint((asfloat(r0.xxxx)).x) != 0u) {
+    float value = ceil(tex2Dlod(g_GBufferChannel0Sampler,
+        float4(saturate(input.texcoord0) * g_DRRParams.xy, 0.0, 0.0)).w * 255.0);
+    float value1 = value >= 128.0 ? value - 128.0 : value;
+    float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
+    float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+    if (value3 - float(int(value3) / 8) * 8.0 != 2.0)
+    {
         discard;
     }
-    o0.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = 0.0;
     return output;
 }
 
 PS_OUTPUT fxo_entry11(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xy = asuint((saturate(v1.xyxx))).xy;
-    precise float4 fxo_shader_fxo_precise_44 = asfloat(r0.xyxx) * float4(g_hardwareDepthMapDRRParams.x, g_hardwareDepthMapDRRParams.y, g_hardwareDepthMapDRRParams.z, g_hardwareDepthMapDRRParams.w).xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_44)).xy;
-    r0.xyzw = asuint((tex2D(g_hardwareDepthMapPOINTSampler, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_373 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_373)).x;
-    precise float4 fxo_shader_fxo_precise_486 = (-float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx) + float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz;
-    r0.y = asuint((fxo_shader_fxo_precise_486)).y;
-    precise float4 fxo_shader_fxo_precise_739 = mad(asfloat(r0.xxxx), asfloat(r0.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-    r0.x = asuint((fxo_shader_fxo_precise_739)).x;
-    precise float4 fxo_shader_fxo_precise_944 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r0.xxxx);
-    o0.xyzw = (fxo_shader_fxo_precise_944).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = g_farNearPlane.z
+        / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0
+        - tex2D(g_hardwareDepthMapPOINTSampler, saturate(input.texcoord0) * g_hardwareDepthMapDRRParams.xy).x);
     return output;
 }
 
@@ -986,7 +538,7 @@ technique DebugDraw
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = DISABLE;
@@ -1064,7 +616,7 @@ technique DownsampleNoStencil
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = DISABLE;
@@ -1103,7 +655,7 @@ technique DownsampleUnpack
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = DISABLE;
@@ -1142,7 +694,7 @@ technique StencilFill
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = NOTEQUAL;
@@ -1177,7 +729,7 @@ technique StencilFill
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = NOTEQUAL;
@@ -1212,7 +764,7 @@ technique StencilFill
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = NOTEQUAL;
@@ -1247,7 +799,7 @@ technique StencilFill
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = NOTEQUAL;
@@ -1286,7 +838,7 @@ technique Unpack
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = NOTEQUAL;

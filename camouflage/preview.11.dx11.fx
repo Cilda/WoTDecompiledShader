@@ -96,9 +96,9 @@ shared ubuffer PerFrame
     FogParams g_fogParams : FogParams;
     VFogParams g_volumetricFogParams : VolumetricFogParams;
     WindParamsPack g_windParams : WindParams;
-    float4 g_HDRParams : HDRParams;
-    float4 g_envLumMultipliers : EnvLumMultipliers;
-    float4 g_gammaCorrection : GammaCorrection;
+    float4 g_HDRParams : HDRParams = float4(0.0, 1.0, 1.0, 1.0);
+    float4 g_envLumMultipliers : EnvLumMultipliers = float4(1.0, 1.0, 1.0, 1.0);
+    float4 g_gammaCorrection : GammaCorrection = float4(1.0, 1.0, 0.0, 0.0);
     float4 g_shadowBlendParams : ShadowBlendParams;
     float4 g_asmParams : AsmParams;
     float4 g_specularParams : SpecularParams;
@@ -175,17 +175,17 @@ float4 vColor3;
 float4 vBGColor;
 
 // --- selection variables ($Selection) ---
-selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
-selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
-selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
-selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
-selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
-selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
-selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
-selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
-selection bool g_useWireFrame : UseWireFrame = false : [true, false];
-selection bool doubleSided < int exposed = 1; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
-selection int srcBlend < int exposed = 1; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+shared selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
+shared selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
+shared selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
+shared selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
+shared selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
+shared selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
+shared selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
+shared selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
+shared selection bool g_useWireFrame : UseWireFrame = false : [true, false];
+selection bool doubleSided < bool exposed = true; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
+selection int srcBlend < bool exposed = true; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -196,7 +196,7 @@ selection int srcBlend < int exposed = 1; string name = "Source Blend"; string d
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 5 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int destBlend < int exposed = 1; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+selection int destBlend < bool exposed = true; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -207,65 +207,65 @@ selection int destBlend < int exposed = 1; string name = "Destination Blend"; st
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 6 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int texAddressMode < int exposed = 1; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
+selection int texAddressMode < bool exposed = true; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
 
-Texture2D g_GBufferChannel0 : GBufferChannel0;
-Texture2D g_GBufferChannel1 : GBufferChannel1;
-Texture2D g_GBufferChannel2 : GBufferChannel2;
-Texture2D g_GBufferChannel3 : GBufferChannel3;
-Texture2D g_GBufferChannel4 : GBufferChannel4;
-Texture2D g_PMREM : PMREM;
-Texture2D g_EnvBRDFLut : EnvBRDFLut;
-Texture2D g_normalsGGXRough : NormalsGGXRough;
-Texture2D g_hierarchicalZMap : HierarchicalZMap;
-Texture2D g_staticDirtNormalMap : StaticDirtNormal;
-Texture2D g_hammersleyLUT : HammersleyLUT;
-Texture2D g_noiseMap : NoiseMap;
-Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
-Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
-Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
-Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
-Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
-Texture2D g_SSRMap : SSRmap;
-Texture2D g_SSRSourceMap : SSRSourcemap;
-Texture2D g_decalsBuffer0 : DecalsBuffer0;
-Texture2D g_decalsBuffer1 : DecalsBuffer1;
-Texture2D g_decalsBuffer2 : DecalsBuffer2;
-Texture2D g_decalsBuffer3 : DecalsBuffer3;
-Texture2D g_decalsBufferDepth : DecalsBufferDepth;
-Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
-Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
-Texture2D g_ditherTexture : DitherTexture;
-Texture2D g_moments : OITMoments;
-Texture2D g_opticalDepth : OITOpticalDepth;
-Texture3D g_volumetricFogTexture : VolumetricFogTexture;
-Texture2D g_asmIndexTexture : AsmIndexTexture;
-Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
-Texture2D g_asmDemTexture : AsmDemTexture;
-Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
-Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
-Texture3D g_shGrid3D : SHGrid;
-Texture3D g_localLightsFrustum : LocalLightsFrustum;
+shared Texture2D g_GBufferChannel0 : GBufferChannel0;
+shared Texture2D g_GBufferChannel1 : GBufferChannel1;
+shared Texture2D g_GBufferChannel2 : GBufferChannel2;
+shared Texture2D g_GBufferChannel3 : GBufferChannel3;
+shared Texture2D g_GBufferChannel4 : GBufferChannel4;
+shared Texture2D g_PMREM : PMREM;
+shared Texture2D g_EnvBRDFLut : EnvBRDFLut;
+shared Texture2D g_normalsGGXRough : NormalsGGXRough;
+shared Texture2D g_hierarchicalZMap : HierarchicalZMap;
+shared Texture2D g_staticDirtNormalMap : StaticDirtNormal;
+shared Texture2D g_hammersleyLUT : HammersleyLUT;
+shared Texture2D g_noiseMap : NoiseMap;
+shared Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
+shared Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
+shared Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
+shared Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
+shared Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
+shared Texture2D g_SSRMap : SSRmap;
+shared Texture2D g_SSRSourceMap : SSRSourcemap;
+shared Texture2D g_decalsBuffer0 : DecalsBuffer0;
+shared Texture2D g_decalsBuffer1 : DecalsBuffer1;
+shared Texture2D g_decalsBuffer2 : DecalsBuffer2;
+shared Texture2D g_decalsBuffer3 : DecalsBuffer3;
+shared Texture2D g_decalsBufferDepth : DecalsBufferDepth;
+shared Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
+shared Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
+shared Texture2D g_ditherTexture : DitherTexture;
+shared Texture2D g_moments : OITMoments;
+shared Texture2D g_opticalDepth : OITOpticalDepth;
+shared Texture3D g_volumetricFogTexture : VolumetricFogTexture;
+shared Texture2D g_asmIndexTexture : AsmIndexTexture;
+shared Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
+shared Texture2D g_asmDemTexture : AsmDemTexture;
+shared Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
+shared Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
+shared Texture3D g_shGrid3D : SHGrid;
+shared Texture3D g_localLightsFrustum : LocalLightsFrustum;
 StructuredBuffer g_lightIndexList : LightIndexList;
-Texture2D g_forceFieldTexture : ForceFieldTexture;
-Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
-Texture2D g_atlasTilesHM : TerrainAtlasHM;
-Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
-Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
-Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
-Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
-Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
+shared Texture2D g_forceFieldTexture : ForceFieldTexture;
+shared Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
+shared Texture2D g_atlasTilesHM : TerrainAtlasHM;
+shared Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
+shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
+shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
+shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
+shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 Texture2D texMask;
 
 sampler smpMaskSampler = sampler_state
 {
     Texture = texMask;
     SamplerState = SamplerState {
-        AddressU = ((texAddressMode == 1) ? WRAP : ((texAddressMode == 2) ? MIRROR : CLAMP));
-        AddressV = ((texAddressMode == 1) ? WRAP : ((texAddressMode == 2) ? MIRROR : CLAMP));
-        AddressW = ((texAddressMode == 1) ? WRAP : ((texAddressMode == 2) ? MIRROR : CLAMP));
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
         MinFilter = g_minMagFilter;
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
@@ -294,63 +294,23 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-
-    o0.xyz = (v0.xyzx).xyz;
-    o0.w = ((1.0f).xxxx).w;
-    o1.xy = (v1.xyxx).xy;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xy;
+    output.sv_position0 = float4(input.position0, 1.0);
+    output.texcoord0 = input.texcoord0;
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xyzw = asuint((tex2D(smpMaskSampler, v1.xyxx.xy).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_69 = asfloat(r0.xxxx) * float4(vColor0.x, vColor0.y, vColor0.z, vColor0.w).wwww;
-    r1.x = asuint((fxo_shader_fxo_precise_69)).x;
-    precise float4 fxo_shader_fxo_precise_222 = asfloat(r0.yyyy) * float4(vColor1.x, vColor1.y, vColor1.z, vColor1.w).wwww;
-    r1.y = asuint((fxo_shader_fxo_precise_222)).y;
-    precise float4 fxo_shader_fxo_precise_377 = asfloat(r0.zzzz) * float4(vColor2.x, vColor2.y, vColor2.z, vColor2.w).wwww;
-    r1.z = asuint((fxo_shader_fxo_precise_377)).z;
-    precise float4 fxo_shader_fxo_precise_532 = asfloat(r0.wwww) * float4(vColor3.x, vColor3.y, vColor3.z, vColor3.w).wwww;
-    r1.w = asuint((fxo_shader_fxo_precise_532)).w;
-    r0.x = asuint((dot(asfloat(r1.xyzx).xyz, float4(1.0f, 1.0f, 1.0f, 0.0f).xyz).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_774 = saturate((-asfloat(r0.xxxx)) + (1.0f).xxxx);
-    r0.x = asuint((fxo_shader_fxo_precise_774)).x;
-    r0.x = asuint((min(asfloat(r0.xxxx), asfloat(r1.wwww)))).x;
-    r0.y = asuint((dot(asfloat(r1.xyzw).xyzw, float4(1.0f, 1.0f, 1.0f, 1.0f).xyzw).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_1050 = asfloat(r1.yyyy) * float4(vColor1.x, vColor1.y, vColor1.z, vColor1.w).xyzx;
-    r2.xyz = asuint((fxo_shader_fxo_precise_1050)).xyz;
-    precise float4 fxo_shader_fxo_precise_1211 = mad(float4(vColor0.x, vColor0.y, vColor0.z, vColor0.w).xyxz, asfloat(r1.xxxx), asfloat(r2.xyxz));
-    r1.xyw = asuint((fxo_shader_fxo_precise_1211)).xyw;
-    precise float4 fxo_shader_fxo_precise_1394 = mad(float4(vColor2.x, vColor2.y, vColor2.z, vColor2.w).xyzx, asfloat(r1.zzzz), asfloat(r1.xywx));
-    r1.xyz = asuint((fxo_shader_fxo_precise_1394)).xyz;
-    precise float4 fxo_shader_fxo_precise_1577 = mad(float4(vColor3.x, vColor3.y, vColor3.z, vColor3.w).xxyz, asfloat(r0.xxxx), asfloat(r1.xxyz));
-    r0.xzw = asuint((fxo_shader_fxo_precise_1577)).xzw;
-    precise float4 fxo_shader_fxo_precise_1760 = saturate((-asfloat(r0.yyyy)) + (1.0f).xxxx);
-    r0.y = asuint((fxo_shader_fxo_precise_1760)).y;
-    precise float4 fxo_shader_fxo_precise_1885 = mad(float4(vBGColor.x, vBGColor.y, vBGColor.z, vBGColor.w).xyzx, asfloat(r0.yyyy), asfloat(r0.xzwx));
-    o0.xyz = (fxo_shader_fxo_precise_1885).xyz;
-    o0.w = ((1.0f).xxxx).w;
-    output.sv_target0 = o0.xyzw;
+    float4 texMaskSample = tex2D(smpMaskSampler, input.texcoord0);
+    float product = texMaskSample.x * vColor0.w;
+    float product1 = texMaskSample.y * vColor1.w;
+    float product2 = texMaskSample.z * vColor2.w;
+    float product3 = texMaskSample.w * vColor3.w;
+    float value = min(saturate(1.0 - dot(float3(product, product1, product2), float3(1.0, 1.0, 1.0))), product3);
+    float dotProduct = dot(float4(product, product1, product2, product3), float4(1.0, 1.0, 1.0, 1.0));
+    output.sv_target0 = float4(vBGColor.xyz * saturate(1.0 - dotProduct)
+        + (vColor3.xyz * value + (vColor2.xyz * product2 + (vColor0.xyz * product + product1 * vColor1.xyz))), 1.0);
     return output;
 }
 
@@ -370,7 +330,7 @@ technique techCam
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = DISABLE;

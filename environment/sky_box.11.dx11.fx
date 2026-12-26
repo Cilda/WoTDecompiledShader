@@ -96,9 +96,9 @@ shared ubuffer PerFrame
     FogParams g_fogParams : FogParams;
     VFogParams g_volumetricFogParams : VolumetricFogParams;
     WindParamsPack g_windParams : WindParams;
-    float4 g_HDRParams : HDRParams;
-    float4 g_envLumMultipliers : EnvLumMultipliers;
-    float4 g_gammaCorrection : GammaCorrection;
+    float4 g_HDRParams : HDRParams = float4(0.0, 1.0, 1.0, 1.0);
+    float4 g_envLumMultipliers : EnvLumMultipliers = float4(1.0, 1.0, 1.0, 1.0);
+    float4 g_gammaCorrection : GammaCorrection = float4(1.0, 1.0, 0.0, 0.0);
     float4 g_shadowBlendParams : ShadowBlendParams;
     float4 g_asmParams : AsmParams;
     float4 g_specularParams : SpecularParams;
@@ -168,40 +168,40 @@ ubuffer PerObject
 
 // --- loose global constants ($Globals) ---
 float2 g_FSQuadTCAdjust;
-float parallax < int exposed = 1; string name = "Vertical Parallax"; string desc = "How much the cloud layer moves up and down with the camera"; float4 range = {0, 0.1, 0.01, 3}; >;
+float parallax < bool exposed = true; string name = "Vertical Parallax"; string desc = "How much the cloud layer moves up and down with the camera"; float4 range = {0, 0.1, 0.01, 3}; > = 0.01;
 int occlusionAlphaRef : EnvironmentOcclusionAlphaRef;
-float2 windScale;
-bool isBWSkyBox;
+float2 windScale = float2(-0.0019, 0.0019);
+bool isBWSkyBox = true;
 float4x4 g_world : World;
-float g_yBias < int exposed = 1; string name = "Height texture scaling"; string desc = "Height texture scaling because of cutting skybox textures at the bottom"; float4 range = {0.1, 2, 0.001, 3}; >;
-float g_xBias < int exposed = 1; string name = "Skybox rotation"; string desc = "Skybox rotation. The same as the geometry at -0.25(-90 degrees)."; float4 range = {-1, 1, 0.001, 3}; >;
-float g_frequency < int exposed = 1; string name = "Frequency"; float4 range = {0, 1, 0.0001, 4}; >;
-float g_speed < int exposed = 1; string name = "Speed"; float4 range = {0, 3, 0.001, 3}; >;
-float g_horizon < int exposed = 1; string name = "Animation Height"; float4 range = {0, 0.5, 0.001, 3}; >;
-float g_direction < int exposed = 1; string name = "Direction"; float4 range = {0, 360, 0.001, 3}; >;
-float g_flip < int exposed = 1; string name = "Flip second layer"; >;
-float g_horizontalFlip < int exposed = 1; string name = "Flip u-coordinate"; >;
-float g_secondLDir < int exposed = 1; string name = "Second Layer Rotation"; float4 range = {0, 360, 0.001, 3}; >;
-float g_hdrExposure < int exposed = 1; string name = "HDR Exposure"; string desc = "Color multiplier for LDR2HDR conversion"; >;
-float3 g_hdrBlackPoint < int exposed = 1; string name = "HDR Black Point"; string desc = "Black point for LDR2HDR conversion remap"; >;
-float3 g_hdrWhitePoint < int exposed = 1; string name = "HDR White Point"; string desc = "White point for LDR2HDR conversion remap"; >;
-float g_hdrFogElevation < int exposed = 1; string name = "HDR Fog Elevation"; string desc = "Fog offset for simplified deferred"; >;
-float g_hdrValueLimit < int exposed = 1; string name = "HDR color limit"; string desc = "Upper limit of HDR color value"; >;
+float g_yBias < bool exposed = true; string name = "Height texture scaling"; string desc = "Height texture scaling because of cutting skybox textures at the bottom"; float4 range = {0.1, 2, 0.001, 3}; > = 1.5;
+float g_xBias < bool exposed = true; string name = "Skybox rotation"; string desc = "Skybox rotation. The same as the geometry at -0.25(-90 degrees)."; float4 range = {-1, 1, 0.001, 3}; > = -0.25;
+float g_frequency < bool exposed = true; string name = "Frequency"; float4 range = {0, 1, 0.0001, 4}; > = 0.09;
+float g_speed < bool exposed = true; string name = "Speed"; float4 range = {0, 3, 0.001, 3}; > = 1.5;
+float g_horizon < bool exposed = true; string name = "Animation Height"; float4 range = {0, 0.5, 0.001, 3}; > = 0.02;
+float g_direction < bool exposed = true; string name = "Direction"; float4 range = {0, 360, 0.001, 3}; >;
+float g_flip < bool exposed = true; string name = "Flip second layer"; > = 1.0;
+float g_horizontalFlip < bool exposed = true; string name = "Flip u-coordinate"; >;
+float g_secondLDir < bool exposed = true; string name = "Second Layer Rotation"; float4 range = {0, 360, 0.001, 3}; >;
+float g_hdrExposure < bool exposed = true; string name = "HDR Exposure"; string desc = "Color multiplier for LDR2HDR conversion"; > = 1.0;
+float3 g_hdrBlackPoint < bool exposed = true; string name = "HDR Black Point"; string desc = "Black point for LDR2HDR conversion remap"; >;
+float3 g_hdrWhitePoint < bool exposed = true; string name = "HDR White Point"; string desc = "White point for LDR2HDR conversion remap"; > = float3(1.0, 1.0, 1.0);
+float g_hdrFogElevation < bool exposed = true; string name = "HDR Fog Elevation"; string desc = "Fog offset for simplified deferred"; >;
+float g_hdrValueLimit < bool exposed = true; string name = "HDR color limit"; string desc = "Upper limit of HDR color value"; > = 1000.0;
 
 // --- selection variables ($Selection) ---
-selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
-selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
-selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
-selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
-selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
-selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
-selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
-selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
-selection bool g_useWireFrame : UseWireFrame = false : [true, false];
-selection bool g_skyAnimationEnable : SkyAnimationEnable = false : [true, false];
-selection bool g_orthoCameraEnable : OrthoCameraEnable = false : [true, false];
-selection bool doubleSided < int exposed = 1; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
-selection int srcBlend < int exposed = 1; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+shared selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
+shared selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
+shared selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
+shared selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
+shared selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
+shared selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
+shared selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
+shared selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
+shared selection bool g_useWireFrame : UseWireFrame = false : [true, false];
+shared selection bool g_skyAnimationEnable : SkyAnimationEnable = false : [true, false];
+shared selection bool g_orthoCameraEnable : OrthoCameraEnable = false : [true, false];
+selection bool doubleSided < bool exposed = true; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
+selection int srcBlend < bool exposed = true; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -212,7 +212,7 @@ selection int srcBlend < int exposed = 1; string name = "Source Blend"; string d
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 5 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int destBlend < int exposed = 1; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+selection int destBlend < bool exposed = true; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -223,61 +223,61 @@ selection int destBlend < int exposed = 1; string name = "Destination Blend"; st
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 6 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int texAddressMode < int exposed = 1; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
+selection int texAddressMode < bool exposed = true; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
 selection bool g_occlusionTest : EnvironmentOcclusionTest = false : [true, false];
-selection bool g_enableAnimatedSkybox < int exposed = 1; string name = "Enable Skybox Animation"; > = false : [true, false];
-selection bool g_hdrInvReinhard < int exposed = 1; string name = "HDR Inverted Renhard"; string desc = "Use inverted reinhardt for LDR2HDR conversion"; > = false : [true, false];
+selection bool g_enableAnimatedSkybox < bool exposed = true; string name = "Enable Skybox Animation"; > = false : [true, false];
+selection bool g_hdrInvReinhard < bool exposed = true; string name = "HDR Inverted Renhard"; string desc = "Use inverted reinhardt for LDR2HDR conversion"; > = false : [true, false];
 
-Texture2D g_GBufferChannel0 : GBufferChannel0;
-Texture2D g_GBufferChannel1 : GBufferChannel1;
-Texture2D g_GBufferChannel2 : GBufferChannel2;
-Texture2D g_GBufferChannel3 : GBufferChannel3;
-Texture2D g_GBufferChannel4 : GBufferChannel4;
-Texture2D g_PMREM : PMREM;
-Texture2D g_EnvBRDFLut : EnvBRDFLut;
-Texture2D g_normalsGGXRough : NormalsGGXRough;
-Texture2D g_hierarchicalZMap : HierarchicalZMap;
-Texture2D g_staticDirtNormalMap : StaticDirtNormal;
-Texture2D g_hammersleyLUT : HammersleyLUT;
-Texture2D g_noiseMap : NoiseMap;
-Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
-Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
-Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
-Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
-Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
-Texture2D g_SSRMap : SSRmap;
-Texture2D g_SSRSourceMap : SSRSourcemap;
-Texture2D g_decalsBuffer0 : DecalsBuffer0;
-Texture2D g_decalsBuffer1 : DecalsBuffer1;
-Texture2D g_decalsBuffer2 : DecalsBuffer2;
-Texture2D g_decalsBuffer3 : DecalsBuffer3;
-Texture2D g_decalsBufferDepth : DecalsBufferDepth;
-Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
-Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
-Texture2D g_ditherTexture : DitherTexture;
-Texture2D g_moments : OITMoments;
-Texture2D g_opticalDepth : OITOpticalDepth;
-Texture3D g_volumetricFogTexture : VolumetricFogTexture;
-Texture2D g_asmIndexTexture : AsmIndexTexture;
-Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
-Texture2D g_asmDemTexture : AsmDemTexture;
-Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
-Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
-Texture3D g_shGrid3D : SHGrid;
-Texture3D g_localLightsFrustum : LocalLightsFrustum;
+shared Texture2D g_GBufferChannel0 : GBufferChannel0;
+shared Texture2D g_GBufferChannel1 : GBufferChannel1;
+shared Texture2D g_GBufferChannel2 : GBufferChannel2;
+shared Texture2D g_GBufferChannel3 : GBufferChannel3;
+shared Texture2D g_GBufferChannel4 : GBufferChannel4;
+shared Texture2D g_PMREM : PMREM;
+shared Texture2D g_EnvBRDFLut : EnvBRDFLut;
+shared Texture2D g_normalsGGXRough : NormalsGGXRough;
+shared Texture2D g_hierarchicalZMap : HierarchicalZMap;
+shared Texture2D g_staticDirtNormalMap : StaticDirtNormal;
+shared Texture2D g_hammersleyLUT : HammersleyLUT;
+shared Texture2D g_noiseMap : NoiseMap;
+shared Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
+shared Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
+shared Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
+shared Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
+shared Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
+shared Texture2D g_SSRMap : SSRmap;
+shared Texture2D g_SSRSourceMap : SSRSourcemap;
+shared Texture2D g_decalsBuffer0 : DecalsBuffer0;
+shared Texture2D g_decalsBuffer1 : DecalsBuffer1;
+shared Texture2D g_decalsBuffer2 : DecalsBuffer2;
+shared Texture2D g_decalsBuffer3 : DecalsBuffer3;
+shared Texture2D g_decalsBufferDepth : DecalsBufferDepth;
+shared Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
+shared Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
+shared Texture2D g_ditherTexture : DitherTexture;
+shared Texture2D g_moments : OITMoments;
+shared Texture2D g_opticalDepth : OITOpticalDepth;
+shared Texture3D g_volumetricFogTexture : VolumetricFogTexture;
+shared Texture2D g_asmIndexTexture : AsmIndexTexture;
+shared Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
+shared Texture2D g_asmDemTexture : AsmDemTexture;
+shared Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
+shared Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
+shared Texture3D g_shGrid3D : SHGrid;
+shared Texture3D g_localLightsFrustum : LocalLightsFrustum;
 StructuredBuffer g_lightIndexList : LightIndexList;
-Texture2D g_forceFieldTexture : ForceFieldTexture;
-Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
-Texture2D g_atlasTilesHM : TerrainAtlasHM;
-Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
-Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
-Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
-Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
-Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
-Texture2D diffuseMap < int exposed = 1; string name = "Cloud Map"; string desc = "The texture map for the cloud layer.  Alpha represents cloud density."; string groupName = "Textures Maps"; >;
-Texture2D LDR2HDRMap < int exposed = 1; string name = "LDR2HDR conversion map"; string desc = "RGB cube for convesion LDR sky boxes to HDR."; >;
+shared Texture2D g_forceFieldTexture : ForceFieldTexture;
+shared Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
+shared Texture2D g_atlasTilesHM : TerrainAtlasHM;
+shared Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
+shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
+shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
+shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
+shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
+Texture2D diffuseMap < bool exposed = true; string name = "Cloud Map"; string desc = "The texture map for the cloud layer.  Alpha represents cloud density."; string groupName = "Textures Maps"; >;
+Texture2D LDR2HDRMap < bool exposed = true; string name = "LDR2HDR conversion map"; string desc = "RGB cube for convesion LDR sky boxes to HDR."; >;
 Texture2D g_maskMap;
 
 sampler diffuseSampler = sampler_state
@@ -320,140 +320,54 @@ struct VS_INPUT
     float4 color0 : COLOR0;
 };
 
-VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool fxo_selection0, uniform bool fxo_selection1)
+VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform bool SkyAnimationEnable)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    float4 o6 = 0;
-    float4 o7 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-
-    v0.xyzw = input.position0;
-    v1.x = asfloat(input.normal0);
-    v2.xy = input.texcoord0;
-    v3.xyzw = input.color0;
-
-    precise float4 fxo_shader_fxo_precise_0 = mad((-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).yyyy), float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, parallax, asfloat(occlusionAlphaRef)).zzzz, v0.yyyy);
-    r0.y = asuint((fxo_shader_fxo_precise_0)).y;
-    r0.xz = asuint((v0.xxzx)).xz;
-    precise float4 fxo_shader_fxo_precise_290 = asfloat(r0.xyzx) * float4(g_farPlane.x, g_farPlane.y, g_farPlane.z, g_farPlane.w).xxxx;
-    r0.xyz = asuint((fxo_shader_fxo_precise_290)).xyz;
-    precise float4 fxo_shader_fxo_precise_461 = asfloat(r0.xyzx) * float4(0.04f, 0.04f, 0.04f, 0.0f);
-    r0.xyz = asuint((fxo_shader_fxo_precise_461)).xyz;
-    precise float4 fxo_shader_fxo_precise_591 = asfloat(r0.yyyy) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzw;
-    r1.xyzw = asuint((fxo_shader_fxo_precise_591)).xyzw;
-    precise float4 fxo_shader_fxo_precise_768 = mad(asfloat(r0.xxxx), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyzw, asfloat(r1.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_768)).xyzw;
-    precise float4 fxo_shader_fxo_precise_967 = mad(asfloat(r0.zzzz), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzw, asfloat(r1.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_967)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1166 = asfloat(r0.xyzw) + float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzw;
-    r0.xyzw = asuint((fxo_shader_fxo_precise_1166)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1345 = asfloat(r0.yyyy) * float4(g_environmentMat[1][0], g_environmentMat[1][1], g_environmentMat[1][2], g_environmentMat[1][3]).xywx;
-    r1.xyz = asuint((fxo_shader_fxo_precise_1345)).xyz;
-    precise float4 fxo_shader_fxo_precise_1558 = mad(asfloat(r0.xxxx), float4(g_environmentMat[0][0], g_environmentMat[0][1], g_environmentMat[0][2], g_environmentMat[0][3]).xywx, asfloat(r1.xyzx));
-    r1.xyz = asuint((fxo_shader_fxo_precise_1558)).xyz;
-    precise float4 fxo_shader_fxo_precise_1793 = mad(asfloat(r0.zzzz), float4(g_environmentMat[2][0], g_environmentMat[2][1], g_environmentMat[2][2], g_environmentMat[2][3]).xywx, asfloat(r1.xyzx));
-    r1.xyz = asuint((fxo_shader_fxo_precise_1793)).xyz;
-    precise float4 fxo_shader_fxo_precise_2028 = mad(asfloat(r0.wwww), float4(g_environmentMat[3][0], g_environmentMat[3][1], g_environmentMat[3][2], g_environmentMat[3][3]).xyxw, asfloat(r1.xyxz));
-    o0.xyw = (fxo_shader_fxo_precise_2028).xyw;
-    precise float4 fxo_shader_fxo_precise_2255 = asfloat(r0.xyzx) + float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx;
-    o1.xyz = (fxo_shader_fxo_precise_2255).xyz;
-    o0.z = ((0.0f).xxxx).z;
-    r0.x = asuint((dot(v0.xyzx.xyz, v0.xyzx.xyz).xxxx)).x;
-    r0.x = asuint((rsqrt(asfloat(r0.xxxx)))).x;
-    precise float4 fxo_shader_fxo_precise_2558 = asfloat(r0.xxxx) * v0.yyyy;
-    o1.w = (fxo_shader_fxo_precise_2558).w;
-    o2.xy = (v2.xyxx).xy;
-    o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    o4.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    o5.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    o6.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    o7.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xy;
-    output.texcoord2 = o3.xyzw;
-    output.texcoord3 = o4.xyzw;
-    output.texcoord4 = o5.xyzw;
-    output.texcoord5 = o6.xyzw;
-    output.texcoord6 = o7.xyzw;
+    float2 product = input.position0.xz * g_farPlane.x * 0.04;
+    float4 transformed = mul(float4(float3(product.x, (input.position0.y - g_cameraPos.y * parallax) * g_farPlane.x
+        * 0.04, product.y), 1.0), g_world);
+    float3 sum = transformed.w * g_environmentMat[3].xyw + mul(transformed.xyz, (float3x4)g_environmentMat).xyw;
+    output.sv_position0 = float4(sum.xy, 0.0, sum.z);
+    output.texcoord0 = float4(transformed.xyz + g_cameraPos.xyz, normalize(input.position0.xyz).y);
+    output.texcoord1 = input.texcoord0;
+    output.texcoord2 = 0.0;
+    output.texcoord3 = 0.0;
+    output.texcoord4 = 0.0;
+    output.texcoord5 = 0.0;
+    output.texcoord6 = 0.0;
     return output;
 }
 
-PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool fxo_selection0, uniform bool fxo_selection1, uniform bool fxo_selection2, uniform bool fxo_selection3)
+PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform bool HdrInvReinhard,
+    uniform bool OcclusionTest, uniform bool SkyAnimationEnable)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xy = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xyzw = input.texcoord4;
-    v6.xyzw = input.texcoord5;
-    v7.xyzw = input.texcoord6;
-    if (fxo_selection2 == true) {
-
-        r0.x = asuint((float4(asint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, parallax, asfloat(occlusionAlphaRef)).wwww))))).x;
+    float4 diffuseMapSample = tex2D(diffuseSampler, input.texcoord1);
+    float3 blended;
+    if (!OcclusionTest)
+    {
+        float factor = saturate((g_fogParams.m_scatterStartEnabled.z - input.texcoord0.w)
+            * g_fogParams.m_scatterStartEnabled.w);
+        blended = lerp(diffuseMapSample.xyz, g_fogParams.m_colorEdgeFog.xyz, factor * factor
+            * g_fogParams.m_scatterStartEnabled.y);
     }
-    else {
-
-        precise float4 fxo_shader_fxo_precise_0 = (-v1.wwww) + float4(g_fogParams.m_scatterStartEnabled.x, g_fogParams.m_scatterStartEnabled.y, g_fogParams.m_scatterStartEnabled.z, g_fogParams.m_scatterStartEnabled.w).zzzz;
-        r0.x = asuint((fxo_shader_fxo_precise_0)).x;
-        precise float4 fxo_shader_fxo_precise_249 = saturate(asfloat(r0.xxxx) * float4(g_fogParams.m_scatterStartEnabled.x, g_fogParams.m_scatterStartEnabled.y, g_fogParams.m_scatterStartEnabled.z, g_fogParams.m_scatterStartEnabled.w).wwww);
-        r0.x = asuint((fxo_shader_fxo_precise_249)).x;
-        precise float4 fxo_shader_fxo_precise_518 = asfloat(r0.xxxx) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_518)).x;
-        precise float4 fxo_shader_fxo_precise_634 = asfloat(r0.xxxx) * float4(g_fogParams.m_scatterStartEnabled.x, g_fogParams.m_scatterStartEnabled.y, g_fogParams.m_scatterStartEnabled.z, g_fogParams.m_scatterStartEnabled.w).yyyy;
-        r0.x = asuint((fxo_shader_fxo_precise_634)).x;
-    }
-    r1.xyzw = asuint((tex2D(diffuseSampler, v2.xyxx.xy).xyzw)).xyzw;
-    if (fxo_selection2 == true) {
-        precise float4 fxo_shader_fxo_precise_206 = mad((-asfloat(r0.xxxx)), (0.003921569f).xxxx, asfloat(r1.wwww));
-        r0.x = asuint((fxo_shader_fxo_precise_206)).x;
-        o0.xyzw = (asfloat(r1.xyzw)).xyzw;
-        r0.x = asuint((asfloat((asfloat(r0.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-        if (asuint((asfloat(r0.xxxx)).x) != 0u) {
+    else
+    {
+        if (diffuseMapSample.w - float(occlusionAlphaRef) * 0.003921569 < 0.0)
+        {
             discard;
         }
+        output.sv_target0 = diffuseMapSample;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_962 = (-asfloat(r1.xxyz)) + float4(g_fogParams.m_colorEdgeFog.x, g_fogParams.m_colorEdgeFog.y, g_fogParams.m_colorEdgeFog.z, g_fogParams.m_colorEdgeFog.w).xxyz;
-        r0.yzw = asuint((fxo_shader_fxo_precise_962)).yzw;
-        precise float4 fxo_shader_fxo_precise_1200 = mad(asfloat(r0.xxxx), asfloat(r0.yzwy), asfloat(r1.xyzx));
-        r0.xyz = asuint((fxo_shader_fxo_precise_1200)).xyz;
-        precise float4 fxo_shader_fxo_precise_1344 = mad(asfloat(r0.xyzx), float4(g_localFogForwardParams.x, g_localFogForwardParams.y, g_localFogForwardParams.z, g_localFogForwardParams.w).wwww, float4(g_localFogForwardParams.x, g_localFogForwardParams.y, g_localFogForwardParams.z, g_localFogForwardParams.w).xyzx);
-        r1.xyz = asuint((fxo_shader_fxo_precise_1344)).xyz;
-        r0.w = asuint((asfloat((float4(0.0f, 0.0f, 0.0f, 0.0f) != float4(g_localFogForwardEnable.x, g_localFogForwardEnable.y, g_localFogForwardEnable.z, g_localFogForwardEnable.w).xxxx) ? 0xffffffffu : 0u))).w;
-        o0.xyz = (asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.xyzx) : asfloat(r0.xyzx)).xyz;
-        o0.w = ((1.0f).xxxx).w;
+    if (!OcclusionTest)
+    {
+        output.sv_target0 = float4(0.0 != g_localFogForwardEnable.x ? blended * g_localFogForwardParams.w
+            + g_localFogForwardParams.xyz : blended, 1.0);
     }
-    output.sv_target0 = o0.xyzw;
     return output;
 }
 
-technique Color < int renderType = 0; int channelType = 0; int skinned = 0; int instanced = 0; int dualUV = 0; >
+technique Color < int renderType = 0; int channelType = 0; bool skinned = false; bool instanced = false; bool dualUV = false; >
 {
     pass Main
     {
@@ -466,11 +380,11 @@ technique Color < int renderType = 0; int channelType = 0; int skinned = 0; int 
             SrcBlendAlpha = ONE;
             DestBlendAlpha = ONE;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_occlusionTest) ? NONE : READ);
+            DepthAccess = (g_occlusionTest) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
-            CullMode = ((g_orthoCameraEnable) ? CCW : NONE);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
+            CullMode = (g_orthoCameraEnable) ? CCW : NONE;
             FillMode = SOLID;
             StencilFunc = DISABLE;
             StencilFail = KEEP;

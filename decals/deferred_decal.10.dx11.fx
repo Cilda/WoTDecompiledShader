@@ -114,9 +114,9 @@ shared ubuffer PerFrame
     FogParams g_fogParams : FogParams;
     VFogParams g_volumetricFogParams : VolumetricFogParams;
     WindParamsPack g_windParams : WindParams;
-    float4 g_HDRParams : HDRParams;
-    float4 g_envLumMultipliers : EnvLumMultipliers;
-    float4 g_gammaCorrection : GammaCorrection;
+    float4 g_HDRParams : HDRParams = float4(0.0, 1.0, 1.0, 1.0);
+    float4 g_envLumMultipliers : EnvLumMultipliers = float4(1.0, 1.0, 1.0, 1.0);
+    float4 g_gammaCorrection : GammaCorrection = float4(1.0, 1.0, 0.0, 0.0);
     float4 g_shadowBlendParams : ShadowBlendParams;
     float4 g_asmParams : AsmParams;
     float4 g_specularParams : SpecularParams;
@@ -237,23 +237,23 @@ float4 g_vtHeightMapFrustum0Params;
 float4 g_vtHeightMapAtlas0Params;
 float4 g_vtDisplacementFadeParams;
 float4 g_vtHeightMapFrustum0IndirectionTextureDRRParams;
-float4 g_tessZoomThresholdAndScale;
-float4 g_albedoConversions;
-float4 g_glossConversions;
-float4 g_metallicConversions;
+float4 g_tessZoomThresholdAndScale = float4(0.0, -0.03, 0.3, 0.2);
+float4 g_albedoConversions = float4(0.05, 0.95, 0.7, 0.3);
+float4 g_glossConversions = float4(0.05, 0.75, 0.5, 2.0);
+float4 g_metallicConversions = float4(0.02, 0.6, 2.0, 1.5);
 
 // --- selection variables ($Selection) ---
-selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
-selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
-selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
-selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
-selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
-selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
-selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
-selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
-selection bool g_useWireFrame : UseWireFrame = false : [true, false];
-selection bool doubleSided < int exposed = 1; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
-selection int srcBlend < int exposed = 1; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+shared selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
+shared selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
+shared selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
+shared selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
+shared selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
+shared selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
+shared selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
+shared selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
+shared selection bool g_useWireFrame : UseWireFrame = false : [true, false];
+selection bool doubleSided < bool exposed = true; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
+selection int srcBlend < bool exposed = true; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -264,7 +264,7 @@ selection int srcBlend < int exposed = 1; string name = "Source Blend"; string d
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 5 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int destBlend < int exposed = 1; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+selection int destBlend < bool exposed = true; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -275,7 +275,7 @@ selection int destBlend < int exposed = 1; string name = "Destination Blend"; st
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 6 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int texAddressMode < int exposed = 1; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
+selection int texAddressMode < bool exposed = true; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
 selection int g_anisotropy = 1 : [1, 2, 4, 8, 16];
@@ -286,52 +286,52 @@ selection bool g_simplifiedDeferred = false : [true, false];
 selection bool g_cameraIsInsideDecal = false : [true, false];
 selection bool g_useStencil = true : [true, false];
 
-Texture2D g_GBufferChannel0 : GBufferChannel0;
-Texture2D g_GBufferChannel1 : GBufferChannel1;
-Texture2D g_GBufferChannel2 : GBufferChannel2;
-Texture2D g_GBufferChannel3 : GBufferChannel3;
-Texture2D g_GBufferChannel4 : GBufferChannel4;
-Texture2D g_PMREM : PMREM;
-Texture2D g_EnvBRDFLut : EnvBRDFLut;
-Texture2D g_normalsGGXRough : NormalsGGXRough;
-Texture2D g_hierarchicalZMap : HierarchicalZMap;
-Texture2D g_staticDirtNormalMap : StaticDirtNormal;
-Texture2D g_hammersleyLUT : HammersleyLUT;
-Texture2D g_noiseMap : NoiseMap;
-Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
-Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
-Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
-Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
-Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
-Texture2D g_SSRMap : SSRmap;
-Texture2D g_SSRSourceMap : SSRSourcemap;
-Texture2D g_decalsBuffer0 : DecalsBuffer0;
-Texture2D g_decalsBuffer1 : DecalsBuffer1;
-Texture2D g_decalsBuffer2 : DecalsBuffer2;
-Texture2D g_decalsBuffer3 : DecalsBuffer3;
-Texture2D g_decalsBufferDepth : DecalsBufferDepth;
-Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
-Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
-Texture2D g_ditherTexture : DitherTexture;
-Texture2D g_moments : OITMoments;
-Texture2D g_opticalDepth : OITOpticalDepth;
-Texture3D g_volumetricFogTexture : VolumetricFogTexture;
-Texture2D g_asmIndexTexture : AsmIndexTexture;
-Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
-Texture2D g_asmDemTexture : AsmDemTexture;
-Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
-Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
-Texture3D g_shGrid3D : SHGrid;
-Texture3D g_localLightsFrustum : LocalLightsFrustum;
+shared Texture2D g_GBufferChannel0 : GBufferChannel0;
+shared Texture2D g_GBufferChannel1 : GBufferChannel1;
+shared Texture2D g_GBufferChannel2 : GBufferChannel2;
+shared Texture2D g_GBufferChannel3 : GBufferChannel3;
+shared Texture2D g_GBufferChannel4 : GBufferChannel4;
+shared Texture2D g_PMREM : PMREM;
+shared Texture2D g_EnvBRDFLut : EnvBRDFLut;
+shared Texture2D g_normalsGGXRough : NormalsGGXRough;
+shared Texture2D g_hierarchicalZMap : HierarchicalZMap;
+shared Texture2D g_staticDirtNormalMap : StaticDirtNormal;
+shared Texture2D g_hammersleyLUT : HammersleyLUT;
+shared Texture2D g_noiseMap : NoiseMap;
+shared Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
+shared Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
+shared Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
+shared Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
+shared Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
+shared Texture2D g_SSRMap : SSRmap;
+shared Texture2D g_SSRSourceMap : SSRSourcemap;
+shared Texture2D g_decalsBuffer0 : DecalsBuffer0;
+shared Texture2D g_decalsBuffer1 : DecalsBuffer1;
+shared Texture2D g_decalsBuffer2 : DecalsBuffer2;
+shared Texture2D g_decalsBuffer3 : DecalsBuffer3;
+shared Texture2D g_decalsBufferDepth : DecalsBufferDepth;
+shared Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
+shared Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
+shared Texture2D g_ditherTexture : DitherTexture;
+shared Texture2D g_moments : OITMoments;
+shared Texture2D g_opticalDepth : OITOpticalDepth;
+shared Texture3D g_volumetricFogTexture : VolumetricFogTexture;
+shared Texture2D g_asmIndexTexture : AsmIndexTexture;
+shared Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
+shared Texture2D g_asmDemTexture : AsmDemTexture;
+shared Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
+shared Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
+shared Texture3D g_shGrid3D : SHGrid;
+shared Texture3D g_localLightsFrustum : LocalLightsFrustum;
 StructuredBuffer g_lightIndexList : LightIndexList;
-Texture2D g_forceFieldTexture : ForceFieldTexture;
-Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
-Texture2D g_atlasTilesHM : TerrainAtlasHM;
-Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
-Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
-Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
-Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
-Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
+shared Texture2D g_forceFieldTexture : ForceFieldTexture;
+shared Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
+shared Texture2D g_atlasTilesHM : TerrainAtlasHM;
+shared Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
+shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
+shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
+shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
+shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 Texture2D g_map1;
 Texture2D g_map2;
 Texture2D g_map3;
@@ -454,7 +454,7 @@ sampler g_atlasMap1SmlSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = LINEAR;
         MaxAnisotropy = g_anisotropy;
-        MipLODBias = ((g_mipMapLodBias == 0) ? 0.0 : ((g_mipMapLodBias == 1) ? -0.1 : -1.0));
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
     };
 };
 
@@ -469,7 +469,7 @@ sampler g_atlasMap2SmlSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = LINEAR;
         MaxAnisotropy = g_anisotropy;
-        MipLODBias = ((g_mipMapLodBias == 0) ? 0.0 : ((g_mipMapLodBias == 1) ? -0.1 : -1.0));
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
     };
 };
 
@@ -484,7 +484,7 @@ sampler g_atlasMap3SmlSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = LINEAR;
         MaxAnisotropy = g_anisotropy;
-        MipLODBias = ((g_mipMapLodBias == 0) ? 0.0 : ((g_mipMapLodBias == 1) ? -0.1 : -1.0));
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
     };
 };
 
@@ -499,7 +499,7 @@ sampler g_atlasMap4SmlSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = LINEAR;
         MaxAnisotropy = g_anisotropy;
-        MipLODBias = ((g_mipMapLodBias == 0) ? 0.0 : ((g_mipMapLodBias == 1) ? -0.1 : -1.0));
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
     };
 };
 
@@ -525,10 +525,10 @@ sampler g_vtHeightMapAtlas0TextureSmlOrigSampler = sampler_state
         AddressU = CLAMP;
         AddressV = CLAMP;
         AddressW = CLAMP;
-        MinFilter = ((g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC);
+        MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = ((g_vtColorPassFilter == 1) ? 1 : ((g_vtColorPassFilter == 6) ? 2 : ((g_vtColorPassFilter == 7) ? 4 : ((g_vtColorPassFilter == 8) ? 8 : 16))));
+        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
         MipLODBias = 0.0;
     };
 };
@@ -608,10 +608,10 @@ struct VS_OUTPUT_4
 struct VS_OUTPUT_5
 {
     float4 sv_position0 : SV_Position0;
-    float4 texcoord0 : TEXCOORD0;
-    float4 texcoord1 : TEXCOORD1;
-    float4 texcoord2 : TEXCOORD2;
-    float4 texcoord3 : TEXCOORD3;
+    nointerpolation float4 texcoord0 : TEXCOORD0;
+    nointerpolation float4 texcoord1 : TEXCOORD1;
+    nointerpolation float4 texcoord2 : TEXCOORD2;
+    nointerpolation float4 texcoord3 : TEXCOORD3;
     float4 texcoord4 : TEXCOORD4;
 };
 
@@ -651,8685 +651,1903 @@ struct VS_INPUT_2
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    float4 o6 = 0;
-    float4 o7 = 0;
-    float4 o8 = 0;
-    float4 o9 = 0;
-    float4 o10 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.xyz = asuint((v0.xyzx)).xyz;
-    r0.w = asuint(((1.0f).xxxx)).w;
-    r1.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r1.x = (r1.xxxx << ((3u).xxxx & 31u)).x;
-    r1.y = asuint((asfloat(((0.0f).xxxx < fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww) ? 0xffffffffu : 0u))).y;
-    r1.z = asuint((asfloat((fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r1.y = (asuint((-asfloat(r1.yyyy))) + r1.zzzz).y;
-    r1.y = asuint((float4(asint(r1.yyyy)))).y;
-    r1.z = asuint((dot(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz).xxxx)).z;
-    r1.z = asuint((min(asfloat(r1.zzzz), (1.0f).xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_680 = (-asfloat(r1.zzzz)) + (1.0f).xxxx;
-    r1.z = asuint((fxo_shader_fxo_precise_680)).z;
-    r1.z = asuint((sqrt(asfloat(r1.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_840 = asfloat(r1.yyyy) * asfloat(r1.zzzz);
-    r1.y = asuint((fxo_shader_fxo_precise_840)).y;
-    precise float4 fxo_shader_fxo_precise_956 = asfloat(r1.yyyy) * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyxz;
-    r1.yzw = asuint((fxo_shader_fxo_precise_956)).yzw;
-    precise float4 fxo_shader_fxo_precise_1104 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yxyy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zyzz, (-asfloat(r1.zwzz)));
-    r2.xy = asuint((fxo_shader_fxo_precise_1104)).xy;
-    precise float4 fxo_shader_fxo_precise_1305 = asfloat(r2.xyxx) + asfloat(r2.xyxx);
-    r2.xy = asuint((fxo_shader_fxo_precise_1305)).xy;
-    r3.w = asuint((asfloat(r2.yyyy))).w;
-    precise float4 fxo_shader_fxo_precise_1466 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, asfloat(r1.yyyy));
-    r2.z = asuint((fxo_shader_fxo_precise_1466)).z;
-    precise float4 fxo_shader_fxo_precise_1662 = asfloat(r2.zzzz) + asfloat(r2.zzzz);
-    r3.z = asuint((fxo_shader_fxo_precise_1662)).z;
-    precise float4 fxo_shader_fxo_precise_1780 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz;
-    r2.z = asuint((fxo_shader_fxo_precise_1780)).z;
-    precise float4 fxo_shader_fxo_precise_1954 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, asfloat(r2.zzzz));
-    r2.zw = asuint((fxo_shader_fxo_precise_1954)).zw;
-    precise float4 fxo_shader_fxo_precise_2152 = mad((-asfloat(r2.zwzz)), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-    r3.xy = asuint((fxo_shader_fxo_precise_2152)).xy;
-    precise float4 fxo_shader_fxo_precise_2320 = asfloat(r3.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxx;
-    r4.xyz = asuint((fxo_shader_fxo_precise_2320)).xyz;
-    r2.z = asuint((dot(asfloat(r3.ywzy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).z;
-    r5.x = asuint((asfloat(r4.yyyy))).x;
-    precise float4 fxo_shader_fxo_precise_2628 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyyx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzy, asfloat(r1.zzzw));
-    r1.zw = asuint((fxo_shader_fxo_precise_2628)).zw;
-    precise float4 fxo_shader_fxo_precise_2826 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, (-asfloat(r1.yyyy)));
-    r1.y = asuint((fxo_shader_fxo_precise_2826)).y;
-    precise float4 fxo_shader_fxo_precise_3025 = asfloat(r1.yyyy) + asfloat(r1.yyyy);
-    r6.x = asuint((fxo_shader_fxo_precise_3025)).x;
-    precise float4 fxo_shader_fxo_precise_3143 = asfloat(r1.zwzz) + asfloat(r1.zwzz);
-    r7.xy = asuint((fxo_shader_fxo_precise_3143)).xy;
-    r7.w = asuint((asfloat(r2.xxxx))).w;
-    r7.z = asuint((asfloat(r3.xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_3345 = asfloat(r7.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].yyyy;
-    r8.xyz = asuint((fxo_shader_fxo_precise_3345)).xyz;
-    r1.y = asuint((dot(asfloat(r7.yzwy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).y;
-    r5.y = asuint((asfloat(r8.zzzz))).y;
-    r6.y = asuint((asfloat(r7.xxxx))).y;
-    precise float4 fxo_shader_fxo_precise_3694 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy;
-    r1.zw = asuint((fxo_shader_fxo_precise_3694)).zw;
-    precise float4 fxo_shader_fxo_precise_3870 = asfloat(r1.wwww) + asfloat(r1.zzzz);
-    r1.z = asuint((fxo_shader_fxo_precise_3870)).z;
-    precise float4 fxo_shader_fxo_precise_3988 = mad((-asfloat(r1.zzzz)), (2.0f).xxxx, (1.0f).xxxx);
-    r6.z = asuint((fxo_shader_fxo_precise_3988)).z;
-    precise float4 fxo_shader_fxo_precise_4121 = asfloat(r6.xyzx) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r9.xyz = asuint((fxo_shader_fxo_precise_4121)).xyz;
-    r5.z = asuint((asfloat(r9.yyyy))).z;
-    r5.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].yyyy)).w;
-    r1.z = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r5.xyzw).xyzw).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_4472 = asfloat(r1.zzzz) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xyzw;
-    r5.xyzw = asuint((fxo_shader_fxo_precise_4472)).xyzw;
-    r4.y = asuint((asfloat(r8.xxxx))).y;
-    r8.x = asuint((asfloat(r4.zzzz))).x;
-    r4.z = asuint((asfloat(r9.xxxx))).z;
-    r8.z = asuint((asfloat(r9.zzzz))).z;
-    r4.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xxxx)).w;
-    r1.z = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r4.xyzw).xyzw).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_5025 = mad(asfloat(r1.zzzz), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xyzw, asfloat(r5.xyzw));
-    r4.xyzw = asuint((fxo_shader_fxo_precise_5025)).xyzw;
-    r8.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].zzzz)).w;
-    r0.x = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r8.xyzw).xyzw).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_5436 = mad(asfloat(r0.xxxx), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xyzw, asfloat(r4.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_5436)).xyzw;
-    precise float4 fxo_shader_fxo_precise_5693 = asfloat(r0.xyzw) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_5693).xyzw;
-    precise float4 fxo_shader_fxo_precise_5920 = float4(1.0f, 1.0f, 1.0f, 1.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r0.z = asuint((fxo_shader_fxo_precise_5920)).z;
-    precise float4 fxo_shader_fxo_precise_6086 = asfloat(r0.zzzz) * asfloat(r6.xxxx);
-    o1.z = (fxo_shader_fxo_precise_6086).z;
-    precise float4 fxo_shader_fxo_precise_6196 = float4(0.0f, 0.0f, 2.0f, 2.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxy;
-    r1.zw = asuint((fxo_shader_fxo_precise_6196)).zw;
-    precise float4 fxo_shader_fxo_precise_6364 = asfloat(r1.wwww) * asfloat(r7.yyyy);
-    o1.y = (fxo_shader_fxo_precise_6364).y;
-    precise float4 fxo_shader_fxo_precise_6474 = asfloat(r0.zzzz) * asfloat(r7.xxxx);
-    o2.z = (fxo_shader_fxo_precise_6474).z;
-    precise float4 fxo_shader_fxo_precise_6584 = asfloat(r1.zzzw) * asfloat(r3.yyyx);
-    r3.xw = asuint((fxo_shader_fxo_precise_6584)).xw;
-    o8.xz = (asfloat(r3.yyzy)).xz;
-    precise float4 fxo_shader_fxo_precise_6739 = asfloat(r1.zzzz) * asfloat(r3.zzzz);
-    o3.x = (fxo_shader_fxo_precise_6739).x;
-    o1.x = (asfloat(r3.xxxx)).x;
-    o2.y = (asfloat(r3.wwww)).y;
-    o1.w = (fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    precise float4 fxo_shader_fxo_precise_6982 = asfloat(r1.zzzz) * asfloat(r2.yyyy);
-    o2.x = (fxo_shader_fxo_precise_6982).x;
-    o2.w = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    r3.xyzw = asuint((floor(fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw))).xyzw;
-    precise float4 fxo_shader_fxo_precise_7247 = asfloat(r3.zwzz) * float4(0.003921569f, 0.003921569f, 0.0f, 0.0f);
-    r4.xy = asuint((fxo_shader_fxo_precise_7247)).xy;
-    precise float4 fxo_shader_fxo_precise_7381 = mad(asfloat(r3.xxxy), float4(0.0f, 0.0f, 0.003921569f, 0.003921569f), (-asfloat(r4.xxxy)));
-    r4.zw = asuint((fxo_shader_fxo_precise_7381)).zw;
-    precise float4 fxo_shader_fxo_precise_7540 = mad(v1.yyyy, asfloat(r4.zwzz), asfloat(r4.xyxx));
-    r4.xy = asuint((fxo_shader_fxo_precise_7540)).xy;
-    precise float4 fxo_shader_fxo_precise_7673 = (-asfloat(r3.xyzw)) + fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw;
-    r3.xyzw = asuint((fxo_shader_fxo_precise_7673)).xyzw;
-    precise float4 fxo_shader_fxo_precise_7834 = asfloat(r3.xyzw) * float4(2.004008f, 2.004008f, 2.004008f, 2.004008f);
-    o6.xyzw = (fxo_shader_fxo_precise_7834).xyzw;
-    precise float4 fxo_shader_fxo_precise_7964 = (-asfloat(r4.yyyy)) + asfloat(r4.xxxx);
-    r2.w = asuint((fxo_shader_fxo_precise_7964)).w;
-    precise float4 fxo_shader_fxo_precise_8085 = saturate(mad(v1.xxxx, asfloat(r2.wwww), asfloat(r4.yyyy)));
-    r2.w = asuint((fxo_shader_fxo_precise_8085)).w;
-    r3.x = asuint((floor(abs(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww)))).x;
-    precise float4 fxo_shader_fxo_precise_8307 = mad(asfloat(r2.wwww), (0.999f).xxxx, asfloat(r3.xxxx));
-    o3.w = (fxo_shader_fxo_precise_8307).w;
-    precise float4 fxo_shader_fxo_precise_8434 = asfloat(r1.wwww) * asfloat(r2.xxxx);
-    o3.y = (fxo_shader_fxo_precise_8434).y;
-    o8.y = (asfloat(r2.yyyy)).y;
-    precise float4 fxo_shader_fxo_precise_8577 = asfloat(r0.zzzz) * asfloat(r6.zzzz);
-    o3.z = (fxo_shader_fxo_precise_8577).z;
-    r2.x = asuint((dot(asfloat(r6.xyzx).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).x;
-    o9.xyz = ((-asfloat(r6.xyzx))).xyz;
-    r0.x = asuint(((-asfloat(r2.xxxx)))).x;
-    r0.yw = asuint((float4(0.0f, 1.0f, 0.0f, 0.5f))).yw;
-    o4.z = (dot(asfloat(r0.xyxx).xy, asfloat(r0.zwzz).xy).xxxx).z;
-    precise float4 fxo_shader_fxo_precise_9006 = asfloat(r1.wwww) * (-asfloat(r1.yyyy));
-    o4.y = (fxo_shader_fxo_precise_9006).y;
-    precise float4 fxo_shader_fxo_precise_9119 = asfloat(r1.zzzz) * (-asfloat(r2.zzzz));
-    o4.x = (fxo_shader_fxo_precise_9119).x;
-    o4.w = ((0.0f).xxxx).w;
-    o5.xyzw = (fxo_shader_fxo_cb_1[(3 + asuint((asfloat(r1.xxxx)).x))].xyzw).xyzw;
-    o7.zw = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxy).zw;
-    o7.xy = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xy;
-    o8.w = ((1.0f).xxxx).w;
-    o9.w = ((0.0f).xxxx).w;
-    o10.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = o3.xyzw;
-    output.texcoord3 = o4.xyzw;
-    output.texcoord4 = o5.xyzw;
-    output.texcoord5 = o6.xyzw;
-    output.texcoord6 = o7.xyzw;
-    output.texcoord7 = o8.xyzw;
-    output.texcoord8 = o9.xyzw;
-    output.texcoord9 = o10.xyzw;
+    uint value = uint(input.texcoord4);
+    float row0 = g_decalInstancingStream[value].row0.w;
+    int value1 = (0.0 < row0 ? 1 : 0) + (row0 < 0.0 ? -1 : 0);
+    float3 row01 = g_decalInstancingStream[value].row0.xyz;
+    float3 product = float(value1) * sqrt(1.0 - min(dot(row01, row01), 1.0)) * row01;
+    float2 product1 = row01.xy * row01.yz;
+    float2 sum = product1 - product.zx;
+    float2 sum1 = sum * 2.0;
+    float product2 = row01.x * row01.z;
+    float sum2 = product2 + product.y;
+    float sum3 = sum2 * 2.0;
+    float row2 = g_decalInstancingStream[value].row2.x;
+    float product5 = sum1.x * row2;
+    float product6 = sum3 * row2;
+    float3 row1 = g_decalInstancingStream[value].row1.xyz;
+    float2 sum5 = product1 + product.zx;
+    float sum6 = product2 - product.y;
+    float sum7 = sum6 * 2.0;
+    float2 sum8 = sum5 * 2.0;
+    float row21 = g_decalInstancingStream[value].row2.y;
+    float product7 = sum8.x * row21;
+    float product8 = sum1.y * row21;
+    float3 product3 = row01 * row01;
+    float2 sum4 = 1.0 - (row01.xy * row01.xy + product3.z) * 2.0;
+    float product4 = sum4.y * row2;
+    float product9 = sum4.x * row21;
+    float sum9 = 1.0 - (product3.y + product3.x) * 2.0;
+    float row22 = g_decalInstancingStream[value].row2.z;
+    float ratio = 1.0 / row22;
+    float ratio1 = 2.0 / row2;
+    float ratio2 = 2.0 / row21;
+    float4 row4 = g_decalInstancingStream[value].row4;
+    float4 value2 = floor(row4);
+    float2 blended = lerp(value2.zw * 0.003921569, value2.xy * 0.003921569, input.texcoord0.y);
+    output.sv_position0 = mul(float4(float3(dot(float4(input.position0, 1.0),
+        float4(product4, product7, sum7 * row22, row1.x)),
+        dot(float4(input.position0, 1.0), float4(product5, product9, sum8.y * row22, row1.y)),
+        dot(float4(input.position0, 1.0), float4(product6, product8, sum9 * row22, row1.z))), 1.0),
+        g_jitteredViewProjMat);
+    output.texcoord0 = float4(ratio1 * sum4.y, ratio2 * sum8.x, ratio * sum7, g_decalInstancingStream[value].row1.w);
+    output.texcoord1 = float4(ratio1 * sum1.x, ratio2 * sum4.x, ratio * sum8.y, g_decalInstancingStream[value].row2.w);
+    output.texcoord2 = float4(ratio1 * sum3, ratio2 * sum1.y, ratio * sum9,
+        saturate(lerp(blended.y, blended.x, input.texcoord0.x)) * 0.999 + floor(abs(row0)));
+    output.texcoord3 = float4(ratio1 * -dot(float3(sum4.y, sum1.x, sum3), row1), ratio2
+        * -dot(float3(sum8.x, sum4.x, sum1.y), row1),
+        dot(float2(-dot(float3(sum7, sum8.y, sum9), row1), 1.0), float2(ratio, 0.5)), 0.0);
+    output.texcoord4 = g_decalInstancingStream[value].row3;
+    output.texcoord5 = (row4 - value2) * 2.004008;
+    output.texcoord6 = float4(0.0, 0.0, row2, row21);
+    output.texcoord7 = float4(sum4.y, sum1.x, sum3, 1.0);
+    output.texcoord8 = float4(-sum7, -sum8.y, -sum9, 0.0);
+    output.texcoord9 = 0.0;
     return output;
 }
 
-PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool fxo_selection0)
+PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SimplifiedDeferred)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    if (fxo_selection0 == false) {
-        uint4 r6 = 0u;
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        precise float4 fxo_shader_fxo_precise_0 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-        precise float4 fxo_shader_fxo_precise_119 = asfloat(r0.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r0.xyzw = asuint((fxo_shader_fxo_precise_119)).xyzw;
-        precise float4 fxo_shader_fxo_precise_284 = asfloat(r0.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_284)).xyzw;
-        precise float4 fxo_shader_fxo_precise_461 = asfloat(r1.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_461)).xyzw;
-        precise float4 fxo_shader_fxo_precise_641 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_641)).xyzw;
-        precise float4 fxo_shader_fxo_precise_886 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_886)).xyzw;
-        r1.x = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).x;
-        r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        r0.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.zwzz).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1548 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r0.xxxx));
-        r0.x = asuint((fxo_shader_fxo_precise_1548)).x;
-        precise float4 fxo_shader_fxo_precise_1681 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.y = asuint((fxo_shader_fxo_precise_1681)).y;
-        precise float4 fxo_shader_fxo_precise_1816 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_1816)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2085 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2085)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2332 = asfloat(r2.xxyz) / asfloat(r2.wwww);
-        r0.yzw = asuint((fxo_shader_fxo_precise_2332)).yzw;
-        precise float4 fxo_shader_fxo_precise_2454 = mad(asfloat(r0.wwww), v3.xyxx, v4.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_2454)).xy;
-        precise float4 fxo_shader_fxo_precise_2578 = mad(asfloat(r0.zzzz), v2.xxxy, asfloat(r2.xxxy));
-        r0.zw = asuint((fxo_shader_fxo_precise_2578)).zw;
-        precise float4 fxo_shader_fxo_precise_2711 = mad(asfloat(r0.yyyy), v1.xxyx, asfloat(r0.zzwz));
-        r0.yz = asuint((fxo_shader_fxo_precise_2711)).yz;
-        precise float4 fxo_shader_fxo_precise_2844 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r2.xy = asuint((fxo_shader_fxo_precise_2844)).xy;
-        r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3143 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.w = asuint((fxo_shader_fxo_precise_3143)).w;
-        precise float4 fxo_shader_fxo_precise_3280 = asfloat(r2.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_3280)).xy;
-        r2.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3589 = asfloat(r2.wwww) * (255.0f).xxxx;
-        r2.x = asuint((fxo_shader_fxo_precise_3589)).x;
-        r2.x = asuint((ceil(asfloat(r2.xxxx)))).x;
-        precise float4 fxo_shader_fxo_precise_3749 = asfloat(r1.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_3749)).xy;
-        precise float4 fxo_shader_fxo_precise_3927 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_3927)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4174 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4174)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4443 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4443)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4712 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4712)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4959 = asfloat(r3.xxyz) / asfloat(r3.wwww);
-        r2.yzw = asuint((fxo_shader_fxo_precise_4959)).yzw;
-        precise float4 fxo_shader_fxo_precise_5081 = mad(asfloat(r2.wwww), v3.xyzx, v4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_5081)).xyz;
-        precise float4 fxo_shader_fxo_precise_5207 = mad(asfloat(r2.zzzz), v2.xyzx, asfloat(r3.xyzx));
-        r3.xyz = asuint((fxo_shader_fxo_precise_5207)).xyz;
-        precise float4 fxo_shader_fxo_precise_5342 = mad(asfloat(r2.yyyy), v1.xxyz, asfloat(r3.xxyz));
-        r2.yzw = asuint((fxo_shader_fxo_precise_5342)).yzw;
-        precise float4 fxo_shader_fxo_precise_5477 = mad(asfloat(r2.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_5477)).xy;
-        precise float4 fxo_shader_fxo_precise_5647 = saturate(asfloat(r2.wwww) + asfloat(r2.wwww));
-        r0.w = asuint((fxo_shader_fxo_precise_5647)).w;
-        precise float4 fxo_shader_fxo_precise_5775 = (-v6.xyxx) + v6.zwzz;
-        r1.xy = asuint((fxo_shader_fxo_precise_5775)).xy;
-        precise float4 fxo_shader_fxo_precise_5880 = mad(asfloat(r3.xxxx), asfloat(r1.xyxx), v6.xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_5880)).xy;
-        r4.xy = asuint(((-asfloat(r1.xyxx)))).xy;
-        r4.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_6095 = mad(asfloat(r0.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r4.zxzz));
-        r5.xy = asuint((fxo_shader_fxo_precise_6095)).xy;
-        precise float4 fxo_shader_fxo_precise_6251 = asfloat(r5.yyyy) + (0.5f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_6251)).y;
-        precise float4 fxo_shader_fxo_precise_6364 = asfloat(r4.xxxx) + (1.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_6364)).z;
-        precise float4 fxo_shader_fxo_precise_6477 = asfloat(r4.yyyy) + asfloat(r0.zzzz);
-        r0.z = asuint((fxo_shader_fxo_precise_6477)).z;
-        precise float4 fxo_shader_fxo_precise_6595 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r5.z = asuint((fxo_shader_fxo_precise_6595)).z;
-        precise float4 fxo_shader_fxo_precise_6713 = asfloat(r3.yyyy) + asfloat(r4.xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_6713)).y;
-        precise float4 fxo_shader_fxo_precise_6831 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_6831)).z;
-        precise float4 fxo_shader_fxo_precise_6949 = (-asfloat(r3.xzxx)) + asfloat(r5.xzxx);
-        r5.xy = asuint((fxo_shader_fxo_precise_6949)).xy;
-        precise float4 fxo_shader_fxo_precise_7072 = asfloat(r1.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_7072)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7319 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7319)).xyzw;
+    float4 product = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
+    float4 sum = product / g_DRRParams.xyxy - g_TAAParams.xyxy;
+    float value = trunc(g_depthMipSkip);
+    float hierarchicalZMapX;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX = tex2Dlod(g_hierarchicalZMapSampler, float4(product.xy, 0.0, value)).x;
     }
-    if (fxo_selection0 == true) {
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        precise float4 fxo_shader_fxo_precise_0 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-        precise float4 fxo_shader_fxo_precise_119 = asfloat(r0.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r0.xyzw = asuint((fxo_shader_fxo_precise_119)).xyzw;
-        precise float4 fxo_shader_fxo_precise_284 = asfloat(r0.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_284)).xyzw;
-        precise float4 fxo_shader_fxo_precise_461 = asfloat(r1.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_461)).xyzw;
-        precise float4 fxo_shader_fxo_precise_641 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_641)).xyzw;
-        precise float4 fxo_shader_fxo_precise_886 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_886)).xyzw;
-        r1.x = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).x;
-        r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.xyxx).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        r0.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.zwzz).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1510 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r0.xxxx));
-        r0.x = asuint((fxo_shader_fxo_precise_1510)).x;
-        precise float4 fxo_shader_fxo_precise_1643 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.y = asuint((fxo_shader_fxo_precise_1643)).y;
-        precise float4 fxo_shader_fxo_precise_1778 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_1778)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2047 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2047)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2294 = asfloat(r2.xxyz) / asfloat(r2.wwww);
-        r0.yzw = asuint((fxo_shader_fxo_precise_2294)).yzw;
-        precise float4 fxo_shader_fxo_precise_2416 = mad(asfloat(r0.wwww), v3.xyxx, v4.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_2416)).xy;
-        precise float4 fxo_shader_fxo_precise_2540 = mad(asfloat(r0.zzzz), v2.xxxy, asfloat(r2.xxxy));
-        r0.zw = asuint((fxo_shader_fxo_precise_2540)).zw;
-        precise float4 fxo_shader_fxo_precise_2673 = mad(asfloat(r0.yyyy), v1.xxyx, asfloat(r0.zzwz));
-        r0.yz = asuint((fxo_shader_fxo_precise_2673)).yz;
-        precise float4 fxo_shader_fxo_precise_2806 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r2.xy = asuint((fxo_shader_fxo_precise_2806)).xy;
-        r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.xyxx).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3086 = asfloat(r2.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_3086)).xy;
-        precise float4 fxo_shader_fxo_precise_3261 = asfloat(r1.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_3261)).xy;
-        precise float4 fxo_shader_fxo_precise_3439 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.w = asuint((fxo_shader_fxo_precise_3439)).w;
-        precise float4 fxo_shader_fxo_precise_3576 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3576)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3823 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3823)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4092 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_4092)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4361 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_4361)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4608 = asfloat(r2.xyzx) / asfloat(r2.wwww);
-        r2.xyz = asuint((fxo_shader_fxo_precise_4608)).xyz;
-        precise float4 fxo_shader_fxo_precise_4730 = mad(asfloat(r2.zzzz), v3.xyzx, v4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_4730)).xyz;
-        precise float4 fxo_shader_fxo_precise_4856 = mad(asfloat(r2.yyyy), v2.xxyz, asfloat(r3.xxyz));
-        r2.yzw = asuint((fxo_shader_fxo_precise_4856)).yzw;
-        precise float4 fxo_shader_fxo_precise_4991 = mad(asfloat(r2.xxxx), v1.xyzx, asfloat(r2.yzwy));
-        r2.xyz = asuint((fxo_shader_fxo_precise_4991)).xyz;
-        precise float4 fxo_shader_fxo_precise_5126 = mad(asfloat(r2.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_5126)).xy;
-        precise float4 fxo_shader_fxo_precise_5296 = saturate(asfloat(r2.zzzz) + asfloat(r2.zzzz));
-        r0.w = asuint((fxo_shader_fxo_precise_5296)).w;
-        precise float4 fxo_shader_fxo_precise_5424 = (-v6.xyxx) + v6.zwzz;
-        r1.xy = asuint((fxo_shader_fxo_precise_5424)).xy;
-        precise float4 fxo_shader_fxo_precise_5529 = mad(asfloat(r3.xxxx), asfloat(r1.xyxx), v6.xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_5529)).xy;
-        r2.xy = asuint(((-asfloat(r1.xyxx)))).xy;
-        r2.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_5744 = mad(asfloat(r0.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r2.zxzz));
-        r4.xy = asuint((fxo_shader_fxo_precise_5744)).xy;
-        precise float4 fxo_shader_fxo_precise_5900 = asfloat(r4.yyyy) + (0.5f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_5900)).y;
-        precise float4 fxo_shader_fxo_precise_6013 = asfloat(r2.xxxx) + (1.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_6013)).z;
-        precise float4 fxo_shader_fxo_precise_6126 = asfloat(r2.yyyy) + asfloat(r0.zzzz);
-        r0.z = asuint((fxo_shader_fxo_precise_6126)).z;
-        precise float4 fxo_shader_fxo_precise_6244 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r4.z = asuint((fxo_shader_fxo_precise_6244)).z;
-        precise float4 fxo_shader_fxo_precise_6362 = asfloat(r2.xxxx) + asfloat(r3.yyyy);
-        r0.y = asuint((fxo_shader_fxo_precise_6362)).y;
-        precise float4 fxo_shader_fxo_precise_6480 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_6480)).z;
-        precise float4 fxo_shader_fxo_precise_6598 = (-asfloat(r3.xzxx)) + asfloat(r4.xzxx);
-        r4.xy = asuint((fxo_shader_fxo_precise_6598)).xy;
-        precise float4 fxo_shader_fxo_precise_6721 = asfloat(r1.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_6721)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6968 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_6968)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7237 = mad(asfloat(r0.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r1.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7237)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7506 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7506)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7753 = asfloat(r1.xyzx) / asfloat(r1.wwww);
-        r1.xyz = asuint((fxo_shader_fxo_precise_7753)).xyz;
-        precise float4 fxo_shader_fxo_precise_7875 = mad(asfloat(r1.zzzz), v3.xyxx, v4.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_7875)).xy;
-        precise float4 fxo_shader_fxo_precise_7999 = mad(asfloat(r1.yyyy), v2.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_7999)).xy;
-        precise float4 fxo_shader_fxo_precise_8132 = mad(asfloat(r1.xxxx), v1.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8132)).xy;
-        precise float4 fxo_shader_fxo_precise_8265 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r2.zxzz));
-        r1.xy = asuint((fxo_shader_fxo_precise_8265)).xy;
-        precise float4 fxo_shader_fxo_precise_8421 = asfloat(r1.yyyy) + (0.5f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_8421)).x;
-        precise float4 fxo_shader_fxo_precise_8534 = asfloat(r0.xxxx) / asfloat(r0.zzzz);
-        r1.z = asuint((fxo_shader_fxo_precise_8534)).z;
-        precise float4 fxo_shader_fxo_precise_8652 = (-asfloat(r3.xxxz)) + asfloat(r1.xxxz);
-        r4.zw = asuint((fxo_shader_fxo_precise_8652)).zw;
-        precise float4 fxo_shader_fxo_precise_8775 = asfloat(r4.xyzw) * abs(v7.xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8775)).xyzw;
+    else
+    {
+        hierarchicalZMapX = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.xy, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_7588 = mad(asfloat(r0.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r1.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7588)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7857 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7857)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8104 = asfloat(r1.xyzx) / asfloat(r1.wwww);
-        r1.xyz = asuint((fxo_shader_fxo_precise_8104)).xyz;
-        precise float4 fxo_shader_fxo_precise_8226 = mad(asfloat(r1.zzzz), v3.xyxx, v4.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_8226)).xy;
-        precise float4 fxo_shader_fxo_precise_8350 = mad(asfloat(r1.yyyy), v2.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8350)).xy;
-        precise float4 fxo_shader_fxo_precise_8483 = mad(asfloat(r1.xxxx), v1.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8483)).xy;
-        precise float4 fxo_shader_fxo_precise_8616 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r4.zxzz));
-        r1.xy = asuint((fxo_shader_fxo_precise_8616)).xy;
-        precise float4 fxo_shader_fxo_precise_8772 = asfloat(r1.yyyy) + (0.5f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_8772)).x;
-        precise float4 fxo_shader_fxo_precise_8885 = asfloat(r0.xxxx) / asfloat(r0.zzzz);
-        r1.z = asuint((fxo_shader_fxo_precise_8885)).z;
-        precise float4 fxo_shader_fxo_precise_9003 = (-asfloat(r3.xxxz)) + asfloat(r1.xxxz);
-        r5.zw = asuint((fxo_shader_fxo_precise_9003)).zw;
-        precise float4 fxo_shader_fxo_precise_9126 = asfloat(r5.xyzw) * abs(v7.xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_9126)).xyzw;
+    float hierarchicalZMapX1;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX1 = tex2Dlod(g_hierarchicalZMapSampler, float4(product.zw, 0.0, value)).x;
     }
-    r0.x = asuint((v1.wwww)).x;
-    r0.y = asuint((v2.wwww)).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_8959 = asfloat(r0.xyxy) * asfloat(r1.xyzw);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8959)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9083 = asfloat(r0.xyxx) * asfloat(r3.xzxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9083)).xy;
-        precise float4 fxo_shader_fxo_precise_9203 = mad(asfloat(r3.xzxx), v5.zwzz, v5.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_9203)).xy;
-        precise float4 fxo_shader_fxo_precise_9327 = mad((-asfloat(r3.zzzz)), asfloat(r3.zzzz), asfloat(r3.zzzz));
-        r0.z = asuint((fxo_shader_fxo_precise_9327)).z;
+    else
+    {
+        hierarchicalZMapX1 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.zw, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_9310 = asfloat(r0.xyxy) * asfloat(r1.xyzw);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_9310)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9434 = asfloat(r0.xyxx) * asfloat(r3.xzxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9434)).xy;
-        precise float4 fxo_shader_fxo_precise_9554 = mad(asfloat(r3.xxzx), v5.zzwz, v5.xxyx);
-        r2.yz = asuint((fxo_shader_fxo_precise_9554)).yz;
-        precise float4 fxo_shader_fxo_precise_9678 = mad((-asfloat(r3.zzzz)), asfloat(r3.zzzz), asfloat(r3.zzzz));
-        r0.z = asuint((fxo_shader_fxo_precise_9678)).z;
+    float2 product1 = input.sv_position0.xy * g_screen.zw;
+    float hierarchicalZMapX2;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX2 = tex2Dlod(g_hierarchicalZMapSampler, float4(product1, 0.0, value)).x;
     }
-    r0.z = asuint((asfloat((asfloat(r0.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r0.xy = asuint((frac(asfloat(r0.xyxx)))).xy;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_9604 = mad(asfloat(r0.xyxx), v5.zwzz, v5.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9604)).xy;
+    else
+    {
+        hierarchicalZMapX2 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_9955 = mad(asfloat(r0.xyxx), v5.zwzz, v5.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9955)).xy;
+    float2 sum1 = input.texcoord4.zw + input.texcoord4.xy;
+    float direction = normalize(input.texcoord8.xyz).y;
+    float product2 = frac(input.texcoord2.w) * 1.001001;
+    float4 transformed = mul(float4(float3(sum.zw, 1.0 / abs(hierarchicalZMapX1)), 1.0), g_worldReconstructionMat);
+    float3 ratio = transformed.xyz / transformed.w;
+    float2 product3 = (ratio.x * input.texcoord0.xy
+        + (ratio.y * input.texcoord1.xy + (ratio.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed1 = mul(float4(float3(sum.xy, 1.0 / abs(hierarchicalZMapX)), 1.0), g_worldReconstructionMat);
+    float3 ratio1 = transformed1.xyz / transformed1.w;
+    float2 product4 = (ratio1.x * input.texcoord0.xy
+        + (ratio1.y * input.texcoord1.xy + (ratio1.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed2 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0 / abs(hierarchicalZMapX2)),
+        1.0), g_worldReconstructionMat);
+    float3 ratio2 = transformed2.xyz / transformed2.w;
+    float3 sum2 = ratio2.x * input.texcoord0.xyz
+        + (ratio2.y * input.texcoord1.xyz + (ratio2.z * input.texcoord2.xyz + input.texcoord3.xyz));
+    float2 sum3 = sum2.xy * float2(0.5, -0.5) + 0.5;
+    float factor = saturate(sum2.z * 2.0);
+    float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum3.x);
+    float sum4 = 1.0 - blended.x - blended.y;
+    float ratio3 = (sum3.y - blended.x) / sum4;
+    float product5 = input.texcoord0.w * ((product3.x + 0.5 - sum3.x) * abs(input.texcoord6.x));
+    float product6 = input.texcoord1.w * (((product3.y - blended.x + 0.5) / sum4 - ratio3) * abs(input.texcoord6.y));
+    float product7 = input.texcoord0.w * ((product4.x + 0.5 - sum3.x) * abs(input.texcoord6.x));
+    float product8 = input.texcoord1.w * (((product4.y - blended.x + 0.5) / sum4 - ratio3) * abs(input.texcoord6.y));
+    float product9 = input.texcoord1.w * ratio3;
+    float sum5 = sum3.x * input.texcoord4.z + input.texcoord4.x;
+    float sum6 = ratio3 * input.texcoord4.w + input.texcoord4.y;
+    bool condition = ratio3 - ratio3 * ratio3 < 0.0;
+    float value6 = frac(input.texcoord0.w * sum3.x);
+    float product10 = factor
+        * sqrt(tex2Dgrad(g_atlasMap4SmlSampler,
+        float2(value6 * input.texcoord4.z + input.texcoord4.x, frac(product9) * input.texcoord4.w + input.texcoord4.y),
+        float2(product7, product8), float2(product5, product6)).y);
+    float sum7 = min(max(sum5, input.texcoord4.x), sum1.x) - sum5;
+    float sum8 = min(max(sum6, input.texcoord4.y), sum1.y) - sum6;
+    float product11 = direction
+        * ((condition ? 0.0 : 1.0) * ((dot(float2(sum7, sum8), float2(sum7, sum8)) != 0.0 ? 0.0 : 1.0) * product10));
+    float value4, value5, value7;
+    if (!SimplifiedDeferred)
+    {
+        float value1 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, 0.0).w * 255.0);
+        float value2 = value1 >= 128.0 ? value1 - 128.0 : value1;
+        float value3 = value2 >= 64.0 ? value2 - 64.0 : value2;
+        value4 = value3 >= 32.0 ? value3 - 32.0 : value3;
+        value5 = float(int(value4) / 8);
     }
-    r1.xyzw = asuint((tex2Dgrad(g_atlasMap4SmlSampler, asfloat(r0.xyxx).xy, asfloat(r1.xyxx).xy, asfloat(r1.zwzz).xy).xyzw)).xyzw;
-    r0.x = asuint((sqrt(asfloat(r1.yyyy)))).x;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_9906 = asfloat(r0.wwww) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_9906)).x;
-        r0.yw = asuint((max(asfloat(r2.xxxy), v5.xxxy))).yw;
-        precise float4 fxo_shader_fxo_precise_10081 = v5.zwzz + v5.xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_10081)).xy;
+    else
+    {
+        value7 = -product11 * product2;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_10257 = asfloat(r0.wwww) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10257)).x;
-        r0.yw = asuint((max(asfloat(r2.yyyz), v5.xxxy))).yw;
-        precise float4 fxo_shader_fxo_precise_10434 = v5.zwzz + v5.xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_10434)).xy;
+    if (!SimplifiedDeferred)
+    {
+        value7 = -(product2 * product11)
+            * tex2Dlod(g_bitwiseLUTMapSmlSampler,
+            float4(float2(floor(input.texcoord2.w) * 0.003921569, (value4 - value5 * 8.0) * 0.14285715), 0.0, 0.0)).x;
     }
-    r0.yw = asuint((min(asfloat(r0.yyyw), asfloat(r1.xxxy)))).yw;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10251 = (-asfloat(r2.xxxy)) + asfloat(r0.yyyw);
-        r0.yw = asuint((fxo_shader_fxo_precise_10251)).yw;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_10604 = (-asfloat(r2.yyyz)) + asfloat(r0.yyyw);
-        r0.yw = asuint((fxo_shader_fxo_precise_10604)).yw;
-    }
-    r0.y = asuint((dot(asfloat(r0.ywyy).xy, asfloat(r0.ywyy).xy).xxxx)).y;
-    r0.y = asuint((asfloat((asfloat(r0.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    r0.yz = asuint((asuint(asfloat(r0.yyzy)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : float4(0.0f, 1.0f, 1.0f, 0.0f))).yz;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10660 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10660)).x;
-        precise float4 fxo_shader_fxo_precise_10780 = asfloat(r0.zzzz) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10780)).x;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_11013 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11013)).x;
-        precise float4 fxo_shader_fxo_precise_11133 = asfloat(r0.zzzz) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11133)).x;
-    }
-    r0.y = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).y;
-    r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_11007 = asfloat(r0.yyyy) * v9.yyyy;
-        r0.y = asuint((fxo_shader_fxo_precise_11007)).y;
-        precise float4 fxo_shader_fxo_precise_11118 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11118)).x;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_11360 = asfloat(r0.yyyy) * v9.yyyy;
-        r0.y = asuint((fxo_shader_fxo_precise_11360)).y;
-        precise float4 fxo_shader_fxo_precise_11471 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11471)).x;
-    }
-    r0.y = asuint((frac(v3.wwww))).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_11276 = asfloat(r0.yyyy) * (1.001001f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_11276)).y;
-        precise float4 fxo_shader_fxo_precise_11391 = mad((-asfloat(r0.xxxx)), asfloat(r0.yyyy), (1.0f).xxxx);
-        o0.x = (fxo_shader_fxo_precise_11391).x;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_11629 = asfloat(r0.yyyy) * (1.001001f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_11629)).y;
-        precise float4 fxo_shader_fxo_precise_11744 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11744)).x;
-        r0.y = asuint((asfloat((asfloat(r2.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-        precise float4 fxo_shader_fxo_precise_11950 = asfloat(r2.xxxx) + (-128.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_11950)).z;
-        r0.y = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r2.xxxx))).y;
-        r0.z = asuint((asfloat((asfloat(r0.yyyy) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_shader_fxo_precise_12244 = asfloat(r0.yyyy) + (-64.0f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_12244)).w;
-        r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-        r0.z = asuint((asfloat((asfloat(r0.yyyy) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_shader_fxo_precise_12538 = asfloat(r0.yyyy) + (-32.0f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_12538)).w;
-        r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-        r0.z = asuint((asfloat(int4(asfloat(r0.yyyy))))).z;
-        r0.w = asuint((asfloat(asuint(asfloat(r0.zzzz)) ^ asuint((asfloat(8u)).xxxx)))).w;
-        r0.z = asuint((asfloat(asuint(max(asint(asfloat(r0.zzzz)), asint((-asfloat(r0.zzzz)))))))).z;
-        r0.z = (r0.zzzz >> ((3u).xxxx & 31u)).z;
-        r0.w = (r0.wwww & (2147483648u).xxxx).w;
-        r1.x = asuint((asfloat(0u - asuint(asfloat(r0.zzzz))))).x;
-        r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.xxxx) : asfloat(r0.zzzz))).z;
-        r0.z = asuint((float4(asint(r0.zzzz)))).z;
-        precise float4 fxo_shader_fxo_precise_13273 = mad((-asfloat(r0.zzzz)), (8.0f).xxxx, asfloat(r0.yyyy));
-        r1.y = asuint((fxo_shader_fxo_precise_13273)).y;
-        r1.x = asuint((floor(v3.wwww))).x;
-        precise float4 fxo_shader_fxo_precise_13452 = asfloat(r1.xxyx) * float4(0.0f, 0.003921569f, 0.14285715f, 0.0f);
-        r0.yz = asuint((fxo_shader_fxo_precise_13452)).yz;
-        r1.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r0.yzyy).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_13709 = mad((-asfloat(r0.xxxx)), asfloat(r1.xxxx), (1.0f).xxxx);
-        o0.x = (fxo_shader_fxo_precise_13709).x;
-    }
-    o0.yzw = (float4(0.0f, 0.0f, 0.0f, 1.0f)).yzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = float4(value7 + 1.0, 0.0, 0.0, 1.0);
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
 {
     VS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-
-    v0.xyzw = input.position0;
-    v1.xy = input.texcoord0;
-
-    o0.xy = (v0.xyxx).xy;
-    o0.zw = (float4(0.0f, 0.0f, 0.0f, 1.0f)).zw;
-    o1.xy = (v1.xyxx).xy;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xy;
+    output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
+    output.texcoord0 = input.texcoord0;
     return output;
 }
 
 PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-
-    r0.xy = asuint((saturate(v1.xyxx))).xy;
-    precise float4 fxo_shader_fxo_precise_44 = asfloat(r0.xyxx) * float4(g_texSourceDRRParams.x, g_texSourceDRRParams.y, g_texSourceDRRParams.z, g_texSourceDRRParams.w).xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_44)).xy;
-    r0.xyzw = asuint((tex2Dlod(smpSourceSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    o0.xyzw = (asfloat(r0.wwww)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = tex2Dlod(smpSourceSampler,
+        float4(saturate(input.texcoord0) * g_texSourceDRRParams.xy, 0.0, 0.0)).w;
     return output;
 }
 
 PS_OUTPUT fxo_entry4(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xyzw = input.texcoord4;
-    v6.xyzw = input.texcoord5;
-    v7.xyzw = input.texcoord6;
-    v8.xyzw = input.texcoord7;
-    v9.xyzw = input.texcoord8;
-    v10.xyzw = input.texcoord9;
-
-    r0.x = asuint(((0.0f).xxxx)).x;
-    r0.y = asuint((round(v5.zzzz))).y;
-    r0.y = asuint((asfloat(int4(asfloat(r0.yyyy))))).y;
-    r1.xyz = asuint((asfloat((asint(asfloat(r0.yyyy)) == asint(float4(asfloat(3u), asfloat(1u), asfloat(2u), 0.0f))) ? 0xffffffffu : 0u))).xyz;
-    r0.z = (r1.zzzz & (1065353216u).xxxx).z;
-    r2.xz = asuint((asuint(asfloat(r1.yyyy)) != 0u ? float4(1.0f, 0.0f, 0.0f, 0.0f) : asfloat(r0.xxzx))).xz;
-    r2.y = asuint(((0.0f).xxxx)).y;
-    r0.xzw = asuint((asuint(asfloat(r1.xxxx)) != 0u ? float4(0.0f, 0.0f, 1.0f, 0.0f) : asfloat(r2.xxyz))).xzw;
-    o0.xyz = (asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.xzwx) : float4(0.0f, 0.0f, 1.0f, 0.0f)).xyz;
-    o0.w = ((0.2f).xxxx).w;
-    output.sv_target0 = o0.xyzw;
+    int value = int(round(input.texcoord4.z));
+    bool3 condition = value == int3(3, 1, 2);
+    float3 value1 = condition ? 1.0 : 0.0;
+    float2 value2 = condition.xy ? 0.0 : value1.yz;
+    bool condition1 = value != 0;
+    output.sv_target0 = float4(condition1 ? value2.x : 0.0, condition1 ? value1.x : 0.0, condition1
+        ? (condition.x ? 0.0 : value2.y) : 1.0, 0.2);
     return output;
 }
 
 PS_OUTPUT fxo_entry5(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xyzw = input.texcoord4;
-    v6.xyzw = input.texcoord5;
-    v7.xyzw = input.texcoord6;
-    v8.xyzw = input.texcoord7;
-    v9.xyzw = input.texcoord8;
-    v10.xyzw = input.texcoord9;
-
-    r0.x = asuint((dot(v5.xxxx.xy, v5.yyyy.xy).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_57 = asfloat(r0.xxxx) + (-1.0f).xxxx;
-    r0.y = asuint((fxo_shader_fxo_precise_57)).y;
-    o0.x = (saturate(asfloat(r0.xxxx))).x;
-    precise float4 fxo_shader_fxo_precise_208 = (-abs(asfloat(r0.yyyy))) + (1.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_208)).x;
-    o0.y = (max(asfloat(r0.xxxx), (0.0f).xxxx)).y;
-    o0.zw = (float4(0.0f, 0.0f, 0.0f, 1.0f)).zw;
-    output.sv_target0 = o0.xyzw;
+    float dotProduct = dot(input.texcoord4.x.xx, input.texcoord4.y.xx);
+    output.sv_target0 = float4(saturate(dotProduct), max(1.0 - abs(dotProduct - 1.0), 0.0), 0.0, 1.0);
     return output;
 }
 
 PS_OUTPUT fxo_entry6(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xyzw = input.texcoord4;
-    v6.xyzw = input.texcoord5;
-    v7.xyzw = input.texcoord6;
-    v8.xyzw = input.texcoord7;
-    v9.xyzw = input.texcoord8;
-    v10.xyzw = input.texcoord9;
-
-    r0.x = asuint((floor(v5.wwww))).x;
-    r0.x = asuint((asfloat(int4(asfloat(r0.xxxx))))).x;
-    r0.yz = asuint((asfloat((asint(asfloat(r0.xxxx)) == asint(float4(0.0f, asfloat(4294967295u), asfloat(1u), 0.0f))) ? 0xffffffffu : 0u))).yz;
-    r1.xyz = (r0.zzzz & uint4(1065353216u, 0u, 0u, 0u)).xyz;
-    r0.xzw = asuint((asuint(asfloat(r0.xxxx)) != 0u ? asfloat(r1.xxyz) : float4(0.0f, 0.0f, 1.0f, 0.0f))).xzw;
-    o0.xyz = (asuint(asfloat(r0.yyyy)) != 0u ? float4(0.0f, 0.0f, 1.0f, 0.0f) : asfloat(r0.xzwx)).xyz;
-    o0.w = ((1.0f).xxxx).w;
-    output.sv_target0 = o0.xyzw;
+    int value = int(floor(input.texcoord4.w));
+    bool2 condition = value == int2(-1, 1);
+    bool condition1 = condition.y && false;
+    bool condition2 = value != 0;
+    output.sv_target0 = float4(condition.x ? 0.0 : condition2 ? (condition.y ? 1.0 : 0.0) : 0.0,
+        asfloat(condition.x ? 0 : condition2 ? (condition1 ? -1 : 0) : 1065353216),
+        asfloat(condition.x ? 1065353216 : (condition2 ? condition1 : false) ? -1 : 0), 1.0);
     return output;
 }
 
 VS_OUTPUT_2 fxo_entry7(VS_INPUT input)
 {
     VS_OUTPUT_2 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r0.x = (r0.xxxx << ((3u).xxxx & 31u)).x;
-    r0.y = asuint((asfloat(((0.0f).xxxx < fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].wwww) ? 0xffffffffu : 0u))).y;
-    r0.z = asuint((asfloat((fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r0.y = (asuint((-asfloat(r0.yyyy))) + r0.zzzz).y;
-    r0.y = asuint((float4(asint(r0.yyyy)))).y;
-    r0.z = asuint((dot(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyzx.xyz, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyzx.xyz).xxxx)).z;
-    r0.z = asuint((min(asfloat(r0.zzzz), (1.0f).xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_609 = (-asfloat(r0.zzzz)) + (1.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_609)).z;
-    r0.z = asuint((sqrt(asfloat(r0.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_769 = asfloat(r0.yyyy) * asfloat(r0.zzzz);
-    r0.y = asuint((fxo_shader_fxo_precise_769)).y;
-    precise float4 fxo_shader_fxo_precise_885 = asfloat(r0.yyyy) * fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].yyxz;
-    r0.yzw = asuint((fxo_shader_fxo_precise_885)).yzw;
-    precise float4 fxo_shader_fxo_precise_1033 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].yxyy, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zyzz, (-asfloat(r0.zwzz)));
-    r1.xy = asuint((fxo_shader_fxo_precise_1033)).xy;
-    precise float4 fxo_shader_fxo_precise_1234 = asfloat(r1.yyyx) + asfloat(r1.yyyx);
-    r1.xw = asuint((fxo_shader_fxo_precise_1234)).xw;
-    r2.w = asuint((asfloat(r1.xxxx))).w;
-    precise float4 fxo_shader_fxo_precise_1395 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz, asfloat(r0.yyyy));
-    r3.x = asuint((fxo_shader_fxo_precise_1395)).x;
-    precise float4 fxo_shader_fxo_precise_1591 = asfloat(r3.xxxx) + asfloat(r3.xxxx);
-    r2.z = asuint((fxo_shader_fxo_precise_1591)).z;
-    precise float4 fxo_shader_fxo_precise_1709 = fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz * fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz;
-    r3.x = asuint((fxo_shader_fxo_precise_1709)).x;
-    precise float4 fxo_shader_fxo_precise_1883 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyxx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyxx, asfloat(r3.xxxx));
-    r3.xy = asuint((fxo_shader_fxo_precise_1883)).xy;
-    precise float4 fxo_shader_fxo_precise_2081 = mad((-asfloat(r3.xyxx)), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-    r2.xy = asuint((fxo_shader_fxo_precise_2081)).xy;
-    precise float4 fxo_shader_fxo_precise_2248 = fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].xxxx + fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].xxxx;
-    r3.x = asuint((fxo_shader_fxo_precise_2248)).x;
-    precise float4 fxo_shader_fxo_precise_2434 = asfloat(r2.zywz) * asfloat(r3.xxxx);
-    r3.xyz = asuint((fxo_shader_fxo_precise_2434)).xyz;
-    r1.z = asuint((asfloat(r2.xxxx))).z;
-    r2.x = asuint((asfloat(r3.zzzz))).x;
-    precise float4 fxo_shader_fxo_precise_2638 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz, (-asfloat(r0.yyyy)));
-    r0.y = asuint((fxo_shader_fxo_precise_2638)).y;
-    precise float4 fxo_shader_fxo_precise_2837 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].yyyx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzy, asfloat(r0.zzzw));
-    r0.zw = asuint((fxo_shader_fxo_precise_2837)).zw;
-    precise float4 fxo_shader_fxo_precise_3035 = asfloat(r0.zwzz) + asfloat(r0.zwzz);
-    r1.xy = asuint((fxo_shader_fxo_precise_3035)).xy;
-    precise float4 fxo_shader_fxo_precise_3155 = asfloat(r0.yyyy) + asfloat(r0.yyyy);
-    r4.x = asuint((fxo_shader_fxo_precise_3155)).x;
-    r4.y = asuint((asfloat(r1.xxxx))).y;
-    precise float4 fxo_shader_fxo_precise_3314 = asfloat(r1.zywz) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].yyyy;
-    r1.xyz = asuint((fxo_shader_fxo_precise_3314)).xyz;
-    precise float4 fxo_shader_fxo_precise_3470 = fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxyx * fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxyx;
-    r0.yz = asuint((fxo_shader_fxo_precise_3470)).yz;
-    precise float4 fxo_shader_fxo_precise_3646 = asfloat(r0.zzzz) + asfloat(r0.yyyy);
-    r0.y = asuint((fxo_shader_fxo_precise_3646)).y;
-    precise float4 fxo_shader_fxo_precise_3764 = mad((-asfloat(r0.yyyy)), (2.0f).xxxx, (1.0f).xxxx);
-    r4.z = asuint((fxo_shader_fxo_precise_3764)).z;
-    precise float4 fxo_shader_fxo_precise_3897 = asfloat(r4.xxyz) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].zzzz;
-    r0.yzw = asuint((fxo_shader_fxo_precise_3897)).yzw;
-    r2.z = asuint((asfloat(r0.zzzz))).z;
-    r2.y = asuint((asfloat(r1.xxxx))).y;
-    r4.xyz = asuint((v0.xyzx)).xyz;
-    r4.w = asuint(((1.0f).xxxx)).w;
-    r2.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].yyyy)).w;
-    r0.z = asuint((dot(asfloat(r4.xyzw).xyzw, asfloat(r2.xyzw).xyzw).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_4361 = asfloat(r0.zzzz) * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]).xyzw;
-    r2.xyzw = asuint((fxo_shader_fxo_precise_4361)).xyzw;
-    r1.x = asuint((asfloat(r3.yyyy))).x;
-    r3.y = asuint((asfloat(r1.zzzz))).y;
-    r1.z = asuint((asfloat(r0.yyyy))).z;
-    r3.z = asuint((asfloat(r0.wwww))).z;
-    r1.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].xxxx)).w;
-    r0.y = asuint((dot(asfloat(r4.xyzw).xyzw, asfloat(r1.xyzw).xyzw).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_4882 = mad(asfloat(r0.yyyy), float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_4882)).xyzw;
-    r3.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].zzzz)).w;
-    r0.xyzw = asuint((floor(fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r0.xxxx)).x))].xyzw))).xyzw;
-    r2.x = asuint((dot(asfloat(r4.xyzw).xyzw, asfloat(r3.xyzw).xyzw).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_5349 = mad(asfloat(r2.xxxx), float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]).xyzw, asfloat(r1.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_5349)).xyzw;
-    precise float4 fxo_shader_fxo_precise_5574 = asfloat(r1.xyzw) + float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_5574).xyzw;
-    precise float4 fxo_shader_fxo_precise_5769 = asfloat(r0.zzzw) * float4(0.0f, 0.0f, 0.003921569f, 0.003921569f);
-    r0.zw = asuint((fxo_shader_fxo_precise_5769)).zw;
-    precise float4 fxo_shader_fxo_precise_5903 = mad(asfloat(r0.xyxx), float4(0.003921569f, 0.003921569f, 0.0f, 0.0f), (-asfloat(r0.zwzz)));
-    r0.xy = asuint((fxo_shader_fxo_precise_5903)).xy;
-    precise float4 fxo_shader_fxo_precise_6062 = mad(v1.yyyy, asfloat(r0.xyxx), asfloat(r0.zwzz));
-    r0.xy = asuint((fxo_shader_fxo_precise_6062)).xy;
-    precise float4 fxo_shader_fxo_precise_6195 = (-asfloat(r0.yyyy)) + asfloat(r0.xxxx);
-    r0.x = asuint((fxo_shader_fxo_precise_6195)).x;
-    precise float4 fxo_shader_fxo_precise_6316 = mad(v1.xxxx, asfloat(r0.xxxx), asfloat(r0.yyyy));
-    r0.x = asuint((fxo_shader_fxo_precise_6316)).x;
-    r0.x = asuint((log2(asfloat(r0.xxxx)))).x;
-    precise float4 fxo_shader_fxo_precise_6494 = asfloat(r0.xxxx) * (0.3f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_6494)).x;
-    o1.z = (exp2(asfloat(r0.xxxx))).z;
-    o1.xy = (v0.xzxx).xy;
-    o1.w = ((0.0f).xxxx).w;
-    o2.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = o3.xyzw;
+    uint value = uint(input.texcoord4);
+    float row0 = g_decalInstancingStream[value].row0.w;
+    int value1 = (0.0 < row0 ? 1 : 0) + (row0 < 0.0 ? -1 : 0);
+    float3 row01 = g_decalInstancingStream[value].row0.xyz;
+    float3 product = float(value1) * sqrt(1.0 - min(dot(row01, row01), 1.0)) * row01;
+    float2 product1 = row01.xy * row01.yz;
+    float2 sum = product1 - product.zx;
+    float2 sum1 = sum * 2.0;
+    float product2 = row01.x * row01.z;
+    float sum2 = product2 + product.y;
+    float row2 = g_decalInstancingStream[value].row2.x;
+    float sum4 = row2 * 2.0;
+    float product4 = sum2 * 2.0 * sum4;
+    float product6 = sum1.x * sum4;
+    float sum5 = product2 - product.y;
+    float2 sum6 = product1 + product.zx;
+    float2 sum7 = sum6 * 2.0;
+    float sum8 = sum5 * 2.0;
+    float row21 = g_decalInstancingStream[value].row2.y;
+    float product8 = sum7.x * row21;
+    float product9 = sum1.y * row21;
+    float3 product3 = row01 * row01;
+    float2 sum3 = 1.0 - (row01.xy * row01.xy + product3.z) * 2.0;
+    float product5 = sum3.y * sum4;
+    float product7 = sum3.x * row21;
+    float sum9 = 1.0 - (product3.y + product3.x) * 2.0;
+    float row22 = g_decalInstancingStream[value].row2.z;
+    float4 value2 = floor(g_decalInstancingStream[value].row4);
+    float2 blended = lerp(value2.zw * 0.003921569, value2.xy * 0.003921569, input.texcoord0.y);
+    output.sv_position0 = mul(float4(float3(dot(float4(input.position0, 1.0),
+        float4(product5, product8, sum8 * row22, g_decalInstancingStream[value].row1.x)),
+        dot(float4(input.position0, 1.0),
+        float4(product6, product7, sum7.y * row22, g_decalInstancingStream[value].row1.y)),
+        dot(float4(input.position0, 1.0),
+        float4(product4, product9, sum9 * row22, g_decalInstancingStream[value].row1.z))), 1.0), g_viewProjMat);
+    output.texcoord0 = float4(input.position0.xz, pow(lerp(blended.y, blended.x, input.texcoord0.x), 0.3), 0.0);
+    output.texcoord1 = 0.0;
+    output.texcoord2 = 0.0;
     return output;
 }
 
 PS_OUTPUT fxo_entry8(VS_OUTPUT_2 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-
-    precise float4 fxo_shader_fxo_precise_0 = saturate(mad(abs(v1.xxxx), (2.0f).xxxx, (-0.2f).xxxx));
-    r0.x = asuint((fxo_shader_fxo_precise_0)).x;
-    precise float4 fxo_shader_fxo_precise_128 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_128)).x;
-    precise float4 fxo_shader_fxo_precise_241 = asfloat(r0.xxxx) * v1.zzzz;
-    r0.x = asuint((fxo_shader_fxo_precise_241)).x;
-    precise float4 fxo_shader_fxo_precise_348 = v2.yyyy * float4(g_vtHeightMapFrustum0IndirectionTexMat[1][0], g_vtHeightMapFrustum0IndirectionTexMat[1][1], g_vtHeightMapFrustum0IndirectionTexMat[1][2], g_vtHeightMapFrustum0IndirectionTexMat[1][3]).xyzw;
-    r1.xyzw = asuint((fxo_shader_fxo_precise_348)).xyzw;
-    precise float4 fxo_shader_fxo_precise_640 = mad(v2.xxxx, float4(g_vtHeightMapFrustum0IndirectionTexMat[0][0], g_vtHeightMapFrustum0IndirectionTexMat[0][1], g_vtHeightMapFrustum0IndirectionTexMat[0][2], g_vtHeightMapFrustum0IndirectionTexMat[0][3]).xyzw, asfloat(r1.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_640)).xyzw;
-    precise float4 fxo_shader_fxo_precise_954 = mad(v2.zzzz, float4(g_vtHeightMapFrustum0IndirectionTexMat[2][0], g_vtHeightMapFrustum0IndirectionTexMat[2][1], g_vtHeightMapFrustum0IndirectionTexMat[2][2], g_vtHeightMapFrustum0IndirectionTexMat[2][3]).xyzw, asfloat(r1.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_954)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1268 = asfloat(r1.xyzw) + float4(g_vtHeightMapFrustum0IndirectionTexMat[3][0], g_vtHeightMapFrustum0IndirectionTexMat[3][1], g_vtHeightMapFrustum0IndirectionTexMat[3][2], g_vtHeightMapFrustum0IndirectionTexMat[3][3]).xyzw;
-    r1.xyzw = asuint((fxo_shader_fxo_precise_1268)).xyzw;
-    r0.yz = asuint((floor(asfloat(r1.xxyx)))).yz;
-    precise float4 fxo_shader_fxo_precise_1621 = (-asfloat(r0.yyzy)) + asfloat(r1.xxyx);
-    r0.yz = asuint((fxo_shader_fxo_precise_1621)).yz;
-    r1.xy = asuint((saturate(asfloat(r1.zwzz)))).xy;
-    r1.xy = asuint((asfloat((asfloat(r1.xyxx) == asfloat(r1.zwzz)) ? 0xffffffffu : 0u))).xy;
-    r0.w = (r1.yyyy & r1.xxxx).w;
-    if (asuint((asfloat(r0.wwww)).x) != 0u) {
-        r1.xyzw = asuint((tex2Dlod(g_vtHeightMapIndirectionTexture0Sampler, float4(asfloat(r0.yzyy).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
+    float4 transformed = mul(float4(input.texcoord1.xyz, 1.0), g_vtHeightMapFrustum0IndirectionTexMat);
+    float2 sum = transformed.xy - floor(transformed.xy);
+    bool2 condition = saturate(transformed.zw) == transformed.zw;
+    float4 vtHeightMapFrustum0IndirectionTextureXyzw;
+    if (condition.y && condition.x)
+    {
+        vtHeightMapFrustum0IndirectionTextureXyzw = tex2Dlod(g_vtHeightMapIndirectionTexture0Sampler,
+            float4(sum, 0.0, 0.0));
     }
-    else {
-        r1.xyzw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xyzw;
+    else
+    {
+        vtHeightMapFrustum0IndirectionTextureXyzw = 0.0;
     }
-    r0.w = asuint((asfloat((asfloat(r1.wwww) != (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    if (asuint((asfloat(r0.wwww)).x) != 0u) {
-        precise float4 fxo_shader_fxo_precise_2323 = float4(g_vtParams.x, g_vtParams.y, g_vtParams.z, g_vtParams.w).xxxx + (65536.0f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_2323)).w;
-        precise float4 fxo_shader_fxo_precise_2494 = (-asfloat(r1.zzzz)) + asfloat(r0.wwww);
-        r0.w = asuint((fxo_shader_fxo_precise_2494)).w;
-        precise float4 fxo_shader_fxo_precise_2623 = asfloat(r0.wwww) * (1.5259022e-05f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_2623)).w;
-        r0.w = asuint((frac(asfloat(r0.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_2795 = asfloat(r0.wwww) * float4(g_vtParams.x, g_vtParams.y, g_vtParams.z, g_vtParams.w).zzzz;
-        r0.w = asuint((fxo_shader_fxo_precise_2795)).w;
-        precise float4 fxo_shader_fxo_precise_2972 = saturate(asfloat(r0.wwww) * (3e+05f).xxxx);
-        r0.w = asuint((fxo_shader_fxo_precise_2972)).w;
-        r1.z = asuint((floor(abs(asfloat(r1.wwww))))).z;
-        precise float4 fxo_shader_fxo_precise_3160 = asfloat(r1.zzzz) * float4(g_vtHeightMapAtlas0Params.x, g_vtHeightMapAtlas0Params.y, g_vtHeightMapAtlas0Params.z, g_vtHeightMapAtlas0Params.w).xxxy;
-        r1.zw = asuint((fxo_shader_fxo_precise_3160)).zw;
-        precise float4 fxo_shader_fxo_precise_3399 = mad(asfloat(r1.zzwz), asfloat(r0.yyzy), asfloat(r1.xxyx));
-        r0.yz = asuint((fxo_shader_fxo_precise_3399)).yz;
-        r1.xyzw = asuint((tex2Dlod(g_vtHeightMapAtlas0TextureSmlOrigSampler, float4(asfloat(r0.yzyy).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3689 = asfloat(r1.zzzz) + (-1.0f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_3689)).y;
-        precise float4 fxo_shader_fxo_precise_3810 = mad(asfloat(r0.wwww), asfloat(r0.yyyy), (1.0f).xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_3810)).y;
+    float value;
+    if (vtHeightMapFrustum0IndirectionTextureXyzw.w != 0.0)
+    {
+        float factor = saturate(frac((g_vtParams.x + 65536.0 - vtHeightMapFrustum0IndirectionTextureXyzw.z)
+            * 0.000015259022) * g_vtParams.z * 300000.0);
+        value = factor * (tex2Dlod(g_vtHeightMapAtlas0TextureSmlOrigSampler,
+            float4(floor(abs(vtHeightMapFrustum0IndirectionTextureXyzw.w)) * g_vtHeightMapAtlas0Params.xy * sum
+            + vtHeightMapFrustum0IndirectionTextureXyzw.xy, 0.0, 0.0)).z - 1.0) + 1.0;
     }
-    else {
-        r0.y = asuint(((1.0f).xxxx)).y;
+    else
+    {
+        value = 1.0;
     }
-    precise float4 fxo_shader_fxo_precise_4016 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-    o0.xyzw = (fxo_shader_fxo_precise_4016).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = value * ((1.0 - saturate(abs(input.texcoord0.x) * 2.0 - 0.2)) * input.texcoord0.z);
     return output;
 }
 
 VS_OUTPUT fxo_entry9(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    float4 o6 = 0;
-    float4 o7 = 0;
-    float4 o8 = 0;
-    float4 o9 = 0;
-    float4 o10 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.xyz = asuint((v0.xyzx)).xyz;
-    r0.w = asuint(((1.0f).xxxx)).w;
-    r1.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r1.x = (r1.xxxx << ((3u).xxxx & 31u)).x;
-    r1.y = asuint((asfloat(((0.0f).xxxx < fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww) ? 0xffffffffu : 0u))).y;
-    r1.z = asuint((asfloat((fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r1.y = (asuint((-asfloat(r1.yyyy))) + r1.zzzz).y;
-    r1.y = asuint((float4(asint(r1.yyyy)))).y;
-    r1.z = asuint((dot(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz).xxxx)).z;
-    r1.z = asuint((min(asfloat(r1.zzzz), (1.0f).xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_680 = (-asfloat(r1.zzzz)) + (1.0f).xxxx;
-    r1.z = asuint((fxo_shader_fxo_precise_680)).z;
-    r1.z = asuint((sqrt(asfloat(r1.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_840 = asfloat(r1.yyyy) * asfloat(r1.zzzz);
-    r1.y = asuint((fxo_shader_fxo_precise_840)).y;
-    precise float4 fxo_shader_fxo_precise_956 = asfloat(r1.yyyy) * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyxz;
-    r1.yzw = asuint((fxo_shader_fxo_precise_956)).yzw;
-    precise float4 fxo_shader_fxo_precise_1104 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yxyy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zyzz, (-asfloat(r1.zwzz)));
-    r2.xy = asuint((fxo_shader_fxo_precise_1104)).xy;
-    precise float4 fxo_shader_fxo_precise_1305 = asfloat(r2.xyxx) + asfloat(r2.xyxx);
-    r2.xy = asuint((fxo_shader_fxo_precise_1305)).xy;
-    r3.w = asuint((asfloat(r2.yyyy))).w;
-    precise float4 fxo_shader_fxo_precise_1466 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, asfloat(r1.yyyy));
-    r2.z = asuint((fxo_shader_fxo_precise_1466)).z;
-    precise float4 fxo_shader_fxo_precise_1662 = asfloat(r2.zzzz) + asfloat(r2.zzzz);
-    r3.z = asuint((fxo_shader_fxo_precise_1662)).z;
-    precise float4 fxo_shader_fxo_precise_1780 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz;
-    r2.z = asuint((fxo_shader_fxo_precise_1780)).z;
-    precise float4 fxo_shader_fxo_precise_1954 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, asfloat(r2.zzzz));
-    r2.zw = asuint((fxo_shader_fxo_precise_1954)).zw;
-    precise float4 fxo_shader_fxo_precise_2152 = mad((-asfloat(r2.zwzz)), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-    r3.xy = asuint((fxo_shader_fxo_precise_2152)).xy;
-    precise float4 fxo_shader_fxo_precise_2320 = asfloat(r3.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxx;
-    r4.xyz = asuint((fxo_shader_fxo_precise_2320)).xyz;
-    r2.z = asuint((dot(asfloat(r3.ywzy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).z;
-    r5.x = asuint((asfloat(r4.yyyy))).x;
-    precise float4 fxo_shader_fxo_precise_2628 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyyx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzy, asfloat(r1.zzzw));
-    r1.zw = asuint((fxo_shader_fxo_precise_2628)).zw;
-    precise float4 fxo_shader_fxo_precise_2826 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, (-asfloat(r1.yyyy)));
-    r1.y = asuint((fxo_shader_fxo_precise_2826)).y;
-    precise float4 fxo_shader_fxo_precise_3025 = asfloat(r1.yyyy) + asfloat(r1.yyyy);
-    r6.x = asuint((fxo_shader_fxo_precise_3025)).x;
-    precise float4 fxo_shader_fxo_precise_3143 = asfloat(r1.zwzz) + asfloat(r1.zwzz);
-    r7.xy = asuint((fxo_shader_fxo_precise_3143)).xy;
-    r7.w = asuint((asfloat(r2.xxxx))).w;
-    r7.z = asuint((asfloat(r3.xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_3345 = asfloat(r7.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].yyyy;
-    r8.xyz = asuint((fxo_shader_fxo_precise_3345)).xyz;
-    r1.y = asuint((dot(asfloat(r7.yzwy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).y;
-    r5.y = asuint((asfloat(r8.zzzz))).y;
-    r6.y = asuint((asfloat(r7.xxxx))).y;
-    precise float4 fxo_shader_fxo_precise_3694 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy;
-    r1.zw = asuint((fxo_shader_fxo_precise_3694)).zw;
-    precise float4 fxo_shader_fxo_precise_3870 = asfloat(r1.wwww) + asfloat(r1.zzzz);
-    r1.z = asuint((fxo_shader_fxo_precise_3870)).z;
-    precise float4 fxo_shader_fxo_precise_3988 = mad((-asfloat(r1.zzzz)), (2.0f).xxxx, (1.0f).xxxx);
-    r6.z = asuint((fxo_shader_fxo_precise_3988)).z;
-    precise float4 fxo_shader_fxo_precise_4121 = asfloat(r6.xyzx) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r9.xyz = asuint((fxo_shader_fxo_precise_4121)).xyz;
-    r5.z = asuint((asfloat(r9.yyyy))).z;
-    r5.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].yyyy)).w;
-    r1.z = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r5.xyzw).xyzw).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_4472 = asfloat(r1.zzzz) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xyzw;
-    r5.xyzw = asuint((fxo_shader_fxo_precise_4472)).xyzw;
-    r4.y = asuint((asfloat(r8.xxxx))).y;
-    r8.x = asuint((asfloat(r4.zzzz))).x;
-    r4.z = asuint((asfloat(r9.xxxx))).z;
-    r8.z = asuint((asfloat(r9.zzzz))).z;
-    r4.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xxxx)).w;
-    r1.z = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r4.xyzw).xyzw).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_5025 = mad(asfloat(r1.zzzz), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xyzw, asfloat(r5.xyzw));
-    r4.xyzw = asuint((fxo_shader_fxo_precise_5025)).xyzw;
-    r8.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].zzzz)).w;
-    r0.x = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r8.xyzw).xyzw).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_5436 = mad(asfloat(r0.xxxx), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xyzw, asfloat(r4.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_5436)).xyzw;
-    precise float4 fxo_shader_fxo_precise_5693 = asfloat(r0.xyzw) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_5693).xyzw;
-    precise float4 fxo_shader_fxo_precise_5920 = float4(1.0f, 1.0f, 1.0f, 1.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r0.z = asuint((fxo_shader_fxo_precise_5920)).z;
-    precise float4 fxo_shader_fxo_precise_6086 = asfloat(r0.zzzz) * asfloat(r6.xxxx);
-    o1.z = (fxo_shader_fxo_precise_6086).z;
-    precise float4 fxo_shader_fxo_precise_6196 = float4(0.0f, 0.0f, 2.0f, 2.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxy;
-    r1.zw = asuint((fxo_shader_fxo_precise_6196)).zw;
-    precise float4 fxo_shader_fxo_precise_6364 = asfloat(r1.wwww) * asfloat(r7.yyyy);
-    o1.y = (fxo_shader_fxo_precise_6364).y;
-    precise float4 fxo_shader_fxo_precise_6474 = asfloat(r0.zzzz) * asfloat(r7.xxxx);
-    o2.z = (fxo_shader_fxo_precise_6474).z;
-    precise float4 fxo_shader_fxo_precise_6584 = asfloat(r1.zzzw) * asfloat(r3.yyyx);
-    r3.xw = asuint((fxo_shader_fxo_precise_6584)).xw;
-    o8.xz = (asfloat(r3.yyzy)).xz;
-    precise float4 fxo_shader_fxo_precise_6739 = asfloat(r1.zzzz) * asfloat(r3.zzzz);
-    o3.x = (fxo_shader_fxo_precise_6739).x;
-    o1.x = (asfloat(r3.xxxx)).x;
-    o2.y = (asfloat(r3.wwww)).y;
-    o1.w = (fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    precise float4 fxo_shader_fxo_precise_6982 = asfloat(r1.zzzz) * asfloat(r2.yyyy);
-    o2.x = (fxo_shader_fxo_precise_6982).x;
-    o2.w = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    r3.xyzw = asuint((floor(fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw))).xyzw;
-    precise float4 fxo_shader_fxo_precise_7247 = asfloat(r3.zwzz) * float4(0.003921569f, 0.003921569f, 0.0f, 0.0f);
-    r4.xy = asuint((fxo_shader_fxo_precise_7247)).xy;
-    precise float4 fxo_shader_fxo_precise_7381 = mad(asfloat(r3.xxxy), float4(0.0f, 0.0f, 0.003921569f, 0.003921569f), (-asfloat(r4.xxxy)));
-    r4.zw = asuint((fxo_shader_fxo_precise_7381)).zw;
-    precise float4 fxo_shader_fxo_precise_7540 = mad(v1.yyyy, asfloat(r4.zwzz), asfloat(r4.xyxx));
-    r4.xy = asuint((fxo_shader_fxo_precise_7540)).xy;
-    precise float4 fxo_shader_fxo_precise_7673 = (-asfloat(r3.xyzw)) + fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw;
-    r3.xyzw = asuint((fxo_shader_fxo_precise_7673)).xyzw;
-    precise float4 fxo_shader_fxo_precise_7834 = asfloat(r3.xyzw) * float4(2.004008f, 2.004008f, 2.004008f, 2.004008f);
-    o6.xyzw = (fxo_shader_fxo_precise_7834).xyzw;
-    precise float4 fxo_shader_fxo_precise_7964 = (-asfloat(r4.yyyy)) + asfloat(r4.xxxx);
-    r2.w = asuint((fxo_shader_fxo_precise_7964)).w;
-    precise float4 fxo_shader_fxo_precise_8085 = saturate(mad(v1.xxxx, asfloat(r2.wwww), asfloat(r4.yyyy)));
-    r2.w = asuint((fxo_shader_fxo_precise_8085)).w;
-    r3.x = asuint((floor(abs(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww)))).x;
-    precise float4 fxo_shader_fxo_precise_8307 = mad(asfloat(r2.wwww), (0.999f).xxxx, asfloat(r3.xxxx));
-    o3.w = (fxo_shader_fxo_precise_8307).w;
-    precise float4 fxo_shader_fxo_precise_8434 = asfloat(r1.wwww) * asfloat(r2.xxxx);
-    o3.y = (fxo_shader_fxo_precise_8434).y;
-    o8.y = (asfloat(r2.yyyy)).y;
-    precise float4 fxo_shader_fxo_precise_8577 = asfloat(r0.zzzz) * asfloat(r6.zzzz);
-    o3.z = (fxo_shader_fxo_precise_8577).z;
-    r2.x = asuint((dot(asfloat(r6.xyzx).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).x;
-    o9.xyz = ((-asfloat(r6.xyzx))).xyz;
-    r0.x = asuint(((-asfloat(r2.xxxx)))).x;
-    r0.yw = asuint((float4(0.0f, 1.0f, 0.0f, 0.5f))).yw;
-    o4.z = (dot(asfloat(r0.xyxx).xy, asfloat(r0.zwzz).xy).xxxx).z;
-    precise float4 fxo_shader_fxo_precise_9006 = asfloat(r1.wwww) * (-asfloat(r1.yyyy));
-    o4.y = (fxo_shader_fxo_precise_9006).y;
-    precise float4 fxo_shader_fxo_precise_9119 = asfloat(r1.zzzz) * (-asfloat(r2.zzzz));
-    o4.x = (fxo_shader_fxo_precise_9119).x;
-    o4.w = ((0.0f).xxxx).w;
-    o5.xyzw = (fxo_shader_fxo_cb_1[(3 + asuint((asfloat(r1.xxxx)).x))].xyzw).xyzw;
-    o7.zw = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxy).zw;
-    o7.xy = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xy;
-    o8.w = ((1.0f).xxxx).w;
-    o9.w = ((0.0f).xxxx).w;
-    o10.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = o3.xyzw;
-    output.texcoord3 = o4.xyzw;
-    output.texcoord4 = o5.xyzw;
-    output.texcoord5 = o6.xyzw;
-    output.texcoord6 = o7.xyzw;
-    output.texcoord7 = o8.xyzw;
-    output.texcoord8 = o9.xyzw;
-    output.texcoord9 = o10.xyzw;
+    uint value = uint(input.texcoord4);
+    float row0 = g_decalInstancingStream[value].row0.w;
+    int value1 = (0.0 < row0 ? 1 : 0) + (row0 < 0.0 ? -1 : 0);
+    float3 row01 = g_decalInstancingStream[value].row0.xyz;
+    float3 product = float(value1) * sqrt(1.0 - min(dot(row01, row01), 1.0)) * row01;
+    float2 product1 = row01.xy * row01.yz;
+    float2 sum = product1 - product.zx;
+    float2 sum1 = sum * 2.0;
+    float product2 = row01.x * row01.z;
+    float sum2 = product2 + product.y;
+    float sum3 = sum2 * 2.0;
+    float row2 = g_decalInstancingStream[value].row2.x;
+    float product5 = sum1.x * row2;
+    float product6 = sum3 * row2;
+    float3 row1 = g_decalInstancingStream[value].row1.xyz;
+    float2 sum5 = product1 + product.zx;
+    float sum6 = product2 - product.y;
+    float sum7 = sum6 * 2.0;
+    float2 sum8 = sum5 * 2.0;
+    float row21 = g_decalInstancingStream[value].row2.y;
+    float product7 = sum8.x * row21;
+    float product8 = sum1.y * row21;
+    float3 product3 = row01 * row01;
+    float2 sum4 = 1.0 - (row01.xy * row01.xy + product3.z) * 2.0;
+    float product4 = sum4.y * row2;
+    float product9 = sum4.x * row21;
+    float sum9 = 1.0 - (product3.y + product3.x) * 2.0;
+    float row22 = g_decalInstancingStream[value].row2.z;
+    float ratio = 1.0 / row22;
+    float ratio1 = 2.0 / row2;
+    float ratio2 = 2.0 / row21;
+    float4 row4 = g_decalInstancingStream[value].row4;
+    float4 value2 = floor(row4);
+    float2 blended = lerp(value2.zw * 0.003921569, value2.xy * 0.003921569, input.texcoord0.y);
+    output.sv_position0 = mul(float4(float3(dot(float4(input.position0, 1.0),
+        float4(product4, product7, sum7 * row22, row1.x)),
+        dot(float4(input.position0, 1.0), float4(product5, product9, sum8.y * row22, row1.y)),
+        dot(float4(input.position0, 1.0), float4(product6, product8, sum9 * row22, row1.z))), 1.0),
+        g_jitteredViewProjMat);
+    output.texcoord0 = float4(ratio1 * sum4.y, ratio2 * sum8.x, ratio * sum7, g_decalInstancingStream[value].row1.w);
+    output.texcoord1 = float4(ratio1 * sum1.x, ratio2 * sum4.x, ratio * sum8.y, g_decalInstancingStream[value].row2.w);
+    output.texcoord2 = float4(ratio1 * sum3, ratio2 * sum1.y, ratio * sum9,
+        saturate(lerp(blended.y, blended.x, input.texcoord0.x)) * 0.999 + floor(abs(row0)));
+    output.texcoord3 = float4(ratio1 * -dot(float3(sum4.y, sum1.x, sum3), row1), ratio2
+        * -dot(float3(sum8.x, sum4.x, sum1.y), row1),
+        dot(float2(-dot(float3(sum7, sum8.y, sum9), row1), 1.0), float2(ratio, 0.5)), 0.0);
+    output.texcoord4 = g_decalInstancingStream[value].row3;
+    output.texcoord5 = (row4 - value2) * 2.004008;
+    output.texcoord6 = float4(0.0, 0.0, row2, row21);
+    output.texcoord7 = float4(sum4.y, sum1.x, sum3, 1.0);
+    output.texcoord8 = float4(-sum7, -sum8.y, -sum9, 0.0);
+    output.texcoord9 = 0.0;
     return output;
 }
 
-PS_OUTPUT_1 fxo_entry10(VS_OUTPUT input, uniform bool fxo_selection0, uniform bool fxo_selection1, uniform bool fxo_selection2)
+PS_OUTPUT_1 fxo_entry10(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture, uniform bool PbsReady,
+    uniform bool SimplifiedDeferred)
 {
     PS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    if (fxo_selection2 == true) {
-        if (fxo_selection1 == true) {
-            if (fxo_selection0 == false) {
-                uint4 r6 = 0u;
-                uint4 r7 = 0u;
-                uint4 r8 = 0u;
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                r0.x = asuint((frac(v3.wwww))).x;
-                precise float4 fxo_shader_fxo_precise_38 = asfloat(r0.xxxx) * (1.001001f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_38)).x;
-                precise float4 fxo_shader_fxo_precise_146 = v0.xxyx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zzwz;
-                r0.yz = asuint((fxo_shader_fxo_precise_146)).yz;
-                precise float4 fxo_shader_fxo_precise_298 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-                r1.xyzw = asuint((fxo_shader_fxo_precise_298)).xyzw;
-                precise float4 fxo_shader_fxo_precise_421 = asfloat(r1.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r1.xyzw = asuint((fxo_shader_fxo_precise_421)).xyzw;
-                precise float4 fxo_shader_fxo_precise_586 = v0.xyxy + float4(-1.0f, 0.0f, 0.0f, -1.0f);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_586)).xyzw;
-                precise float4 fxo_shader_fxo_precise_709 = asfloat(r2.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_709)).xyzw;
-                r0.w = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).w;
-                r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r1.xyxx).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1105 = asfloat(r1.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_1105)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1284 = asfloat(r4.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r4.xyzw = asuint((fxo_shader_fxo_precise_1284)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1466 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-                r1.x = asuint((fxo_shader_fxo_precise_1466)).x;
-                precise float4 fxo_shader_fxo_precise_1602 = asfloat(r4.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_1602)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1849 = mad(asfloat(r4.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_1849)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2118 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2118)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2387 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2387)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2634 = asfloat(r3.zxyz) / asfloat(r3.wwww);
-                r3.xyz = asuint((fxo_shader_fxo_precise_2634)).xyz;
-                r1.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r1.zwzz).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2882 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r1.xxxx));
-                r1.x = asuint((fxo_shader_fxo_precise_2882)).x;
-                precise float4 fxo_shader_fxo_precise_3019 = asfloat(r4.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_3019)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3266 = mad(asfloat(r4.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_3266)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3535 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-                r1.xyzw = asuint((fxo_shader_fxo_precise_3535)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3804 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r1.xyzw = asuint((fxo_shader_fxo_precise_3804)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4051 = asfloat(r1.yzxy) / asfloat(r1.wwww);
-                r1.xyz = asuint((fxo_shader_fxo_precise_4051)).xyz;
-                r4.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.xyxx).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4299 = asfloat(r2.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_4299)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4478 = asfloat(r5.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r5.xyzw = asuint((fxo_shader_fxo_precise_4478)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4660 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r4.xxxx));
-                r1.w = asuint((fxo_shader_fxo_precise_4660)).w;
-                precise float4 fxo_shader_fxo_precise_4797 = asfloat(r5.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_4797)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5044 = mad(asfloat(r5.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_5044)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5313 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_5313)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5582 = asfloat(r4.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_5582)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5829 = asfloat(r4.zxyz) / asfloat(r4.wwww);
-                r4.xyz = asuint((fxo_shader_fxo_precise_5829)).xyz;
-                r2.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.zwzz).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6077 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r2.xxxx));
-                r1.w = asuint((fxo_shader_fxo_precise_6077)).w;
-                precise float4 fxo_shader_fxo_precise_6214 = asfloat(r5.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6214)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6461 = mad(asfloat(r5.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6461)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6730 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6730)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6999 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6999)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7246 = asfloat(r2.yzxy) / asfloat(r2.wwww);
-                r2.xyz = asuint((fxo_shader_fxo_precise_7246)).xyz;
-                r5.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.yzyy).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7494 = asfloat(r0.yyzy) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xxyx;
-                r0.yz = asuint((fxo_shader_fxo_precise_7494)).yz;
-                precise float4 fxo_shader_fxo_precise_7669 = asfloat(r0.yyzy) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xxyx);
-                r0.yz = asuint((fxo_shader_fxo_precise_7669)).yz;
-                precise float4 fxo_shader_fxo_precise_7847 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-                r0.w = asuint((fxo_shader_fxo_precise_7847)).w;
-                precise float4 fxo_shader_fxo_precise_7984 = asfloat(r0.zzzz) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_7984)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8231 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_8231)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8500 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_8500)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8769 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_8769)).xyzw;
-                precise float4 fxo_shader_fxo_precise_9016 = asfloat(r5.yyzx) / asfloat(r5.wwww);
-                r0.yzw = asuint((fxo_shader_fxo_precise_9016)).yzw;
-                precise float4 fxo_shader_fxo_precise_9138 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r5.xyz = asuint((fxo_shader_fxo_precise_9138)).xyz;
-                precise float4 fxo_shader_fxo_precise_9264 = mad(asfloat(r0.yyyy), v2.xyzx, asfloat(r5.xyzx));
-                r5.xyz = asuint((fxo_shader_fxo_precise_9264)).xyz;
-                precise float4 fxo_shader_fxo_precise_9399 = mad(asfloat(r0.wwww), v1.xyzx, asfloat(r5.xyzx));
-                r5.xyz = asuint((fxo_shader_fxo_precise_9399)).xyz;
-                precise float4 fxo_shader_fxo_precise_9534 = mad(asfloat(r5.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r6.xy = asuint((fxo_shader_fxo_precise_9534)).xy;
-                precise float4 fxo_shader_fxo_precise_9704 = (-v6.xyxx) + v6.zwzz;
-                r5.xy = asuint((fxo_shader_fxo_precise_9704)).xy;
-                precise float4 fxo_shader_fxo_precise_9809 = mad(asfloat(r6.xxxx), asfloat(r5.xyxx), v6.xyxx);
-                r5.xy = asuint((fxo_shader_fxo_precise_9809)).xy;
-                r7.xy = asuint(((-asfloat(r5.xyxx)))).xy;
-                precise float4 fxo_shader_fxo_precise_9988 = asfloat(r6.yyyy) + asfloat(r7.xxxx);
-                r1.w = asuint((fxo_shader_fxo_precise_9988)).w;
-                precise float4 fxo_shader_fxo_precise_10106 = asfloat(r7.xxxx) + (1.0f).xxxx;
-                r2.w = asuint((fxo_shader_fxo_precise_10106)).w;
-                precise float4 fxo_shader_fxo_precise_10221 = asfloat(r7.yyyy) + asfloat(r2.wwww);
-                r2.w = asuint((fxo_shader_fxo_precise_10221)).w;
-                precise float4 fxo_shader_fxo_precise_10341 = asfloat(r1.wwww) / asfloat(r2.wwww);
-                r6.z = asuint((fxo_shader_fxo_precise_10341)).z;
-                precise float4 fxo_shader_fxo_precise_10461 = mad((-asfloat(r6.zzzz)), asfloat(r6.zzzz), asfloat(r6.zzzz));
-                r1.w = asuint((fxo_shader_fxo_precise_10461)).w;
-                r1.w = asuint((asfloat((asfloat(r1.wwww) < (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-                precise float4 fxo_shader_fxo_precise_10691 = mad(asfloat(r3.xxxx), v3.xyxx, v4.xyxx);
-                r5.xy = asuint((fxo_shader_fxo_precise_10691)).xy;
-                precise float4 fxo_shader_fxo_precise_10817 = mad(asfloat(r3.zzzz), v2.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_10817)).xy;
-                precise float4 fxo_shader_fxo_precise_10952 = mad(asfloat(r3.yyyy), v1.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_10952)).xy;
-                r7.z = asuint(((0.5f).xxxx)).z;
-                precise float4 fxo_shader_fxo_precise_11123 = mad(asfloat(r5.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r7.zxzz));
-                r8.xy = asuint((fxo_shader_fxo_precise_11123)).xy;
-                precise float4 fxo_shader_fxo_precise_11281 = mad(asfloat(r1.yyyy), v3.xyxx, v4.xyxx);
-                r5.xy = asuint((fxo_shader_fxo_precise_11281)).xy;
-                precise float4 fxo_shader_fxo_precise_11407 = mad(asfloat(r1.xxxx), v2.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_11407)).xy;
-                precise float4 fxo_shader_fxo_precise_11542 = mad(asfloat(r1.zzzz), v1.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_11542)).xy;
-                precise float4 fxo_shader_fxo_precise_11677 = mad(asfloat(r5.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r7.zxzz));
-                r7.xy = asuint((fxo_shader_fxo_precise_11677)).xy;
-                precise float4 fxo_shader_fxo_precise_11835 = asfloat(r8.yyyy) + (0.5f).xxxx;
-                r3.w = asuint((fxo_shader_fxo_precise_11835)).w;
-                precise float4 fxo_shader_fxo_precise_11950 = asfloat(r3.wwww) / asfloat(r2.wwww);
-                r8.z = asuint((fxo_shader_fxo_precise_11950)).z;
-                precise float4 fxo_shader_fxo_precise_12070 = asfloat(r7.yyyy) + (0.5f).xxxx;
-                r3.w = asuint((fxo_shader_fxo_precise_12070)).w;
-                precise float4 fxo_shader_fxo_precise_12185 = asfloat(r3.wwww) / asfloat(r2.wwww);
-                r7.z = asuint((fxo_shader_fxo_precise_12185)).z;
-                precise float4 fxo_shader_fxo_precise_12305 = (-asfloat(r6.xzxx)) + asfloat(r8.xzxx);
-                r8.xy = asuint((fxo_shader_fxo_precise_12305)).xy;
-                precise float4 fxo_shader_fxo_precise_12430 = (-asfloat(r6.xxxz)) + asfloat(r7.xxxz);
-                r8.zw = asuint((fxo_shader_fxo_precise_12430)).zw;
-                precise float4 fxo_shader_fxo_precise_12555 = asfloat(r8.xyzw) * abs(v7.xyxy);
-                r7.xyzw = asuint((fxo_shader_fxo_precise_12555)).xyzw;
-                r5.x = asuint((v1.wwww)).x;
-                r5.y = asuint((v2.wwww)).y;
-                precise float4 fxo_shader_fxo_precise_12741 = asfloat(r5.xyxy) * asfloat(r7.xyzw);
-                r7.xyzw = asuint((fxo_shader_fxo_precise_12741)).xyzw;
-                precise float4 fxo_shader_fxo_precise_12867 = (-asfloat(r0.zwyz)) + asfloat(r3.xyzx);
-                r3.xyz = asuint((fxo_shader_fxo_precise_12867)).xyz;
-                precise float4 fxo_shader_fxo_precise_12994 = (-asfloat(r4.xyzx)) + asfloat(r0.zwyz);
-                r4.xyz = asuint((fxo_shader_fxo_precise_12994)).xyz;
-                r2.w = asuint((dot(asfloat(r3.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r3.w = asuint((dot(asfloat(r4.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r2.w = asuint((asfloat((asfloat(r2.wwww) < asfloat(r3.wwww)) ? 0xffffffffu : 0u))).w;
-                r3.xyz = asuint((asuint(asfloat(r2.wwww)) != 0u ? asfloat(r3.xyzx) : asfloat(r4.xyzx))).xyz;
-                precise float4 fxo_shader_fxo_precise_13444 = (-asfloat(r0.yzwy)) + asfloat(r1.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_13444)).xyz;
-                precise float4 fxo_shader_fxo_precise_13571 = (-asfloat(r2.xxyz)) + asfloat(r0.yyzw);
-                r0.yzw = asuint((fxo_shader_fxo_precise_13571)).yzw;
-                r2.x = asuint((dot(asfloat(r1.zxyz).xyz, v9.xyzx.xyz).xxxx)).x;
-                r2.y = asuint((dot(asfloat(r0.wyzw).xyz, v9.xyzx.xyz).xxxx)).y;
-                r2.x = asuint((asfloat((asfloat(r2.xxxx) < asfloat(r2.yyyy)) ? 0xffffffffu : 0u))).x;
-                r0.yzw = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r1.xxyz) : asfloat(r0.yyzw))).yzw;
-                precise float4 fxo_shader_fxo_precise_14021 = asfloat(r0.yzwy) * asfloat(r3.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_14021)).xyz;
-                precise float4 fxo_shader_fxo_precise_14145 = mad(asfloat(r3.zzxy), asfloat(r0.zzwy), (-asfloat(r1.xxyz)));
-                r0.yzw = asuint((fxo_shader_fxo_precise_14145)).yzw;
-                r1.x = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_14419 = asfloat(r0.yyzw) * asfloat(r1.xxxx);
-                r0.yzw = asuint((fxo_shader_fxo_precise_14419)).yzw;
-                r1.x = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_14650 = asfloat(r1.xxxx) * v9.xyzx;
-                r1.xyz = asuint((fxo_shader_fxo_precise_14650)).xyz;
-                r0.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-                precise float4 fxo_shader_fxo_precise_14842 = saturate(mad(asfloat(r0.yyyy), (2.0f).xxxx, (-1.0f).xxxx));
-                r0.y = asuint((fxo_shader_fxo_precise_14842)).y;
-                precise float4 fxo_shader_fxo_precise_14984 = asfloat(r5.xxxy) * asfloat(r6.xxxz);
-                r0.zw = asuint((fxo_shader_fxo_precise_14984)).zw;
-                r0.zw = asuint((frac(asfloat(r0.zzzw)))).zw;
-                precise float4 fxo_shader_fxo_precise_15155 = mad(asfloat(r0.zzzw), v5.zzzw, v5.xxxy);
-                r0.zw = asuint((fxo_shader_fxo_precise_15155)).zw;
-                r2.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.zwzz).xy, asfloat(r7.xyxx).xy, asfloat(r7.zwzz).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_15412 = saturate(asfloat(r5.zzzz) + asfloat(r5.zzzz));
-                r1.x = asuint((fxo_shader_fxo_precise_15412)).x;
-                precise float4 fxo_shader_fxo_precise_15542 = asfloat(r1.xxxx) * asfloat(r2.wwww);
-                r1.x = asuint((fxo_shader_fxo_precise_15542)).x;
-                precise float4 fxo_shader_fxo_precise_15662 = mad(asfloat(r6.xxzx), v5.zzwz, v5.xxyx);
-                r1.yz = asuint((fxo_shader_fxo_precise_15662)).yz;
-                precise float4 fxo_shader_fxo_precise_15788 = v5.zwzz + v5.xyxx;
-                r3.xy = asuint((fxo_shader_fxo_precise_15788)).xy;
-                r3.zw = asuint((max(asfloat(r1.yyyz), v5.xxxy))).zw;
-                r3.xy = asuint((min(asfloat(r3.xyxx), asfloat(r3.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_16015 = (-asfloat(r1.yyzy)) + asfloat(r3.xxyx);
-                r1.yz = asuint((fxo_shader_fxo_precise_16015)).yz;
-                r1.y = asuint((dot(asfloat(r1.yzyy).xy, asfloat(r1.yzyy).xy).xxxx)).y;
-                r1.y = asuint((asfloat((asfloat(r1.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-                r1.yw = asuint((asuint(asfloat(r1.yyyw)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : float4(0.0f, 1.0f, 0.0f, 1.0f))).yw;
-                precise float4 fxo_shader_fxo_precise_16424 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-                r1.x = asuint((fxo_shader_fxo_precise_16424)).x;
-                precise float4 fxo_shader_fxo_precise_16544 = asfloat(r1.wwww) * asfloat(r1.xxxx);
-                r1.x = asuint((fxo_shader_fxo_precise_16544)).x;
-                precise float4 fxo_shader_fxo_precise_16664 = asfloat(r0.yyyy) * asfloat(r1.xxxx);
-                r0.y = asuint((fxo_shader_fxo_precise_16664)).y;
-                precise float4 fxo_shader_fxo_precise_16784 = asfloat(r0.xxxx) * asfloat(r0.yyyy);
-                r0.x = asuint((fxo_shader_fxo_precise_16784)).x;
-                r0.y = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).y;
-                if (asuint((asfloat(r0.yyyy)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_17058 = v8.zxyz * v9.yzxy;
-                r1.xyz = asuint((fxo_shader_fxo_precise_17058)).xyz;
-                precise float4 fxo_shader_fxo_precise_17164 = mad(v8.yzxy, v9.zxyz, (-asfloat(r1.xyzx)));
-                r1.xyz = asuint((fxo_shader_fxo_precise_17164)).xyz;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.zwzz).xy, asfloat(r7.xyxx).xy, asfloat(r7.zwzz).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_17426 = mad(asfloat(r3.wyww), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(-1.0f, -1.0f, 0.0f, 0.0f));
-                r3.xy = asuint((fxo_shader_fxo_precise_17426)).xy;
-                r0.y = asuint((dot(asfloat(r3.xyxx).xy, asfloat(r3.xyxx).xy).xxxx)).y;
-                r0.y = asuint((min(asfloat(r0.yyyy), (1.0f).xxxx))).y;
-                precise float4 fxo_shader_fxo_precise_17732 = (-asfloat(r0.yyyy)) + (1.0f).xxxx;
-                r0.y = asuint((fxo_shader_fxo_precise_17732)).y;
-                r0.y = asuint((sqrt(asfloat(r0.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_17897 = asfloat(r1.xyzx) * asfloat(r3.yyyy);
-                r1.xyz = asuint((fxo_shader_fxo_precise_17897)).xyz;
-                precise float4 fxo_shader_fxo_precise_18021 = mad(asfloat(r3.xxxx), v8.xyzx, asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_18021)).xyz;
-                precise float4 fxo_shader_fxo_precise_18158 = mad(asfloat(r0.yyyy), v9.xyzx, asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_18158)).xyz;
-                r0.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-                r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_18420 = asfloat(r0.yyyy) * asfloat(r1.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_18420)).xyz;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r0.zwzz).xy, asfloat(r7.xyxx).xy, asfloat(r7.zwzz).xy).xyzw)).xyzw;
-            }
+    float2 product1 = input.sv_position0.xy * g_screen.zw;
+    float2 sum2 = input.texcoord4.zw + input.texcoord4.xy;
+    float3 sum3 = input.texcoord7.xyz * input.texcoord8.yzx - input.texcoord7.yzx * input.texcoord8.xyz;
+    output.sv_target3.xyz = 0.0;
+    float product, value, value4;
+    float2 product4, product5;
+    float3 direction, ratio2, value7, value8, product6;
+    int value5;
+    if (!IsRenderingVirtualTexture)
+    {
+        product = frac(input.texcoord2.w) * 1.001001;
+        float4 product2 = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
+        float2 product3 = (input.sv_position0.xy - 1.0) * g_screen.zw;
+        float value6 = trunc(g_depthMipSkip);
+        float hierarchicalZMapX;
+        if (SimplifiedDeferred)
+        {
+            hierarchicalZMapX = tex2Dlod(g_hierarchicalZMapSampler, float4(product2.xy, 0.0, value6)).x;
         }
-        else {
-            if (fxo_selection0 == false) {
-                uint4 r6 = 0u;
-                uint4 r7 = 0u;
-                uint4 r8 = 0u;
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                r0.x = asuint((frac(v3.wwww))).x;
-                precise float4 fxo_shader_fxo_precise_38 = asfloat(r0.xxxx) * (1.001001f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_38)).x;
-                precise float4 fxo_shader_fxo_precise_146 = v0.xxyx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zzwz;
-                r0.yz = asuint((fxo_shader_fxo_precise_146)).yz;
-                precise float4 fxo_shader_fxo_precise_298 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-                r1.xyzw = asuint((fxo_shader_fxo_precise_298)).xyzw;
-                precise float4 fxo_shader_fxo_precise_421 = asfloat(r1.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r1.xyzw = asuint((fxo_shader_fxo_precise_421)).xyzw;
-                precise float4 fxo_shader_fxo_precise_586 = v0.xyxy + float4(-1.0f, 0.0f, 0.0f, -1.0f);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_586)).xyzw;
-                precise float4 fxo_shader_fxo_precise_709 = asfloat(r2.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_709)).xyzw;
-                r0.w = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).w;
-                r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r1.xyxx).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1105 = asfloat(r1.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_1105)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1284 = asfloat(r4.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r4.xyzw = asuint((fxo_shader_fxo_precise_1284)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1466 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-                r1.x = asuint((fxo_shader_fxo_precise_1466)).x;
-                precise float4 fxo_shader_fxo_precise_1602 = asfloat(r4.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_1602)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1849 = mad(asfloat(r4.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_1849)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2118 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2118)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2387 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2387)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2634 = asfloat(r3.zxyz) / asfloat(r3.wwww);
-                r3.xyz = asuint((fxo_shader_fxo_precise_2634)).xyz;
-                r1.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r1.zwzz).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2882 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r1.xxxx));
-                r1.x = asuint((fxo_shader_fxo_precise_2882)).x;
-                precise float4 fxo_shader_fxo_precise_3019 = asfloat(r4.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_3019)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3266 = mad(asfloat(r4.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_3266)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3535 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-                r1.xyzw = asuint((fxo_shader_fxo_precise_3535)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3804 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r1.xyzw = asuint((fxo_shader_fxo_precise_3804)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4051 = asfloat(r1.yzxy) / asfloat(r1.wwww);
-                r1.xyz = asuint((fxo_shader_fxo_precise_4051)).xyz;
-                r4.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.xyxx).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4299 = asfloat(r2.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_4299)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4478 = asfloat(r5.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r5.xyzw = asuint((fxo_shader_fxo_precise_4478)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4660 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r4.xxxx));
-                r1.w = asuint((fxo_shader_fxo_precise_4660)).w;
-                precise float4 fxo_shader_fxo_precise_4797 = asfloat(r5.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_4797)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5044 = mad(asfloat(r5.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_5044)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5313 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_5313)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5582 = asfloat(r4.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_5582)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5829 = asfloat(r4.zxyz) / asfloat(r4.wwww);
-                r4.xyz = asuint((fxo_shader_fxo_precise_5829)).xyz;
-                r2.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.zwzz).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6077 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r2.xxxx));
-                r1.w = asuint((fxo_shader_fxo_precise_6077)).w;
-                precise float4 fxo_shader_fxo_precise_6214 = asfloat(r5.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6214)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6461 = mad(asfloat(r5.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6461)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6730 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6730)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6999 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_6999)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7246 = asfloat(r2.yzxy) / asfloat(r2.wwww);
-                r2.xyz = asuint((fxo_shader_fxo_precise_7246)).xyz;
-                r5.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.yzyy).xy, 0.0f, asfloat(r0.wwww).x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7494 = asfloat(r0.yyzy) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xxyx;
-                r0.yz = asuint((fxo_shader_fxo_precise_7494)).yz;
-                precise float4 fxo_shader_fxo_precise_7669 = asfloat(r0.yyzy) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xxyx);
-                r0.yz = asuint((fxo_shader_fxo_precise_7669)).yz;
-                precise float4 fxo_shader_fxo_precise_7847 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-                r0.w = asuint((fxo_shader_fxo_precise_7847)).w;
-                precise float4 fxo_shader_fxo_precise_7984 = asfloat(r0.zzzz) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_7984)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8231 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_8231)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8500 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_8500)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8769 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_8769)).xyzw;
-                precise float4 fxo_shader_fxo_precise_9016 = asfloat(r5.yyzx) / asfloat(r5.wwww);
-                r0.yzw = asuint((fxo_shader_fxo_precise_9016)).yzw;
-                precise float4 fxo_shader_fxo_precise_9138 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r5.xyz = asuint((fxo_shader_fxo_precise_9138)).xyz;
-                precise float4 fxo_shader_fxo_precise_9264 = mad(asfloat(r0.yyyy), v2.xyzx, asfloat(r5.xyzx));
-                r5.xyz = asuint((fxo_shader_fxo_precise_9264)).xyz;
-                precise float4 fxo_shader_fxo_precise_9399 = mad(asfloat(r0.wwww), v1.xyzx, asfloat(r5.xyzx));
-                r5.xyz = asuint((fxo_shader_fxo_precise_9399)).xyz;
-                precise float4 fxo_shader_fxo_precise_9534 = mad(asfloat(r5.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r6.xy = asuint((fxo_shader_fxo_precise_9534)).xy;
-                precise float4 fxo_shader_fxo_precise_9704 = (-v6.xyxx) + v6.zwzz;
-                r5.xy = asuint((fxo_shader_fxo_precise_9704)).xy;
-                precise float4 fxo_shader_fxo_precise_9809 = mad(asfloat(r6.xxxx), asfloat(r5.xyxx), v6.xyxx);
-                r5.xy = asuint((fxo_shader_fxo_precise_9809)).xy;
-                r7.xy = asuint(((-asfloat(r5.xyxx)))).xy;
-                precise float4 fxo_shader_fxo_precise_9988 = asfloat(r6.yyyy) + asfloat(r7.xxxx);
-                r1.w = asuint((fxo_shader_fxo_precise_9988)).w;
-                precise float4 fxo_shader_fxo_precise_10106 = asfloat(r7.xxxx) + (1.0f).xxxx;
-                r2.w = asuint((fxo_shader_fxo_precise_10106)).w;
-                precise float4 fxo_shader_fxo_precise_10221 = asfloat(r7.yyyy) + asfloat(r2.wwww);
-                r2.w = asuint((fxo_shader_fxo_precise_10221)).w;
-                precise float4 fxo_shader_fxo_precise_10341 = asfloat(r1.wwww) / asfloat(r2.wwww);
-                r6.z = asuint((fxo_shader_fxo_precise_10341)).z;
-                precise float4 fxo_shader_fxo_precise_10461 = mad((-asfloat(r6.zzzz)), asfloat(r6.zzzz), asfloat(r6.zzzz));
-                r1.w = asuint((fxo_shader_fxo_precise_10461)).w;
-                r1.w = asuint((asfloat((asfloat(r1.wwww) < (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-                precise float4 fxo_shader_fxo_precise_10691 = mad(asfloat(r3.xxxx), v3.xyxx, v4.xyxx);
-                r5.xy = asuint((fxo_shader_fxo_precise_10691)).xy;
-                precise float4 fxo_shader_fxo_precise_10817 = mad(asfloat(r3.zzzz), v2.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_10817)).xy;
-                precise float4 fxo_shader_fxo_precise_10952 = mad(asfloat(r3.yyyy), v1.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_10952)).xy;
-                r7.z = asuint(((0.5f).xxxx)).z;
-                precise float4 fxo_shader_fxo_precise_11123 = mad(asfloat(r5.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r7.zxzz));
-                r8.xy = asuint((fxo_shader_fxo_precise_11123)).xy;
-                precise float4 fxo_shader_fxo_precise_11281 = mad(asfloat(r1.yyyy), v3.xyxx, v4.xyxx);
-                r5.xy = asuint((fxo_shader_fxo_precise_11281)).xy;
-                precise float4 fxo_shader_fxo_precise_11407 = mad(asfloat(r1.xxxx), v2.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_11407)).xy;
-                precise float4 fxo_shader_fxo_precise_11542 = mad(asfloat(r1.zzzz), v1.xyxx, asfloat(r5.xyxx));
-                r5.xy = asuint((fxo_shader_fxo_precise_11542)).xy;
-                precise float4 fxo_shader_fxo_precise_11677 = mad(asfloat(r5.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r7.zxzz));
-                r7.xy = asuint((fxo_shader_fxo_precise_11677)).xy;
-                precise float4 fxo_shader_fxo_precise_11835 = asfloat(r8.yyyy) + (0.5f).xxxx;
-                r3.w = asuint((fxo_shader_fxo_precise_11835)).w;
-                precise float4 fxo_shader_fxo_precise_11950 = asfloat(r3.wwww) / asfloat(r2.wwww);
-                r8.z = asuint((fxo_shader_fxo_precise_11950)).z;
-                precise float4 fxo_shader_fxo_precise_12070 = asfloat(r7.yyyy) + (0.5f).xxxx;
-                r3.w = asuint((fxo_shader_fxo_precise_12070)).w;
-                precise float4 fxo_shader_fxo_precise_12185 = asfloat(r3.wwww) / asfloat(r2.wwww);
-                r7.z = asuint((fxo_shader_fxo_precise_12185)).z;
-                precise float4 fxo_shader_fxo_precise_12305 = (-asfloat(r6.xzxx)) + asfloat(r8.xzxx);
-                r8.xy = asuint((fxo_shader_fxo_precise_12305)).xy;
-                precise float4 fxo_shader_fxo_precise_12430 = (-asfloat(r6.xxxz)) + asfloat(r7.xxxz);
-                r8.zw = asuint((fxo_shader_fxo_precise_12430)).zw;
-                precise float4 fxo_shader_fxo_precise_12555 = asfloat(r8.xyzw) * abs(v7.xyxy);
-                r7.xyzw = asuint((fxo_shader_fxo_precise_12555)).xyzw;
-                r5.x = asuint((v1.wwww)).x;
-                r5.y = asuint((v2.wwww)).y;
-                precise float4 fxo_shader_fxo_precise_12741 = asfloat(r5.xyxy) * asfloat(r7.xyzw);
-                r7.xyzw = asuint((fxo_shader_fxo_precise_12741)).xyzw;
-                precise float4 fxo_shader_fxo_precise_12867 = (-asfloat(r0.zwyz)) + asfloat(r3.xyzx);
-                r3.xyz = asuint((fxo_shader_fxo_precise_12867)).xyz;
-                precise float4 fxo_shader_fxo_precise_12994 = (-asfloat(r4.xyzx)) + asfloat(r0.zwyz);
-                r4.xyz = asuint((fxo_shader_fxo_precise_12994)).xyz;
-                r2.w = asuint((dot(asfloat(r3.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r3.w = asuint((dot(asfloat(r4.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r2.w = asuint((asfloat((asfloat(r2.wwww) < asfloat(r3.wwww)) ? 0xffffffffu : 0u))).w;
-                r3.xyz = asuint((asuint(asfloat(r2.wwww)) != 0u ? asfloat(r3.xyzx) : asfloat(r4.xyzx))).xyz;
-                precise float4 fxo_shader_fxo_precise_13444 = (-asfloat(r0.yzwy)) + asfloat(r1.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_13444)).xyz;
-                precise float4 fxo_shader_fxo_precise_13571 = (-asfloat(r2.xxyz)) + asfloat(r0.yyzw);
-                r0.yzw = asuint((fxo_shader_fxo_precise_13571)).yzw;
-                r2.x = asuint((dot(asfloat(r1.zxyz).xyz, v9.xyzx.xyz).xxxx)).x;
-                r2.y = asuint((dot(asfloat(r0.wyzw).xyz, v9.xyzx.xyz).xxxx)).y;
-                r2.x = asuint((asfloat((asfloat(r2.xxxx) < asfloat(r2.yyyy)) ? 0xffffffffu : 0u))).x;
-                r0.yzw = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r1.xxyz) : asfloat(r0.yyzw))).yzw;
-                precise float4 fxo_shader_fxo_precise_14021 = asfloat(r0.yzwy) * asfloat(r3.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_14021)).xyz;
-                precise float4 fxo_shader_fxo_precise_14145 = mad(asfloat(r3.zzxy), asfloat(r0.zzwy), (-asfloat(r1.xxyz)));
-                r0.yzw = asuint((fxo_shader_fxo_precise_14145)).yzw;
-                r1.x = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_14419 = asfloat(r0.yyzw) * asfloat(r1.xxxx);
-                r0.yzw = asuint((fxo_shader_fxo_precise_14419)).yzw;
-                r1.x = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_14650 = asfloat(r1.xxxx) * v9.xyzx;
-                r1.xyz = asuint((fxo_shader_fxo_precise_14650)).xyz;
-                r0.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-                precise float4 fxo_shader_fxo_precise_14842 = saturate(mad(asfloat(r0.yyyy), (2.0f).xxxx, (-1.0f).xxxx));
-                r0.y = asuint((fxo_shader_fxo_precise_14842)).y;
-                precise float4 fxo_shader_fxo_precise_14984 = asfloat(r5.xxxy) * asfloat(r6.xxxz);
-                r0.zw = asuint((fxo_shader_fxo_precise_14984)).zw;
-                r0.zw = asuint((frac(asfloat(r0.zzzw)))).zw;
-                precise float4 fxo_shader_fxo_precise_15155 = mad(asfloat(r0.zzzw), v5.zzzw, v5.xxxy);
-                r0.zw = asuint((fxo_shader_fxo_precise_15155)).zw;
-                r2.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.zwzz).xy, asfloat(r7.xyxx).xy, asfloat(r7.zwzz).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_15412 = saturate(asfloat(r5.zzzz) + asfloat(r5.zzzz));
-                r1.x = asuint((fxo_shader_fxo_precise_15412)).x;
-                precise float4 fxo_shader_fxo_precise_15542 = asfloat(r1.xxxx) * asfloat(r2.wwww);
-                r1.x = asuint((fxo_shader_fxo_precise_15542)).x;
-                precise float4 fxo_shader_fxo_precise_15662 = mad(asfloat(r6.xxzx), v5.zzwz, v5.xxyx);
-                r1.yz = asuint((fxo_shader_fxo_precise_15662)).yz;
-                precise float4 fxo_shader_fxo_precise_15788 = v5.zwzz + v5.xyxx;
-                r3.xy = asuint((fxo_shader_fxo_precise_15788)).xy;
-                r3.zw = asuint((max(asfloat(r1.yyyz), v5.xxxy))).zw;
-                r3.xy = asuint((min(asfloat(r3.xyxx), asfloat(r3.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_16015 = (-asfloat(r1.yyzy)) + asfloat(r3.xxyx);
-                r1.yz = asuint((fxo_shader_fxo_precise_16015)).yz;
-                r1.y = asuint((dot(asfloat(r1.yzyy).xy, asfloat(r1.yzyy).xy).xxxx)).y;
-                r1.y = asuint((asfloat((asfloat(r1.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-                r1.yw = asuint((asuint(asfloat(r1.yyyw)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : float4(0.0f, 1.0f, 0.0f, 1.0f))).yw;
-                precise float4 fxo_shader_fxo_precise_16424 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-                r1.x = asuint((fxo_shader_fxo_precise_16424)).x;
-                precise float4 fxo_shader_fxo_precise_16544 = asfloat(r1.wwww) * asfloat(r1.xxxx);
-                r1.x = asuint((fxo_shader_fxo_precise_16544)).x;
-                precise float4 fxo_shader_fxo_precise_16664 = asfloat(r0.yyyy) * asfloat(r1.xxxx);
-                r0.y = asuint((fxo_shader_fxo_precise_16664)).y;
-                precise float4 fxo_shader_fxo_precise_16784 = asfloat(r0.xxxx) * asfloat(r0.yyyy);
-                r0.x = asuint((fxo_shader_fxo_precise_16784)).x;
-                r0.y = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).y;
-                if (asuint((asfloat(r0.yyyy)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_17058 = v8.zxyz * v9.yzxy;
-                r1.xyz = asuint((fxo_shader_fxo_precise_17058)).xyz;
-                precise float4 fxo_shader_fxo_precise_17164 = mad(v8.yzxy, v9.zxyz, (-asfloat(r1.xyzx)));
-                r1.xyz = asuint((fxo_shader_fxo_precise_17164)).xyz;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.zwzz).xy, asfloat(r7.xyxx).xy, asfloat(r7.zwzz).xy).xyzw)).xyzw;
-            }
+        else
+        {
+            hierarchicalZMapX = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2.xy,
+                value6).x;
+        }
+        float4 sum = product2 / g_DRRParams.xyxy - g_TAAParams.xyxy;
+        float hierarchicalZMapX1;
+        if (SimplifiedDeferred)
+        {
+            hierarchicalZMapX1 = tex2Dlod(g_hierarchicalZMapSampler, float4(product2.zw, 0.0, value6)).x;
+        }
+        else
+        {
+            hierarchicalZMapX1 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2.zw,
+                value6).x;
+        }
+        float hierarchicalZMapX2;
+        if (SimplifiedDeferred)
+        {
+            hierarchicalZMapX2 = tex2Dlod(g_hierarchicalZMapSampler,
+                float4(float2(product3.x, product2.y), 0.0, value6)).x;
+        }
+        else
+        {
+            hierarchicalZMapX2 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                float2(product3.x, product2.y), value6).x;
+        }
+        float2 sum1 = product3 / g_DRRParams.xy - g_TAAParams.xy;
+        float hierarchicalZMapX3;
+        if (SimplifiedDeferred)
+        {
+            hierarchicalZMapX3 = tex2Dlod(g_hierarchicalZMapSampler,
+                float4(float2(product2.z, product3.y), 0.0, value6)).x;
+        }
+        else
+        {
+            hierarchicalZMapX3 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                float2(product2.z, product3.y), value6).x;
+        }
+        float hierarchicalZMapX4;
+        if (SimplifiedDeferred)
+        {
+            hierarchicalZMapX4 = tex2Dlod(g_hierarchicalZMapSampler, float4(product1, 0.0, value6)).x;
+        }
+        else
+        {
+            hierarchicalZMapX4 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1,
+                value6).x;
+        }
+        direction = normalize(input.texcoord8.xyz);
+        float4 transformed1 = mul(float4(float3(sum.xy, 1.0 / abs(hierarchicalZMapX)), 1.0), g_worldReconstructionMat);
+        float3 ratio = transformed1.xyz / transformed1.w;
+        product4 = (ratio.x * input.texcoord0.xy
+            + (ratio.y * input.texcoord1.xy + (ratio.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+        float4 transformed2 = mul(float4(float3(sum.zw, 1.0 / abs(hierarchicalZMapX1)), 1.0), g_worldReconstructionMat);
+        float3 ratio1 = transformed2.xyz / transformed2.w;
+        product5 = (ratio1.x * input.texcoord0.xy
+            + (ratio1.y * input.texcoord1.xy + (ratio1.z * input.texcoord2.xy + input.texcoord3.xy)))
+            * float2(0.5, -0.5);
+        float4 transformed3 = mul(float4(float3(sum1.x, sum.y, 1.0 / abs(hierarchicalZMapX2)), 1.0),
+            g_worldReconstructionMat);
+        float4 transformed4 = mul(float4(float3(sum.z, sum1.y, 1.0 / abs(hierarchicalZMapX3)), 1.0),
+            g_worldReconstructionMat);
+        float4 transformed5 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0
+            / abs(hierarchicalZMapX4)), 1.0), g_worldReconstructionMat);
+        ratio2 = transformed5.xyz / transformed5.w;
+        float3 sum7 = ratio - ratio2;
+        float3 sum8 = ratio2 - transformed3.xyz / transformed3.w;
+        value7 = dot(sum7, input.texcoord8.xyz) < dot(sum8, input.texcoord8.xyz) ? sum7 : sum8;
+        float3 sum9 = ratio1 - ratio2;
+        float3 sum10 = ratio2 - transformed4.xyz / transformed4.w;
+        value8 = dot(sum9, input.texcoord8.xyz) < dot(sum10, input.texcoord8.xyz) ? sum9 : sum10;
+        product6 = value8 * value7.yzx;
+        if (!SimplifiedDeferred)
+        {
+            value = floor(input.texcoord2.w);
+            float value1 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, 0.0).w
+                * 255.0);
+            float value2 = value1 >= 128.0 ? value1 - 128.0 : value1;
+            float value3 = value2 >= 64.0 ? value2 - 64.0 : value2;
+            value4 = value3 >= 32.0 ? value3 - 32.0 : value3;
+            value5 = int(value4) / 8;
         }
     }
-    else {
-        if (fxo_selection1 == true) {
-            if (fxo_selection0 == false) {
-                uint4 r6 = 0u;
-                uint4 r7 = 0u;
-                uint4 r8 = 0u;
-                uint4 r9 = 0u;
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                r0.x = asuint((frac(v3.wwww))).x;
-                precise float4 fxo_shader_fxo_precise_38 = asfloat(r0.xxxx) * (1.001001f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_38)).x;
-                r1.x = asuint((floor(v3.wwww))).x;
-                precise float4 fxo_shader_fxo_precise_185 = v0.xxyx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zzwz;
-                r0.yz = asuint((fxo_shader_fxo_precise_185)).yz;
-                r2.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.yzyy).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_470 = asfloat(r2.wwww) * (255.0f).xxxx;
-                r0.w = asuint((fxo_shader_fxo_precise_470)).w;
-                r0.w = asuint((ceil(asfloat(r0.wwww)))).w;
-                r1.z = asuint((asfloat((asfloat(r0.wwww) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                precise float4 fxo_shader_fxo_precise_712 = asfloat(r0.wwww) + (-128.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_712)).w;
-                r0.w = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.wwww) : asfloat(r0.wwww))).w;
-                r1.z = asuint((asfloat((asfloat(r0.wwww) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                precise float4 fxo_shader_fxo_precise_1000 = asfloat(r0.wwww) + (-64.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_1000)).w;
-                r0.w = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.wwww) : asfloat(r0.wwww))).w;
-                r1.z = asuint((asfloat((asfloat(r0.wwww) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                precise float4 fxo_shader_fxo_precise_1290 = asfloat(r0.wwww) + (-32.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_1290)).w;
-                r0.w = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.wwww) : asfloat(r0.wwww))).w;
-                r1.z = asuint((asfloat(int4(asfloat(r0.wwww))))).z;
-                r1.w = asuint((asfloat(asuint(asfloat(r1.zzzz)) ^ asuint((asfloat(8u)).xxxx)))).w;
-                r1.z = asuint((asfloat(asuint(max(asint(asfloat(r1.zzzz)), asint((-asfloat(r1.zzzz)))))))).z;
-                r1.z = (r1.zzzz >> ((3u).xxxx & 31u)).z;
-                r2.x = asuint((asfloat(0u - asuint(asfloat(r1.zzzz))))).x;
-                r1.w = (r1.wwww & (2147483648u).xxxx).w;
-                r1.z = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.xxxx) : asfloat(r1.zzzz))).z;
-                r1.z = asuint((float4(asint(r1.zzzz)))).z;
-                precise float4 fxo_shader_fxo_precise_2021 = mad((-asfloat(r1.zzzz)), (8.0f).xxxx, asfloat(r0.wwww));
-                r1.y = asuint((fxo_shader_fxo_precise_2021)).y;
-                precise float4 fxo_shader_fxo_precise_2159 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_2159)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2288 = asfloat(r2.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_2288)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2455 = v0.xyxy + float4(-1.0f, 0.0f, 0.0f, -1.0f);
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2455)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2584 = asfloat(r3.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2584)).xyzw;
-                r0.w = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).w;
-                r4.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3001 = asfloat(r2.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_3001)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3180 = asfloat(r5.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r5.xyzw = asuint((fxo_shader_fxo_precise_3180)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3362 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r4.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_3362)).z;
-                precise float4 fxo_shader_fxo_precise_3499 = asfloat(r5.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_3499)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3746 = mad(asfloat(r5.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_3746)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4015 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_4015)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4284 = asfloat(r4.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_4284)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4531 = asfloat(r4.zxyz) / asfloat(r4.wwww);
-                r4.xyz = asuint((fxo_shader_fxo_precise_4531)).xyz;
-                r2.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.zwzz).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4798 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r2.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_4798)).z;
-                precise float4 fxo_shader_fxo_precise_4935 = asfloat(r5.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_4935)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5182 = mad(asfloat(r5.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_5182)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5451 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_5451)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5720 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_5720)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5967 = asfloat(r2.yzxy) / asfloat(r2.wwww);
-                r2.xyz = asuint((fxo_shader_fxo_precise_5967)).xyz;
-                r5.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.xyxx).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6234 = asfloat(r3.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r6.xyzw = asuint((fxo_shader_fxo_precise_6234)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6413 = asfloat(r6.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r6.xyzw = asuint((fxo_shader_fxo_precise_6413)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6595 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_6595)).z;
-                precise float4 fxo_shader_fxo_precise_6732 = asfloat(r6.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_6732)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6979 = mad(asfloat(r6.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_6979)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7248 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_7248)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7517 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_7517)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7764 = asfloat(r5.zxyz) / asfloat(r5.wwww);
-                r5.xyz = asuint((fxo_shader_fxo_precise_7764)).xyz;
-                r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.zwzz).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8031 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_8031)).z;
-                precise float4 fxo_shader_fxo_precise_8168 = asfloat(r6.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8168)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8415 = mad(asfloat(r6.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8415)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8684 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8684)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8953 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8953)).xyzw;
-                precise float4 fxo_shader_fxo_precise_9200 = asfloat(r3.yzxy) / asfloat(r3.wwww);
-                r3.xyz = asuint((fxo_shader_fxo_precise_9200)).xyz;
-                r6.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.yzyy).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_9467 = asfloat(r0.yyzy) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xxyx;
-                r0.yz = asuint((fxo_shader_fxo_precise_9467)).yz;
-                precise float4 fxo_shader_fxo_precise_9642 = asfloat(r0.yyzy) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xxyx);
-                r0.yz = asuint((fxo_shader_fxo_precise_9642)).yz;
-                precise float4 fxo_shader_fxo_precise_9820 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r6.xxxx));
-                r0.w = asuint((fxo_shader_fxo_precise_9820)).w;
-                precise float4 fxo_shader_fxo_precise_9957 = asfloat(r0.zzzz) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r6.xyzw = asuint((fxo_shader_fxo_precise_9957)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10204 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-                r6.xyzw = asuint((fxo_shader_fxo_precise_10204)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10475 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r6.xyzw));
-                r6.xyzw = asuint((fxo_shader_fxo_precise_10475)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10746 = asfloat(r6.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r6.xyzw = asuint((fxo_shader_fxo_precise_10746)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10995 = asfloat(r6.yyzx) / asfloat(r6.wwww);
-                r0.yzw = asuint((fxo_shader_fxo_precise_10995)).yzw;
-                precise float4 fxo_shader_fxo_precise_11119 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r6.xyz = asuint((fxo_shader_fxo_precise_11119)).xyz;
-                precise float4 fxo_shader_fxo_precise_11247 = mad(asfloat(r0.yyyy), v2.xyzx, asfloat(r6.xyzx));
-                r6.xyz = asuint((fxo_shader_fxo_precise_11247)).xyz;
-                precise float4 fxo_shader_fxo_precise_11384 = mad(asfloat(r0.wwww), v1.xyzx, asfloat(r6.xyzx));
-                r6.xyz = asuint((fxo_shader_fxo_precise_11384)).xyz;
-                precise float4 fxo_shader_fxo_precise_11521 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r7.xy = asuint((fxo_shader_fxo_precise_11521)).xy;
-                precise float4 fxo_shader_fxo_precise_11693 = (-v6.xxxy) + v6.zzzw;
-                r1.zw = asuint((fxo_shader_fxo_precise_11693)).zw;
-                precise float4 fxo_shader_fxo_precise_11800 = mad(asfloat(r7.xxxx), asfloat(r1.zzzw), v6.xxxy);
-                r1.zw = asuint((fxo_shader_fxo_precise_11800)).zw;
-                r8.xy = asuint(((-asfloat(r1.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_11981 = asfloat(r7.yyyy) + asfloat(r8.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_11981)).z;
-                precise float4 fxo_shader_fxo_precise_12101 = asfloat(r8.xxxx) + (1.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_12101)).w;
-                precise float4 fxo_shader_fxo_precise_12216 = asfloat(r8.yyyy) + asfloat(r1.wwww);
-                r1.w = asuint((fxo_shader_fxo_precise_12216)).w;
-                precise float4 fxo_shader_fxo_precise_12336 = asfloat(r1.zzzz) / asfloat(r1.wwww);
-                r7.z = asuint((fxo_shader_fxo_precise_12336)).z;
-                precise float4 fxo_shader_fxo_precise_12456 = mad((-asfloat(r7.zzzz)), asfloat(r7.zzzz), asfloat(r7.zzzz));
-                r1.z = asuint((fxo_shader_fxo_precise_12456)).z;
-                r1.z = asuint((asfloat((asfloat(r1.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                r1.z = asuint((asuint(asfloat(r1.zzzz)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).z;
-                precise float4 fxo_shader_fxo_precise_12769 = mad(asfloat(r4.xxxx), v3.xyxx, v4.xyxx);
-                r6.xy = asuint((fxo_shader_fxo_precise_12769)).xy;
-                precise float4 fxo_shader_fxo_precise_12895 = mad(asfloat(r4.zzzz), v2.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_12895)).xy;
-                precise float4 fxo_shader_fxo_precise_13030 = mad(asfloat(r4.yyyy), v1.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_13030)).xy;
-                r8.z = asuint(((0.5f).xxxx)).z;
-                precise float4 fxo_shader_fxo_precise_13201 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r8.zxzz));
-                r9.xy = asuint((fxo_shader_fxo_precise_13201)).xy;
-                precise float4 fxo_shader_fxo_precise_13359 = mad(asfloat(r2.yyyy), v3.xyxx, v4.xyxx);
-                r6.xy = asuint((fxo_shader_fxo_precise_13359)).xy;
-                precise float4 fxo_shader_fxo_precise_13485 = mad(asfloat(r2.xxxx), v2.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_13485)).xy;
-                precise float4 fxo_shader_fxo_precise_13620 = mad(asfloat(r2.zzzz), v1.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_13620)).xy;
-                precise float4 fxo_shader_fxo_precise_13755 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r8.zxzz));
-                r8.xy = asuint((fxo_shader_fxo_precise_13755)).xy;
-                precise float4 fxo_shader_fxo_precise_13913 = asfloat(r9.yyyy) + (0.5f).xxxx;
-                r2.w = asuint((fxo_shader_fxo_precise_13913)).w;
-                precise float4 fxo_shader_fxo_precise_14028 = asfloat(r2.wwww) / asfloat(r1.wwww);
-                r9.z = asuint((fxo_shader_fxo_precise_14028)).z;
-                precise float4 fxo_shader_fxo_precise_14148 = asfloat(r8.yyyy) + (0.5f).xxxx;
-                r2.w = asuint((fxo_shader_fxo_precise_14148)).w;
-                precise float4 fxo_shader_fxo_precise_14263 = asfloat(r2.wwww) / asfloat(r1.wwww);
-                r8.z = asuint((fxo_shader_fxo_precise_14263)).z;
-                precise float4 fxo_shader_fxo_precise_14383 = (-asfloat(r7.xzxx)) + asfloat(r9.xzxx);
-                r9.xy = asuint((fxo_shader_fxo_precise_14383)).xy;
-                precise float4 fxo_shader_fxo_precise_14508 = (-asfloat(r7.xxxz)) + asfloat(r8.xxxz);
-                r9.zw = asuint((fxo_shader_fxo_precise_14508)).zw;
-                precise float4 fxo_shader_fxo_precise_14633 = asfloat(r9.xyzw) * abs(v7.xyxy);
-                r8.xyzw = asuint((fxo_shader_fxo_precise_14633)).xyzw;
-                r6.x = asuint((v1.wwww)).x;
-                r6.y = asuint((v2.wwww)).y;
-                precise float4 fxo_shader_fxo_precise_14819 = asfloat(r6.xyxy) * asfloat(r8.xyzw);
-                r8.xyzw = asuint((fxo_shader_fxo_precise_14819)).xyzw;
-                precise float4 fxo_shader_fxo_precise_14945 = (-asfloat(r0.zwyz)) + asfloat(r4.xyzx);
-                r4.xyz = asuint((fxo_shader_fxo_precise_14945)).xyz;
-                precise float4 fxo_shader_fxo_precise_15072 = (-asfloat(r5.xyzx)) + asfloat(r0.zwyz);
-                r5.xyz = asuint((fxo_shader_fxo_precise_15072)).xyz;
-                r1.w = asuint((dot(asfloat(r4.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r2.w = asuint((dot(asfloat(r5.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r1.w = asuint((asfloat((asfloat(r1.wwww) < asfloat(r2.wwww)) ? 0xffffffffu : 0u))).w;
-                r4.xyz = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r4.xyzx) : asfloat(r5.xyzx))).xyz;
-                precise float4 fxo_shader_fxo_precise_15522 = (-asfloat(r0.yzwy)) + asfloat(r2.xyzx);
-                r2.xyz = asuint((fxo_shader_fxo_precise_15522)).xyz;
-                precise float4 fxo_shader_fxo_precise_15649 = (-asfloat(r3.xxyz)) + asfloat(r0.yyzw);
-                r0.yzw = asuint((fxo_shader_fxo_precise_15649)).yzw;
-                r1.w = asuint((dot(asfloat(r2.zxyz).xyz, v9.xyzx.xyz).xxxx)).w;
-                r2.w = asuint((dot(asfloat(r0.wyzw).xyz, v9.xyzx.xyz).xxxx)).w;
-                r1.w = asuint((asfloat((asfloat(r1.wwww) < asfloat(r2.wwww)) ? 0xffffffffu : 0u))).w;
-                r0.yzw = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.xxyz) : asfloat(r0.yyzw))).yzw;
-                precise float4 fxo_shader_fxo_precise_16099 = asfloat(r0.yzwy) * asfloat(r4.xyzx);
-                r2.xyz = asuint((fxo_shader_fxo_precise_16099)).xyz;
-                precise float4 fxo_shader_fxo_precise_16223 = mad(asfloat(r4.zzxy), asfloat(r0.zzwy), (-asfloat(r2.xxyz)));
-                r0.yzw = asuint((fxo_shader_fxo_precise_16223)).yzw;
-                r1.w = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).w;
-                r1.w = asuint((rsqrt(asfloat(r1.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_16497 = asfloat(r0.yyzw) * asfloat(r1.wwww);
-                r0.yzw = asuint((fxo_shader_fxo_precise_16497)).yzw;
-                r1.w = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).w;
-                r1.w = asuint((rsqrt(asfloat(r1.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_16728 = asfloat(r1.wwww) * v9.xyzx;
-                r2.xyz = asuint((fxo_shader_fxo_precise_16728)).xyz;
-                r0.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-                precise float4 fxo_shader_fxo_precise_16920 = saturate(mad(asfloat(r0.yyyy), (2.0f).xxxx, (-1.0f).xxxx));
-                r0.y = asuint((fxo_shader_fxo_precise_16920)).y;
-                precise float4 fxo_shader_fxo_precise_17062 = asfloat(r6.xxxy) * asfloat(r7.xxxz);
-                r0.zw = asuint((fxo_shader_fxo_precise_17062)).zw;
-                r0.zw = asuint((frac(asfloat(r0.zzzw)))).zw;
-                precise float4 fxo_shader_fxo_precise_17233 = mad(asfloat(r0.zzzw), v5.zzzw, v5.xxxy);
-                r0.zw = asuint((fxo_shader_fxo_precise_17233)).zw;
-                r2.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.zwzz).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_17490 = saturate(asfloat(r6.zzzz) + asfloat(r6.zzzz));
-                r1.w = asuint((fxo_shader_fxo_precise_17490)).w;
-                precise float4 fxo_shader_fxo_precise_17620 = asfloat(r1.wwww) * asfloat(r2.wwww);
-                r1.w = asuint((fxo_shader_fxo_precise_17620)).w;
-                precise float4 fxo_shader_fxo_precise_17740 = mad(asfloat(r7.xzxx), v5.zwzz, v5.xyxx);
-                r3.xy = asuint((fxo_shader_fxo_precise_17740)).xy;
-                precise float4 fxo_shader_fxo_precise_17866 = v5.zzzw + v5.xxxy;
-                r3.zw = asuint((fxo_shader_fxo_precise_17866)).zw;
-                r4.xy = asuint((max(asfloat(r3.xyxx), v5.xyxx))).xy;
-                r3.zw = asuint((min(asfloat(r3.zzzw), asfloat(r4.xxxy)))).zw;
-                precise float4 fxo_shader_fxo_precise_18093 = (-asfloat(r3.xyxx)) + asfloat(r3.zwzz);
-                r3.xy = asuint((fxo_shader_fxo_precise_18093)).xy;
-                r2.w = asuint((dot(asfloat(r3.xyxx).xy, asfloat(r3.xyxx).xy).xxxx)).w;
-                r2.w = asuint((asfloat((asfloat(r2.wwww) != (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-                r2.w = asuint((asuint(asfloat(r2.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-                precise float4 fxo_shader_fxo_precise_18462 = asfloat(r1.wwww) * asfloat(r2.wwww);
-                r1.w = asuint((fxo_shader_fxo_precise_18462)).w;
-                precise float4 fxo_shader_fxo_precise_18582 = asfloat(r1.zzzz) * asfloat(r1.wwww);
-                r1.z = asuint((fxo_shader_fxo_precise_18582)).z;
-                precise float4 fxo_shader_fxo_precise_18702 = asfloat(r0.yyyy) * asfloat(r1.zzzz);
-                r0.y = asuint((fxo_shader_fxo_precise_18702)).y;
-                precise float4 fxo_shader_fxo_precise_18822 = asfloat(r0.xxxx) * asfloat(r0.yyyy);
-                r0.x = asuint((fxo_shader_fxo_precise_18822)).x;
-                precise float4 fxo_shader_fxo_precise_18942 = asfloat(r1.xyxx) * float4(0.003921569f, 0.14285715f, 0.0f, 0.0f);
-                r1.xy = asuint((fxo_shader_fxo_precise_18942)).xy;
-                r1.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_19199 = asfloat(r0.xxxx) * asfloat(r1.xxxx);
-                r0.x = asuint((fxo_shader_fxo_precise_19199)).x;
-                r0.y = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).y;
-                if (asuint((asfloat(r0.yyyy)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_19473 = v8.zxyz * v9.yzxy;
-                r1.xyz = asuint((fxo_shader_fxo_precise_19473)).xyz;
-                precise float4 fxo_shader_fxo_precise_19579 = mad(v8.yzxy, v9.zxyz, (-asfloat(r1.xyzx)));
-                r1.xyz = asuint((fxo_shader_fxo_precise_19579)).xyz;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.zwzz).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_19841 = mad(asfloat(r3.wyww), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(-1.0f, -1.0f, 0.0f, 0.0f));
-                r3.xy = asuint((fxo_shader_fxo_precise_19841)).xy;
-                r0.y = asuint((dot(asfloat(r3.xyxx).xy, asfloat(r3.xyxx).xy).xxxx)).y;
-                r0.y = asuint((min(asfloat(r0.yyyy), (1.0f).xxxx))).y;
-                precise float4 fxo_shader_fxo_precise_20147 = (-asfloat(r0.yyyy)) + (1.0f).xxxx;
-                r0.y = asuint((fxo_shader_fxo_precise_20147)).y;
-                r0.y = asuint((sqrt(asfloat(r0.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_20312 = asfloat(r1.xyzx) * asfloat(r3.yyyy);
-                r1.xyz = asuint((fxo_shader_fxo_precise_20312)).xyz;
-                precise float4 fxo_shader_fxo_precise_20436 = mad(asfloat(r3.xxxx), v8.xyzx, asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_20436)).xyz;
-                precise float4 fxo_shader_fxo_precise_20573 = mad(asfloat(r0.yyyy), v9.xyzx, asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_20573)).xyz;
-                r0.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-                r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_20835 = asfloat(r0.yyyy) * asfloat(r1.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_20835)).xyz;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r0.zwzz).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            }
-        }
-        else {
-            if (fxo_selection0 == false) {
-                uint4 r6 = 0u;
-                uint4 r7 = 0u;
-                uint4 r8 = 0u;
-                uint4 r9 = 0u;
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                r0.x = asuint((frac(v3.wwww))).x;
-                precise float4 fxo_shader_fxo_precise_38 = asfloat(r0.xxxx) * (1.001001f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_38)).x;
-                r1.x = asuint((floor(v3.wwww))).x;
-                precise float4 fxo_shader_fxo_precise_185 = v0.xxyx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zzwz;
-                r0.yz = asuint((fxo_shader_fxo_precise_185)).yz;
-                r2.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.yzyy).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_470 = asfloat(r2.wwww) * (255.0f).xxxx;
-                r0.w = asuint((fxo_shader_fxo_precise_470)).w;
-                r0.w = asuint((ceil(asfloat(r0.wwww)))).w;
-                r1.z = asuint((asfloat((asfloat(r0.wwww) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                precise float4 fxo_shader_fxo_precise_712 = asfloat(r0.wwww) + (-128.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_712)).w;
-                r0.w = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.wwww) : asfloat(r0.wwww))).w;
-                r1.z = asuint((asfloat((asfloat(r0.wwww) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                precise float4 fxo_shader_fxo_precise_1000 = asfloat(r0.wwww) + (-64.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_1000)).w;
-                r0.w = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.wwww) : asfloat(r0.wwww))).w;
-                r1.z = asuint((asfloat((asfloat(r0.wwww) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                precise float4 fxo_shader_fxo_precise_1290 = asfloat(r0.wwww) + (-32.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_1290)).w;
-                r0.w = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.wwww) : asfloat(r0.wwww))).w;
-                r1.z = asuint((asfloat(int4(asfloat(r0.wwww))))).z;
-                r1.w = asuint((asfloat(asuint(asfloat(r1.zzzz)) ^ asuint((asfloat(8u)).xxxx)))).w;
-                r1.z = asuint((asfloat(asuint(max(asint(asfloat(r1.zzzz)), asint((-asfloat(r1.zzzz)))))))).z;
-                r1.z = (r1.zzzz >> ((3u).xxxx & 31u)).z;
-                r2.x = asuint((asfloat(0u - asuint(asfloat(r1.zzzz))))).x;
-                r1.w = (r1.wwww & (2147483648u).xxxx).w;
-                r1.z = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.xxxx) : asfloat(r1.zzzz))).z;
-                r1.z = asuint((float4(asint(r1.zzzz)))).z;
-                precise float4 fxo_shader_fxo_precise_2021 = mad((-asfloat(r1.zzzz)), (8.0f).xxxx, asfloat(r0.wwww));
-                r1.y = asuint((fxo_shader_fxo_precise_2021)).y;
-                precise float4 fxo_shader_fxo_precise_2159 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_2159)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2288 = asfloat(r2.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_2288)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2455 = v0.xyxy + float4(-1.0f, 0.0f, 0.0f, -1.0f);
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2455)).xyzw;
-                precise float4 fxo_shader_fxo_precise_2584 = asfloat(r3.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_2584)).xyzw;
-                r0.w = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).w;
-                r4.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3001 = asfloat(r2.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_3001)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3180 = asfloat(r5.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r5.xyzw = asuint((fxo_shader_fxo_precise_3180)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3362 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r4.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_3362)).z;
-                precise float4 fxo_shader_fxo_precise_3499 = asfloat(r5.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_3499)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3746 = mad(asfloat(r5.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_3746)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4015 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-                r4.xyzw = asuint((fxo_shader_fxo_precise_4015)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4284 = asfloat(r4.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r4.xyzw = asuint((fxo_shader_fxo_precise_4284)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4531 = asfloat(r4.zxyz) / asfloat(r4.wwww);
-                r4.xyz = asuint((fxo_shader_fxo_precise_4531)).xyz;
-                r2.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.zwzz).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_4798 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r2.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_4798)).z;
-                precise float4 fxo_shader_fxo_precise_4935 = asfloat(r5.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_4935)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5182 = mad(asfloat(r5.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_5182)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5451 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-                r2.xyzw = asuint((fxo_shader_fxo_precise_5451)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5720 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_5720)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5967 = asfloat(r2.yzxy) / asfloat(r2.wwww);
-                r2.xyz = asuint((fxo_shader_fxo_precise_5967)).xyz;
-                r5.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.xyxx).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6234 = asfloat(r3.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-                r6.xyzw = asuint((fxo_shader_fxo_precise_6234)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6413 = asfloat(r6.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-                r6.xyzw = asuint((fxo_shader_fxo_precise_6413)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6595 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_6595)).z;
-                precise float4 fxo_shader_fxo_precise_6732 = asfloat(r6.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_6732)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6979 = mad(asfloat(r6.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_6979)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7248 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-                r5.xyzw = asuint((fxo_shader_fxo_precise_7248)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7517 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r5.xyzw = asuint((fxo_shader_fxo_precise_7517)).xyzw;
-                precise float4 fxo_shader_fxo_precise_7764 = asfloat(r5.zxyz) / asfloat(r5.wwww);
-                r5.xyz = asuint((fxo_shader_fxo_precise_7764)).xyz;
-                r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.zwzz).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8031 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-                r1.z = asuint((fxo_shader_fxo_precise_8031)).z;
-                precise float4 fxo_shader_fxo_precise_8168 = asfloat(r6.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8168)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8415 = mad(asfloat(r6.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8415)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8684 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8684)).xyzw;
-                precise float4 fxo_shader_fxo_precise_8953 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r3.xyzw = asuint((fxo_shader_fxo_precise_8953)).xyzw;
-                precise float4 fxo_shader_fxo_precise_9200 = asfloat(r3.yzxy) / asfloat(r3.wwww);
-                r3.xyz = asuint((fxo_shader_fxo_precise_9200)).xyz;
-                r6.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.yzyy).xy, asfloat(r0.wwww).x).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_9467 = asfloat(r0.yyzy) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xxyx;
-                r0.yz = asuint((fxo_shader_fxo_precise_9467)).yz;
-                precise float4 fxo_shader_fxo_precise_9642 = asfloat(r0.yyzy) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xxyx);
-                r0.yz = asuint((fxo_shader_fxo_precise_9642)).yz;
-                precise float4 fxo_shader_fxo_precise_9820 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r6.xxxx));
-                r0.w = asuint((fxo_shader_fxo_precise_9820)).w;
-                precise float4 fxo_shader_fxo_precise_9957 = asfloat(r0.zzzz) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-                r6.xyzw = asuint((fxo_shader_fxo_precise_9957)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10204 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-                r6.xyzw = asuint((fxo_shader_fxo_precise_10204)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10475 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r6.xyzw));
-                r6.xyzw = asuint((fxo_shader_fxo_precise_10475)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10746 = asfloat(r6.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-                r6.xyzw = asuint((fxo_shader_fxo_precise_10746)).xyzw;
-                precise float4 fxo_shader_fxo_precise_10995 = asfloat(r6.yyzx) / asfloat(r6.wwww);
-                r0.yzw = asuint((fxo_shader_fxo_precise_10995)).yzw;
-                precise float4 fxo_shader_fxo_precise_11119 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r6.xyz = asuint((fxo_shader_fxo_precise_11119)).xyz;
-                precise float4 fxo_shader_fxo_precise_11247 = mad(asfloat(r0.yyyy), v2.xyzx, asfloat(r6.xyzx));
-                r6.xyz = asuint((fxo_shader_fxo_precise_11247)).xyz;
-                precise float4 fxo_shader_fxo_precise_11384 = mad(asfloat(r0.wwww), v1.xyzx, asfloat(r6.xyzx));
-                r6.xyz = asuint((fxo_shader_fxo_precise_11384)).xyz;
-                precise float4 fxo_shader_fxo_precise_11521 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r7.xy = asuint((fxo_shader_fxo_precise_11521)).xy;
-                precise float4 fxo_shader_fxo_precise_11693 = (-v6.xxxy) + v6.zzzw;
-                r1.zw = asuint((fxo_shader_fxo_precise_11693)).zw;
-                precise float4 fxo_shader_fxo_precise_11800 = mad(asfloat(r7.xxxx), asfloat(r1.zzzw), v6.xxxy);
-                r1.zw = asuint((fxo_shader_fxo_precise_11800)).zw;
-                r8.xy = asuint(((-asfloat(r1.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_11981 = asfloat(r7.yyyy) + asfloat(r8.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_11981)).z;
-                precise float4 fxo_shader_fxo_precise_12101 = asfloat(r8.xxxx) + (1.0f).xxxx;
-                r1.w = asuint((fxo_shader_fxo_precise_12101)).w;
-                precise float4 fxo_shader_fxo_precise_12216 = asfloat(r8.yyyy) + asfloat(r1.wwww);
-                r1.w = asuint((fxo_shader_fxo_precise_12216)).w;
-                precise float4 fxo_shader_fxo_precise_12336 = asfloat(r1.zzzz) / asfloat(r1.wwww);
-                r7.z = asuint((fxo_shader_fxo_precise_12336)).z;
-                precise float4 fxo_shader_fxo_precise_12456 = mad((-asfloat(r7.zzzz)), asfloat(r7.zzzz), asfloat(r7.zzzz));
-                r1.z = asuint((fxo_shader_fxo_precise_12456)).z;
-                r1.z = asuint((asfloat((asfloat(r1.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-                r1.z = asuint((asuint(asfloat(r1.zzzz)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).z;
-                precise float4 fxo_shader_fxo_precise_12769 = mad(asfloat(r4.xxxx), v3.xyxx, v4.xyxx);
-                r6.xy = asuint((fxo_shader_fxo_precise_12769)).xy;
-                precise float4 fxo_shader_fxo_precise_12895 = mad(asfloat(r4.zzzz), v2.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_12895)).xy;
-                precise float4 fxo_shader_fxo_precise_13030 = mad(asfloat(r4.yyyy), v1.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_13030)).xy;
-                r8.z = asuint(((0.5f).xxxx)).z;
-                precise float4 fxo_shader_fxo_precise_13201 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r8.zxzz));
-                r9.xy = asuint((fxo_shader_fxo_precise_13201)).xy;
-                precise float4 fxo_shader_fxo_precise_13359 = mad(asfloat(r2.yyyy), v3.xyxx, v4.xyxx);
-                r6.xy = asuint((fxo_shader_fxo_precise_13359)).xy;
-                precise float4 fxo_shader_fxo_precise_13485 = mad(asfloat(r2.xxxx), v2.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_13485)).xy;
-                precise float4 fxo_shader_fxo_precise_13620 = mad(asfloat(r2.zzzz), v1.xyxx, asfloat(r6.xyxx));
-                r6.xy = asuint((fxo_shader_fxo_precise_13620)).xy;
-                precise float4 fxo_shader_fxo_precise_13755 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r8.zxzz));
-                r8.xy = asuint((fxo_shader_fxo_precise_13755)).xy;
-                precise float4 fxo_shader_fxo_precise_13913 = asfloat(r9.yyyy) + (0.5f).xxxx;
-                r2.w = asuint((fxo_shader_fxo_precise_13913)).w;
-                precise float4 fxo_shader_fxo_precise_14028 = asfloat(r2.wwww) / asfloat(r1.wwww);
-                r9.z = asuint((fxo_shader_fxo_precise_14028)).z;
-                precise float4 fxo_shader_fxo_precise_14148 = asfloat(r8.yyyy) + (0.5f).xxxx;
-                r2.w = asuint((fxo_shader_fxo_precise_14148)).w;
-                precise float4 fxo_shader_fxo_precise_14263 = asfloat(r2.wwww) / asfloat(r1.wwww);
-                r8.z = asuint((fxo_shader_fxo_precise_14263)).z;
-                precise float4 fxo_shader_fxo_precise_14383 = (-asfloat(r7.xzxx)) + asfloat(r9.xzxx);
-                r9.xy = asuint((fxo_shader_fxo_precise_14383)).xy;
-                precise float4 fxo_shader_fxo_precise_14508 = (-asfloat(r7.xxxz)) + asfloat(r8.xxxz);
-                r9.zw = asuint((fxo_shader_fxo_precise_14508)).zw;
-                precise float4 fxo_shader_fxo_precise_14633 = asfloat(r9.xyzw) * abs(v7.xyxy);
-                r8.xyzw = asuint((fxo_shader_fxo_precise_14633)).xyzw;
-                r6.x = asuint((v1.wwww)).x;
-                r6.y = asuint((v2.wwww)).y;
-                precise float4 fxo_shader_fxo_precise_14819 = asfloat(r6.xyxy) * asfloat(r8.xyzw);
-                r8.xyzw = asuint((fxo_shader_fxo_precise_14819)).xyzw;
-                precise float4 fxo_shader_fxo_precise_14945 = (-asfloat(r0.zwyz)) + asfloat(r4.xyzx);
-                r4.xyz = asuint((fxo_shader_fxo_precise_14945)).xyz;
-                precise float4 fxo_shader_fxo_precise_15072 = (-asfloat(r5.xyzx)) + asfloat(r0.zwyz);
-                r5.xyz = asuint((fxo_shader_fxo_precise_15072)).xyz;
-                r1.w = asuint((dot(asfloat(r4.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r2.w = asuint((dot(asfloat(r5.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-                r1.w = asuint((asfloat((asfloat(r1.wwww) < asfloat(r2.wwww)) ? 0xffffffffu : 0u))).w;
-                r4.xyz = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r4.xyzx) : asfloat(r5.xyzx))).xyz;
-                precise float4 fxo_shader_fxo_precise_15522 = (-asfloat(r0.yzwy)) + asfloat(r2.xyzx);
-                r2.xyz = asuint((fxo_shader_fxo_precise_15522)).xyz;
-                precise float4 fxo_shader_fxo_precise_15649 = (-asfloat(r3.xxyz)) + asfloat(r0.yyzw);
-                r0.yzw = asuint((fxo_shader_fxo_precise_15649)).yzw;
-                r1.w = asuint((dot(asfloat(r2.zxyz).xyz, v9.xyzx.xyz).xxxx)).w;
-                r2.w = asuint((dot(asfloat(r0.wyzw).xyz, v9.xyzx.xyz).xxxx)).w;
-                r1.w = asuint((asfloat((asfloat(r1.wwww) < asfloat(r2.wwww)) ? 0xffffffffu : 0u))).w;
-                r0.yzw = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.xxyz) : asfloat(r0.yyzw))).yzw;
-                precise float4 fxo_shader_fxo_precise_16099 = asfloat(r0.yzwy) * asfloat(r4.xyzx);
-                r2.xyz = asuint((fxo_shader_fxo_precise_16099)).xyz;
-                precise float4 fxo_shader_fxo_precise_16223 = mad(asfloat(r4.zzxy), asfloat(r0.zzwy), (-asfloat(r2.xxyz)));
-                r0.yzw = asuint((fxo_shader_fxo_precise_16223)).yzw;
-                r1.w = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).w;
-                r1.w = asuint((rsqrt(asfloat(r1.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_16497 = asfloat(r0.yyzw) * asfloat(r1.wwww);
-                r0.yzw = asuint((fxo_shader_fxo_precise_16497)).yzw;
-                r1.w = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).w;
-                r1.w = asuint((rsqrt(asfloat(r1.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_16728 = asfloat(r1.wwww) * v9.xyzx;
-                r2.xyz = asuint((fxo_shader_fxo_precise_16728)).xyz;
-                r0.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-                precise float4 fxo_shader_fxo_precise_16920 = saturate(mad(asfloat(r0.yyyy), (2.0f).xxxx, (-1.0f).xxxx));
-                r0.y = asuint((fxo_shader_fxo_precise_16920)).y;
-                precise float4 fxo_shader_fxo_precise_17062 = asfloat(r6.xxxy) * asfloat(r7.xxxz);
-                r0.zw = asuint((fxo_shader_fxo_precise_17062)).zw;
-                r0.zw = asuint((frac(asfloat(r0.zzzw)))).zw;
-                precise float4 fxo_shader_fxo_precise_17233 = mad(asfloat(r0.zzzw), v5.zzzw, v5.xxxy);
-                r0.zw = asuint((fxo_shader_fxo_precise_17233)).zw;
-                r2.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.zwzz).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_17490 = saturate(asfloat(r6.zzzz) + asfloat(r6.zzzz));
-                r1.w = asuint((fxo_shader_fxo_precise_17490)).w;
-                precise float4 fxo_shader_fxo_precise_17620 = asfloat(r1.wwww) * asfloat(r2.wwww);
-                r1.w = asuint((fxo_shader_fxo_precise_17620)).w;
-                precise float4 fxo_shader_fxo_precise_17740 = mad(asfloat(r7.xzxx), v5.zwzz, v5.xyxx);
-                r3.xy = asuint((fxo_shader_fxo_precise_17740)).xy;
-                precise float4 fxo_shader_fxo_precise_17866 = v5.zzzw + v5.xxxy;
-                r3.zw = asuint((fxo_shader_fxo_precise_17866)).zw;
-                r4.xy = asuint((max(asfloat(r3.xyxx), v5.xyxx))).xy;
-                r3.zw = asuint((min(asfloat(r3.zzzw), asfloat(r4.xxxy)))).zw;
-                precise float4 fxo_shader_fxo_precise_18093 = (-asfloat(r3.xyxx)) + asfloat(r3.zwzz);
-                r3.xy = asuint((fxo_shader_fxo_precise_18093)).xy;
-                r2.w = asuint((dot(asfloat(r3.xyxx).xy, asfloat(r3.xyxx).xy).xxxx)).w;
-                r2.w = asuint((asfloat((asfloat(r2.wwww) != (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-                r2.w = asuint((asuint(asfloat(r2.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-                precise float4 fxo_shader_fxo_precise_18462 = asfloat(r1.wwww) * asfloat(r2.wwww);
-                r1.w = asuint((fxo_shader_fxo_precise_18462)).w;
-                precise float4 fxo_shader_fxo_precise_18582 = asfloat(r1.zzzz) * asfloat(r1.wwww);
-                r1.z = asuint((fxo_shader_fxo_precise_18582)).z;
-                precise float4 fxo_shader_fxo_precise_18702 = asfloat(r0.yyyy) * asfloat(r1.zzzz);
-                r0.y = asuint((fxo_shader_fxo_precise_18702)).y;
-                precise float4 fxo_shader_fxo_precise_18822 = asfloat(r0.xxxx) * asfloat(r0.yyyy);
-                r0.x = asuint((fxo_shader_fxo_precise_18822)).x;
-                precise float4 fxo_shader_fxo_precise_18942 = asfloat(r1.xyxx) * float4(0.003921569f, 0.14285715f, 0.0f, 0.0f);
-                r1.xy = asuint((fxo_shader_fxo_precise_18942)).xy;
-                r1.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_19199 = asfloat(r0.xxxx) * asfloat(r1.xxxx);
-                r0.x = asuint((fxo_shader_fxo_precise_19199)).x;
-                r0.y = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).y;
-                if (asuint((asfloat(r0.yyyy)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_19473 = v8.zxyz * v9.yzxy;
-                r1.xyz = asuint((fxo_shader_fxo_precise_19473)).xyz;
-                precise float4 fxo_shader_fxo_precise_19579 = mad(v8.yzxy, v9.zxyz, (-asfloat(r1.xyzx)));
-                r1.xyz = asuint((fxo_shader_fxo_precise_19579)).xyz;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.zwzz).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            }
+    else
+    {
+        float4 transformed = mul(float4(float3(product1 * float2(2.0, -2.0) + float2(-1.0, 1.0),
+            tex2Dlod(g_depthSampler, float4(product1, 0.0, 0.0)).x), 1.0), g_invViewProjMat);
+        ratio2 = transformed.xyz / transformed.w;
+    }
+    float3 sum4 = ratio2.x * input.texcoord0.xyz
+        + (ratio2.y * input.texcoord1.xyz + (ratio2.z * input.texcoord2.xyz + input.texcoord3.xyz));
+    float2 sum5 = sum4.xy * float2(0.5, -0.5) + 0.5;
+    float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum5.x);
+    float sum6 = 1.0 - blended.x - blended.y;
+    float ratio3 = (sum5.y - blended.x) / sum6;
+    float value9 = ratio3 - ratio3 * ratio3 < 0.0 ? 0.0 : 1.0;
+    float product7 = sum5.x * input.texcoord0.w;
+    float product8 = ratio3 * input.texcoord1.w;
+    float sum11 = frac(product7) * input.texcoord4.z + input.texcoord4.x;
+    float sum12 = frac(product8) * input.texcoord4.w + input.texcoord4.y;
+    float sum15 = sum4.z * 2.0;
+    float sum16 = sum5.x * input.texcoord4.z + input.texcoord4.x;
+    float sum17 = ratio3 * input.texcoord4.w + input.texcoord4.y;
+    float sum18 = min(sum2.x, max(sum16, input.texcoord4.x)) - sum16;
+    float sum19 = min(sum2.y, max(sum17, input.texcoord4.y)) - sum17;
+    float sum13, value10, sum14;
+    if (IsRenderingVirtualTexture)
+    {
+        sum13 = product7 * input.texcoord4.z + input.texcoord4.x;
+        sum14 = product8 * input.texcoord4.w + input.texcoord4.y;
+        value10 = ddx(sum13);
+    }
+    else
+    {
+        value10 = input.texcoord0.w * ((product4.x + 0.5 - sum5.x) * abs(input.texcoord6.x));
+    }
+    float value11;
+    if (IsRenderingVirtualTexture)
+    {
+        value11 = ddx(sum14);
+    }
+    else
+    {
+        value11 = input.texcoord1.w * (((product4.y - blended.x + 0.5) / sum6 - ratio3) * abs(input.texcoord6.y));
+    }
+    float value12;
+    if (IsRenderingVirtualTexture)
+    {
+        value12 = ddy(sum13);
+    }
+    else
+    {
+        value12 = input.texcoord0.w * ((product5.x + 0.5 - sum5.x) * abs(input.texcoord6.x));
+    }
+    float value13;
+    if (IsRenderingVirtualTexture)
+    {
+        value13 = ddy(sum14);
+    }
+    else
+    {
+        value13 = input.texcoord1.w * (((product5.y - blended.x + 0.5) / sum6 - ratio3) * abs(input.texcoord6.y));
+    }
+    float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler, float2(sum11, sum12), float2(value10, value11),
+        float2(value12, value13));
+    float product9 = value9 * (saturate(sum15) * map1Sample.w
+        * (dot(float2(sum18, sum19), float2(sum18, sum19)) != 0.0 ? 0.0 : 1.0));
+    float4 map2Sample = tex2Dgrad(g_atlasMap2SmlSampler, float2(sum11, sum12), float2(value10, value11),
+        float2(value12, value13));
+    float map2W;
+    if (PbsReady)
+    {
+        map2W = map2Sample.w;
+    }
+    else
+    {
+        map2W = map2Sample.x;
+    }
+    float sum20 = map2W * 2.0 - 1.0;
+    float sum21 = map2Sample.y * 2.0 - 1.0;
+    if (!PbsReady)
+    {
+        sum21 = -sum21;
+    }
+    float value14 = min(dot(float2(sum20, sum21), float2(sum20, sum21)), 1.0);
+    output.sv_target1.xyz = normalize(sqrt(1.0 - value14) * input.texcoord8.xyz
+        + (sum20 * input.texcoord7.xyz + sum3.yzx * sum21)) * 0.5 + 0.5;
+    float product10, product11;
+    if (IsRenderingVirtualTexture)
+    {
+        output.sv_target3.w = product9;
+    }
+    else
+    {
+        output.sv_target3.w = 0.0;
+        product10 = product * (saturate(dot(normalize(value7.yzx * value8.zxy - product6.yzx), direction) * 2.0 - 1.0)
+            * product9);
+        if (!SimplifiedDeferred)
+        {
+            product11 = product10 * tex2Dlod(g_bitwiseLUTMapSmlSampler,
+                float4(float2(value * 0.003921569, (value4 - float(value5) * 8.0) * 0.14285715), 0.0, 0.0)).x;
         }
     }
-    if (fxo_selection2 == true) {
-        if (fxo_selection1 == true) {
-            if (fxo_selection0 == true) {
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                precise float4 fxo_shader_fxo_precise_0 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_0)).xy;
-                precise float4 fxo_shader_fxo_precise_148 = mad(asfloat(r0.xxxy), float4(0.0f, 0.0f, 2.0f, -2.0f), float4(0.0f, 0.0f, -1.0f, 1.0f));
-                r0.zw = asuint((fxo_shader_fxo_precise_148)).zw;
-                r1.xyzw = asuint((tex2Dlod(g_depthSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_417 = asfloat(r0.wwww) * float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_417)).xyzw;
-                precise float4 fxo_shader_fxo_precise_630 = mad(asfloat(r0.zzzz), float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_630)).xyzw;
-                precise float4 fxo_shader_fxo_precise_865 = mad(asfloat(r1.xxxx), float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]).xyzw, asfloat(r0.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_865)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1100 = asfloat(r0.xyzw) + float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]).xyzw;
-                r0.xyzw = asuint((fxo_shader_fxo_precise_1100)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1315 = asfloat(r0.xyzx) / asfloat(r0.wwww);
-                r0.xyz = asuint((fxo_shader_fxo_precise_1315)).xyz;
-                precise float4 fxo_shader_fxo_precise_1437 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_1437)).xyz;
-                precise float4 fxo_shader_fxo_precise_1563 = mad(asfloat(r0.yyyy), v2.xxyz, asfloat(r1.xxyz));
-                r0.yzw = asuint((fxo_shader_fxo_precise_1563)).yzw;
-                precise float4 fxo_shader_fxo_precise_1698 = mad(asfloat(r0.xxxx), v1.xyzx, asfloat(r0.yzwy));
-                r0.xyz = asuint((fxo_shader_fxo_precise_1698)).xyz;
-                precise float4 fxo_shader_fxo_precise_1833 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r1.xy = asuint((fxo_shader_fxo_precise_1833)).xy;
-                precise float4 fxo_shader_fxo_precise_2002 = (-v6.xyxx) + v6.zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_2002)).xy;
-                precise float4 fxo_shader_fxo_precise_2107 = mad(asfloat(r1.xxxx), asfloat(r0.xyxx), v6.xyxx);
-                r0.xy = asuint((fxo_shader_fxo_precise_2107)).xy;
-                precise float4 fxo_shader_fxo_precise_2240 = (-asfloat(r0.xxxx)) + asfloat(r1.yyyy);
-                r0.w = asuint((fxo_shader_fxo_precise_2240)).w;
-                precise float4 fxo_shader_fxo_precise_2361 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_2361)).x;
-                precise float4 fxo_shader_fxo_precise_2477 = (-asfloat(r0.yyyy)) + asfloat(r0.xxxx);
-                r0.x = asuint((fxo_shader_fxo_precise_2477)).x;
-                precise float4 fxo_shader_fxo_precise_2598 = asfloat(r0.wwww) / asfloat(r0.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_2598)).z;
-                precise float4 fxo_shader_fxo_precise_2716 = mad((-asfloat(r1.zzzz)), asfloat(r1.zzzz), asfloat(r1.zzzz));
-                r0.x = asuint((fxo_shader_fxo_precise_2716)).x;
-                r0.x = asuint((asfloat((asfloat(r0.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r0.x = asuint((asuint(asfloat(r0.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                r2.z = asuint((v1.wwww)).z;
-                r2.w = asuint((v2.wwww)).w;
-                precise float4 fxo_shader_fxo_precise_3091 = asfloat(r1.xxxz) * asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_3091)).zw;
-                r2.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_3260 = mad(asfloat(r2.xyzw), v5.zwzw, v5.xyxy);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_3260)).xyzw;
-                r0.yw = asuint((ddx(asfloat(r2.zzzw)))).yw;
-                r1.yw = asuint((ddy(asfloat(r2.zzzw)))).yw;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3615 = saturate(asfloat(r0.zzzz) + asfloat(r0.zzzz));
-                r0.z = asuint((fxo_shader_fxo_precise_3615)).z;
-                precise float4 fxo_shader_fxo_precise_3743 = asfloat(r0.zzzz) * asfloat(r3.wwww);
-                r0.z = asuint((fxo_shader_fxo_precise_3743)).z;
-                precise float4 fxo_shader_fxo_precise_3861 = mad(asfloat(r1.xxzx), v5.zzwz, v5.xxyx);
-                r1.xz = asuint((fxo_shader_fxo_precise_3861)).xz;
-                precise float4 fxo_shader_fxo_precise_3985 = v5.zzzw + v5.xxxy;
-                r2.zw = asuint((fxo_shader_fxo_precise_3985)).zw;
-                r4.xy = asuint((max(asfloat(r1.xzxx), v5.xyxx))).xy;
-                r2.zw = asuint((min(asfloat(r2.zzzw), asfloat(r4.xxxy)))).zw;
-                precise float4 fxo_shader_fxo_precise_4210 = (-asfloat(r1.xxzx)) + asfloat(r2.zzwz);
-                r1.xz = asuint((fxo_shader_fxo_precise_4210)).xz;
-                r1.x = asuint((dot(asfloat(r1.xzxx).xy, asfloat(r1.xzxx).xy).xxxx)).x;
-                r1.x = asuint((asfloat((asfloat(r1.xxxx) != (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r1.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                precise float4 fxo_shader_fxo_precise_4577 = asfloat(r0.zzzz) * asfloat(r1.xxxx);
-                r0.z = asuint((fxo_shader_fxo_precise_4577)).z;
-                precise float4 fxo_shader_fxo_precise_4695 = asfloat(r0.xxxx) * asfloat(r0.zzzz);
-                r0.x = asuint((fxo_shader_fxo_precise_4695)).x;
-                r0.z = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).z;
-                if (asuint((asfloat(r0.zzzz)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_4967 = v8.zxyz * v9.yzxy;
-                r4.xyz = asuint((fxo_shader_fxo_precise_4967)).xyz;
-                precise float4 fxo_shader_fxo_precise_5071 = mad(v8.yzxy, v9.zxyz, (-asfloat(r4.xyzx)));
-                r4.xyz = asuint((fxo_shader_fxo_precise_5071)).xyz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5331 = mad(asfloat(r5.wwyw), float4(2.0f, 0.0f, 2.0f, 0.0f), float4(-1.0f, 0.0f, -1.0f, 0.0f));
-                r1.xz = asuint((fxo_shader_fxo_precise_5331)).xz;
-                r0.z = asuint((dot(asfloat(r1.xzxx).xy, asfloat(r1.xzxx).xy).xxxx)).z;
-                r0.z = asuint((min(asfloat(r0.zzzz), (1.0f).xxxx))).z;
-                precise float4 fxo_shader_fxo_precise_5635 = (-asfloat(r0.zzzz)) + (1.0f).xxxx;
-                r0.z = asuint((fxo_shader_fxo_precise_5635)).z;
-                r0.z = asuint((sqrt(asfloat(r0.zzzz)))).z;
-                precise float4 fxo_shader_fxo_precise_5798 = asfloat(r4.xyzx) * asfloat(r1.zzzz);
-                r4.xyz = asuint((fxo_shader_fxo_precise_5798)).xyz;
-                precise float4 fxo_shader_fxo_precise_5920 = mad(asfloat(r1.xxxx), v8.xyzx, asfloat(r4.xyzx));
-                r4.xyz = asuint((fxo_shader_fxo_precise_5920)).xyz;
-                precise float4 fxo_shader_fxo_precise_6055 = mad(asfloat(r0.zzzz), v9.xyzx, asfloat(r4.xyzx));
-                r4.xyz = asuint((fxo_shader_fxo_precise_6055)).xyz;
-                r0.z = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).z;
-                r0.z = asuint((rsqrt(asfloat(r0.zzzz)))).z;
-                precise float4 fxo_shader_fxo_precise_6315 = asfloat(r0.zzzz) * asfloat(r4.xyzx);
-                r4.xyz = asuint((fxo_shader_fxo_precise_6315)).xyz;
-                r1.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6568 = mad(asfloat(r4.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_6568).xyz;
-                o0.xyz = (asfloat(r1.xywx)).xyz;
-                o0.w = (asfloat(r0.xxxx)).w;
-                o1.w = (asfloat(r0.xxxx)).w;
-                o2.xyz = (asfloat(r3.xyzx)).xyz;
-                o2.w = (asfloat(r0.xxxx)).w;
-                o3.xyz = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyz;
-                o3.w = (asfloat(r0.xxxx)).w;
-            }
-            else {
-                precise float4 fxo_shader_fxo_precise_18675 = saturate(mad(asfloat(r3.xxxx), (3.0f).xxxx, (-2.0f).xxxx));
-                r0.y = asuint((fxo_shader_fxo_precise_18675)).y;
-                precise float4 fxo_shader_fxo_precise_18817 = asfloat(r0.yyyy) * (0.23137255f).xxxx;
-                o0.x = (fxo_shader_fxo_precise_18817).x;
-                precise float4 fxo_shader_fxo_precise_18924 = mad(asfloat(r1.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_18924).xyz;
-                o0.y = (asfloat(r3.yyyy)).y;
-                o0.z = ((0.0f).xxxx).z;
-                o0.w = (asfloat(r0.xxxx)).w;
-                o1.w = (asfloat(r0.xxxx)).w;
-                o2.xyz = (asfloat(r2.xyzx)).xyz;
-                o2.w = (asfloat(r0.xxxx)).w;
-                o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-            }
-        }
-        else {
-            if (fxo_selection0 == true) {
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                precise float4 fxo_shader_fxo_precise_0 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_0)).xy;
-                precise float4 fxo_shader_fxo_precise_148 = mad(asfloat(r0.xxxy), float4(0.0f, 0.0f, 2.0f, -2.0f), float4(0.0f, 0.0f, -1.0f, 1.0f));
-                r0.zw = asuint((fxo_shader_fxo_precise_148)).zw;
-                r1.xyzw = asuint((tex2Dlod(g_depthSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_417 = asfloat(r0.wwww) * float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_417)).xyzw;
-                precise float4 fxo_shader_fxo_precise_630 = mad(asfloat(r0.zzzz), float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_630)).xyzw;
-                precise float4 fxo_shader_fxo_precise_865 = mad(asfloat(r1.xxxx), float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]).xyzw, asfloat(r0.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_865)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1100 = asfloat(r0.xyzw) + float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]).xyzw;
-                r0.xyzw = asuint((fxo_shader_fxo_precise_1100)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1315 = asfloat(r0.xyzx) / asfloat(r0.wwww);
-                r0.xyz = asuint((fxo_shader_fxo_precise_1315)).xyz;
-                precise float4 fxo_shader_fxo_precise_1437 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_1437)).xyz;
-                precise float4 fxo_shader_fxo_precise_1563 = mad(asfloat(r0.yyyy), v2.xxyz, asfloat(r1.xxyz));
-                r0.yzw = asuint((fxo_shader_fxo_precise_1563)).yzw;
-                precise float4 fxo_shader_fxo_precise_1698 = mad(asfloat(r0.xxxx), v1.xyzx, asfloat(r0.yzwy));
-                r0.xyz = asuint((fxo_shader_fxo_precise_1698)).xyz;
-                precise float4 fxo_shader_fxo_precise_1833 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r1.xy = asuint((fxo_shader_fxo_precise_1833)).xy;
-                precise float4 fxo_shader_fxo_precise_2002 = (-v6.xyxx) + v6.zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_2002)).xy;
-                precise float4 fxo_shader_fxo_precise_2107 = mad(asfloat(r1.xxxx), asfloat(r0.xyxx), v6.xyxx);
-                r0.xy = asuint((fxo_shader_fxo_precise_2107)).xy;
-                precise float4 fxo_shader_fxo_precise_2240 = (-asfloat(r0.xxxx)) + asfloat(r1.yyyy);
-                r0.w = asuint((fxo_shader_fxo_precise_2240)).w;
-                precise float4 fxo_shader_fxo_precise_2361 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_2361)).x;
-                precise float4 fxo_shader_fxo_precise_2477 = (-asfloat(r0.yyyy)) + asfloat(r0.xxxx);
-                r0.x = asuint((fxo_shader_fxo_precise_2477)).x;
-                precise float4 fxo_shader_fxo_precise_2598 = asfloat(r0.wwww) / asfloat(r0.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_2598)).z;
-                precise float4 fxo_shader_fxo_precise_2716 = mad((-asfloat(r1.zzzz)), asfloat(r1.zzzz), asfloat(r1.zzzz));
-                r0.x = asuint((fxo_shader_fxo_precise_2716)).x;
-                r0.x = asuint((asfloat((asfloat(r0.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r0.x = asuint((asuint(asfloat(r0.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                r2.z = asuint((v1.wwww)).z;
-                r2.w = asuint((v2.wwww)).w;
-                precise float4 fxo_shader_fxo_precise_3091 = asfloat(r1.xxxz) * asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_3091)).zw;
-                r2.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_3260 = mad(asfloat(r2.xyzw), v5.zwzw, v5.xyxy);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_3260)).xyzw;
-                r0.yw = asuint((ddx(asfloat(r2.zzzw)))).yw;
-                r1.yw = asuint((ddy(asfloat(r2.zzzw)))).yw;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3615 = saturate(asfloat(r0.zzzz) + asfloat(r0.zzzz));
-                r0.z = asuint((fxo_shader_fxo_precise_3615)).z;
-                precise float4 fxo_shader_fxo_precise_3743 = asfloat(r0.zzzz) * asfloat(r3.wwww);
-                r0.z = asuint((fxo_shader_fxo_precise_3743)).z;
-                precise float4 fxo_shader_fxo_precise_3861 = mad(asfloat(r1.xxzx), v5.zzwz, v5.xxyx);
-                r1.xz = asuint((fxo_shader_fxo_precise_3861)).xz;
-                precise float4 fxo_shader_fxo_precise_3985 = v5.zzzw + v5.xxxy;
-                r2.zw = asuint((fxo_shader_fxo_precise_3985)).zw;
-                r4.xy = asuint((max(asfloat(r1.xzxx), v5.xyxx))).xy;
-                r2.zw = asuint((min(asfloat(r2.zzzw), asfloat(r4.xxxy)))).zw;
-                precise float4 fxo_shader_fxo_precise_4210 = (-asfloat(r1.xxzx)) + asfloat(r2.zzwz);
-                r1.xz = asuint((fxo_shader_fxo_precise_4210)).xz;
-                r1.x = asuint((dot(asfloat(r1.xzxx).xy, asfloat(r1.xzxx).xy).xxxx)).x;
-                r1.x = asuint((asfloat((asfloat(r1.xxxx) != (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r1.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                precise float4 fxo_shader_fxo_precise_4577 = asfloat(r0.zzzz) * asfloat(r1.xxxx);
-                r0.z = asuint((fxo_shader_fxo_precise_4577)).z;
-                precise float4 fxo_shader_fxo_precise_4695 = asfloat(r0.xxxx) * asfloat(r0.zzzz);
-                r4.z = asuint((fxo_shader_fxo_precise_4695)).z;
-                r0.x = asuint((asfloat((asfloat(r4.zzzz) < (0.001f).xxxx) ? 0xffffffffu : 0u))).x;
-                if (asuint((asfloat(r0.xxxx)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_4967 = v8.zxyz * v9.yzxy;
-                r5.xyz = asuint((fxo_shader_fxo_precise_4967)).xyz;
-                precise float4 fxo_shader_fxo_precise_5071 = mad(v8.yzxy, v9.zxyz, (-asfloat(r5.xyzx)));
-                r5.xyz = asuint((fxo_shader_fxo_precise_5071)).xyz;
-                r0.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5331 = mad(asfloat(r0.xxyx), float4(0.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, -1.0f, -1.0f, 0.0f));
-                r1.yz = asuint((fxo_shader_fxo_precise_5331)).yz;
-                r1.xw = asuint(((-asfloat(r1.zzzz)))).xw;
-                r0.x = asuint((dot(asfloat(r1.ywyy).xy, asfloat(r1.ywyy).xy).xxxx)).x;
-                r0.x = asuint((min(asfloat(r0.xxxx), (1.0f).xxxx))).x;
-                precise float4 fxo_shader_fxo_precise_5681 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_5681)).x;
-                r0.x = asuint((sqrt(asfloat(r0.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_5844 = asfloat(r5.xxyz) * asfloat(r1.xxxx);
-                r1.xzw = asuint((fxo_shader_fxo_precise_5844)).xzw;
-                precise float4 fxo_shader_fxo_precise_5966 = mad(asfloat(r1.yyyy), v8.xyzx, asfloat(r1.xzwx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_5966)).xyz;
-                precise float4 fxo_shader_fxo_precise_6101 = mad(asfloat(r0.xxxx), v9.xyzx, asfloat(r1.xyzx));
-                r0.xyz = asuint((fxo_shader_fxo_precise_6101)).xyz;
-                r1.x = asuint((dot(asfloat(r0.xyzx).xyz, asfloat(r0.xyzx).xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_6361 = asfloat(r0.xyzx) * asfloat(r1.xxxx);
-                r0.xyz = asuint((fxo_shader_fxo_precise_6361)).xyz;
-                r1.xyz = asuint((log2(asfloat(r3.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_6534 = asfloat(r1.xyzx) * float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).zzzz;
-                r1.xyz = asuint((fxo_shader_fxo_precise_6534)).xyz;
-                r1.xyz = asuint((exp2(asfloat(r1.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_6794 = mad(float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).yyyy, asfloat(r1.xyzx), float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).xxxx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_6794)).xyz;
-                r1.w = asuint((dot(asfloat(r1.xyzx).xyz, float4(0.2125f, 0.7154f, 0.0721f, 0.0f).xyz).xxxx)).w;
-                precise float4 fxo_shader_fxo_precise_7203 = (-asfloat(r1.xyzx)) + asfloat(r1.wwww);
-                r2.xyz = asuint((fxo_shader_fxo_precise_7203)).xyz;
-                precise float4 fxo_shader_fxo_precise_7328 = mad((-float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).wwww), asfloat(r2.xyzx), asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_7328)).xyz;
-                o2.xyz = (max(asfloat(r1.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-                r0.w = asuint((log2(asfloat(r0.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_7683 = asfloat(r0.wwww) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).zzzz;
-                r0.w = asuint((fxo_shader_fxo_precise_7683)).w;
-                r0.w = asuint((exp2(asfloat(r0.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_7931 = mad(asfloat(r0.wwww), float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).yyyy, float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).xxxx);
-                r0.w = asuint((fxo_shader_fxo_precise_7931)).w;
-                r0.w = asuint((log2(asfloat(r0.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_8284 = asfloat(r0.wwww) * (0.625f).xxxx;
-                r0.w = asuint((fxo_shader_fxo_precise_8284)).w;
-                o0.y = (exp2(asfloat(r0.wwww))).y;
-                precise float4 fxo_shader_fxo_precise_8436 = mad(asfloat(r0.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_8436).xyz;
-                r4.xy = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xy;
-                o0.xzw = (asfloat(r4.xxyz)).xzw;
-                o1.w = (asfloat(r4.zzzz)).w;
-                o2.w = (asfloat(r4.zzzz)).w;
-                o3.xyzw = (asfloat(r4.yyyz)).xyzw;
-            }
-            else {
-                precise float4 fxo_shader_fxo_precise_17426 = mad(asfloat(r3.xxyx), float4(0.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, -1.0f, -1.0f, 0.0f));
-                r4.yz = asuint((fxo_shader_fxo_precise_17426)).yz;
-                r4.xw = asuint(((-asfloat(r4.zzzz)))).xw;
-                r0.y = asuint((dot(asfloat(r4.ywyy).xy, asfloat(r4.ywyy).xy).xxxx)).y;
-                r0.y = asuint((min(asfloat(r0.yyyy), (1.0f).xxxx))).y;
-                precise float4 fxo_shader_fxo_precise_17778 = (-asfloat(r0.yyyy)) + (1.0f).xxxx;
-                r0.y = asuint((fxo_shader_fxo_precise_17778)).y;
-                r0.y = asuint((sqrt(asfloat(r0.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_17943 = asfloat(r1.xyzx) * asfloat(r4.xxxx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_17943)).xyz;
-                precise float4 fxo_shader_fxo_precise_18067 = mad(asfloat(r4.yyyy), v8.xyzx, asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_18067)).xyz;
-                precise float4 fxo_shader_fxo_precise_18204 = mad(asfloat(r0.yyyy), v9.xxyz, asfloat(r1.xxyz));
-                r0.yzw = asuint((fxo_shader_fxo_precise_18204)).yzw;
-                r1.x = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_18466 = asfloat(r0.yyzw) * asfloat(r1.xxxx);
-                r0.yzw = asuint((fxo_shader_fxo_precise_18466)).yzw;
-                r1.xyz = asuint((log2(asfloat(r2.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_18641 = asfloat(r1.xyzx) * float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).zzzz;
-                r1.xyz = asuint((fxo_shader_fxo_precise_18641)).xyz;
-                r1.xyz = asuint((exp2(asfloat(r1.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_18903 = mad(float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).yyyy, asfloat(r1.xyzx), float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).xxxx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_18903)).xyz;
-                r1.w = asuint((dot(asfloat(r1.xyzx).xyz, float4(0.2125f, 0.7154f, 0.0721f, 0.0f).xyz).xxxx)).w;
-                precise float4 fxo_shader_fxo_precise_19314 = (-asfloat(r1.xyzx)) + asfloat(r1.wwww);
-                r3.xyz = asuint((fxo_shader_fxo_precise_19314)).xyz;
-                precise float4 fxo_shader_fxo_precise_19441 = mad((-float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).wwww), asfloat(r3.xyzx), asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_19441)).xyz;
-                o2.xyz = (max(asfloat(r1.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-                r1.x = asuint((log2(asfloat(r3.wwww)))).x;
-                precise float4 fxo_shader_fxo_precise_19798 = asfloat(r1.xxxx) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).zzzz;
-                r1.y = asuint((fxo_shader_fxo_precise_19798)).y;
-                r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_20048 = mad(asfloat(r1.yyyy), float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).yyyy, float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).xxxx);
-                r1.y = asuint((fxo_shader_fxo_precise_20048)).y;
-                r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_20403 = asfloat(r1.yyyy) * (0.625f).xxxx;
-                r1.y = asuint((fxo_shader_fxo_precise_20403)).y;
-                o0.y = (exp2(asfloat(r1.yyyy))).y;
-                precise float4 fxo_shader_fxo_precise_20557 = asfloat(r2.yyyy) + asfloat(r2.xxxx);
-                r1.y = asuint((fxo_shader_fxo_precise_20557)).y;
-                precise float4 fxo_shader_fxo_precise_20677 = asfloat(r2.zzzz) + asfloat(r1.yyyy);
-                r1.y = asuint((fxo_shader_fxo_precise_20677)).y;
-                precise float4 fxo_shader_fxo_precise_20797 = saturate(asfloat(r1.yyyy) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).wwww);
-                r1.y = asuint((fxo_shader_fxo_precise_20797)).y;
-                r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_21069 = asfloat(r1.yyyy) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).wwww;
-                r1.y = asuint((fxo_shader_fxo_precise_21069)).y;
-                r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_21319 = asfloat(r1.xxxx) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).zzzz;
-                r1.x = asuint((fxo_shader_fxo_precise_21319)).x;
-                r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_21581 = saturate(mad(asfloat(r1.xxxx), float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).yyyy, float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).xxxx));
-                r1.x = asuint((fxo_shader_fxo_precise_21581)).x;
-                r1.x = asuint((log2(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_21970 = asfloat(r1.xxxx) * (0.45f).xxxx;
-                r1.x = asuint((fxo_shader_fxo_precise_21970)).x;
-                r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_22132 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-                o0.x = (fxo_shader_fxo_precise_22132).x;
-                precise float4 fxo_shader_fxo_precise_22244 = mad(asfloat(r0.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_22244).xyz;
-                o0.z = ((0.0f).xxxx).z;
-                o0.w = (asfloat(r0.xxxx)).w;
-                o1.w = (asfloat(r0.xxxx)).w;
-                o2.w = (asfloat(r0.xxxx)).w;
-                o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-            }
+    if (IsRenderingVirtualTexture)
+    {
+        if (product9 < 0.001)
+        {
+            discard;
         }
     }
-    else {
-        if (fxo_selection1 == true) {
-            if (fxo_selection0 == true) {
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                precise float4 fxo_shader_fxo_precise_0 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_0)).xy;
-                precise float4 fxo_shader_fxo_precise_148 = mad(asfloat(r0.xxxy), float4(0.0f, 0.0f, 2.0f, -2.0f), float4(0.0f, 0.0f, -1.0f, 1.0f));
-                r0.zw = asuint((fxo_shader_fxo_precise_148)).zw;
-                r1.xyzw = asuint((tex2Dlod(g_depthSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_417 = asfloat(r0.wwww) * float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_417)).xyzw;
-                precise float4 fxo_shader_fxo_precise_630 = mad(asfloat(r0.zzzz), float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_630)).xyzw;
-                precise float4 fxo_shader_fxo_precise_865 = mad(asfloat(r1.xxxx), float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]).xyzw, asfloat(r0.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_865)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1100 = asfloat(r0.xyzw) + float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]).xyzw;
-                r0.xyzw = asuint((fxo_shader_fxo_precise_1100)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1315 = asfloat(r0.xyzx) / asfloat(r0.wwww);
-                r0.xyz = asuint((fxo_shader_fxo_precise_1315)).xyz;
-                precise float4 fxo_shader_fxo_precise_1437 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_1437)).xyz;
-                precise float4 fxo_shader_fxo_precise_1563 = mad(asfloat(r0.yyyy), v2.xxyz, asfloat(r1.xxyz));
-                r0.yzw = asuint((fxo_shader_fxo_precise_1563)).yzw;
-                precise float4 fxo_shader_fxo_precise_1698 = mad(asfloat(r0.xxxx), v1.xyzx, asfloat(r0.yzwy));
-                r0.xyz = asuint((fxo_shader_fxo_precise_1698)).xyz;
-                precise float4 fxo_shader_fxo_precise_1833 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r1.xy = asuint((fxo_shader_fxo_precise_1833)).xy;
-                precise float4 fxo_shader_fxo_precise_2002 = (-v6.xyxx) + v6.zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_2002)).xy;
-                precise float4 fxo_shader_fxo_precise_2107 = mad(asfloat(r1.xxxx), asfloat(r0.xyxx), v6.xyxx);
-                r0.xy = asuint((fxo_shader_fxo_precise_2107)).xy;
-                precise float4 fxo_shader_fxo_precise_2240 = (-asfloat(r0.xxxx)) + asfloat(r1.yyyy);
-                r0.w = asuint((fxo_shader_fxo_precise_2240)).w;
-                precise float4 fxo_shader_fxo_precise_2361 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_2361)).x;
-                precise float4 fxo_shader_fxo_precise_2477 = (-asfloat(r0.yyyy)) + asfloat(r0.xxxx);
-                r0.x = asuint((fxo_shader_fxo_precise_2477)).x;
-                precise float4 fxo_shader_fxo_precise_2598 = asfloat(r0.wwww) / asfloat(r0.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_2598)).z;
-                precise float4 fxo_shader_fxo_precise_2716 = mad((-asfloat(r1.zzzz)), asfloat(r1.zzzz), asfloat(r1.zzzz));
-                r0.x = asuint((fxo_shader_fxo_precise_2716)).x;
-                r0.x = asuint((asfloat((asfloat(r0.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r0.x = asuint((asuint(asfloat(r0.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                r2.z = asuint((v1.wwww)).z;
-                r2.w = asuint((v2.wwww)).w;
-                precise float4 fxo_shader_fxo_precise_3091 = asfloat(r1.xxxz) * asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_3091)).zw;
-                r2.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_3260 = mad(asfloat(r2.xyzw), v5.zwzw, v5.xyxy);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_3260)).xyzw;
-                r0.yw = asuint((ddx(asfloat(r2.zzzw)))).yw;
-                r1.yw = asuint((ddy(asfloat(r2.zzzw)))).yw;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3615 = saturate(asfloat(r0.zzzz) + asfloat(r0.zzzz));
-                r0.z = asuint((fxo_shader_fxo_precise_3615)).z;
-                precise float4 fxo_shader_fxo_precise_3743 = asfloat(r0.zzzz) * asfloat(r3.wwww);
-                r0.z = asuint((fxo_shader_fxo_precise_3743)).z;
-                precise float4 fxo_shader_fxo_precise_3861 = mad(asfloat(r1.xxzx), v5.zzwz, v5.xxyx);
-                r1.xz = asuint((fxo_shader_fxo_precise_3861)).xz;
-                precise float4 fxo_shader_fxo_precise_3985 = v5.zzzw + v5.xxxy;
-                r2.zw = asuint((fxo_shader_fxo_precise_3985)).zw;
-                r4.xy = asuint((max(asfloat(r1.xzxx), v5.xyxx))).xy;
-                r2.zw = asuint((min(asfloat(r2.zzzw), asfloat(r4.xxxy)))).zw;
-                precise float4 fxo_shader_fxo_precise_4210 = (-asfloat(r1.xxzx)) + asfloat(r2.zzwz);
-                r1.xz = asuint((fxo_shader_fxo_precise_4210)).xz;
-                r1.x = asuint((dot(asfloat(r1.xzxx).xy, asfloat(r1.xzxx).xy).xxxx)).x;
-                r1.x = asuint((asfloat((asfloat(r1.xxxx) != (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r1.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                precise float4 fxo_shader_fxo_precise_4577 = asfloat(r0.zzzz) * asfloat(r1.xxxx);
-                r0.z = asuint((fxo_shader_fxo_precise_4577)).z;
-                precise float4 fxo_shader_fxo_precise_4695 = asfloat(r0.xxxx) * asfloat(r0.zzzz);
-                r0.x = asuint((fxo_shader_fxo_precise_4695)).x;
-                r0.z = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).z;
-                if (asuint((asfloat(r0.zzzz)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_4967 = v8.zxyz * v9.yzxy;
-                r4.xyz = asuint((fxo_shader_fxo_precise_4967)).xyz;
-                precise float4 fxo_shader_fxo_precise_5071 = mad(v8.yzxy, v9.zxyz, (-asfloat(r4.xyzx)));
-                r4.xyz = asuint((fxo_shader_fxo_precise_5071)).xyz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5331 = mad(asfloat(r5.wwyw), float4(2.0f, 0.0f, 2.0f, 0.0f), float4(-1.0f, 0.0f, -1.0f, 0.0f));
-                r1.xz = asuint((fxo_shader_fxo_precise_5331)).xz;
-                r0.z = asuint((dot(asfloat(r1.xzxx).xy, asfloat(r1.xzxx).xy).xxxx)).z;
-                r0.z = asuint((min(asfloat(r0.zzzz), (1.0f).xxxx))).z;
-                precise float4 fxo_shader_fxo_precise_5635 = (-asfloat(r0.zzzz)) + (1.0f).xxxx;
-                r0.z = asuint((fxo_shader_fxo_precise_5635)).z;
-                r0.z = asuint((sqrt(asfloat(r0.zzzz)))).z;
-                precise float4 fxo_shader_fxo_precise_5798 = asfloat(r4.xyzx) * asfloat(r1.zzzz);
-                r4.xyz = asuint((fxo_shader_fxo_precise_5798)).xyz;
-                precise float4 fxo_shader_fxo_precise_5920 = mad(asfloat(r1.xxxx), v8.xyzx, asfloat(r4.xyzx));
-                r4.xyz = asuint((fxo_shader_fxo_precise_5920)).xyz;
-                precise float4 fxo_shader_fxo_precise_6055 = mad(asfloat(r0.zzzz), v9.xyzx, asfloat(r4.xyzx));
-                r4.xyz = asuint((fxo_shader_fxo_precise_6055)).xyz;
-                r0.z = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).z;
-                r0.z = asuint((rsqrt(asfloat(r0.zzzz)))).z;
-                precise float4 fxo_shader_fxo_precise_6315 = asfloat(r0.zzzz) * asfloat(r4.xyzx);
-                r4.xyz = asuint((fxo_shader_fxo_precise_6315)).xyz;
-                r1.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_6568 = mad(asfloat(r4.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_6568).xyz;
-                o0.xyz = (asfloat(r1.xywx)).xyz;
-                o0.w = (asfloat(r0.xxxx)).w;
-                o1.w = (asfloat(r0.xxxx)).w;
-                o2.xyz = (asfloat(r3.xyzx)).xyz;
-                o2.w = (asfloat(r0.xxxx)).w;
-                o3.xyz = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyz;
-                o3.w = (asfloat(r0.xxxx)).w;
-            }
-            else {
-                precise float4 fxo_shader_fxo_precise_21090 = saturate(mad(asfloat(r3.xxxx), (3.0f).xxxx, (-2.0f).xxxx));
-                r0.y = asuint((fxo_shader_fxo_precise_21090)).y;
-                precise float4 fxo_shader_fxo_precise_21232 = asfloat(r0.yyyy) * (0.23137255f).xxxx;
-                o0.x = (fxo_shader_fxo_precise_21232).x;
-                precise float4 fxo_shader_fxo_precise_21339 = mad(asfloat(r1.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_21339).xyz;
-                o0.y = (asfloat(r3.yyyy)).y;
-                o0.z = ((0.0f).xxxx).z;
-                o0.w = (asfloat(r0.xxxx)).w;
-                o1.w = (asfloat(r0.xxxx)).w;
-                o2.xyz = (asfloat(r2.xyzx)).xyz;
-                o2.w = (asfloat(r0.xxxx)).w;
-                o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-            }
-        }
-        else {
-            if (fxo_selection0 == true) {
-
-                v0.xyzw = input.sv_position0;
-                v1.xyzw = input.texcoord0;
-                v2.xyzw = input.texcoord1;
-                v3.xyzw = input.texcoord2;
-                v4.xyzw = input.texcoord3;
-                v5.xyzw = input.texcoord4;
-                v6.xyzw = input.texcoord5;
-                v7.xyzw = input.texcoord6;
-                v8.xyzw = input.texcoord7;
-                v9.xyzw = input.texcoord8;
-                v10.xyzw = input.texcoord9;
-
-                precise float4 fxo_shader_fxo_precise_0 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_0)).xy;
-                precise float4 fxo_shader_fxo_precise_148 = mad(asfloat(r0.xxxy), float4(0.0f, 0.0f, 2.0f, -2.0f), float4(0.0f, 0.0f, -1.0f, 1.0f));
-                r0.zw = asuint((fxo_shader_fxo_precise_148)).zw;
-                r1.xyzw = asuint((tex2Dlod(g_depthSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_417 = asfloat(r0.wwww) * float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]).xyzw;
-                r2.xyzw = asuint((fxo_shader_fxo_precise_417)).xyzw;
-                precise float4 fxo_shader_fxo_precise_630 = mad(asfloat(r0.zzzz), float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_630)).xyzw;
-                precise float4 fxo_shader_fxo_precise_865 = mad(asfloat(r1.xxxx), float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]).xyzw, asfloat(r0.xyzw));
-                r0.xyzw = asuint((fxo_shader_fxo_precise_865)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1100 = asfloat(r0.xyzw) + float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]).xyzw;
-                r0.xyzw = asuint((fxo_shader_fxo_precise_1100)).xyzw;
-                precise float4 fxo_shader_fxo_precise_1315 = asfloat(r0.xyzx) / asfloat(r0.wwww);
-                r0.xyz = asuint((fxo_shader_fxo_precise_1315)).xyz;
-                precise float4 fxo_shader_fxo_precise_1437 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_1437)).xyz;
-                precise float4 fxo_shader_fxo_precise_1563 = mad(asfloat(r0.yyyy), v2.xxyz, asfloat(r1.xxyz));
-                r0.yzw = asuint((fxo_shader_fxo_precise_1563)).yzw;
-                precise float4 fxo_shader_fxo_precise_1698 = mad(asfloat(r0.xxxx), v1.xyzx, asfloat(r0.yzwy));
-                r0.xyz = asuint((fxo_shader_fxo_precise_1698)).xyz;
-                precise float4 fxo_shader_fxo_precise_1833 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                r1.xy = asuint((fxo_shader_fxo_precise_1833)).xy;
-                precise float4 fxo_shader_fxo_precise_2002 = (-v6.xyxx) + v6.zwzz;
-                r0.xy = asuint((fxo_shader_fxo_precise_2002)).xy;
-                precise float4 fxo_shader_fxo_precise_2107 = mad(asfloat(r1.xxxx), asfloat(r0.xyxx), v6.xyxx);
-                r0.xy = asuint((fxo_shader_fxo_precise_2107)).xy;
-                precise float4 fxo_shader_fxo_precise_2240 = (-asfloat(r0.xxxx)) + asfloat(r1.yyyy);
-                r0.w = asuint((fxo_shader_fxo_precise_2240)).w;
-                precise float4 fxo_shader_fxo_precise_2361 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_2361)).x;
-                precise float4 fxo_shader_fxo_precise_2477 = (-asfloat(r0.yyyy)) + asfloat(r0.xxxx);
-                r0.x = asuint((fxo_shader_fxo_precise_2477)).x;
-                precise float4 fxo_shader_fxo_precise_2598 = asfloat(r0.wwww) / asfloat(r0.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_2598)).z;
-                precise float4 fxo_shader_fxo_precise_2716 = mad((-asfloat(r1.zzzz)), asfloat(r1.zzzz), asfloat(r1.zzzz));
-                r0.x = asuint((fxo_shader_fxo_precise_2716)).x;
-                r0.x = asuint((asfloat((asfloat(r0.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r0.x = asuint((asuint(asfloat(r0.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                r2.z = asuint((v1.wwww)).z;
-                r2.w = asuint((v2.wwww)).w;
-                precise float4 fxo_shader_fxo_precise_3091 = asfloat(r1.xxxz) * asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_3091)).zw;
-                r2.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_3260 = mad(asfloat(r2.xyzw), v5.zwzw, v5.xyxy);
-                r2.xyzw = asuint((fxo_shader_fxo_precise_3260)).xyzw;
-                r0.yw = asuint((ddx(asfloat(r2.zzzw)))).yw;
-                r1.yw = asuint((ddy(asfloat(r2.zzzw)))).yw;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_3615 = saturate(asfloat(r0.zzzz) + asfloat(r0.zzzz));
-                r0.z = asuint((fxo_shader_fxo_precise_3615)).z;
-                precise float4 fxo_shader_fxo_precise_3743 = asfloat(r0.zzzz) * asfloat(r3.wwww);
-                r0.z = asuint((fxo_shader_fxo_precise_3743)).z;
-                precise float4 fxo_shader_fxo_precise_3861 = mad(asfloat(r1.xxzx), v5.zzwz, v5.xxyx);
-                r1.xz = asuint((fxo_shader_fxo_precise_3861)).xz;
-                precise float4 fxo_shader_fxo_precise_3985 = v5.zzzw + v5.xxxy;
-                r2.zw = asuint((fxo_shader_fxo_precise_3985)).zw;
-                r4.xy = asuint((max(asfloat(r1.xzxx), v5.xyxx))).xy;
-                r2.zw = asuint((min(asfloat(r2.zzzw), asfloat(r4.xxxy)))).zw;
-                precise float4 fxo_shader_fxo_precise_4210 = (-asfloat(r1.xxzx)) + asfloat(r2.zzwz);
-                r1.xz = asuint((fxo_shader_fxo_precise_4210)).xz;
-                r1.x = asuint((dot(asfloat(r1.xzxx).xy, asfloat(r1.xzxx).xy).xxxx)).x;
-                r1.x = asuint((asfloat((asfloat(r1.xxxx) != (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-                r1.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                precise float4 fxo_shader_fxo_precise_4577 = asfloat(r0.zzzz) * asfloat(r1.xxxx);
-                r0.z = asuint((fxo_shader_fxo_precise_4577)).z;
-                precise float4 fxo_shader_fxo_precise_4695 = asfloat(r0.xxxx) * asfloat(r0.zzzz);
-                r4.z = asuint((fxo_shader_fxo_precise_4695)).z;
-                r0.x = asuint((asfloat((asfloat(r4.zzzz) < (0.001f).xxxx) ? 0xffffffffu : 0u))).x;
-                if (asuint((asfloat(r0.xxxx)).x) != 0u) {
-                    discard;
-                }
-                precise float4 fxo_shader_fxo_precise_4967 = v8.zxyz * v9.yzxy;
-                r5.xyz = asuint((fxo_shader_fxo_precise_4967)).xyz;
-                precise float4 fxo_shader_fxo_precise_5071 = mad(v8.yzxy, v9.zxyz, (-asfloat(r5.xyzx)));
-                r5.xyz = asuint((fxo_shader_fxo_precise_5071)).xyz;
-                r0.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-                precise float4 fxo_shader_fxo_precise_5331 = mad(asfloat(r0.xxyx), float4(0.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, -1.0f, -1.0f, 0.0f));
-                r1.yz = asuint((fxo_shader_fxo_precise_5331)).yz;
-                r1.xw = asuint(((-asfloat(r1.zzzz)))).xw;
-                r0.x = asuint((dot(asfloat(r1.ywyy).xy, asfloat(r1.ywyy).xy).xxxx)).x;
-                r0.x = asuint((min(asfloat(r0.xxxx), (1.0f).xxxx))).x;
-                precise float4 fxo_shader_fxo_precise_5681 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-                r0.x = asuint((fxo_shader_fxo_precise_5681)).x;
-                r0.x = asuint((sqrt(asfloat(r0.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_5844 = asfloat(r5.xxyz) * asfloat(r1.xxxx);
-                r1.xzw = asuint((fxo_shader_fxo_precise_5844)).xzw;
-                precise float4 fxo_shader_fxo_precise_5966 = mad(asfloat(r1.yyyy), v8.xyzx, asfloat(r1.xzwx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_5966)).xyz;
-                precise float4 fxo_shader_fxo_precise_6101 = mad(asfloat(r0.xxxx), v9.xyzx, asfloat(r1.xyzx));
-                r0.xyz = asuint((fxo_shader_fxo_precise_6101)).xyz;
-                r1.x = asuint((dot(asfloat(r0.xyzx).xyz, asfloat(r0.xyzx).xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_6361 = asfloat(r0.xyzx) * asfloat(r1.xxxx);
-                r0.xyz = asuint((fxo_shader_fxo_precise_6361)).xyz;
-                r1.xyz = asuint((log2(asfloat(r3.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_6534 = asfloat(r1.xyzx) * float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).zzzz;
-                r1.xyz = asuint((fxo_shader_fxo_precise_6534)).xyz;
-                r1.xyz = asuint((exp2(asfloat(r1.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_6794 = mad(float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).yyyy, asfloat(r1.xyzx), float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).xxxx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_6794)).xyz;
-                r1.w = asuint((dot(asfloat(r1.xyzx).xyz, float4(0.2125f, 0.7154f, 0.0721f, 0.0f).xyz).xxxx)).w;
-                precise float4 fxo_shader_fxo_precise_7203 = (-asfloat(r1.xyzx)) + asfloat(r1.wwww);
-                r2.xyz = asuint((fxo_shader_fxo_precise_7203)).xyz;
-                precise float4 fxo_shader_fxo_precise_7328 = mad((-float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).wwww), asfloat(r2.xyzx), asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_7328)).xyz;
-                o2.xyz = (max(asfloat(r1.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-                r0.w = asuint((log2(asfloat(r0.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_7683 = asfloat(r0.wwww) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).zzzz;
-                r0.w = asuint((fxo_shader_fxo_precise_7683)).w;
-                r0.w = asuint((exp2(asfloat(r0.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_7931 = mad(asfloat(r0.wwww), float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).yyyy, float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).xxxx);
-                r0.w = asuint((fxo_shader_fxo_precise_7931)).w;
-                r0.w = asuint((log2(asfloat(r0.wwww)))).w;
-                precise float4 fxo_shader_fxo_precise_8284 = asfloat(r0.wwww) * (0.625f).xxxx;
-                r0.w = asuint((fxo_shader_fxo_precise_8284)).w;
-                o0.y = (exp2(asfloat(r0.wwww))).y;
-                precise float4 fxo_shader_fxo_precise_8436 = mad(asfloat(r0.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_8436).xyz;
-                r4.xy = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xy;
-                o0.xzw = (asfloat(r4.xxyz)).xzw;
-                o1.w = (asfloat(r4.zzzz)).w;
-                o2.w = (asfloat(r4.zzzz)).w;
-                o3.xyzw = (asfloat(r4.yyyz)).xyzw;
-            }
-            else {
-                precise float4 fxo_shader_fxo_precise_19841 = mad(asfloat(r3.xxyx), float4(0.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, -1.0f, -1.0f, 0.0f));
-                r4.yz = asuint((fxo_shader_fxo_precise_19841)).yz;
-                r4.xw = asuint(((-asfloat(r4.zzzz)))).xw;
-                r0.y = asuint((dot(asfloat(r4.ywyy).xy, asfloat(r4.ywyy).xy).xxxx)).y;
-                r0.y = asuint((min(asfloat(r0.yyyy), (1.0f).xxxx))).y;
-                precise float4 fxo_shader_fxo_precise_20193 = (-asfloat(r0.yyyy)) + (1.0f).xxxx;
-                r0.y = asuint((fxo_shader_fxo_precise_20193)).y;
-                r0.y = asuint((sqrt(asfloat(r0.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_20358 = asfloat(r1.xyzx) * asfloat(r4.xxxx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_20358)).xyz;
-                precise float4 fxo_shader_fxo_precise_20482 = mad(asfloat(r4.yyyy), v8.xyzx, asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_20482)).xyz;
-                precise float4 fxo_shader_fxo_precise_20619 = mad(asfloat(r0.yyyy), v9.xxyz, asfloat(r1.xxyz));
-                r0.yzw = asuint((fxo_shader_fxo_precise_20619)).yzw;
-                r1.x = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).x;
-                r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_20881 = asfloat(r0.yyzw) * asfloat(r1.xxxx);
-                r0.yzw = asuint((fxo_shader_fxo_precise_20881)).yzw;
-                r1.xyz = asuint((log2(asfloat(r2.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_21056 = asfloat(r1.xyzx) * float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).zzzz;
-                r1.xyz = asuint((fxo_shader_fxo_precise_21056)).xyz;
-                r1.xyz = asuint((exp2(asfloat(r1.xyzx)))).xyz;
-                precise float4 fxo_shader_fxo_precise_21318 = mad(float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).yyyy, asfloat(r1.xyzx), float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).xxxx);
-                r1.xyz = asuint((fxo_shader_fxo_precise_21318)).xyz;
-                r1.w = asuint((dot(asfloat(r1.xyzx).xyz, float4(0.2125f, 0.7154f, 0.0721f, 0.0f).xyz).xxxx)).w;
-                precise float4 fxo_shader_fxo_precise_21729 = (-asfloat(r1.xyzx)) + asfloat(r1.wwww);
-                r3.xyz = asuint((fxo_shader_fxo_precise_21729)).xyz;
-                precise float4 fxo_shader_fxo_precise_21856 = mad((-float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).wwww), asfloat(r3.xyzx), asfloat(r1.xyzx));
-                r1.xyz = asuint((fxo_shader_fxo_precise_21856)).xyz;
-                o2.xyz = (max(asfloat(r1.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-                r1.x = asuint((log2(asfloat(r3.wwww)))).x;
-                precise float4 fxo_shader_fxo_precise_22213 = asfloat(r1.xxxx) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).zzzz;
-                r1.y = asuint((fxo_shader_fxo_precise_22213)).y;
-                r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_22463 = mad(asfloat(r1.yyyy), float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).yyyy, float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).xxxx);
-                r1.y = asuint((fxo_shader_fxo_precise_22463)).y;
-                r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_22818 = asfloat(r1.yyyy) * (0.625f).xxxx;
-                r1.y = asuint((fxo_shader_fxo_precise_22818)).y;
-                o0.y = (exp2(asfloat(r1.yyyy))).y;
-                precise float4 fxo_shader_fxo_precise_22972 = asfloat(r2.yyyy) + asfloat(r2.xxxx);
-                r1.y = asuint((fxo_shader_fxo_precise_22972)).y;
-                precise float4 fxo_shader_fxo_precise_23092 = asfloat(r2.zzzz) + asfloat(r1.yyyy);
-                r1.y = asuint((fxo_shader_fxo_precise_23092)).y;
-                precise float4 fxo_shader_fxo_precise_23212 = saturate(asfloat(r1.yyyy) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).wwww);
-                r1.y = asuint((fxo_shader_fxo_precise_23212)).y;
-                r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_23484 = asfloat(r1.yyyy) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).wwww;
-                r1.y = asuint((fxo_shader_fxo_precise_23484)).y;
-                r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-                precise float4 fxo_shader_fxo_precise_23734 = asfloat(r1.xxxx) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).zzzz;
-                r1.x = asuint((fxo_shader_fxo_precise_23734)).x;
-                r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_23996 = saturate(mad(asfloat(r1.xxxx), float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).yyyy, float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).xxxx));
-                r1.x = asuint((fxo_shader_fxo_precise_23996)).x;
-                r1.x = asuint((log2(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_24385 = asfloat(r1.xxxx) * (0.45f).xxxx;
-                r1.x = asuint((fxo_shader_fxo_precise_24385)).x;
-                r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-                precise float4 fxo_shader_fxo_precise_24547 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-                o0.x = (fxo_shader_fxo_precise_24547).x;
-                precise float4 fxo_shader_fxo_precise_24659 = mad(asfloat(r0.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-                o1.xyz = (fxo_shader_fxo_precise_24659).xyz;
-                o0.z = ((0.0f).xxxx).z;
-                o0.w = (asfloat(r0.xxxx)).w;
-                o1.w = (asfloat(r0.xxxx)).w;
-                o2.w = (asfloat(r0.xxxx)).w;
-                o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-            }
+    else if (SimplifiedDeferred)
+    {
+        if (product10 < 0.001)
+        {
+            discard;
         }
     }
-    output.sv_target0 = o0.xyzw;
-    output.sv_target1 = o1.xyzw;
-    output.sv_target2 = o2.xyzw;
-    output.sv_target3 = o3.xyzw;
+    else if (product11 < 0.001)
+    {
+        discard;
+    }
+    float product12;
+    float3 sum22;
+    float4 map3Sample;
+    if (!PbsReady)
+    {
+        sum22 = g_albedoConversions.y * pow(map1Sample.xyz, g_albedoConversions.z) + g_albedoConversions.x;
+        if (!IsRenderingVirtualTexture)
+        {
+            product12 = (map1Sample.z + (map1Sample.y + map1Sample.x)) * g_metallicConversions.w;
+        }
+    }
+    else
+    {
+        map3Sample = tex2Dgrad(g_atlasMap3SmlSampler, float2(sum11, sum12), float2(value10, value11),
+            float2(value12, value13));
+        if (IsRenderingVirtualTexture)
+        {
+            output.sv_target0.x = map3Sample.x;
+        }
+    }
+    if (IsRenderingVirtualTexture && !PbsReady)
+    {
+        output.sv_target0.x = 0.0;
+    }
+    else if (!IsRenderingVirtualTexture)
+    {
+        if (PbsReady)
+        {
+            output.sv_target0.x = saturate(map3Sample.x * 3.0 - 2.0) * 0.23137255;
+        }
+        else
+        {
+            output.sv_target0.x = pow(saturate(product12), g_glossConversions.w)
+                * pow(saturate(pow(map2Sample.w, g_metallicConversions.z) * g_metallicConversions.y
+                + g_metallicConversions.x), 0.45);
+        }
+    }
+    if (!PbsReady)
+    {
+        output.sv_target0.y = pow(pow(map2Sample.w, g_glossConversions.z) * g_glossConversions.y
+            + g_glossConversions.x, 0.625);
+    }
+    else
+    {
+        output.sv_target0.y = map3Sample.y;
+        if (IsRenderingVirtualTexture)
+        {
+            output.sv_target0.z = map3Sample.w;
+        }
+    }
+    if (!IsRenderingVirtualTexture || !PbsReady)
+    {
+        output.sv_target0.z = 0.0;
+    }
+    if (IsRenderingVirtualTexture)
+    {
+        output.sv_target0.w = product9;
+    }
+    else if (SimplifiedDeferred)
+    {
+        output.sv_target0.w = product10;
+    }
+    else
+    {
+        output.sv_target0.w = product11;
+        output.sv_target1.w = product11;
+    }
+    if (IsRenderingVirtualTexture)
+    {
+        output.sv_target1.w = product9;
+    }
+    else if (SimplifiedDeferred)
+    {
+        output.sv_target1.w = product10;
+    }
+    if (PbsReady)
+    {
+        output.sv_target2.xyz = map1Sample.xyz;
+    }
+    else
+    {
+        output.sv_target2.xyz = max(lerp(sum22, dot(sum22, float3(0.2125, 0.7154, 0.0721)), -g_albedoConversions.w),
+            0.0);
+    }
+    if (IsRenderingVirtualTexture)
+    {
+        output.sv_target2.w = product9;
+    }
+    else if (SimplifiedDeferred)
+    {
+        output.sv_target2.w = product10;
+    }
+    else
+    {
+        output.sv_target2.w = product11;
+    }
     return output;
 }
 
 VS_OUTPUT fxo_entry11(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    float4 o6 = 0;
-    float4 o7 = 0;
-    float4 o8 = 0;
-    float4 o9 = 0;
-    float4 o10 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.xyz = asuint((v0.xyzx)).xyz;
-    r0.w = asuint(((1.0f).xxxx)).w;
-    r1.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r1.x = (r1.xxxx << ((3u).xxxx & 31u)).x;
-    r1.y = asuint((asfloat(((0.0f).xxxx < fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww) ? 0xffffffffu : 0u))).y;
-    r1.z = asuint((asfloat((fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r1.y = (asuint((-asfloat(r1.yyyy))) + r1.zzzz).y;
-    r1.y = asuint((float4(asint(r1.yyyy)))).y;
-    r1.z = asuint((dot(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz).xxxx)).z;
-    r1.z = asuint((min(asfloat(r1.zzzz), (1.0f).xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_680 = (-asfloat(r1.zzzz)) + (1.0f).xxxx;
-    r1.z = asuint((fxo_shader_fxo_precise_680)).z;
-    r1.z = asuint((sqrt(asfloat(r1.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_840 = asfloat(r1.yyyy) * asfloat(r1.zzzz);
-    r1.y = asuint((fxo_shader_fxo_precise_840)).y;
-    precise float4 fxo_shader_fxo_precise_956 = asfloat(r1.yyyy) * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyxz;
-    r1.yzw = asuint((fxo_shader_fxo_precise_956)).yzw;
-    precise float4 fxo_shader_fxo_precise_1104 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yxyy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zyzz, (-asfloat(r1.zwzz)));
-    r2.xy = asuint((fxo_shader_fxo_precise_1104)).xy;
-    precise float4 fxo_shader_fxo_precise_1305 = asfloat(r2.xyxx) + asfloat(r2.xyxx);
-    r2.xy = asuint((fxo_shader_fxo_precise_1305)).xy;
-    r3.w = asuint((asfloat(r2.xxxx))).w;
-    precise float4 fxo_shader_fxo_precise_1466 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyyx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzy, asfloat(r1.zzzw));
-    r1.zw = asuint((fxo_shader_fxo_precise_1466)).zw;
-    precise float4 fxo_shader_fxo_precise_1664 = asfloat(r1.zwzz) + asfloat(r1.zwzz);
-    r3.xy = asuint((fxo_shader_fxo_precise_1664)).xy;
-    precise float4 fxo_shader_fxo_precise_1784 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz;
-    r1.z = asuint((fxo_shader_fxo_precise_1784)).z;
-    precise float4 fxo_shader_fxo_precise_1958 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, asfloat(r1.zzzz));
-    r1.zw = asuint((fxo_shader_fxo_precise_1958)).zw;
-    precise float4 fxo_shader_fxo_precise_2156 = mad((-asfloat(r1.zwzz)), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-    r4.xy = asuint((fxo_shader_fxo_precise_2156)).xy;
-    r3.z = asuint((asfloat(r4.xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_2365 = asfloat(r3.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].yyyy;
-    r5.xyz = asuint((fxo_shader_fxo_precise_2365)).xyz;
-    r1.z = asuint((dot(asfloat(r3.yzwy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).z;
-    r6.y = asuint((asfloat(r5.zzzz))).y;
-    precise float4 fxo_shader_fxo_precise_2673 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, asfloat(r1.yyyy));
-    r1.w = asuint((fxo_shader_fxo_precise_2673)).w;
-    precise float4 fxo_shader_fxo_precise_2869 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, (-asfloat(r1.yyyy)));
-    r1.y = asuint((fxo_shader_fxo_precise_2869)).y;
-    precise float4 fxo_shader_fxo_precise_3068 = asfloat(r1.yyyy) + asfloat(r1.yyyy);
-    r7.x = asuint((fxo_shader_fxo_precise_3068)).x;
-    precise float4 fxo_shader_fxo_precise_3186 = asfloat(r1.wwww) + asfloat(r1.wwww);
-    r4.z = asuint((fxo_shader_fxo_precise_3186)).z;
-    r4.w = asuint((asfloat(r2.yyyy))).w;
-    precise float4 fxo_shader_fxo_precise_3345 = asfloat(r4.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxx;
-    r8.xyz = asuint((fxo_shader_fxo_precise_3345)).xyz;
-    r6.x = asuint((asfloat(r8.yyyy))).x;
-    r7.y = asuint((asfloat(r3.xxxx))).y;
-    precise float4 fxo_shader_fxo_precise_3583 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy;
-    r1.yw = asuint((fxo_shader_fxo_precise_3583)).yw;
-    precise float4 fxo_shader_fxo_precise_3759 = asfloat(r1.wwww) + asfloat(r1.yyyy);
-    r1.y = asuint((fxo_shader_fxo_precise_3759)).y;
-    precise float4 fxo_shader_fxo_precise_3877 = mad((-asfloat(r1.yyyy)), (2.0f).xxxx, (1.0f).xxxx);
-    r7.z = asuint((fxo_shader_fxo_precise_3877)).z;
-    precise float4 fxo_shader_fxo_precise_4010 = asfloat(r7.xyzx) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r9.xyz = asuint((fxo_shader_fxo_precise_4010)).xyz;
-    r6.z = asuint((asfloat(r9.yyyy))).z;
-    r6.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].yyyy)).w;
-    r1.y = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r6.xyzw).xyzw).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_4361 = asfloat(r1.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xyzw;
-    r6.xyzw = asuint((fxo_shader_fxo_precise_4361)).xyzw;
-    r8.y = asuint((asfloat(r5.xxxx))).y;
-    r5.x = asuint((asfloat(r8.zzzz))).x;
-    r8.z = asuint((asfloat(r9.xxxx))).z;
-    r5.z = asuint((asfloat(r9.zzzz))).z;
-    r8.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xxxx)).w;
-    r1.y = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r8.xyzw).xyzw).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_4914 = mad(asfloat(r1.yyyy), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xyzw, asfloat(r6.xyzw));
-    r6.xyzw = asuint((fxo_shader_fxo_precise_4914)).xyzw;
-    r5.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].zzzz)).w;
-    r0.x = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r5.xyzw).xyzw).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_5325 = mad(asfloat(r0.xxxx), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xyzw, asfloat(r6.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_5325)).xyzw;
-    precise float4 fxo_shader_fxo_precise_5582 = asfloat(r0.xyzw) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_5582).xyzw;
-    precise float4 fxo_shader_fxo_precise_5809 = float4(1.0f, 1.0f, 1.0f, 1.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r0.z = asuint((fxo_shader_fxo_precise_5809)).z;
-    precise float4 fxo_shader_fxo_precise_5975 = asfloat(r0.zzzz) * asfloat(r7.xxxx);
-    o1.z = (fxo_shader_fxo_precise_5975).z;
-    precise float4 fxo_shader_fxo_precise_6085 = float4(0.0f, 2.0f, 0.0f, 2.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxy;
-    r1.yw = asuint((fxo_shader_fxo_precise_6085)).yw;
-    precise float4 fxo_shader_fxo_precise_6253 = asfloat(r1.wwww) * asfloat(r3.yyyy);
-    o1.y = (fxo_shader_fxo_precise_6253).y;
-    precise float4 fxo_shader_fxo_precise_6363 = asfloat(r0.zzzz) * asfloat(r3.xxxx);
-    o2.z = (fxo_shader_fxo_precise_6363).z;
-    precise float4 fxo_shader_fxo_precise_6473 = asfloat(r1.yyyw) * asfloat(r4.yyyx);
-    r2.zw = asuint((fxo_shader_fxo_precise_6473)).zw;
-    o1.x = (asfloat(r2.zzzz)).x;
-    o2.y = (asfloat(r2.wwww)).y;
-    o1.w = (fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    precise float4 fxo_shader_fxo_precise_6726 = asfloat(r1.yyyy) * asfloat(r2.yyyy);
-    o2.x = (fxo_shader_fxo_precise_6726).x;
-    precise float4 fxo_shader_fxo_precise_6836 = asfloat(r1.wwww) * asfloat(r2.xxxx);
-    o3.y = (fxo_shader_fxo_precise_6836).y;
-    o2.w = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    r2.xyzw = asuint((floor(fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw))).xyzw;
-    precise float4 fxo_shader_fxo_precise_7101 = asfloat(r2.zwzz) * float4(0.003921569f, 0.003921569f, 0.0f, 0.0f);
-    r3.xy = asuint((fxo_shader_fxo_precise_7101)).xy;
-    precise float4 fxo_shader_fxo_precise_7235 = mad(asfloat(r2.xxxy), float4(0.0f, 0.0f, 0.003921569f, 0.003921569f), (-asfloat(r3.xxxy)));
-    r3.zw = asuint((fxo_shader_fxo_precise_7235)).zw;
-    precise float4 fxo_shader_fxo_precise_7394 = mad(v1.yyyy, asfloat(r3.zwzz), asfloat(r3.xyxx));
-    r3.xy = asuint((fxo_shader_fxo_precise_7394)).xy;
-    precise float4 fxo_shader_fxo_precise_7527 = (-asfloat(r2.xyzw)) + fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw;
-    r2.xyzw = asuint((fxo_shader_fxo_precise_7527)).xyzw;
-    precise float4 fxo_shader_fxo_precise_7688 = asfloat(r2.xyzw) * float4(2.004008f, 2.004008f, 2.004008f, 2.004008f);
-    o6.xyzw = (fxo_shader_fxo_precise_7688).xyzw;
-    precise float4 fxo_shader_fxo_precise_7818 = (-asfloat(r3.yyyy)) + asfloat(r3.xxxx);
-    r2.x = asuint((fxo_shader_fxo_precise_7818)).x;
-    precise float4 fxo_shader_fxo_precise_7939 = saturate(mad(v1.xxxx, asfloat(r2.xxxx), asfloat(r3.yyyy)));
-    r2.x = asuint((fxo_shader_fxo_precise_7939)).x;
-    r2.y = asuint((floor(abs(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww)))).y;
-    precise float4 fxo_shader_fxo_precise_8161 = mad(asfloat(r2.xxxx), (0.999f).xxxx, asfloat(r2.yyyy));
-    o3.w = (fxo_shader_fxo_precise_8161).w;
-    precise float4 fxo_shader_fxo_precise_8288 = asfloat(r1.yyyy) * asfloat(r4.zzzz);
-    o3.x = (fxo_shader_fxo_precise_8288).x;
-    precise float4 fxo_shader_fxo_precise_8398 = asfloat(r0.zzzz) * asfloat(r7.zzzz);
-    o3.z = (fxo_shader_fxo_precise_8398).z;
-    r2.x = asuint((dot(asfloat(r7.xyzx).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).x;
-    o9.xyz = ((-asfloat(r7.xyzx))).xyz;
-    r0.x = asuint(((-asfloat(r2.xxxx)))).x;
-    r0.yw = asuint((float4(0.0f, 1.0f, 0.0f, 0.5f))).yw;
-    o4.z = (dot(asfloat(r0.xyxx).xy, asfloat(r0.zwzz).xy).xxxx).z;
-    r0.x = asuint((dot(asfloat(r4.ywzy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).x;
-    o8.xyz = (asfloat(r4.ywzy)).xyz;
-    precise float4 fxo_shader_fxo_precise_8975 = asfloat(r1.yyyy) * (-asfloat(r0.xxxx));
-    o4.x = (fxo_shader_fxo_precise_8975).x;
-    precise float4 fxo_shader_fxo_precise_9088 = asfloat(r1.wwww) * (-asfloat(r1.zzzz));
-    o4.y = (fxo_shader_fxo_precise_9088).y;
-    o4.w = (fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r1.xxxx)).x))].yyyy).w;
-    o5.xyzw = (fxo_shader_fxo_cb_1[(3 + asuint((asfloat(r1.xxxx)).x))].xyzw).xyzw;
-    o7.xy = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xy;
-    o7.zw = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxy).zw;
-    r0.x = asuint((asfloat((fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r1.xxxx)).x))].zzzz < (0.5f).xxxx) ? 0xffffffffu : 0u))).x;
-    precise float4 fxo_shader_fxo_precise_9578 = (1.0f).xxxx + fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r1.xxxx)).x))].xxxx;
-    r0.y = asuint((fxo_shader_fxo_precise_9578)).y;
-    o9.w = (fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    o8.w = (asuint(asfloat(r0.xxxx)) != 0u ? (-asfloat(r0.yyyy)) : asfloat(r0.yyyy)).w;
-    o10.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = o3.xyzw;
-    output.texcoord3 = o4.xyzw;
-    output.texcoord4 = o5.xyzw;
-    output.texcoord5 = o6.xyzw;
-    output.texcoord6 = o7.xyzw;
-    output.texcoord7 = o8.xyzw;
-    output.texcoord8 = o9.xyzw;
-    output.texcoord9 = o10.xyzw;
+    uint value = uint(input.texcoord4);
+    float row0 = g_decalInstancingStream[value].row0.w;
+    int value1 = (0.0 < row0 ? 1 : 0) + (row0 < 0.0 ? -1 : 0);
+    float3 row01 = g_decalInstancingStream[value].row0.xyz;
+    float3 product = float(value1) * sqrt(1.0 - min(dot(row01, row01), 1.0)) * row01;
+    float2 product1 = row01.xy * row01.yz;
+    float2 sum = product1 - product.zx;
+    float2 sum1 = sum * 2.0;
+    float2 sum2 = product1 + product.zx;
+    float2 sum3 = sum2 * 2.0;
+    float row2 = g_decalInstancingStream[value].row2.y;
+    float product3 = sum3.x * row2;
+    float product4 = sum1.y * row2;
+    float3 row1 = g_decalInstancingStream[value].row1.xyz;
+    float product6 = row01.x * row01.z;
+    float sum5 = product6 + product.y;
+    float sum6 = product6 - product.y;
+    float sum7 = sum6 * 2.0;
+    float sum8 = sum5 * 2.0;
+    float row21 = g_decalInstancingStream[value].row2.x;
+    float product8 = sum1.x * row21;
+    float product9 = sum8 * row21;
+    float3 product2 = row01 * row01;
+    float2 sum4 = 1.0 - (row01.xy * row01.xy + product2.z) * 2.0;
+    float product5 = sum4.x * row2;
+    float product7 = sum4.y * row21;
+    float sum9 = 1.0 - (product2.y + product2.x) * 2.0;
+    float row22 = g_decalInstancingStream[value].row2.z;
+    float ratio = 1.0 / row22;
+    float ratio1 = 2.0 / row21;
+    float ratio2 = 2.0 / row2;
+    float4 row4 = g_decalInstancingStream[value].row4;
+    float4 value2 = floor(row4);
+    float2 blended = lerp(value2.zw * 0.003921569, value2.xy * 0.003921569, input.texcoord0.y);
+    float sum10 = 1.0 + g_decalInstancingStream[value].customField0.x;
+    output.sv_position0 = mul(float4(float3(dot(float4(input.position0, 1.0),
+        float4(product7, product3, sum7 * row22, row1.x)),
+        dot(float4(input.position0, 1.0), float4(product8, product5, sum3.y * row22, row1.y)),
+        dot(float4(input.position0, 1.0), float4(product9, product4, sum9 * row22, row1.z))), 1.0),
+        g_jitteredViewProjMat);
+    output.texcoord0 = float4(ratio1 * sum4.y, ratio2 * sum3.x, ratio * sum7, g_decalInstancingStream[value].row1.w);
+    output.texcoord1 = float4(ratio1 * sum1.x, ratio2 * sum4.x, ratio * sum3.y, g_decalInstancingStream[value].row2.w);
+    output.texcoord2 = float4(ratio1 * sum8, ratio2 * sum1.y, ratio * sum9,
+        saturate(lerp(blended.y, blended.x, input.texcoord0.x)) * 0.999 + floor(abs(row0)));
+    output.texcoord3 = float4(ratio1 * -dot(float3(sum4.y, sum1.x, sum8), row1), ratio2
+        * -dot(float3(sum3.x, sum4.x, sum1.y), row1),
+        dot(float2(-dot(float3(sum7, sum3.y, sum9), row1), 1.0), float2(ratio, 0.5)),
+        g_decalInstancingStream[value].customField0.y);
+    output.texcoord4 = g_decalInstancingStream[value].row3;
+    output.texcoord5 = (row4 - value2) * 2.004008;
+    output.texcoord6 = float4(0.0, 0.0, row21, row2);
+    output.texcoord7 = float4(sum4.y, sum1.x, sum8, g_decalInstancingStream[value].customField0.z < 0.5 ? -sum10
+        : sum10);
+    output.texcoord8 = float4(-sum7, -sum3.y, -sum9, g_decalInstancingStream[value].customField0.w);
+    output.texcoord9 = 0.0;
     return output;
 }
 
-PS_OUTPUT_1 fxo_entry12(VS_OUTPUT input, uniform bool fxo_selection0, uniform bool fxo_selection1)
+PS_OUTPUT_1 fxo_entry12(VS_OUTPUT input, uniform bool PbsReady, uniform bool SimplifiedDeferred)
 {
     PS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xyzw = input.texcoord4;
-    v6.xyzw = input.texcoord5;
-    v7.xyzw = input.texcoord6;
-    v8.xyzw = input.texcoord7;
-    v9.xyzw = input.texcoord8;
-    v10.xyzw = input.texcoord9;
-
-    precise float4 fxo_shader_fxo_precise_0 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-    r0.xy = asuint((fxo_shader_fxo_precise_0)).xy;
-    precise float4 fxo_shader_fxo_precise_148 = mad(asfloat(r0.xxxy), float4(0.0f, 0.0f, 2.0f, -2.0f), float4(0.0f, 0.0f, -1.0f, 1.0f));
-    r0.zw = asuint((fxo_shader_fxo_precise_148)).zw;
-    r1.xyzw = asuint((tex2Dlod(g_depthSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_417 = asfloat(r0.wwww) * float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]).xyzw;
-    r2.xyzw = asuint((fxo_shader_fxo_precise_417)).xyzw;
-    precise float4 fxo_shader_fxo_precise_630 = mad(asfloat(r0.zzzz), float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_630)).xyzw;
-    precise float4 fxo_shader_fxo_precise_865 = mad(asfloat(r1.xxxx), float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]).xyzw, asfloat(r0.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_865)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1100 = asfloat(r0.xyzw) + float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]).xyzw;
-    r0.xyzw = asuint((fxo_shader_fxo_precise_1100)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1315 = asfloat(r0.xyzx) / asfloat(r0.wwww);
-    r0.xyz = asuint((fxo_shader_fxo_precise_1315)).xyz;
-    precise float4 fxo_shader_fxo_precise_1437 = mad(asfloat(r0.zzzz), v3.xyzx, v4.xyzx);
-    r1.xyz = asuint((fxo_shader_fxo_precise_1437)).xyz;
-    precise float4 fxo_shader_fxo_precise_1563 = mad(asfloat(r0.yyyy), v2.xxyz, asfloat(r1.xxyz));
-    r0.yzw = asuint((fxo_shader_fxo_precise_1563)).yzw;
-    precise float4 fxo_shader_fxo_precise_1698 = mad(asfloat(r0.xxxx), v1.xyzx, asfloat(r0.yzwy));
-    r0.xyz = asuint((fxo_shader_fxo_precise_1698)).xyz;
-    precise float4 fxo_shader_fxo_precise_1833 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-    r1.xy = asuint((fxo_shader_fxo_precise_1833)).xy;
-    precise float4 fxo_shader_fxo_precise_2002 = (-v6.xyxx) + v6.zwzz;
-    r0.xy = asuint((fxo_shader_fxo_precise_2002)).xy;
-    precise float4 fxo_shader_fxo_precise_2107 = mad(asfloat(r1.xxxx), asfloat(r0.xyxx), v6.xyxx);
-    r0.xy = asuint((fxo_shader_fxo_precise_2107)).xy;
-    precise float4 fxo_shader_fxo_precise_2240 = (-asfloat(r0.xxxx)) + asfloat(r1.yyyy);
-    r0.w = asuint((fxo_shader_fxo_precise_2240)).w;
-    precise float4 fxo_shader_fxo_precise_2361 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_2361)).x;
-    precise float4 fxo_shader_fxo_precise_2477 = (-asfloat(r0.yyyy)) + asfloat(r0.xxxx);
-    r0.x = asuint((fxo_shader_fxo_precise_2477)).x;
-    precise float4 fxo_shader_fxo_precise_2598 = asfloat(r0.wwww) / asfloat(r0.xxxx);
-    r1.z = asuint((fxo_shader_fxo_precise_2598)).z;
-    precise float4 fxo_shader_fxo_precise_2716 = mad((-asfloat(r1.zzzz)), asfloat(r1.zzzz), asfloat(r1.zzzz));
-    r0.x = asuint((fxo_shader_fxo_precise_2716)).x;
-    r0.x = asuint((asfloat((asfloat(r0.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-    r0.x = asuint((asuint(asfloat(r0.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-    r2.z = asuint((v1.wwww)).z;
-    r2.w = asuint((v2.wwww)).w;
-    precise float4 fxo_shader_fxo_precise_3091 = asfloat(r1.xxxz) * asfloat(r2.zzzw);
-    r2.zw = asuint((fxo_shader_fxo_precise_3091)).zw;
-    r2.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-    precise float4 fxo_shader_fxo_precise_3260 = mad(asfloat(r2.xyzw), v5.zwzw, v5.xyxy);
-    r2.xyzw = asuint((fxo_shader_fxo_precise_3260)).xyzw;
-    r0.yw = asuint((ddx(asfloat(r2.zzzw)))).yw;
-    r1.yw = asuint((ddy(asfloat(r2.zzzw)))).yw;
-    r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_3615 = saturate(asfloat(r0.zzzz) + asfloat(r0.zzzz));
-    r0.z = asuint((fxo_shader_fxo_precise_3615)).z;
-    precise float4 fxo_shader_fxo_precise_3743 = asfloat(r0.zzzz) * asfloat(r3.wwww);
-    r0.z = asuint((fxo_shader_fxo_precise_3743)).z;
-    precise float4 fxo_shader_fxo_precise_3861 = mad(asfloat(r1.xxzx), v5.zzwz, v5.xxyx);
-    r1.xz = asuint((fxo_shader_fxo_precise_3861)).xz;
-    precise float4 fxo_shader_fxo_precise_3985 = v5.zzzw + v5.xxxy;
-    r2.zw = asuint((fxo_shader_fxo_precise_3985)).zw;
-    r4.xy = asuint((max(asfloat(r1.xzxx), v5.xyxx))).xy;
-    r2.zw = asuint((min(asfloat(r2.zzzw), asfloat(r4.xxxy)))).zw;
-    precise float4 fxo_shader_fxo_precise_4210 = (-asfloat(r1.xxzx)) + asfloat(r2.zzwz);
-    r1.xz = asuint((fxo_shader_fxo_precise_4210)).xz;
-    r1.x = asuint((dot(asfloat(r1.xzxx).xy, asfloat(r1.xzxx).xy).xxxx)).x;
-    r1.x = asuint((asfloat((asfloat(r1.xxxx) != (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-    r1.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_4577 = asfloat(r0.zzzz) * asfloat(r1.xxxx);
-    r0.z = asuint((fxo_shader_fxo_precise_4577)).z;
-    precise float4 fxo_shader_fxo_precise_4695 = asfloat(r0.xxxx) * asfloat(r0.zzzz);
-    if (fxo_selection0 == true) {
-        r0.z = asuint((fxo_shader_fxo_precise_4695)).z;
-        r1.x = asuint((asfloat((asfloat(r0.zzzz) < (0.001f).xxxx) ? 0xffffffffu : 0u))).x;
-        if (asuint((asfloat(r1.xxxx)).x) != 0u) {
-            discard;
-        }
+    float2 product = input.sv_position0.xy * g_screen.zw;
+    float4 transformed = mul(float4(float3(product * float2(2.0, -2.0) + float2(-1.0, 1.0),
+        tex2Dlod(g_depthSampler, float4(product, 0.0, 0.0)).x), 1.0), g_invViewProjMat);
+    float3 ratio = transformed.xyz / transformed.w;
+    float3 sum = ratio.x * input.texcoord0.xyz
+        + (ratio.y * input.texcoord1.xyz + (ratio.z * input.texcoord2.xyz + input.texcoord3.xyz));
+    float2 sum1 = sum.xy * float2(0.5, -0.5) + 0.5;
+    float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum1.x);
+    float ratio1 = (sum1.y - blended.x) / (1.0 - blended.x - blended.y);
+    float value = ratio1 - ratio1 * ratio1 < 0.0 ? 0.0 : 1.0;
+    float product1 = sum1.x * input.texcoord0.w;
+    float product2 = ratio1 * input.texcoord1.w;
+    float sum2 = frac(product1) * input.texcoord4.z + input.texcoord4.x;
+    float sum3 = frac(product2) * input.texcoord4.w + input.texcoord4.y;
+    float sum4 = product1 * input.texcoord4.z + input.texcoord4.x;
+    float sum5 = product2 * input.texcoord4.w + input.texcoord4.y;
+    float gradientX = ddx(sum4);
+    float gradientX1 = ddx(sum5);
+    float gradientY = ddy(sum4);
+    float gradientY1 = ddy(sum5);
+    float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler, float2(sum2, sum3), float2(gradientX, gradientX1),
+        float2(gradientY, gradientY1));
+    float sum6 = sum.z * 2.0;
+    float sum7 = sum1.x * input.texcoord4.z + input.texcoord4.x;
+    float sum8 = ratio1 * input.texcoord4.w + input.texcoord4.y;
+    float2 sum9 = input.texcoord4.zw + input.texcoord4.xy;
+    float sum10 = min(sum9.x, max(sum7, input.texcoord4.x)) - sum7;
+    float sum11 = min(sum9.y, max(sum8, input.texcoord4.y)) - sum8;
+    float product3 = value * (saturate(sum6) * map1Sample.w
+        * (dot(float2(sum10, sum11), float2(sum10, sum11)) != 0.0 ? 0.0 : 1.0));
+    if (product3 < 0.001)
+    {
+        discard;
     }
-    else {
-        r0.x = asuint((fxo_shader_fxo_precise_4695)).x;
-        r0.z = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).z;
-        if (asuint((asfloat(r0.zzzz)).x) != 0u) {
-            discard;
-        }
+    float3 sum12 = input.texcoord7.xyz * input.texcoord8.yzx - input.texcoord7.yzx * input.texcoord8.xyz;
+    bool condition = input.texcoord7.w < 0.0;
+    float value1 = condition ? -input.texcoord7.w - 1.0 : input.texcoord7.w - 1.0;
+    float4 map2Sample = tex2Dgrad(g_atlasMap2SmlSampler, float2(sum2, sum3), float2(gradientX, gradientX1),
+        float2(gradientY, gradientY1));
+    float map2W;
+    if (PbsReady)
+    {
+        map2W = map2Sample.w;
     }
-    precise float4 fxo_shader_fxo_precise_4967 = v8.zxyz * v9.yzxy;
-    r4.xyz = asuint((fxo_shader_fxo_precise_4967)).xyz;
-    precise float4 fxo_shader_fxo_precise_5071 = mad(v8.yzxy, v9.zxyz, (-asfloat(r4.xyzx)));
-    r4.xyz = asuint((fxo_shader_fxo_precise_5071)).xyz;
-    if (fxo_selection0 == true) {
-        r1.x = asuint((asfloat((v8.wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
+    else
+    {
+        map2W = map2Sample.x;
     }
-    else {
-        r0.z = asuint((asfloat((v8.wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
+    float sum13 = map2W * 2.0 - 1.0;
+    float sum14 = map2Sample.y * 2.0 - 1.0;
+    if (!PbsReady)
+    {
+        sum14 = -sum14;
     }
-    precise float4 fxo_shader_fxo_precise_5276 = (-v8.wwww) + (-1.0f).xxxx;
-    if (fxo_selection0 == true) {
-        r1.z = asuint((fxo_shader_fxo_precise_5276)).z;
+    float value2 = min(dot(float2(sum13, sum14), float2(sum13, sum14)), 1.0);
+    float value3 = condition ? 1.0 : 0.0;
+    output.sv_target0.w = product3;
+    output.sv_target1 = float4(normalize(sqrt(1.0 - value2) * input.texcoord8.xyz
+        + (sum13 * input.texcoord7.xyz + sum12.yzx * sum14)) * 0.5 + 0.5, product3);
+    output.sv_target2.w = product3;
+    float3 sum15;
+    if (!PbsReady)
+    {
+        sum15 = g_albedoConversions.y * pow(map1Sample.xyz, g_albedoConversions.z) + g_albedoConversions.x;
     }
-    else {
-        r1.x = asuint((fxo_shader_fxo_precise_5276)).x;
+    else
+    {
+        float4 map3Sample = tex2Dgrad(g_atlasMap3SmlSampler, float2(sum2, sum3), float2(gradientX, gradientX1),
+            float2(gradientY, gradientY1));
+        float product4 = map3Sample.w * input.texcoord8.w;
+        value1 += product4 * 0.5;
+        output.sv_target0.xyz = float3(map3Sample.xy, product4);
     }
-    precise float4 fxo_shader_fxo_precise_5383 = v8.wwww + (-1.0f).xxxx;
-    if (fxo_selection0 == true) {
-        r2.z = asuint((fxo_shader_fxo_precise_5383)).z;
-        r1.z = asuint((asuint(asfloat(r1.xxxx)) != 0u ? asfloat(r1.zzzz) : asfloat(r2.zzzz))).z;
-        r5.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5711 = mad(asfloat(r5.wwwy), float4(0.0f, 0.0f, 2.0f, 2.0f), float4(0.0f, 0.0f, -1.0f, -1.0f));
-        r2.zw = asuint((fxo_shader_fxo_precise_5711)).zw;
-        r3.w = asuint((dot(asfloat(r2.zwzz).xy, asfloat(r2.zwzz).xy).xxxx)).w;
-        r3.w = asuint((min(asfloat(r3.wwww), (1.0f).xxxx))).w;
-        precise float4 fxo_shader_fxo_precise_6015 = (-asfloat(r3.wwww)) + (1.0f).xxxx;
-        r3.w = asuint((fxo_shader_fxo_precise_6015)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_6178 = asfloat(r4.xyzx) * asfloat(r2.wwww);
-        r4.xyz = asuint((fxo_shader_fxo_precise_6178)).xyz;
-        precise float4 fxo_shader_fxo_precise_6300 = mad(asfloat(r2.zzzz), v8.xyzx, asfloat(r4.xyzx));
-        r4.xyz = asuint((fxo_shader_fxo_precise_6300)).xyz;
-        precise float4 fxo_shader_fxo_precise_6435 = mad(asfloat(r3.wwww), v9.xyzx, asfloat(r4.xyzx));
-        r4.xyz = asuint((fxo_shader_fxo_precise_6435)).xyz;
-        r2.z = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).z;
-        r2.z = asuint((rsqrt(asfloat(r2.zzzz)))).z;
-        precise float4 fxo_shader_fxo_precise_6695 = asfloat(r2.zzzz) * asfloat(r4.xyzx);
-        r4.xyz = asuint((fxo_shader_fxo_precise_6695)).xyz;
-        r2.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-        r0.y = (r1.xxxx & (1065353216u).xxxx).y;
-        precise float4 fxo_shader_fxo_precise_6993 = asfloat(r2.wwww) * v9.wwww;
-        r0.x = asuint((fxo_shader_fxo_precise_6993)).x;
-        precise float4 fxo_shader_fxo_precise_7102 = mad(asfloat(r0.xxxx), (0.5f).xxxx, asfloat(r1.zzzz));
-        r0.w = asuint((fxo_shader_fxo_precise_7102)).w;
-        precise float4 fxo_shader_fxo_precise_7237 = mad(asfloat(r0.yyyy), (-asfloat(r0.wwww)), asfloat(r0.wwww));
-        o3.z = (fxo_shader_fxo_precise_7237).z;
-        precise float4 fxo_shader_fxo_precise_7372 = asfloat(r0.wwww) * asfloat(r0.yyyy);
-        o3.y = (fxo_shader_fxo_precise_7372).y;
-        precise float4 fxo_shader_fxo_precise_7482 = mad(asfloat(r4.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-        o1.xyz = (fxo_shader_fxo_precise_7482).xyz;
-        o0.xy = (asfloat(r2.xyxx)).xy;
-        o0.zw = (asfloat(r0.xxxz)).zw;
-        o1.w = (asfloat(r0.zzzz)).w;
-        o2.xyz = (asfloat(r3.xyzx)).xyz;
-        o2.w = (asfloat(r0.zzzz)).w;
-        o3.xw = (asfloat(r0.yyyz)).xw;
+    if (!PbsReady)
+    {
+        output.sv_target0.xyz = float3(0.0,
+            pow(pow(map2Sample.w, g_glossConversions.z) * g_glossConversions.y + g_glossConversions.x, 0.625), 0.0);
+        output.sv_target2.xyz = max(lerp(sum15, dot(sum15, float3(0.2125, 0.7154, 0.0721)), -g_albedoConversions.w),
+            0.0);
     }
-    else {
-        r1.z = asuint((fxo_shader_fxo_precise_5383)).z;
-        r1.x = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r1.xxxx) : asfloat(r1.zzzz))).x;
-        r2.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r0.ywyy).xy, asfloat(r1.ywyy).xy).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5711 = mad(asfloat(r2.xxyx), float4(0.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, -1.0f, -1.0f, 0.0f));
-        r5.yz = asuint((fxo_shader_fxo_precise_5711)).yz;
-        r5.xw = asuint(((-asfloat(r5.zzzz)))).xw;
-        r0.y = asuint((dot(asfloat(r5.ywyy).xy, asfloat(r5.ywyy).xy).xxxx)).y;
-        r0.y = asuint((min(asfloat(r0.yyyy), (1.0f).xxxx))).y;
-        precise float4 fxo_shader_fxo_precise_6061 = (-asfloat(r0.yyyy)) + (1.0f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_6061)).y;
-        r0.y = asuint((sqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_6224 = asfloat(r4.xxyz) * asfloat(r5.xxxx);
-        r1.yzw = asuint((fxo_shader_fxo_precise_6224)).yzw;
-        precise float4 fxo_shader_fxo_precise_6346 = mad(asfloat(r5.yyyy), v8.xxyz, asfloat(r1.yyzw));
-        r1.yzw = asuint((fxo_shader_fxo_precise_6346)).yzw;
-        precise float4 fxo_shader_fxo_precise_6481 = mad(asfloat(r0.yyyy), v9.xxyz, asfloat(r1.yyzw));
-        r1.yzw = asuint((fxo_shader_fxo_precise_6481)).yzw;
-        r0.y = asuint((dot(asfloat(r1.yzwy).xyz, asfloat(r1.yzwy).xyz).xxxx)).y;
-        r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_6741 = asfloat(r0.yyyy) * asfloat(r1.yyzw);
-        r1.yzw = asuint((fxo_shader_fxo_precise_6741)).yzw;
-        r2.xyz = asuint((log2(asfloat(r3.xyzx)))).xyz;
-        precise float4 fxo_shader_fxo_precise_6914 = asfloat(r2.xyzx) * float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).zzzz;
-        r2.xyz = asuint((fxo_shader_fxo_precise_6914)).xyz;
-        r2.xyz = asuint((exp2(asfloat(r2.xyzx)))).xyz;
-        precise float4 fxo_shader_fxo_precise_7174 = mad(float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).yyyy, asfloat(r2.xyzx), float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).xxxx);
-        r2.xyz = asuint((fxo_shader_fxo_precise_7174)).xyz;
-        r0.y = asuint((dot(asfloat(r2.xyzx).xyz, float4(0.2125f, 0.7154f, 0.0721f, 0.0f).xyz).xxxx)).y;
-        precise float4 fxo_shader_fxo_precise_7583 = (-asfloat(r2.xyzx)) + asfloat(r0.yyyy);
-        r3.xyz = asuint((fxo_shader_fxo_precise_7583)).xyz;
-        precise float4 fxo_shader_fxo_precise_7708 = mad((-float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).wwww), asfloat(r3.xyzx), asfloat(r2.xyzx));
-        r2.xyz = asuint((fxo_shader_fxo_precise_7708)).xyz;
-        o2.xyz = (max(asfloat(r2.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-        r0.y = asuint((log2(asfloat(r2.wwww)))).y;
-        precise float4 fxo_shader_fxo_precise_8063 = asfloat(r0.yyyy) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).zzzz;
-        r0.y = asuint((fxo_shader_fxo_precise_8063)).y;
-        r0.y = asuint((exp2(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_8311 = mad(asfloat(r0.yyyy), float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).yyyy, float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_8311)).y;
-        r0.y = asuint((log2(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_8664 = asfloat(r0.yyyy) * (0.625f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_8664)).y;
-        o0.y = (exp2(asfloat(r0.yyyy))).y;
-        r0.y = (r0.zzzz & (1065353216u).xxxx).y;
-        precise float4 fxo_shader_fxo_precise_8861 = mad(asfloat(r0.yyyy), (-asfloat(r1.xxxx)), asfloat(r1.xxxx));
-        o3.z = (fxo_shader_fxo_precise_8861).z;
-        precise float4 fxo_shader_fxo_precise_8996 = asfloat(r1.xxxx) * asfloat(r0.yyyy);
-        o3.y = (fxo_shader_fxo_precise_8996).y;
-        precise float4 fxo_shader_fxo_precise_9106 = mad(asfloat(r1.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-        o1.xyz = (fxo_shader_fxo_precise_9106).xyz;
-        o0.xz = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xz;
-        o0.w = (asfloat(r0.xxxx)).w;
-        o1.w = (asfloat(r0.xxxx)).w;
-        o2.w = (asfloat(r0.xxxx)).w;
-        o3.xw = (asfloat(r0.yyyx)).xw;
+    else
+    {
+        output.sv_target2.xyz = map1Sample.xyz;
     }
-    output.sv_target0 = o0.xyzw;
-    output.sv_target1 = o1.xyzw;
-    output.sv_target2 = o2.xyzw;
-    output.sv_target3 = o3.xyzw;
+    output.sv_target3 = float4(value3, value1 * value3, value1 - value3 * value1, product3);
     return output;
 }
 
-PS_OUTPUT_1 fxo_entry13(VS_OUTPUT input, uniform bool fxo_selection0, uniform bool fxo_selection1)
+PS_OUTPUT_1 fxo_entry13(VS_OUTPUT input, uniform bool PbsReady, uniform bool SimplifiedDeferred)
 {
     PS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    if (fxo_selection1 == false) {
-        uint4 r10 = 0u;
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        r0.x = asuint((frac(v3.wwww))).x;
-        precise float4 fxo_shader_fxo_precise_38 = asfloat(r0.xxxx) * (1.001001f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_38)).x;
-        r1.x = asuint((floor(v3.wwww))).x;
-        precise float4 fxo_shader_fxo_precise_185 = v8.zzxy * v9.yyzx;
-        r0.yzw = asuint((fxo_shader_fxo_precise_185)).yzw;
-        precise float4 fxo_shader_fxo_precise_287 = mad(v8.yyzx, v9.zzxy, (-asfloat(r0.yyzw)));
-        r0.yzw = asuint((fxo_shader_fxo_precise_287)).yzw;
-        precise float4 fxo_shader_fxo_precise_414 = v0.xxxy * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zzzw;
-        r1.zw = asuint((fxo_shader_fxo_precise_414)).zw;
-        r2.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.zwzz).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_699 = asfloat(r2.wwww) * (255.0f).xxxx;
-        r2.x = asuint((fxo_shader_fxo_precise_699)).x;
-        r2.x = asuint((ceil(asfloat(r2.xxxx)))).x;
-        r2.y = asuint((asfloat((asfloat(r2.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-        precise float4 fxo_shader_fxo_precise_941 = asfloat(r2.xxxx) + (-128.0f).xxxx;
-        r2.z = asuint((fxo_shader_fxo_precise_941)).z;
-        r2.x = asuint((asuint(asfloat(r2.yyyy)) != 0u ? asfloat(r2.zzzz) : asfloat(r2.xxxx))).x;
-        r2.y = asuint((asfloat((asfloat(r2.xxxx) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).y;
-        precise float4 fxo_shader_fxo_precise_1229 = asfloat(r2.xxxx) + (-64.0f).xxxx;
-        r2.z = asuint((fxo_shader_fxo_precise_1229)).z;
-        r2.x = asuint((asuint(asfloat(r2.yyyy)) != 0u ? asfloat(r2.zzzz) : asfloat(r2.xxxx))).x;
-        r2.y = asuint((asfloat((asfloat(r2.xxxx) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).y;
-        precise float4 fxo_shader_fxo_precise_1519 = asfloat(r2.xxxx) + (-32.0f).xxxx;
-        r2.z = asuint((fxo_shader_fxo_precise_1519)).z;
-        r2.x = asuint((asuint(asfloat(r2.yyyy)) != 0u ? asfloat(r2.zzzz) : asfloat(r2.xxxx))).x;
-        r2.y = asuint((asfloat(int4(asfloat(r2.xxxx))))).y;
-        r2.z = asuint((asfloat(asuint(asfloat(r2.yyyy)) ^ asuint((asfloat(8u)).xxxx)))).z;
-        r2.y = asuint((asfloat(asuint(max(asint(asfloat(r2.yyyy)), asint((-asfloat(r2.yyyy)))))))).y;
-        r2.y = (r2.yyyy >> ((3u).xxxx & 31u)).y;
-        r2.w = asuint((asfloat(0u - asuint(asfloat(r2.yyyy))))).w;
-        r2.z = (r2.zzzz & (2147483648u).xxxx).z;
-        r2.y = asuint((asuint(asfloat(r2.zzzz)) != 0u ? asfloat(r2.wwww) : asfloat(r2.yyyy))).y;
-        r2.y = asuint((float4(asint(r2.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_2250 = mad((-asfloat(r2.yyyy)), (8.0f).xxxx, asfloat(r2.xxxx));
-        r1.y = asuint((fxo_shader_fxo_precise_2250)).y;
-        precise float4 fxo_shader_fxo_precise_2388 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2388)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2517 = asfloat(r2.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2517)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2684 = v0.xyxy + float4(-1.0f, 0.0f, 0.0f, -1.0f);
-        r3.xyzw = asuint((fxo_shader_fxo_precise_2684)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2813 = asfloat(r3.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_2813)).xyzw;
-        r4.x = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).x;
-        r5.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, asfloat(r4.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3230 = asfloat(r2.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_3230)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3409 = asfloat(r6.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r6.xyzw = asuint((fxo_shader_fxo_precise_3409)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3591 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-        r2.x = asuint((fxo_shader_fxo_precise_3591)).x;
-        precise float4 fxo_shader_fxo_precise_3728 = asfloat(r6.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_3728)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3975 = mad(asfloat(r6.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_3975)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4244 = mad(asfloat(r2.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_4244)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4513 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_4513)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4760 = asfloat(r5.zzxy) / asfloat(r5.wwww);
-        r4.yzw = asuint((fxo_shader_fxo_precise_4760)).yzw;
-        r2.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.zwzz).xy, asfloat(r4.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5027 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r2.xxxx));
-        r2.x = asuint((fxo_shader_fxo_precise_5027)).x;
-        precise float4 fxo_shader_fxo_precise_5164 = asfloat(r6.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_5164)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5411 = mad(asfloat(r6.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_5411)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5680 = mad(asfloat(r2.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_5680)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5949 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_5949)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6196 = asfloat(r2.yzxy) / asfloat(r2.wwww);
-        r2.xyz = asuint((fxo_shader_fxo_precise_6196)).xyz;
-        r5.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.xyxx).xy, asfloat(r4.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6463 = asfloat(r3.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_6463)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6642 = asfloat(r6.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r6.xyzw = asuint((fxo_shader_fxo_precise_6642)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6824 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-        r2.w = asuint((fxo_shader_fxo_precise_6824)).w;
-        precise float4 fxo_shader_fxo_precise_6961 = asfloat(r6.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_6961)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7208 = mad(asfloat(r6.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_7208)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7477 = mad(asfloat(r2.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_7477)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7746 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_7746)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7993 = asfloat(r5.zxyz) / asfloat(r5.wwww);
-        r5.xyz = asuint((fxo_shader_fxo_precise_7993)).xyz;
-        r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.zwzz).xy, asfloat(r4.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8260 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r2.w = asuint((fxo_shader_fxo_precise_8260)).w;
-        precise float4 fxo_shader_fxo_precise_8397 = asfloat(r6.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_8397)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8644 = mad(asfloat(r6.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_8644)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8913 = mad(asfloat(r2.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_8913)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9182 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_9182)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9429 = asfloat(r3.yzxy) / asfloat(r3.wwww);
-        r3.xyz = asuint((fxo_shader_fxo_precise_9429)).xyz;
-        r6.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.zwzz).xy, asfloat(r4.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9696 = asfloat(r1.zzzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xxxy;
-        r1.zw = asuint((fxo_shader_fxo_precise_9696)).zw;
-        precise float4 fxo_shader_fxo_precise_9871 = asfloat(r1.zzzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xxxy);
-        r1.zw = asuint((fxo_shader_fxo_precise_9871)).zw;
-        precise float4 fxo_shader_fxo_precise_10049 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r6.xxxx));
-        r2.w = asuint((fxo_shader_fxo_precise_10049)).w;
-        precise float4 fxo_shader_fxo_precise_10188 = asfloat(r1.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_10188)).xyzw;
-        precise float4 fxo_shader_fxo_precise_10437 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-        r6.xyzw = asuint((fxo_shader_fxo_precise_10437)).xyzw;
-        precise float4 fxo_shader_fxo_precise_10708 = mad(asfloat(r2.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r6.xyzw));
-        r6.xyzw = asuint((fxo_shader_fxo_precise_10708)).xyzw;
-        precise float4 fxo_shader_fxo_precise_10979 = asfloat(r6.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_10979)).xyzw;
-        precise float4 fxo_shader_fxo_precise_11228 = asfloat(r6.yzxy) / asfloat(r6.wwww);
-        r6.xyz = asuint((fxo_shader_fxo_precise_11228)).xyz;
-        precise float4 fxo_shader_fxo_precise_11352 = mad(asfloat(r6.yyyy), v3.xyzx, v4.xyzx);
-        r7.xyz = asuint((fxo_shader_fxo_precise_11352)).xyz;
-        precise float4 fxo_shader_fxo_precise_11480 = mad(asfloat(r6.xxxx), v2.xyzx, asfloat(r7.xyzx));
-        r7.xyz = asuint((fxo_shader_fxo_precise_11480)).xyz;
-        precise float4 fxo_shader_fxo_precise_11617 = mad(asfloat(r6.zzzz), v1.xyzx, asfloat(r7.xyzx));
-        r7.xyz = asuint((fxo_shader_fxo_precise_11617)).xyz;
-        precise float4 fxo_shader_fxo_precise_11754 = mad(asfloat(r7.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r8.xy = asuint((fxo_shader_fxo_precise_11754)).xy;
-        precise float4 fxo_shader_fxo_precise_11926 = (-v6.xxxy) + v6.zzzw;
-        r1.zw = asuint((fxo_shader_fxo_precise_11926)).zw;
-        precise float4 fxo_shader_fxo_precise_12033 = mad(asfloat(r8.xxxx), asfloat(r1.zzzw), v6.xxxy);
-        r1.zw = asuint((fxo_shader_fxo_precise_12033)).zw;
-        r9.xy = asuint(((-asfloat(r1.zwzz)))).xy;
-        precise float4 fxo_shader_fxo_precise_12214 = asfloat(r8.yyyy) + asfloat(r9.xxxx);
-        r1.z = asuint((fxo_shader_fxo_precise_12214)).z;
-        precise float4 fxo_shader_fxo_precise_12334 = asfloat(r9.xxxx) + (1.0f).xxxx;
-        r1.w = asuint((fxo_shader_fxo_precise_12334)).w;
-        precise float4 fxo_shader_fxo_precise_12449 = asfloat(r9.yyyy) + asfloat(r1.wwww);
-        r1.w = asuint((fxo_shader_fxo_precise_12449)).w;
-        precise float4 fxo_shader_fxo_precise_12569 = asfloat(r1.zzzz) / asfloat(r1.wwww);
-        r8.z = asuint((fxo_shader_fxo_precise_12569)).z;
-        precise float4 fxo_shader_fxo_precise_12689 = mad((-asfloat(r8.zzzz)), asfloat(r8.zzzz), asfloat(r8.zzzz));
-        r1.z = asuint((fxo_shader_fxo_precise_12689)).z;
-        r1.z = asuint((asfloat((asfloat(r1.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        r1.z = asuint((asuint(asfloat(r1.zzzz)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_13002 = mad(asfloat(r4.yyyy), v3.xyxx, v4.xyxx);
-        r7.xy = asuint((fxo_shader_fxo_precise_13002)).xy;
-        precise float4 fxo_shader_fxo_precise_13128 = mad(asfloat(r4.wwww), v2.xyxx, asfloat(r7.xyxx));
-        r7.xy = asuint((fxo_shader_fxo_precise_13128)).xy;
-        precise float4 fxo_shader_fxo_precise_13263 = mad(asfloat(r4.zzzz), v1.xyxx, asfloat(r7.xyxx));
-        r7.xy = asuint((fxo_shader_fxo_precise_13263)).xy;
-        r9.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_13434 = mad(asfloat(r7.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r9.zxzz));
-        r10.xy = asuint((fxo_shader_fxo_precise_13434)).xy;
-        precise float4 fxo_shader_fxo_precise_13593 = mad(asfloat(r2.yyyy), v3.xyxx, v4.xyxx);
-        r7.xy = asuint((fxo_shader_fxo_precise_13593)).xy;
-        precise float4 fxo_shader_fxo_precise_13719 = mad(asfloat(r2.xxxx), v2.xyxx, asfloat(r7.xyxx));
-        r7.xy = asuint((fxo_shader_fxo_precise_13719)).xy;
-        precise float4 fxo_shader_fxo_precise_13854 = mad(asfloat(r2.zzzz), v1.xyxx, asfloat(r7.xyxx));
-        r7.xy = asuint((fxo_shader_fxo_precise_13854)).xy;
-        precise float4 fxo_shader_fxo_precise_13989 = mad(asfloat(r7.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r9.zxzz));
-        r9.xy = asuint((fxo_shader_fxo_precise_13989)).xy;
-        precise float4 fxo_shader_fxo_precise_14147 = asfloat(r10.yyyy) + (0.5f).xxxx;
-        r2.w = asuint((fxo_shader_fxo_precise_14147)).w;
-        precise float4 fxo_shader_fxo_precise_14263 = asfloat(r2.wwww) / asfloat(r1.wwww);
-        r10.z = asuint((fxo_shader_fxo_precise_14263)).z;
-        precise float4 fxo_shader_fxo_precise_14384 = asfloat(r9.yyyy) + (0.5f).xxxx;
-        r2.w = asuint((fxo_shader_fxo_precise_14384)).w;
-        precise float4 fxo_shader_fxo_precise_14499 = asfloat(r2.wwww) / asfloat(r1.wwww);
-        r9.z = asuint((fxo_shader_fxo_precise_14499)).z;
-        precise float4 fxo_shader_fxo_precise_14619 = (-asfloat(r8.xzxx)) + asfloat(r10.xzxx);
-        r10.xy = asuint((fxo_shader_fxo_precise_14619)).xy;
-        precise float4 fxo_shader_fxo_precise_14746 = (-asfloat(r8.xxxz)) + asfloat(r9.xxxz);
-        r10.zw = asuint((fxo_shader_fxo_precise_14746)).zw;
-        precise float4 fxo_shader_fxo_precise_14872 = asfloat(r10.xyzw) * abs(v7.xyxy);
-        r9.xyzw = asuint((fxo_shader_fxo_precise_14872)).xyzw;
+    float product = frac(input.texcoord2.w) * 1.001001;
+    float3 sum = input.texcoord7.xyz * input.texcoord8.yzx - input.texcoord7.yzx * input.texcoord8.xyz;
+    float2 product1 = input.sv_position0.xy * g_screen.zw;
+    float4 product2 = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
+    float2 product3 = (input.sv_position0.xy - 1.0) * g_screen.zw;
+    float value6 = trunc(g_depthMipSkip);
+    float hierarchicalZMapX;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX = tex2Dlod(g_hierarchicalZMapSampler, float4(product2.xy, 0.0, value6)).x;
     }
-    if (fxo_selection1 == true) {
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        r0.x = asuint((frac(v3.wwww))).x;
-        precise float4 fxo_shader_fxo_precise_38 = asfloat(r0.xxxx) * (1.001001f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_38)).x;
-        precise float4 fxo_shader_fxo_precise_146 = v8.zzxy * v9.yyzx;
-        r0.yzw = asuint((fxo_shader_fxo_precise_146)).yzw;
-        precise float4 fxo_shader_fxo_precise_248 = mad(v8.yyzx, v9.zzxy, (-asfloat(r0.yyzw)));
-        r0.yzw = asuint((fxo_shader_fxo_precise_248)).yzw;
-        precise float4 fxo_shader_fxo_precise_375 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r1.xy = asuint((fxo_shader_fxo_precise_375)).xy;
-        precise float4 fxo_shader_fxo_precise_527 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r2.xyzw = asuint((fxo_shader_fxo_precise_527)).xyzw;
-        precise float4 fxo_shader_fxo_precise_650 = asfloat(r2.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_650)).xyzw;
-        precise float4 fxo_shader_fxo_precise_815 = v0.xyxy + float4(-1.0f, 0.0f, 0.0f, -1.0f);
-        r3.xyzw = asuint((fxo_shader_fxo_precise_815)).xyzw;
-        precise float4 fxo_shader_fxo_precise_938 = asfloat(r3.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_938)).xyzw;
-        r1.z = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).z;
-        r4.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.xyxx).xy, 0.0f, asfloat(r1.zzzz).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1334 = asfloat(r2.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_1334)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1513 = asfloat(r5.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r5.xyzw = asuint((fxo_shader_fxo_precise_1513)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1695 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r4.xxxx));
-        r1.w = asuint((fxo_shader_fxo_precise_1695)).w;
-        precise float4 fxo_shader_fxo_precise_1831 = asfloat(r5.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r4.xyzw = asuint((fxo_shader_fxo_precise_1831)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2078 = mad(asfloat(r5.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r4.xyzw));
-        r4.xyzw = asuint((fxo_shader_fxo_precise_2078)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2347 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-        r4.xyzw = asuint((fxo_shader_fxo_precise_2347)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2616 = asfloat(r4.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r4.xyzw = asuint((fxo_shader_fxo_precise_2616)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2863 = asfloat(r4.zxyz) / asfloat(r4.wwww);
-        r4.xyz = asuint((fxo_shader_fxo_precise_2863)).xyz;
-        r2.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.zwzz).xy, 0.0f, asfloat(r1.zzzz).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3111 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r2.xxxx));
-        r1.w = asuint((fxo_shader_fxo_precise_3111)).w;
-        precise float4 fxo_shader_fxo_precise_3248 = asfloat(r5.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3248)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3495 = mad(asfloat(r5.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3495)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3764 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3764)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4033 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_4033)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4280 = asfloat(r2.yzxy) / asfloat(r2.wwww);
-        r2.xyz = asuint((fxo_shader_fxo_precise_4280)).xyz;
-        r5.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r3.xyxx).xy, 0.0f, asfloat(r1.zzzz).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4528 = asfloat(r3.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_4528)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4707 = asfloat(r6.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r6.xyzw = asuint((fxo_shader_fxo_precise_4707)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4889 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-        r1.w = asuint((fxo_shader_fxo_precise_4889)).w;
-        precise float4 fxo_shader_fxo_precise_5026 = asfloat(r6.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_5026)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5273 = mad(asfloat(r6.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_5273)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5542 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_5542)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5811 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_5811)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6058 = asfloat(r5.zxyz) / asfloat(r5.wwww);
-        r5.xyz = asuint((fxo_shader_fxo_precise_6058)).xyz;
-        r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r3.zwzz).xy, 0.0f, asfloat(r1.zzzz).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6306 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r1.w = asuint((fxo_shader_fxo_precise_6306)).w;
-        precise float4 fxo_shader_fxo_precise_6443 = asfloat(r6.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_6443)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6690 = mad(asfloat(r6.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_6690)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6959 = mad(asfloat(r1.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_6959)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7228 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_7228)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7475 = asfloat(r3.yzxy) / asfloat(r3.wwww);
-        r3.xyz = asuint((fxo_shader_fxo_precise_7475)).xyz;
-        r6.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r1.xyxx).xy, 0.0f, asfloat(r1.zzzz).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7723 = asfloat(r1.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_7723)).xy;
-        precise float4 fxo_shader_fxo_precise_7898 = asfloat(r1.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_7898)).xy;
-        precise float4 fxo_shader_fxo_precise_8076 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r6.xxxx));
-        r1.z = asuint((fxo_shader_fxo_precise_8076)).z;
-        precise float4 fxo_shader_fxo_precise_8213 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_8213)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8460 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-        r6.xyzw = asuint((fxo_shader_fxo_precise_8460)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8729 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r6.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8729)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8998 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8998)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9245 = asfloat(r1.yzxy) / asfloat(r1.wwww);
-        r1.xyz = asuint((fxo_shader_fxo_precise_9245)).xyz;
-        precise float4 fxo_shader_fxo_precise_9367 = mad(asfloat(r1.yyyy), v3.xyzx, v4.xyzx);
-        r6.xyz = asuint((fxo_shader_fxo_precise_9367)).xyz;
-        precise float4 fxo_shader_fxo_precise_9493 = mad(asfloat(r1.xxxx), v2.xyzx, asfloat(r6.xyzx));
-        r6.xyz = asuint((fxo_shader_fxo_precise_9493)).xyz;
-        precise float4 fxo_shader_fxo_precise_9628 = mad(asfloat(r1.zzzz), v1.xyzx, asfloat(r6.xyzx));
-        r6.xyz = asuint((fxo_shader_fxo_precise_9628)).xyz;
-        precise float4 fxo_shader_fxo_precise_9763 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r7.xy = asuint((fxo_shader_fxo_precise_9763)).xy;
-        precise float4 fxo_shader_fxo_precise_9933 = (-v6.xyxx) + v6.zwzz;
-        r6.xy = asuint((fxo_shader_fxo_precise_9933)).xy;
-        precise float4 fxo_shader_fxo_precise_10038 = mad(asfloat(r7.xxxx), asfloat(r6.xyxx), v6.xyxx);
-        r6.xy = asuint((fxo_shader_fxo_precise_10038)).xy;
-        r8.xy = asuint(((-asfloat(r6.xyxx)))).xy;
-        precise float4 fxo_shader_fxo_precise_10219 = asfloat(r7.yyyy) + asfloat(r8.xxxx);
-        r1.w = asuint((fxo_shader_fxo_precise_10219)).w;
-        precise float4 fxo_shader_fxo_precise_10339 = asfloat(r8.xxxx) + (1.0f).xxxx;
-        r2.w = asuint((fxo_shader_fxo_precise_10339)).w;
-        precise float4 fxo_shader_fxo_precise_10454 = asfloat(r8.yyyy) + asfloat(r2.wwww);
-        r2.w = asuint((fxo_shader_fxo_precise_10454)).w;
-        precise float4 fxo_shader_fxo_precise_10574 = asfloat(r1.wwww) / asfloat(r2.wwww);
-        r7.z = asuint((fxo_shader_fxo_precise_10574)).z;
-        precise float4 fxo_shader_fxo_precise_10694 = mad((-asfloat(r7.zzzz)), asfloat(r7.zzzz), asfloat(r7.zzzz));
-        r1.w = asuint((fxo_shader_fxo_precise_10694)).w;
-        r1.w = asuint((asfloat((asfloat(r1.wwww) < (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-        r1.w = asuint((asuint(asfloat(r1.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-        precise float4 fxo_shader_fxo_precise_11007 = mad(asfloat(r4.xxxx), v3.xyxx, v4.xyxx);
-        r6.xy = asuint((fxo_shader_fxo_precise_11007)).xy;
-        precise float4 fxo_shader_fxo_precise_11133 = mad(asfloat(r4.zzzz), v2.xyxx, asfloat(r6.xyxx));
-        r6.xy = asuint((fxo_shader_fxo_precise_11133)).xy;
-        precise float4 fxo_shader_fxo_precise_11268 = mad(asfloat(r4.yyyy), v1.xyxx, asfloat(r6.xyxx));
-        r6.xy = asuint((fxo_shader_fxo_precise_11268)).xy;
-        r8.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_11439 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r8.zxzz));
-        r9.xy = asuint((fxo_shader_fxo_precise_11439)).xy;
-        precise float4 fxo_shader_fxo_precise_11597 = mad(asfloat(r2.yyyy), v3.xyxx, v4.xyxx);
-        r6.xy = asuint((fxo_shader_fxo_precise_11597)).xy;
-        precise float4 fxo_shader_fxo_precise_11723 = mad(asfloat(r2.xxxx), v2.xyxx, asfloat(r6.xyxx));
-        r6.xy = asuint((fxo_shader_fxo_precise_11723)).xy;
-        precise float4 fxo_shader_fxo_precise_11858 = mad(asfloat(r2.zzzz), v1.xyxx, asfloat(r6.xyxx));
-        r6.xy = asuint((fxo_shader_fxo_precise_11858)).xy;
-        precise float4 fxo_shader_fxo_precise_11993 = mad(asfloat(r6.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r8.zxzz));
-        r8.xy = asuint((fxo_shader_fxo_precise_11993)).xy;
-        precise float4 fxo_shader_fxo_precise_12151 = asfloat(r9.yyyy) + (0.5f).xxxx;
-        r3.w = asuint((fxo_shader_fxo_precise_12151)).w;
-        precise float4 fxo_shader_fxo_precise_12266 = asfloat(r3.wwww) / asfloat(r2.wwww);
-        r9.z = asuint((fxo_shader_fxo_precise_12266)).z;
-        precise float4 fxo_shader_fxo_precise_12386 = asfloat(r8.yyyy) + (0.5f).xxxx;
-        r3.w = asuint((fxo_shader_fxo_precise_12386)).w;
-        precise float4 fxo_shader_fxo_precise_12501 = asfloat(r3.wwww) / asfloat(r2.wwww);
-        r8.z = asuint((fxo_shader_fxo_precise_12501)).z;
-        precise float4 fxo_shader_fxo_precise_12621 = (-asfloat(r7.xzxx)) + asfloat(r9.xzxx);
-        r9.xy = asuint((fxo_shader_fxo_precise_12621)).xy;
-        precise float4 fxo_shader_fxo_precise_12746 = (-asfloat(r7.xxxz)) + asfloat(r8.xxxz);
-        r9.zw = asuint((fxo_shader_fxo_precise_12746)).zw;
-        precise float4 fxo_shader_fxo_precise_12871 = asfloat(r9.xyzw) * abs(v7.xyxy);
-        r8.xyzw = asuint((fxo_shader_fxo_precise_12871)).xyzw;
-        r6.x = asuint((v1.wwww)).x;
-        r6.y = asuint((v2.wwww)).y;
-        precise float4 fxo_shader_fxo_precise_13057 = asfloat(r6.xyxy) * asfloat(r8.xyzw);
-        r8.xyzw = asuint((fxo_shader_fxo_precise_13057)).xyzw;
-        precise float4 fxo_shader_fxo_precise_13183 = (-asfloat(r1.yzxy)) + asfloat(r4.xyzx);
-        r4.xyz = asuint((fxo_shader_fxo_precise_13183)).xyz;
-        precise float4 fxo_shader_fxo_precise_13310 = (-asfloat(r5.xyzx)) + asfloat(r1.yzxy);
-        r5.xyz = asuint((fxo_shader_fxo_precise_13310)).xyz;
-        r2.w = asuint((dot(asfloat(r4.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-        r3.w = asuint((dot(asfloat(r5.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-        r2.w = asuint((asfloat((asfloat(r2.wwww) < asfloat(r3.wwww)) ? 0xffffffffu : 0u))).w;
-        r4.xyz = asuint((asuint(asfloat(r2.wwww)) != 0u ? asfloat(r4.xyzx) : asfloat(r5.xyzx))).xyz;
-        precise float4 fxo_shader_fxo_precise_13760 = (-asfloat(r1.xyzx)) + asfloat(r2.xyzx);
-        r2.xyz = asuint((fxo_shader_fxo_precise_13760)).xyz;
-        precise float4 fxo_shader_fxo_precise_13887 = (-asfloat(r3.xyzx)) + asfloat(r1.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_13887)).xyz;
-        r2.w = asuint((dot(asfloat(r2.zxyz).xyz, v9.xyzx.xyz).xxxx)).w;
-        r3.w = asuint((dot(asfloat(r3.zxyz).xyz, v9.xyzx.xyz).xxxx)).w;
-        r2.w = asuint((asfloat((asfloat(r2.wwww) < asfloat(r3.wwww)) ? 0xffffffffu : 0u))).w;
-        r2.xyz = asuint((asuint(asfloat(r2.wwww)) != 0u ? asfloat(r2.xyzx) : asfloat(r3.xyzx))).xyz;
-        precise float4 fxo_shader_fxo_precise_14337 = asfloat(r2.xyzx) * asfloat(r4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_14337)).xyz;
-        precise float4 fxo_shader_fxo_precise_14461 = mad(asfloat(r4.zxyz), asfloat(r2.yzxy), (-asfloat(r3.xyzx)));
-        r2.xyz = asuint((fxo_shader_fxo_precise_14461)).xyz;
+    else
+    {
+        hierarchicalZMapX = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2.xy, value6).x;
     }
-    else {
-        r7.x = asuint((v1.wwww)).x;
-        r7.y = asuint((v2.wwww)).y;
-        precise float4 fxo_shader_fxo_precise_15059 = asfloat(r7.xyxy) * asfloat(r9.xyzw);
-        r9.xyzw = asuint((fxo_shader_fxo_precise_15059)).xyzw;
-        precise float4 fxo_shader_fxo_precise_15185 = asfloat(r4.yzwy) + (-asfloat(r6.yzxy));
-        r4.xyz = asuint((fxo_shader_fxo_precise_15185)).xyz;
-        precise float4 fxo_shader_fxo_precise_15312 = (-asfloat(r5.xyzx)) + asfloat(r6.yzxy);
-        r5.xyz = asuint((fxo_shader_fxo_precise_15312)).xyz;
-        r1.w = asuint((dot(asfloat(r4.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-        r2.w = asuint((dot(asfloat(r5.yzxy).xyz, v9.xyzx.xyz).xxxx)).w;
-        r1.w = asuint((asfloat((asfloat(r1.wwww) < asfloat(r2.wwww)) ? 0xffffffffu : 0u))).w;
-        r4.xyz = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r4.xyzx) : asfloat(r5.xyzx))).xyz;
-        precise float4 fxo_shader_fxo_precise_15762 = asfloat(r2.xyzx) + (-asfloat(r6.xyzx));
-        r2.xyz = asuint((fxo_shader_fxo_precise_15762)).xyz;
-        precise float4 fxo_shader_fxo_precise_15889 = (-asfloat(r3.xyzx)) + asfloat(r6.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_15889)).xyz;
-        r1.w = asuint((dot(asfloat(r2.zxyz).xyz, v9.xyzx.xyz).xxxx)).w;
-        r2.w = asuint((dot(asfloat(r3.zxyz).xyz, v9.xyzx.xyz).xxxx)).w;
-        r1.w = asuint((asfloat((asfloat(r1.wwww) < asfloat(r2.wwww)) ? 0xffffffffu : 0u))).w;
-        r2.xyz = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.xyzx) : asfloat(r3.xyzx))).xyz;
-        precise float4 fxo_shader_fxo_precise_16339 = asfloat(r2.xyzx) * asfloat(r4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_16339)).xyz;
-        precise float4 fxo_shader_fxo_precise_16463 = mad(asfloat(r4.zxyz), asfloat(r2.yzxy), (-asfloat(r3.xyzx)));
-        r2.xyz = asuint((fxo_shader_fxo_precise_16463)).xyz;
-        r1.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).w;
-        r1.w = asuint((rsqrt(asfloat(r1.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_16737 = asfloat(r1.wwww) * asfloat(r2.xyzx);
-        r2.xyz = asuint((fxo_shader_fxo_precise_16737)).xyz;
-        r1.w = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).w;
-        r1.w = asuint((rsqrt(asfloat(r1.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_16968 = asfloat(r1.wwww) * v9.xyzx;
-        r3.xyz = asuint((fxo_shader_fxo_precise_16968)).xyz;
-        r1.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_shader_fxo_precise_17160 = saturate(mad(asfloat(r1.wwww), (2.0f).xxxx, (-1.0f).xxxx));
-        r1.w = asuint((fxo_shader_fxo_precise_17160)).w;
-        precise float4 fxo_shader_fxo_precise_17302 = (-asfloat(r6.zxyz)) + float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx;
-        r2.xyz = asuint((fxo_shader_fxo_precise_17302)).xyz;
+    float4 sum1 = product2 / g_DRRParams.xyxy - g_TAAParams.xyxy;
+    float hierarchicalZMapX1;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX1 = tex2Dlod(g_hierarchicalZMapSampler, float4(product2.zw, 0.0, value6)).x;
     }
-    r2.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).w;
-    r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-    if (fxo_selection1 == true) {
-        if (fxo_selection0 == true) {
-            precise float4 fxo_shader_fxo_precise_14735 = asfloat(r2.wwww) * asfloat(r2.xyzx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_14735)).xyz;
-            r2.w = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).w;
-            r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-            precise float4 fxo_shader_fxo_precise_14966 = asfloat(r2.wwww) * v9.xyzx;
-            r3.xyz = asuint((fxo_shader_fxo_precise_14966)).xyz;
-            r2.x = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
-            precise float4 fxo_shader_fxo_precise_15158 = saturate(mad(asfloat(r2.xxxx), (2.0f).xxxx, (-1.0f).xxxx));
-            r2.x = asuint((fxo_shader_fxo_precise_15158)).x;
-            precise float4 fxo_shader_fxo_precise_15300 = (-asfloat(r1.zxyz)) + float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx;
-            r1.xyz = asuint((fxo_shader_fxo_precise_15300)).xyz;
-            r2.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-            r2.y = asuint((rsqrt(asfloat(r2.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_15607 = asfloat(r1.xyzx) * asfloat(r2.yyyy);
-            r1.xyz = asuint((fxo_shader_fxo_precise_15607)).xyz;
-            r3.x = asuint((dot(v8.xyzx.xyz, asfloat(r1.xyzx).xyz).xxxx)).x;
-            r3.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-            r3.z = asuint((dot(v9.xyzx.xyz, asfloat(r1.xyzx).xyz).xxxx)).z;
-            r1.x = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
-        }
-        else {
-            precise float4 fxo_shader_fxo_precise_14735 = asfloat(r2.wwww) * asfloat(r2.xyzx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_14735)).xyz;
-            r2.w = asuint((dot(v9.xyzx.xyz, v9.xyzx.xyz).xxxx)).w;
-            r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-            precise float4 fxo_shader_fxo_precise_14966 = asfloat(r2.wwww) * v9.xyzx;
-            r3.xyz = asuint((fxo_shader_fxo_precise_14966)).xyz;
-            r2.x = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
-            precise float4 fxo_shader_fxo_precise_15158 = saturate(mad(asfloat(r2.xxxx), (2.0f).xxxx, (-1.0f).xxxx));
-            r2.x = asuint((fxo_shader_fxo_precise_15158)).x;
-            precise float4 fxo_shader_fxo_precise_15300 = (-asfloat(r1.zxyz)) + float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx;
-            r1.xyz = asuint((fxo_shader_fxo_precise_15300)).xyz;
-            r2.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-            r2.y = asuint((rsqrt(asfloat(r2.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_15607 = asfloat(r1.xyzx) * asfloat(r2.yyyy);
-            r1.xyz = asuint((fxo_shader_fxo_precise_15607)).xyz;
-            r3.x = asuint((dot(v8.xyzx.xyz, asfloat(r1.xyzx).xyz).xxxx)).x;
-            r3.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-            r3.z = asuint((dot(v9.xyzx.xyz, asfloat(r1.xyzx).xyz).xxxx)).z;
-            r1.x = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
-            r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_16069 = asfloat(r1.xxxx) * asfloat(r3.xyzx);
-            r3.xyz = asuint((fxo_shader_fxo_precise_16069)).xyz;
-            precise float4 fxo_shader_fxo_precise_16193 = v9.wwww * (0.05f).xxxx;
-            r1.x = asuint((fxo_shader_fxo_precise_16193)).x;
-            precise float4 fxo_shader_fxo_precise_16299 = mad(v4.wwww, (-asfloat(r1.xxxx)), asfloat(r1.xxxx));
-            r1.x = asuint((fxo_shader_fxo_precise_16299)).x;
-            r1.y = asuint((min(v7.wwww, v7.zzzz))).y;
-            precise float4 fxo_shader_fxo_precise_16481 = v7.zzwz / asfloat(r1.yyyy);
-            r1.yz = asuint((fxo_shader_fxo_precise_16481)).yz;
-            precise float4 fxo_shader_fxo_precise_16594 = mad(asfloat(r3.zzzz), (-6.0f).xxxx, (9.0f).xxxx);
-            r2.y = asuint((fxo_shader_fxo_precise_16594)).y;
-            r2.y = asuint((trunc(asfloat(r2.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_16774 = float4(1.0f, 1.0f, 1.0f, 1.0f) / asfloat(r2.yyyy);
-            r2.y = asuint((fxo_shader_fxo_precise_16774)).y;
-            precise float4 fxo_shader_fxo_precise_16908 = asfloat(r6.xxxy) * asfloat(r1.xxxx);
-            r2.zw = asuint((fxo_shader_fxo_precise_16908)).zw;
-            precise float4 fxo_shader_fxo_precise_17030 = asfloat(r2.zwzz) / asfloat(r1.yzyy);
-            r1.xy = asuint((fxo_shader_fxo_precise_17030)).xy;
-            r3.w = asuint(((-asfloat(r3.yyyy)))).w;
-            precise float4 fxo_shader_fxo_precise_17196 = asfloat(r1.xyxx) * (-asfloat(r3.xwxx));
-            r1.xy = asuint((fxo_shader_fxo_precise_17196)).xy;
-            precise float4 fxo_shader_fxo_precise_17321 = asfloat(r2.yyyy) * asfloat(r1.xyxx);
-            r1.xy = asuint((fxo_shader_fxo_precise_17321)).xy;
-            precise float4 fxo_shader_fxo_precise_17443 = asfloat(r1.xyxx) / asfloat(r3.zzzz);
-            r1.xy = asuint((fxo_shader_fxo_precise_17443)).xy;
-            precise float4 fxo_shader_fxo_precise_17565 = asfloat(r6.xxxy) * asfloat(r7.xxxz);
-            r2.zw = asuint((fxo_shader_fxo_precise_17565)).zw;
-            r3.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-            precise float4 fxo_shader_fxo_precise_17736 = mad(asfloat(r3.xyxx), v5.zwzz, v5.xyxx);
-            r3.xy = asuint((fxo_shader_fxo_precise_17736)).xy;
-            r3.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xwyz)).xyzw;
-            r1.z = asuint((asfloat((asfloat(r3.yyyy) < (1.0f).xxxx) ? 0xffffffffu : 0u))).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_18124 = (-asfloat(r2.yyyy)) + (1.0f).xxxx;
-                r3.x = asuint((fxo_shader_fxo_precise_18124)).x;
-                precise float4 fxo_shader_fxo_precise_18250 = mad(asfloat(r7.xxxz), asfloat(r6.xxxy), asfloat(r1.xxxy));
-                r2.zw = asuint((fxo_shader_fxo_precise_18250)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_18455 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_18455)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            else {
-                r3.x = asuint(((1.0f).xxxx)).x;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_19002 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_19002)).x;
-                precise float4 fxo_shader_fxo_precise_19133 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_19133)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_19316 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_19316)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_19806 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_19806)).x;
-                precise float4 fxo_shader_fxo_precise_19937 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_19937)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_20120 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_20120)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_20610 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_20610)).x;
-                precise float4 fxo_shader_fxo_precise_20741 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_20741)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_20924 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_20924)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_21414 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_21414)).x;
-                precise float4 fxo_shader_fxo_precise_21545 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_21545)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_21728 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_21728)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_22218 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_22218)).x;
-                precise float4 fxo_shader_fxo_precise_22349 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_22349)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_22532 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_22532)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_23022 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_23022)).x;
-                precise float4 fxo_shader_fxo_precise_23153 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_23153)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_23336 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_23336)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_23826 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_23826)).x;
-                precise float4 fxo_shader_fxo_precise_23957 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_23957)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_24140 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_24140)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_24630 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_24630)).z;
-                precise float4 fxo_shader_fxo_precise_24761 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_24761)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_24944 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_24944)).xy;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xwyz)).xyzw;
-                r3.x = asuint((asfloat(r1.zzzz))).x;
-            }
-            precise float4 fxo_shader_fxo_precise_25264 = (-asfloat(r1.xxxy)) + asfloat(r2.zzzw);
-            r3.zw = asuint((fxo_shader_fxo_precise_25264)).zw;
-            r3.zw = asuint((frac(asfloat(r3.zzzw)))).zw;
-            precise float4 fxo_shader_fxo_precise_25438 = mad(asfloat(r3.zzzw), v5.zzzw, v5.xxxy);
-            r3.zw = asuint((fxo_shader_fxo_precise_25438)).zw;
-            r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.zwzz).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_25695 = asfloat(r2.yyyy) + asfloat(r3.xxxx);
-            r1.z = asuint((fxo_shader_fxo_precise_25695)).z;
-            precise float4 fxo_shader_fxo_precise_25815 = (-asfloat(r1.zzzz)) + asfloat(r4.wwww);
-            r1.z = asuint((fxo_shader_fxo_precise_25815)).z;
-            precise float4 fxo_shader_fxo_precise_25938 = (-asfloat(r3.xxxx)) + asfloat(r3.yyyy);
-            r2.y = asuint((fxo_shader_fxo_precise_25938)).y;
-            precise float4 fxo_shader_fxo_precise_26061 = (-asfloat(r1.zzzz)) + asfloat(r2.yyyy);
-            r1.z = asuint((fxo_shader_fxo_precise_26061)).z;
-            precise float4 fxo_shader_fxo_precise_26184 = asfloat(r2.yyyy) / asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_26184)).z;
-            precise float4 fxo_shader_fxo_precise_26304 = mad(asfloat(r1.zzzz), (-asfloat(r1.xyxx)), asfloat(r2.zwzz));
-            r1.xy = asuint((fxo_shader_fxo_precise_26304)).xy;
-            r1.xy = asuint((frac(asfloat(r1.xyxx)))).xy;
-            precise float4 fxo_shader_fxo_precise_26500 = mad(asfloat(r1.xyxx), v5.zwzz, v5.xyxx);
-            r1.xy = asuint((fxo_shader_fxo_precise_26500)).xy;
-            r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r1.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_26757 = saturate(asfloat(r6.zzzz) + asfloat(r6.zzzz));
-            r1.z = asuint((fxo_shader_fxo_precise_26757)).z;
-            precise float4 fxo_shader_fxo_precise_26887 = asfloat(r1.zzzz) * asfloat(r3.wwww);
-            r1.z = asuint((fxo_shader_fxo_precise_26887)).z;
-            precise float4 fxo_shader_fxo_precise_27007 = mad(asfloat(r7.xxzx), v5.zzwz, v5.xxyx);
-            r2.yz = asuint((fxo_shader_fxo_precise_27007)).yz;
-            precise float4 fxo_shader_fxo_precise_27133 = v5.zwzz + v5.xyxx;
-            r4.xy = asuint((fxo_shader_fxo_precise_27133)).xy;
-            r4.zw = asuint((max(asfloat(r2.yyyz), v5.xxxy))).zw;
-            r4.xy = asuint((min(asfloat(r4.xyxx), asfloat(r4.zwzz)))).xy;
-            precise float4 fxo_shader_fxo_precise_27360 = (-asfloat(r2.yyzy)) + asfloat(r4.xxyx);
-            r2.yz = asuint((fxo_shader_fxo_precise_27360)).yz;
-            r2.y = asuint((dot(asfloat(r2.yzyy).xy, asfloat(r2.yzyy).xy).xxxx)).y;
-            r2.y = asuint((asfloat((asfloat(r2.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-            r2.y = asuint((asuint(asfloat(r2.yyyy)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).y;
-            precise float4 fxo_shader_fxo_precise_27729 = asfloat(r1.zzzz) * asfloat(r2.yyyy);
-            r1.z = asuint((fxo_shader_fxo_precise_27729)).z;
-            precise float4 fxo_shader_fxo_precise_27849 = asfloat(r1.wwww) * asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_27849)).z;
-            precise float4 fxo_shader_fxo_precise_27969 = asfloat(r2.xxxx) * asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_27969)).z;
-            precise float4 fxo_shader_fxo_precise_28089 = asfloat(r0.xxxx) * asfloat(r1.zzzz);
-            r0.x = asuint((fxo_shader_fxo_precise_28089)).x;
-            r1.z = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                discard;
-            }
-            r1.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r1.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_28494 = mad(asfloat(r1.xxyx), float4(0.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, -1.0f, -1.0f, 0.0f));
-            r2.yz = asuint((fxo_shader_fxo_precise_28494)).yz;
-            r2.xw = asuint(((-asfloat(r2.zzzz)))).xw;
-            r1.x = asuint((dot(asfloat(r2.ywyy).xy, asfloat(r2.ywyy).xy).xxxx)).x;
-            r1.x = asuint((min(asfloat(r1.xxxx), (1.0f).xxxx))).x;
-            precise float4 fxo_shader_fxo_precise_28846 = (-asfloat(r1.xxxx)) + (1.0f).xxxx;
-            r1.x = asuint((fxo_shader_fxo_precise_28846)).x;
-            r1.x = asuint((sqrt(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_29011 = asfloat(r0.yyzw) * asfloat(r2.xxxx);
-            r0.yzw = asuint((fxo_shader_fxo_precise_29011)).yzw;
-            precise float4 fxo_shader_fxo_precise_29135 = mad(asfloat(r2.yyyy), v8.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_29135)).yzw;
-            precise float4 fxo_shader_fxo_precise_29272 = mad(asfloat(r1.xxxx), v9.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_29272)).yzw;
-            r1.x = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).x;
-            r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_29534 = asfloat(r0.yyzw) * asfloat(r1.xxxx);
-            r0.yzw = asuint((fxo_shader_fxo_precise_29534)).yzw;
-            r1.xyz = asuint((log2(asfloat(r3.xyzx)))).xyz;
-            precise float4 fxo_shader_fxo_precise_29709 = asfloat(r1.xyzx) * float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).zzzz;
-            r1.xyz = asuint((fxo_shader_fxo_precise_29709)).xyz;
-            r1.xyz = asuint((exp2(asfloat(r1.xyzx)))).xyz;
-            precise float4 fxo_shader_fxo_precise_29971 = mad(float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).yyyy, asfloat(r1.xyzx), float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).xxxx);
-            r1.xyz = asuint((fxo_shader_fxo_precise_29971)).xyz;
+    else
+    {
+        hierarchicalZMapX1 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2.zw,
+            value6).x;
+    }
+    float hierarchicalZMapX2;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX2 = tex2Dlod(g_hierarchicalZMapSampler, float4(float2(product3.x, product2.y), 0.0, value6)).x;
+    }
+    else
+    {
+        hierarchicalZMapX2 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+            float2(product3.x, product2.y), value6).x;
+    }
+    float2 sum2 = product3 / g_DRRParams.xy - g_TAAParams.xy;
+    float hierarchicalZMapX3;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX3 = tex2Dlod(g_hierarchicalZMapSampler, float4(float2(product2.z, product3.y), 0.0, value6)).x;
+    }
+    else
+    {
+        hierarchicalZMapX3 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+            float2(product2.z, product3.y), value6).x;
+    }
+    float hierarchicalZMapX4;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX4 = tex2Dlod(g_hierarchicalZMapSampler, float4(product1, 0.0, value6)).x;
+    }
+    else
+    {
+        hierarchicalZMapX4 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, value6).x;
+    }
+    float product4 = input.texcoord8.w * 0.05;
+    float sum3 = product4 - input.texcoord3.w * product4;
+    float2 ratio = input.texcoord6.zw / min(input.texcoord6.w, input.texcoord6.z);
+    float2 sum4 = input.texcoord4.zw + input.texcoord4.xy;
+    output.sv_target0.z = 0.0;
+    output.sv_target3 = 0.0;
+    float4 transformed = mul(float4(float3(sum1.xy, 1.0 / abs(hierarchicalZMapX)), 1.0), g_worldReconstructionMat);
+    float3 ratio1 = transformed.xyz / transformed.w;
+    float2 product5 = (ratio1.x * input.texcoord0.xy
+        + (ratio1.y * input.texcoord1.xy + (ratio1.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed1 = mul(float4(float3(sum1.zw, 1.0 / abs(hierarchicalZMapX1)), 1.0), g_worldReconstructionMat);
+    float3 ratio2 = transformed1.xyz / transformed1.w;
+    float2 product6 = (ratio2.x * input.texcoord0.xy
+        + (ratio2.y * input.texcoord1.xy + (ratio2.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed2 = mul(float4(float3(sum2.x, sum1.y, 1.0 / abs(hierarchicalZMapX2)), 1.0),
+        g_worldReconstructionMat);
+    float4 transformed3 = mul(float4(float3(sum1.z, sum2.y, 1.0 / abs(hierarchicalZMapX3)), 1.0),
+        g_worldReconstructionMat);
+    float4 transformed4 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0 / abs(hierarchicalZMapX4)),
+        1.0), g_worldReconstructionMat);
+    float3 ratio3 = transformed4.xyz / transformed4.w;
+    float3 sum5 = ratio3.x * input.texcoord0.xyz
+        + (ratio3.y * input.texcoord1.xyz + (ratio3.z * input.texcoord2.xyz + input.texcoord3.xyz));
+    float2 sum6 = sum5.xy * float2(0.5, -0.5) + 0.5;
+    float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum6.x);
+    float sum7 = 1.0 - blended.x - blended.y;
+    float ratio4 = (sum6.y - blended.x) / sum7;
+    float value7 = ratio4 - ratio4 * ratio4 < 0.0 ? 0.0 : 1.0;
+    float product7 = input.texcoord0.w * ((product6.x + 0.5 - sum6.x) * abs(input.texcoord6.x));
+    float product8 = input.texcoord1.w * (((product6.y - blended.x + 0.5) / sum7 - ratio4) * abs(input.texcoord6.y));
+    float product9 = input.texcoord0.w * ((product5.x + 0.5 - sum6.x) * abs(input.texcoord6.x));
+    float product10 = input.texcoord1.w * (((product5.y - blended.x + 0.5) / sum7 - ratio4) * abs(input.texcoord6.y));
+    float3 sum8 = ratio1 - ratio3;
+    float3 sum9 = ratio3 - transformed2.xyz / transformed2.w;
+    float3 sum10 = ratio2 - ratio3;
+    float3 sum11 = ratio3 - transformed3.xyz / transformed3.w;
+    float3 value8 = dot(sum8, input.texcoord8.xyz) < dot(sum9, input.texcoord8.xyz) ? sum8 : sum9;
+    float3 value9 = dot(sum10, input.texcoord8.xyz) < dot(sum11, input.texcoord8.xyz) ? sum10 : sum11;
+    float factor = saturate(dot(normalize(value8.yzx * value9.zxy - value9.yzx * value8.zxy),
+        normalize(input.texcoord8.xyz)) * 2.0 - 1.0);
+    float3 direction = normalize(g_cameraPos.xyz - ratio3);
+    float3 direction1 = normalize(float3(dot(input.texcoord7.xyz, direction), dot(sum.yzx, direction),
+        dot(input.texcoord8.xyz, direction)));
+    float ratio5 = 1.0 / trunc(9.0 - direction1.z * 6.0);
+    float ratio6 = ratio5 * (input.texcoord0.w * sum3 / ratio.x * -direction1.x) / direction1.z;
+    float ratio7 = ratio5 * (input.texcoord1.w * sum3 / ratio.y * -(-direction1.y)) / direction1.z;
+    float product11 = input.texcoord0.w * sum6.x;
+    float product12 = input.texcoord1.w * ratio4;
+    float4 map3Sample = tex2Dgrad(g_atlasMap3SmlSampler,
+        float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+        + input.texcoord4.y), float2(product9, product10), float2(product7, product8));
+    bool condition = map3Sample.w < 1.0;
+    float map3W, value10;
+    if (condition)
+    {
+        product11 = sum6.x * input.texcoord0.w + ratio6;
+        product12 = ratio4 * input.texcoord1.w + ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 = 1.0 - ratio5;
+    }
+    else
+    {
+        map3W = map3Sample.w;
+        value10 = 1.0;
+    }
+    bool condition1 = condition && map3W < value10;
+    if (condition1)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    bool condition2 = condition1 && map3W < value10;
+    if (condition2)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    bool condition3 = condition2 && map3W < value10;
+    if (condition3)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    bool condition4 = condition3 && map3W < value10;
+    if (condition4)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    bool condition5 = condition4 && map3W < value10;
+    if (condition5)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    bool condition6 = condition5 && map3W < value10;
+    if (condition6)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    bool condition7 = condition6 && map3W < value10;
+    if (condition7)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    if (condition7 && map3W < value10)
+    {
+        product11 += ratio6;
+        product12 += ratio7;
+        map3W = tex2Dgrad(g_atlasMap3SmlSampler,
+            float2(frac(product11) * input.texcoord4.z + input.texcoord4.x, frac(product12) * input.texcoord4.w
+            + input.texcoord4.y), float2(product9, product10), float2(product7, product8)).w;
+        value10 -= ratio5;
+    }
+    float value11 = frac(product12 - ratio7);
+    float sum12 = frac(product11 - ratio6) * input.texcoord4.z + input.texcoord4.x;
+    float sum13 = map3W - value10;
+    float ratio8 = sum13 / (sum13
+        - (tex2Dgrad(g_atlasMap3SmlSampler, float2(sum12, value11 * input.texcoord4.w + input.texcoord4.y),
+        float2(product9, product10), float2(product7, product8)).w - (ratio5 + value10)));
+    float sum14 = frac(product11 - ratio8 * ratio6) * input.texcoord4.z + input.texcoord4.x;
+    float sum15 = frac(product12 - ratio8 * ratio7) * input.texcoord4.w + input.texcoord4.y;
+    float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler, float2(sum14, sum15), float2(product9, product10),
+        float2(product7, product8));
+    float product13 = saturate(sum5.z * 2.0) * map1Sample.w;
+    float sum16 = sum6.x * input.texcoord4.z + input.texcoord4.x;
+    float sum17 = ratio4 * input.texcoord4.w + input.texcoord4.y;
+    float sum18 = min(sum4.x, max(sum16, input.texcoord4.x)) - sum16;
+    float sum19 = min(sum4.y, max(sum17, input.texcoord4.y)) - sum17;
+    float product14 = product
+        * (factor * (value7 * (product13 * (dot(float2(sum18, sum19), float2(sum18, sum19)) != 0.0 ? 0.0 : 1.0))));
+    float4 map2Sample = tex2Dgrad(g_atlasMap2SmlSampler, float2(sum14, sum15), float2(product9, product10),
+        float2(product7, product8));
+    float map2W;
+    if (PbsReady)
+    {
+        map2W = map2Sample.w;
+    }
+    else
+    {
+        map2W = map2Sample.x;
+    }
+    float sum20 = map2W * 2.0 - 1.0;
+    float sum21 = map2Sample.y * 2.0 - 1.0;
+    if (!PbsReady)
+    {
+        sum21 = -sum21;
+    }
+    float value12 = min(dot(float2(sum20, sum21), float2(sum20, sum21)), 1.0);
+    output.sv_target1.xyz = normalize(sqrt(1.0 - value12) * input.texcoord8.xyz
+        + (sum20 * input.texcoord7.xyz + sum.yzx * sum21)) * 0.5 + 0.5;
+    float product15;
+    if (!SimplifiedDeferred)
+    {
+        float value = floor(input.texcoord2.w);
+        float value1 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, 0.0).w * 255.0);
+        float value2 = value1 >= 128.0 ? value1 - 128.0 : value1;
+        float value3 = value2 >= 64.0 ? value2 - 64.0 : value2;
+        float value4 = value3 >= 32.0 ? value3 - 32.0 : value3;
+        int value5 = int(value4) / 8;
+        product15 = product14 * tex2Dlod(g_bitwiseLUTMapSmlSampler,
+            float4(float2(value * 0.003921569, (value4 - float(value5) * 8.0) * 0.14285715), 0.0, 0.0)).x;
+    }
+    else if (product14 < 0.001)
+    {
+        discard;
+    }
+    if (!SimplifiedDeferred)
+    {
+        if (product15 < 0.001)
+        {
+            discard;
         }
     }
-    else {
-        if (fxo_selection0 == true) {
-            precise float4 fxo_shader_fxo_precise_17609 = asfloat(r2.wwww) * asfloat(r2.xyzx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_17609)).xyz;
-            r3.x = asuint((dot(v8.xyzx.xyz, asfloat(r2.xyzx).xyz).xxxx)).x;
-            r3.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-            r3.z = asuint((dot(v9.xyzx.xyz, asfloat(r2.xyzx).xyz).xxxx)).z;
-            r2.x = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
-            r2.x = asuint((rsqrt(asfloat(r2.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_18071 = asfloat(r2.xxxx) * asfloat(r3.xyzx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_18071)).xyz;
-            precise float4 fxo_shader_fxo_precise_18195 = v9.wwww * (0.05f).xxxx;
-            r3.x = asuint((fxo_shader_fxo_precise_18195)).x;
-            precise float4 fxo_shader_fxo_precise_18301 = mad(v4.wwww, (-asfloat(r3.xxxx)), asfloat(r3.xxxx));
-            r3.x = asuint((fxo_shader_fxo_precise_18301)).x;
-            r3.y = asuint((min(v7.wwww, v7.zzzz))).y;
-            precise float4 fxo_shader_fxo_precise_18483 = v7.zzwz / asfloat(r3.yyyy);
-            r3.yz = asuint((fxo_shader_fxo_precise_18483)).yz;
-            precise float4 fxo_shader_fxo_precise_18596 = mad(asfloat(r2.zzzz), (-6.0f).xxxx, (9.0f).xxxx);
-            r3.w = asuint((fxo_shader_fxo_precise_18596)).w;
-            r3.w = asuint((trunc(asfloat(r3.wwww)))).w;
-            precise float4 fxo_shader_fxo_precise_18776 = float4(1.0f, 1.0f, 1.0f, 1.0f) / asfloat(r3.wwww);
-            r3.w = asuint((fxo_shader_fxo_precise_18776)).w;
-            precise float4 fxo_shader_fxo_precise_18910 = asfloat(r7.xyxx) * asfloat(r3.xxxx);
-            r4.xy = asuint((fxo_shader_fxo_precise_18910)).xy;
-            precise float4 fxo_shader_fxo_precise_19032 = asfloat(r4.xyxx) / asfloat(r3.yzyy);
-            r3.xy = asuint((fxo_shader_fxo_precise_19032)).xy;
-            r2.w = asuint(((-asfloat(r2.yyyy)))).w;
-            precise float4 fxo_shader_fxo_precise_19198 = (-asfloat(r2.xwxx)) * asfloat(r3.xyxx);
-            r2.xy = asuint((fxo_shader_fxo_precise_19198)).xy;
-            precise float4 fxo_shader_fxo_precise_19323 = asfloat(r3.wwww) * asfloat(r2.xyxx);
-            r2.xy = asuint((fxo_shader_fxo_precise_19323)).xy;
-            precise float4 fxo_shader_fxo_precise_19445 = asfloat(r2.xyxx) / asfloat(r2.zzzz);
-            r2.xy = asuint((fxo_shader_fxo_precise_19445)).xy;
-            precise float4 fxo_shader_fxo_precise_19567 = asfloat(r7.xxxy) * asfloat(r8.xxxz);
-            r2.zw = asuint((fxo_shader_fxo_precise_19567)).zw;
-            r3.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-            precise float4 fxo_shader_fxo_precise_19738 = mad(asfloat(r3.xyxx), v5.zwzz, v5.xyxx);
-            r3.xy = asuint((fxo_shader_fxo_precise_19738)).xy;
-            r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xwyz)).xyzw;
-            r3.x = asuint((asfloat((asfloat(r4.yyyy) < (1.0f).xxxx) ? 0xffffffffu : 0u))).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_20126 = (-asfloat(r3.wwww)) + (1.0f).xxxx;
-                r4.x = asuint((fxo_shader_fxo_precise_20126)).x;
-                precise float4 fxo_shader_fxo_precise_20252 = mad(asfloat(r8.xxxz), asfloat(r7.xxxy), asfloat(r2.xxxy));
-                r2.zw = asuint((fxo_shader_fxo_precise_20252)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_20457 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_20457)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            else {
-                r4.x = asuint(((1.0f).xxxx)).x;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_21004 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_21004)).x;
-                precise float4 fxo_shader_fxo_precise_21135 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_21135)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_21318 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_21318)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_21808 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_21808)).x;
-                precise float4 fxo_shader_fxo_precise_21939 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_21939)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_22122 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_22122)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_22612 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_22612)).x;
-                precise float4 fxo_shader_fxo_precise_22743 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_22743)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_22926 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_22926)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_23416 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_23416)).x;
-                precise float4 fxo_shader_fxo_precise_23547 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_23547)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_23730 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_23730)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_24220 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_24220)).x;
-                precise float4 fxo_shader_fxo_precise_24351 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_24351)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_24534 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_24534)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_25024 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_25024)).x;
-                precise float4 fxo_shader_fxo_precise_25155 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_25155)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_25338 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_25338)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_25828 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_25828)).x;
-                precise float4 fxo_shader_fxo_precise_25959 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_25959)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_26142 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_26142)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_26632 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_26632)).x;
-                precise float4 fxo_shader_fxo_precise_26763 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_26763)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_26946 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_26946)).yz;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xwyz)).xyzw;
-                r4.x = asuint((asfloat(r3.xxxx))).x;
-            }
-            precise float4 fxo_shader_fxo_precise_27266 = (-asfloat(r2.xyxx)) + asfloat(r2.zwzz);
-            r3.xy = asuint((fxo_shader_fxo_precise_27266)).xy;
-            r3.xy = asuint((frac(asfloat(r3.xyxx)))).xy;
-            precise float4 fxo_shader_fxo_precise_27440 = mad(asfloat(r3.xyxx), v5.zwzz, v5.xyxx);
-            r3.xy = asuint((fxo_shader_fxo_precise_27440)).xy;
-            r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_27697 = asfloat(r3.wwww) + asfloat(r4.xxxx);
-            r3.x = asuint((fxo_shader_fxo_precise_27697)).x;
-            precise float4 fxo_shader_fxo_precise_27817 = (-asfloat(r3.xxxx)) + asfloat(r5.wwww);
-            r3.x = asuint((fxo_shader_fxo_precise_27817)).x;
-            precise float4 fxo_shader_fxo_precise_27940 = (-asfloat(r4.xxxx)) + asfloat(r4.yyyy);
-            r3.y = asuint((fxo_shader_fxo_precise_27940)).y;
-            precise float4 fxo_shader_fxo_precise_28063 = (-asfloat(r3.xxxx)) + asfloat(r3.yyyy);
-            r3.x = asuint((fxo_shader_fxo_precise_28063)).x;
-            precise float4 fxo_shader_fxo_precise_28186 = asfloat(r3.yyyy) / asfloat(r3.xxxx);
-            r3.x = asuint((fxo_shader_fxo_precise_28186)).x;
-            precise float4 fxo_shader_fxo_precise_28306 = mad(asfloat(r3.xxxx), (-asfloat(r2.xyxx)), asfloat(r2.zwzz));
-            r2.xy = asuint((fxo_shader_fxo_precise_28306)).xy;
-            r2.xy = asuint((frac(asfloat(r2.xyxx)))).xy;
-            precise float4 fxo_shader_fxo_precise_28502 = mad(asfloat(r2.xyxx), v5.zwzz, v5.xyxx);
-            r2.xy = asuint((fxo_shader_fxo_precise_28502)).xy;
-            r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r2.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_28759 = saturate(asfloat(r7.zzzz) + asfloat(r7.zzzz));
-            r2.z = asuint((fxo_shader_fxo_precise_28759)).z;
-            precise float4 fxo_shader_fxo_precise_28889 = asfloat(r2.zzzz) * asfloat(r3.wwww);
-            r2.z = asuint((fxo_shader_fxo_precise_28889)).z;
-            precise float4 fxo_shader_fxo_precise_29009 = mad(asfloat(r8.xzxx), v5.zwzz, v5.xyxx);
-            r4.xy = asuint((fxo_shader_fxo_precise_29009)).xy;
-            precise float4 fxo_shader_fxo_precise_29135 = v5.zzzw + v5.xxxy;
-            r4.zw = asuint((fxo_shader_fxo_precise_29135)).zw;
-            r5.xy = asuint((max(asfloat(r4.xyxx), v5.xyxx))).xy;
-            r4.zw = asuint((min(asfloat(r4.zzzw), asfloat(r5.xxxy)))).zw;
-            precise float4 fxo_shader_fxo_precise_29362 = (-asfloat(r4.xyxx)) + asfloat(r4.zwzz);
-            r4.xy = asuint((fxo_shader_fxo_precise_29362)).xy;
-            r2.w = asuint((dot(asfloat(r4.xyxx).xy, asfloat(r4.xyxx).xy).xxxx)).w;
-            r2.w = asuint((asfloat((asfloat(r2.wwww) != (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-            r2.w = asuint((asuint(asfloat(r2.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-            precise float4 fxo_shader_fxo_precise_29731 = asfloat(r2.wwww) * asfloat(r2.zzzz);
-            r2.z = asuint((fxo_shader_fxo_precise_29731)).z;
-            precise float4 fxo_shader_fxo_precise_29851 = asfloat(r1.zzzz) * asfloat(r2.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_29851)).z;
-            precise float4 fxo_shader_fxo_precise_29971 = asfloat(r1.wwww) * asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_29971)).z;
-            precise float4 fxo_shader_fxo_precise_30091 = asfloat(r0.xxxx) * asfloat(r1.zzzz);
-            r0.x = asuint((fxo_shader_fxo_precise_30091)).x;
-            precise float4 fxo_shader_fxo_precise_30211 = asfloat(r1.xyxx) * float4(0.003921569f, 0.14285715f, 0.0f, 0.0f);
-            r1.xy = asuint((fxo_shader_fxo_precise_30211)).xy;
-            r1.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_30468 = asfloat(r0.xxxx) * asfloat(r1.xxxx);
-            r0.x = asuint((fxo_shader_fxo_precise_30468)).x;
-            r1.x = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).x;
-            if (asuint((asfloat(r1.xxxx)).x) != 0u) {
-                discard;
-            }
-            r1.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_30873 = mad(asfloat(r1.wyww), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(-1.0f, -1.0f, 0.0f, 0.0f));
-            r1.xy = asuint((fxo_shader_fxo_precise_30873)).xy;
-            r1.z = asuint((dot(asfloat(r1.xyxx).xy, asfloat(r1.xyxx).xy).xxxx)).z;
-            r1.z = asuint((min(asfloat(r1.zzzz), (1.0f).xxxx))).z;
-            precise float4 fxo_shader_fxo_precise_31179 = (-asfloat(r1.zzzz)) + (1.0f).xxxx;
-            r1.z = asuint((fxo_shader_fxo_precise_31179)).z;
-            r1.z = asuint((sqrt(asfloat(r1.zzzz)))).z;
-            precise float4 fxo_shader_fxo_precise_31344 = asfloat(r0.yyzw) * asfloat(r1.yyyy);
-            r0.yzw = asuint((fxo_shader_fxo_precise_31344)).yzw;
-            precise float4 fxo_shader_fxo_precise_31468 = mad(asfloat(r1.xxxx), v8.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_31468)).yzw;
-            precise float4 fxo_shader_fxo_precise_31605 = mad(asfloat(r1.zzzz), v9.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_31605)).yzw;
-            r1.x = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).x;
-        }
-        else {
-            precise float4 fxo_shader_fxo_precise_17609 = asfloat(r2.wwww) * asfloat(r2.xyzx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_17609)).xyz;
-            r3.x = asuint((dot(v8.xyzx.xyz, asfloat(r2.xyzx).xyz).xxxx)).x;
-            r3.y = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-            r3.z = asuint((dot(v9.xyzx.xyz, asfloat(r2.xyzx).xyz).xxxx)).z;
-            r2.x = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
-            r2.x = asuint((rsqrt(asfloat(r2.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_18071 = asfloat(r2.xxxx) * asfloat(r3.xyzx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_18071)).xyz;
-            precise float4 fxo_shader_fxo_precise_18195 = v9.wwww * (0.05f).xxxx;
-            r3.x = asuint((fxo_shader_fxo_precise_18195)).x;
-            precise float4 fxo_shader_fxo_precise_18301 = mad(v4.wwww, (-asfloat(r3.xxxx)), asfloat(r3.xxxx));
-            r3.x = asuint((fxo_shader_fxo_precise_18301)).x;
-            r3.y = asuint((min(v7.wwww, v7.zzzz))).y;
-            precise float4 fxo_shader_fxo_precise_18483 = v7.zzwz / asfloat(r3.yyyy);
-            r3.yz = asuint((fxo_shader_fxo_precise_18483)).yz;
-            precise float4 fxo_shader_fxo_precise_18596 = mad(asfloat(r2.zzzz), (-6.0f).xxxx, (9.0f).xxxx);
-            r3.w = asuint((fxo_shader_fxo_precise_18596)).w;
-            r3.w = asuint((trunc(asfloat(r3.wwww)))).w;
-            precise float4 fxo_shader_fxo_precise_18776 = float4(1.0f, 1.0f, 1.0f, 1.0f) / asfloat(r3.wwww);
-            r3.w = asuint((fxo_shader_fxo_precise_18776)).w;
-            precise float4 fxo_shader_fxo_precise_18910 = asfloat(r7.xyxx) * asfloat(r3.xxxx);
-            r4.xy = asuint((fxo_shader_fxo_precise_18910)).xy;
-            precise float4 fxo_shader_fxo_precise_19032 = asfloat(r4.xyxx) / asfloat(r3.yzyy);
-            r3.xy = asuint((fxo_shader_fxo_precise_19032)).xy;
-            r2.w = asuint(((-asfloat(r2.yyyy)))).w;
-            precise float4 fxo_shader_fxo_precise_19198 = (-asfloat(r2.xwxx)) * asfloat(r3.xyxx);
-            r2.xy = asuint((fxo_shader_fxo_precise_19198)).xy;
-            precise float4 fxo_shader_fxo_precise_19323 = asfloat(r3.wwww) * asfloat(r2.xyxx);
-            r2.xy = asuint((fxo_shader_fxo_precise_19323)).xy;
-            precise float4 fxo_shader_fxo_precise_19445 = asfloat(r2.xyxx) / asfloat(r2.zzzz);
-            r2.xy = asuint((fxo_shader_fxo_precise_19445)).xy;
-            precise float4 fxo_shader_fxo_precise_19567 = asfloat(r7.xxxy) * asfloat(r8.xxxz);
-            r2.zw = asuint((fxo_shader_fxo_precise_19567)).zw;
-            r3.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-            precise float4 fxo_shader_fxo_precise_19738 = mad(asfloat(r3.xyxx), v5.zwzz, v5.xyxx);
-            r3.xy = asuint((fxo_shader_fxo_precise_19738)).xy;
-            r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xwyz)).xyzw;
-            r3.x = asuint((asfloat((asfloat(r4.yyyy) < (1.0f).xxxx) ? 0xffffffffu : 0u))).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_20126 = (-asfloat(r3.wwww)) + (1.0f).xxxx;
-                r4.x = asuint((fxo_shader_fxo_precise_20126)).x;
-                precise float4 fxo_shader_fxo_precise_20252 = mad(asfloat(r8.xxxz), asfloat(r7.xxxy), asfloat(r2.xxxy));
-                r2.zw = asuint((fxo_shader_fxo_precise_20252)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_20457 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_20457)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            else {
-                r4.x = asuint(((1.0f).xxxx)).x;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_21004 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_21004)).x;
-                precise float4 fxo_shader_fxo_precise_21135 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_21135)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_21318 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_21318)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_21808 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_21808)).x;
-                precise float4 fxo_shader_fxo_precise_21939 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_21939)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_22122 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_22122)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_22612 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_22612)).x;
-                precise float4 fxo_shader_fxo_precise_22743 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_22743)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_22926 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_22926)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_23416 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_23416)).x;
-                precise float4 fxo_shader_fxo_precise_23547 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_23547)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_23730 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_23730)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_24220 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_24220)).x;
-                precise float4 fxo_shader_fxo_precise_24351 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_24351)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_24534 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_24534)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_25024 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_25024)).x;
-                precise float4 fxo_shader_fxo_precise_25155 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_25155)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_25338 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_25338)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_25828 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r4.x = asuint((fxo_shader_fxo_precise_25828)).x;
-                precise float4 fxo_shader_fxo_precise_25959 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_25959)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_26142 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_26142)).yz;
-                r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-                r4.y = asuint((asfloat(r5.wwww))).y;
-            }
-            r3.y = asuint((asfloat((asfloat(r4.yyyy) < asfloat(r4.xxxx)) ? 0xffffffffu : 0u))).y;
-            r3.x = (r3.yyyy & r3.xxxx).x;
-            if (asuint((asfloat(r3.xxxx)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_26632 = (-asfloat(r3.wwww)) + asfloat(r4.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_26632)).x;
-                precise float4 fxo_shader_fxo_precise_26763 = asfloat(r2.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_26763)).zw;
-                r3.yz = asuint((frac(asfloat(r2.zzwz)))).yz;
-                precise float4 fxo_shader_fxo_precise_26946 = mad(asfloat(r3.yyzy), v5.zzwz, v5.xxyx);
-                r3.yz = asuint((fxo_shader_fxo_precise_26946)).yz;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.yzyy).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xwyz)).xyzw;
-                r4.x = asuint((asfloat(r3.xxxx))).x;
-            }
-            precise float4 fxo_shader_fxo_precise_27266 = (-asfloat(r2.xyxx)) + asfloat(r2.zwzz);
-            r3.xy = asuint((fxo_shader_fxo_precise_27266)).xy;
-            r3.xy = asuint((frac(asfloat(r3.xyxx)))).xy;
-            precise float4 fxo_shader_fxo_precise_27440 = mad(asfloat(r3.xyxx), v5.zwzz, v5.xyxx);
-            r3.xy = asuint((fxo_shader_fxo_precise_27440)).xy;
-            r5.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_27697 = asfloat(r3.wwww) + asfloat(r4.xxxx);
-            r3.x = asuint((fxo_shader_fxo_precise_27697)).x;
-            precise float4 fxo_shader_fxo_precise_27817 = (-asfloat(r3.xxxx)) + asfloat(r5.wwww);
-            r3.x = asuint((fxo_shader_fxo_precise_27817)).x;
-            precise float4 fxo_shader_fxo_precise_27940 = (-asfloat(r4.xxxx)) + asfloat(r4.yyyy);
-            r3.y = asuint((fxo_shader_fxo_precise_27940)).y;
-            precise float4 fxo_shader_fxo_precise_28063 = (-asfloat(r3.xxxx)) + asfloat(r3.yyyy);
-            r3.x = asuint((fxo_shader_fxo_precise_28063)).x;
-            precise float4 fxo_shader_fxo_precise_28186 = asfloat(r3.yyyy) / asfloat(r3.xxxx);
-            r3.x = asuint((fxo_shader_fxo_precise_28186)).x;
-            precise float4 fxo_shader_fxo_precise_28306 = mad(asfloat(r3.xxxx), (-asfloat(r2.xyxx)), asfloat(r2.zwzz));
-            r2.xy = asuint((fxo_shader_fxo_precise_28306)).xy;
-            r2.xy = asuint((frac(asfloat(r2.xyxx)))).xy;
-            precise float4 fxo_shader_fxo_precise_28502 = mad(asfloat(r2.xyxx), v5.zwzz, v5.xyxx);
-            r2.xy = asuint((fxo_shader_fxo_precise_28502)).xy;
-            r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r2.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_28759 = saturate(asfloat(r7.zzzz) + asfloat(r7.zzzz));
-            r2.z = asuint((fxo_shader_fxo_precise_28759)).z;
-            precise float4 fxo_shader_fxo_precise_28889 = asfloat(r2.zzzz) * asfloat(r3.wwww);
-            r2.z = asuint((fxo_shader_fxo_precise_28889)).z;
-            precise float4 fxo_shader_fxo_precise_29009 = mad(asfloat(r8.xzxx), v5.zwzz, v5.xyxx);
-            r4.xy = asuint((fxo_shader_fxo_precise_29009)).xy;
-            precise float4 fxo_shader_fxo_precise_29135 = v5.zzzw + v5.xxxy;
-            r4.zw = asuint((fxo_shader_fxo_precise_29135)).zw;
-            r5.xy = asuint((max(asfloat(r4.xyxx), v5.xyxx))).xy;
-            r4.zw = asuint((min(asfloat(r4.zzzw), asfloat(r5.xxxy)))).zw;
-            precise float4 fxo_shader_fxo_precise_29362 = (-asfloat(r4.xyxx)) + asfloat(r4.zwzz);
-            r4.xy = asuint((fxo_shader_fxo_precise_29362)).xy;
-            r2.w = asuint((dot(asfloat(r4.xyxx).xy, asfloat(r4.xyxx).xy).xxxx)).w;
-            r2.w = asuint((asfloat((asfloat(r2.wwww) != (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-            r2.w = asuint((asuint(asfloat(r2.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-            precise float4 fxo_shader_fxo_precise_29731 = asfloat(r2.wwww) * asfloat(r2.zzzz);
-            r2.z = asuint((fxo_shader_fxo_precise_29731)).z;
-            precise float4 fxo_shader_fxo_precise_29851 = asfloat(r1.zzzz) * asfloat(r2.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_29851)).z;
-            precise float4 fxo_shader_fxo_precise_29971 = asfloat(r1.wwww) * asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_29971)).z;
-            precise float4 fxo_shader_fxo_precise_30091 = asfloat(r0.xxxx) * asfloat(r1.zzzz);
-            r0.x = asuint((fxo_shader_fxo_precise_30091)).x;
-            precise float4 fxo_shader_fxo_precise_30211 = asfloat(r1.xyxx) * float4(0.003921569f, 0.14285715f, 0.0f, 0.0f);
-            r1.xy = asuint((fxo_shader_fxo_precise_30211)).xy;
-            r1.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_30468 = asfloat(r0.xxxx) * asfloat(r1.xxxx);
-            r0.x = asuint((fxo_shader_fxo_precise_30468)).x;
-            r1.x = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).x;
-            if (asuint((asfloat(r1.xxxx)).x) != 0u) {
-                discard;
-            }
-            r1.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r2.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_30873 = mad(asfloat(r1.xxyx), float4(0.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, -1.0f, -1.0f, 0.0f));
-            r2.yz = asuint((fxo_shader_fxo_precise_30873)).yz;
-            r2.xw = asuint(((-asfloat(r2.zzzz)))).xw;
-            r1.x = asuint((dot(asfloat(r2.ywyy).xy, asfloat(r2.ywyy).xy).xxxx)).x;
-            r1.x = asuint((min(asfloat(r1.xxxx), (1.0f).xxxx))).x;
-            precise float4 fxo_shader_fxo_precise_31225 = (-asfloat(r1.xxxx)) + (1.0f).xxxx;
-            r1.x = asuint((fxo_shader_fxo_precise_31225)).x;
-            r1.x = asuint((sqrt(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_31390 = asfloat(r0.yyzw) * asfloat(r2.xxxx);
-            r0.yzw = asuint((fxo_shader_fxo_precise_31390)).yzw;
-            precise float4 fxo_shader_fxo_precise_31514 = mad(asfloat(r2.yyyy), v8.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_31514)).yzw;
-            precise float4 fxo_shader_fxo_precise_31651 = mad(asfloat(r1.xxxx), v9.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_31651)).yzw;
-            r1.x = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).x;
-        }
+    float power, product16;
+    float3 sum22;
+    if (!PbsReady)
+    {
+        sum22 = g_albedoConversions.y * pow(map1Sample.xyz, g_albedoConversions.z) + g_albedoConversions.x;
+        power = pow(pow(map2Sample.w, g_glossConversions.z) * g_glossConversions.y + g_glossConversions.x, 0.625);
+        product16 = (map1Sample.z + (map1Sample.y + map1Sample.x)) * g_metallicConversions.w;
     }
-    if (fxo_selection1 == true) {
-        if (fxo_selection0 == true) {
-            r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_16069 = asfloat(r1.xxxx) * asfloat(r3.xyzx);
-            r3.xyz = asuint((fxo_shader_fxo_precise_16069)).xyz;
-            precise float4 fxo_shader_fxo_precise_16193 = v9.wwww * (0.05f).xxxx;
-            r1.x = asuint((fxo_shader_fxo_precise_16193)).x;
-            precise float4 fxo_shader_fxo_precise_16299 = mad(v4.wwww, (-asfloat(r1.xxxx)), asfloat(r1.xxxx));
-            r1.x = asuint((fxo_shader_fxo_precise_16299)).x;
-            r1.y = asuint((min(v7.wwww, v7.zzzz))).y;
-            precise float4 fxo_shader_fxo_precise_16481 = v7.zzwz / asfloat(r1.yyyy);
-            r1.yz = asuint((fxo_shader_fxo_precise_16481)).yz;
-            precise float4 fxo_shader_fxo_precise_16594 = mad(asfloat(r3.zzzz), (-6.0f).xxxx, (9.0f).xxxx);
-            r2.y = asuint((fxo_shader_fxo_precise_16594)).y;
-            r2.y = asuint((trunc(asfloat(r2.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_16774 = float4(1.0f, 1.0f, 1.0f, 1.0f) / asfloat(r2.yyyy);
-            r2.y = asuint((fxo_shader_fxo_precise_16774)).y;
-            precise float4 fxo_shader_fxo_precise_16908 = asfloat(r6.xxxy) * asfloat(r1.xxxx);
-            r2.zw = asuint((fxo_shader_fxo_precise_16908)).zw;
-            precise float4 fxo_shader_fxo_precise_17030 = asfloat(r2.zwzz) / asfloat(r1.yzyy);
-            r1.xy = asuint((fxo_shader_fxo_precise_17030)).xy;
-            r3.w = asuint(((-asfloat(r3.yyyy)))).w;
-            precise float4 fxo_shader_fxo_precise_17196 = asfloat(r1.xyxx) * (-asfloat(r3.xwxx));
-            r1.xy = asuint((fxo_shader_fxo_precise_17196)).xy;
-            precise float4 fxo_shader_fxo_precise_17321 = asfloat(r2.yyyy) * asfloat(r1.xyxx);
-            r1.xy = asuint((fxo_shader_fxo_precise_17321)).xy;
-            precise float4 fxo_shader_fxo_precise_17443 = asfloat(r1.xyxx) / asfloat(r3.zzzz);
-            r1.xy = asuint((fxo_shader_fxo_precise_17443)).xy;
-            precise float4 fxo_shader_fxo_precise_17565 = asfloat(r6.xxxy) * asfloat(r7.xxxz);
-            r2.zw = asuint((fxo_shader_fxo_precise_17565)).zw;
-            r3.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-            precise float4 fxo_shader_fxo_precise_17736 = mad(asfloat(r3.xyxx), v5.zwzz, v5.xyxx);
-            r3.xy = asuint((fxo_shader_fxo_precise_17736)).xy;
-            r3.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xwyz)).xyzw;
-            r1.z = asuint((asfloat((asfloat(r3.yyyy) < (1.0f).xxxx) ? 0xffffffffu : 0u))).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_18124 = (-asfloat(r2.yyyy)) + (1.0f).xxxx;
-                r3.x = asuint((fxo_shader_fxo_precise_18124)).x;
-                precise float4 fxo_shader_fxo_precise_18250 = mad(asfloat(r7.xxxz), asfloat(r6.xxxy), asfloat(r1.xxxy));
-                r2.zw = asuint((fxo_shader_fxo_precise_18250)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_18455 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_18455)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            else {
-                r3.x = asuint(((1.0f).xxxx)).x;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_19002 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_19002)).x;
-                precise float4 fxo_shader_fxo_precise_19133 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_19133)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_19316 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_19316)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_19806 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_19806)).x;
-                precise float4 fxo_shader_fxo_precise_19937 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_19937)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_20120 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_20120)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_20610 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_20610)).x;
-                precise float4 fxo_shader_fxo_precise_20741 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_20741)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_20924 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_20924)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_21414 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_21414)).x;
-                precise float4 fxo_shader_fxo_precise_21545 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_21545)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_21728 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_21728)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_22218 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_22218)).x;
-                precise float4 fxo_shader_fxo_precise_22349 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_22349)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_22532 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_22532)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_23022 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_23022)).x;
-                precise float4 fxo_shader_fxo_precise_23153 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_23153)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_23336 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_23336)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_23826 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r3.x = asuint((fxo_shader_fxo_precise_23826)).x;
-                precise float4 fxo_shader_fxo_precise_23957 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_23957)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_24140 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_24140)).xy;
-                r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-                r3.y = asuint((asfloat(r4.wwww))).y;
-            }
-            r4.x = asuint((asfloat((asfloat(r3.yyyy) < asfloat(r3.xxxx)) ? 0xffffffffu : 0u))).x;
-            r1.z = (r1.zzzz & r4.xxxx).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                precise float4 fxo_shader_fxo_precise_24630 = (-asfloat(r2.yyyy)) + asfloat(r3.xxxx);
-                r1.z = asuint((fxo_shader_fxo_precise_24630)).z;
-                precise float4 fxo_shader_fxo_precise_24761 = asfloat(r1.xxxy) + asfloat(r2.zzzw);
-                r2.zw = asuint((fxo_shader_fxo_precise_24761)).zw;
-                r4.xy = asuint((frac(asfloat(r2.zwzz)))).xy;
-                precise float4 fxo_shader_fxo_precise_24944 = mad(asfloat(r4.xyxx), v5.zwzz, v5.xyxx);
-                r4.xy = asuint((fxo_shader_fxo_precise_24944)).xy;
-                r3.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r4.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xwyz)).xyzw;
-                r3.x = asuint((asfloat(r1.zzzz))).x;
-            }
-            precise float4 fxo_shader_fxo_precise_25264 = (-asfloat(r1.xxxy)) + asfloat(r2.zzzw);
-            r3.zw = asuint((fxo_shader_fxo_precise_25264)).zw;
-            r3.zw = asuint((frac(asfloat(r3.zzzw)))).zw;
-            precise float4 fxo_shader_fxo_precise_25438 = mad(asfloat(r3.zzzw), v5.zzzw, v5.xxxy);
-            r3.zw = asuint((fxo_shader_fxo_precise_25438)).zw;
-            r4.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r3.zwzz).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_25695 = asfloat(r2.yyyy) + asfloat(r3.xxxx);
-            r1.z = asuint((fxo_shader_fxo_precise_25695)).z;
-            precise float4 fxo_shader_fxo_precise_25815 = (-asfloat(r1.zzzz)) + asfloat(r4.wwww);
-            r1.z = asuint((fxo_shader_fxo_precise_25815)).z;
-            precise float4 fxo_shader_fxo_precise_25938 = (-asfloat(r3.xxxx)) + asfloat(r3.yyyy);
-            r2.y = asuint((fxo_shader_fxo_precise_25938)).y;
-            precise float4 fxo_shader_fxo_precise_26061 = (-asfloat(r1.zzzz)) + asfloat(r2.yyyy);
-            r1.z = asuint((fxo_shader_fxo_precise_26061)).z;
-            precise float4 fxo_shader_fxo_precise_26184 = asfloat(r2.yyyy) / asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_26184)).z;
-            precise float4 fxo_shader_fxo_precise_26304 = mad(asfloat(r1.zzzz), (-asfloat(r1.xyxx)), asfloat(r2.zwzz));
-            r1.xy = asuint((fxo_shader_fxo_precise_26304)).xy;
-            r1.xy = asuint((frac(asfloat(r1.xyxx)))).xy;
-            precise float4 fxo_shader_fxo_precise_26500 = mad(asfloat(r1.xyxx), v5.zwzz, v5.xyxx);
-            r1.xy = asuint((fxo_shader_fxo_precise_26500)).xy;
-            r3.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r1.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_26757 = saturate(asfloat(r6.zzzz) + asfloat(r6.zzzz));
-            r1.z = asuint((fxo_shader_fxo_precise_26757)).z;
-            precise float4 fxo_shader_fxo_precise_26887 = asfloat(r1.zzzz) * asfloat(r3.wwww);
-            r1.z = asuint((fxo_shader_fxo_precise_26887)).z;
-            precise float4 fxo_shader_fxo_precise_27007 = mad(asfloat(r7.xxzx), v5.zzwz, v5.xxyx);
-            r2.yz = asuint((fxo_shader_fxo_precise_27007)).yz;
-            precise float4 fxo_shader_fxo_precise_27133 = v5.zwzz + v5.xyxx;
-            r4.xy = asuint((fxo_shader_fxo_precise_27133)).xy;
-            r4.zw = asuint((max(asfloat(r2.yyyz), v5.xxxy))).zw;
-            r4.xy = asuint((min(asfloat(r4.xyxx), asfloat(r4.zwzz)))).xy;
-            precise float4 fxo_shader_fxo_precise_27360 = (-asfloat(r2.yyzy)) + asfloat(r4.xxyx);
-            r2.yz = asuint((fxo_shader_fxo_precise_27360)).yz;
-            r2.y = asuint((dot(asfloat(r2.yzyy).xy, asfloat(r2.yzyy).xy).xxxx)).y;
-            r2.y = asuint((asfloat((asfloat(r2.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-            r2.y = asuint((asuint(asfloat(r2.yyyy)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).y;
-            precise float4 fxo_shader_fxo_precise_27729 = asfloat(r1.zzzz) * asfloat(r2.yyyy);
-            r1.z = asuint((fxo_shader_fxo_precise_27729)).z;
-            precise float4 fxo_shader_fxo_precise_27849 = asfloat(r1.wwww) * asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_27849)).z;
-            precise float4 fxo_shader_fxo_precise_27969 = asfloat(r2.xxxx) * asfloat(r1.zzzz);
-            r1.z = asuint((fxo_shader_fxo_precise_27969)).z;
-            precise float4 fxo_shader_fxo_precise_28089 = asfloat(r0.xxxx) * asfloat(r1.zzzz);
-            r0.x = asuint((fxo_shader_fxo_precise_28089)).x;
-            r1.z = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).z;
-            if (asuint((asfloat(r1.zzzz)).x) != 0u) {
-                discard;
-            }
-            r2.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r1.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_28494 = mad(asfloat(r2.wwwy), float4(0.0f, 0.0f, 2.0f, 2.0f), float4(0.0f, 0.0f, -1.0f, -1.0f));
-            r1.zw = asuint((fxo_shader_fxo_precise_28494)).zw;
-            r2.x = asuint((dot(asfloat(r1.zwzz).xy, asfloat(r1.zwzz).xy).xxxx)).x;
-            r2.x = asuint((min(asfloat(r2.xxxx), (1.0f).xxxx))).x;
-            precise float4 fxo_shader_fxo_precise_28800 = (-asfloat(r2.xxxx)) + (1.0f).xxxx;
-            r2.x = asuint((fxo_shader_fxo_precise_28800)).x;
-            r2.x = asuint((sqrt(asfloat(r2.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_28965 = asfloat(r0.yyzw) * asfloat(r1.wwww);
-            r0.yzw = asuint((fxo_shader_fxo_precise_28965)).yzw;
-            precise float4 fxo_shader_fxo_precise_29089 = mad(asfloat(r1.zzzz), v8.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_29089)).yzw;
-            precise float4 fxo_shader_fxo_precise_29226 = mad(asfloat(r2.xxxx), v9.xxyz, asfloat(r0.yyzw));
-            r0.yzw = asuint((fxo_shader_fxo_precise_29226)).yzw;
-            r1.z = asuint((dot(asfloat(r0.yzwy).xyz, asfloat(r0.yzwy).xyz).xxxx)).z;
-            r1.z = asuint((rsqrt(asfloat(r1.zzzz)))).z;
-            precise float4 fxo_shader_fxo_precise_29488 = asfloat(r0.yyzw) * asfloat(r1.zzzz);
-            r0.yzw = asuint((fxo_shader_fxo_precise_29488)).yzw;
-            r1.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r1.xyxx).xy, asfloat(r8.xyxx).xy, asfloat(r8.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_29743 = saturate(mad(asfloat(r1.xxxx), (3.0f).xxxx, (-2.0f).xxxx));
-            r1.x = asuint((fxo_shader_fxo_precise_29743)).x;
-            precise float4 fxo_shader_fxo_precise_29885 = asfloat(r1.xxxx) * (0.23137255f).xxxx;
-            o0.x = (fxo_shader_fxo_precise_29885).x;
-            precise float4 fxo_shader_fxo_precise_29992 = mad(asfloat(r0.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-            o1.xyz = (fxo_shader_fxo_precise_29992).xyz;
-            o0.y = (asfloat(r1.yyyy)).y;
-        }
-        else {
-            r2.x = asuint((dot(asfloat(r1.xyzx).xyz, float4(0.2125f, 0.7154f, 0.0721f, 0.0f).xyz).xxxx)).x;
-            precise float4 fxo_shader_fxo_precise_30382 = (-asfloat(r1.xyzx)) + asfloat(r2.xxxx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_30382)).xyz;
-            precise float4 fxo_shader_fxo_precise_30509 = mad((-float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).wwww), asfloat(r2.xyzx), asfloat(r1.xyzx));
-            r1.xyz = asuint((fxo_shader_fxo_precise_30509)).xyz;
-            o2.xyz = (max(asfloat(r1.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-            r1.x = asuint((log2(asfloat(r1.wwww)))).x;
-            precise float4 fxo_shader_fxo_precise_30866 = asfloat(r1.xxxx) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).zzzz;
-            r1.y = asuint((fxo_shader_fxo_precise_30866)).y;
-            r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_31116 = mad(asfloat(r1.yyyy), float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).yyyy, float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).xxxx);
-            r1.y = asuint((fxo_shader_fxo_precise_31116)).y;
-            r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_31471 = asfloat(r1.yyyy) * (0.625f).xxxx;
-            r1.y = asuint((fxo_shader_fxo_precise_31471)).y;
-            o0.y = (exp2(asfloat(r1.yyyy))).y;
-            precise float4 fxo_shader_fxo_precise_31625 = asfloat(r3.yyyy) + asfloat(r3.xxxx);
-            r1.y = asuint((fxo_shader_fxo_precise_31625)).y;
-            precise float4 fxo_shader_fxo_precise_31745 = asfloat(r3.zzzz) + asfloat(r1.yyyy);
-            r1.y = asuint((fxo_shader_fxo_precise_31745)).y;
-            precise float4 fxo_shader_fxo_precise_31865 = saturate(asfloat(r1.yyyy) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).wwww);
-            r1.y = asuint((fxo_shader_fxo_precise_31865)).y;
-            r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_32137 = asfloat(r1.yyyy) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).wwww;
-            r1.y = asuint((fxo_shader_fxo_precise_32137)).y;
-            r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_32387 = asfloat(r1.xxxx) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).zzzz;
-            r1.x = asuint((fxo_shader_fxo_precise_32387)).x;
-            r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_32649 = saturate(mad(asfloat(r1.xxxx), float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).yyyy, float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).xxxx));
-            r1.x = asuint((fxo_shader_fxo_precise_32649)).x;
-            r1.x = asuint((log2(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_33038 = asfloat(r1.xxxx) * (0.45f).xxxx;
-            r1.x = asuint((fxo_shader_fxo_precise_33038)).x;
-            r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_33200 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-            o0.x = (fxo_shader_fxo_precise_33200).x;
-            precise float4 fxo_shader_fxo_precise_33312 = mad(asfloat(r0.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-            o1.xyz = (fxo_shader_fxo_precise_33312).xyz;
-        }
+    else
+    {
+        float4 map3Sample1 = tex2Dgrad(g_atlasMap3SmlSampler, float2(sum14, sum15), float2(product9, product10),
+            float2(product7, product8));
+        output.sv_target0.xy = float2(saturate(map3Sample1.x * 3.0 - 2.0) * 0.23137255, map3Sample1.y);
     }
-    else {
-        if (fxo_selection0 == true) {
-            r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_31867 = asfloat(r0.yyzw) * asfloat(r1.xxxx);
-            r0.yzw = asuint((fxo_shader_fxo_precise_31867)).yzw;
-            r1.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r2.xyxx).xy, asfloat(r9.xyxx).xy, asfloat(r9.zwzz).xy).xyzw)).xyzw;
-            precise float4 fxo_shader_fxo_precise_32122 = saturate(mad(asfloat(r1.xxxx), (3.0f).xxxx, (-2.0f).xxxx));
-            r1.x = asuint((fxo_shader_fxo_precise_32122)).x;
-            precise float4 fxo_shader_fxo_precise_32264 = asfloat(r1.xxxx) * (0.23137255f).xxxx;
-            o0.x = (fxo_shader_fxo_precise_32264).x;
-            precise float4 fxo_shader_fxo_precise_32371 = mad(asfloat(r0.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-            o1.xyz = (fxo_shader_fxo_precise_32371).xyz;
-            o0.y = (asfloat(r1.yyyy)).y;
-        }
-        else {
-            r1.x = asuint((rsqrt(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_31913 = asfloat(r0.yyzw) * asfloat(r1.xxxx);
-            r0.yzw = asuint((fxo_shader_fxo_precise_31913)).yzw;
-            r1.xyz = asuint((log2(asfloat(r3.xyzx)))).xyz;
-            precise float4 fxo_shader_fxo_precise_32088 = asfloat(r1.xyzx) * float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).zzzz;
-            r1.xyz = asuint((fxo_shader_fxo_precise_32088)).xyz;
-            r1.xyz = asuint((exp2(asfloat(r1.xyzx)))).xyz;
-            precise float4 fxo_shader_fxo_precise_32350 = mad(float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).yyyy, asfloat(r1.xyzx), float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).xxxx);
-            r1.xyz = asuint((fxo_shader_fxo_precise_32350)).xyz;
-            r2.x = asuint((dot(asfloat(r1.xyzx).xyz, float4(0.2125f, 0.7154f, 0.0721f, 0.0f).xyz).xxxx)).x;
-            precise float4 fxo_shader_fxo_precise_32761 = (-asfloat(r1.xyzx)) + asfloat(r2.xxxx);
-            r2.xyz = asuint((fxo_shader_fxo_precise_32761)).xyz;
-            precise float4 fxo_shader_fxo_precise_32888 = mad((-float4(g_albedoConversions.x, g_albedoConversions.y, g_albedoConversions.z, g_albedoConversions.w).wwww), asfloat(r2.xyzx), asfloat(r1.xyzx));
-            r1.xyz = asuint((fxo_shader_fxo_precise_32888)).xyz;
-            o2.xyz = (max(asfloat(r1.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-            r1.x = asuint((log2(asfloat(r1.wwww)))).x;
-            precise float4 fxo_shader_fxo_precise_33246 = asfloat(r1.xxxx) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).zzzz;
-            r1.y = asuint((fxo_shader_fxo_precise_33246)).y;
-            r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_33496 = mad(asfloat(r1.yyyy), float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).yyyy, float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).xxxx);
-            r1.y = asuint((fxo_shader_fxo_precise_33496)).y;
-            r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_33851 = asfloat(r1.yyyy) * (0.625f).xxxx;
-            r1.y = asuint((fxo_shader_fxo_precise_33851)).y;
-            o0.y = (exp2(asfloat(r1.yyyy))).y;
-            precise float4 fxo_shader_fxo_precise_34006 = asfloat(r3.yyyy) + asfloat(r3.xxxx);
-            r1.y = asuint((fxo_shader_fxo_precise_34006)).y;
-            precise float4 fxo_shader_fxo_precise_34126 = asfloat(r3.zzzz) + asfloat(r1.yyyy);
-            r1.y = asuint((fxo_shader_fxo_precise_34126)).y;
-            precise float4 fxo_shader_fxo_precise_34246 = saturate(asfloat(r1.yyyy) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).wwww);
-            r1.y = asuint((fxo_shader_fxo_precise_34246)).y;
-            r1.y = asuint((log2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_34518 = asfloat(r1.yyyy) * float4(g_glossConversions.x, g_glossConversions.y, g_glossConversions.z, g_glossConversions.w).wwww;
-            r1.y = asuint((fxo_shader_fxo_precise_34518)).y;
-            r1.y = asuint((exp2(asfloat(r1.yyyy)))).y;
-            precise float4 fxo_shader_fxo_precise_34768 = asfloat(r1.xxxx) * float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).zzzz;
-            r1.x = asuint((fxo_shader_fxo_precise_34768)).x;
-            r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_35030 = saturate(mad(asfloat(r1.xxxx), float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).yyyy, float4(g_metallicConversions.x, g_metallicConversions.y, g_metallicConversions.z, g_metallicConversions.w).xxxx));
-            r1.x = asuint((fxo_shader_fxo_precise_35030)).x;
-            r1.x = asuint((log2(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_35419 = asfloat(r1.xxxx) * (0.45f).xxxx;
-            r1.x = asuint((fxo_shader_fxo_precise_35419)).x;
-            r1.x = asuint((exp2(asfloat(r1.xxxx)))).x;
-            precise float4 fxo_shader_fxo_precise_35582 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-            o0.x = (fxo_shader_fxo_precise_35582).x;
-            precise float4 fxo_shader_fxo_precise_35694 = mad(asfloat(r0.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-            o1.xyz = (fxo_shader_fxo_precise_35694).xyz;
-        }
+    if (!PbsReady)
+    {
+        output.sv_target0.xy = float2(pow(saturate(product16), g_glossConversions.w)
+            * pow(saturate(pow(map2Sample.w, g_metallicConversions.z) * g_metallicConversions.y
+            + g_metallicConversions.x), 0.45), power);
     }
-    o0.z = ((0.0f).xxxx).z;
-    o0.w = (asfloat(r0.xxxx)).w;
-    o1.w = (asfloat(r0.xxxx)).w;
-    if (fxo_selection0 == true) {
-        o2.xyz = (asfloat(r3.xyzx)).xyz;
+    if (SimplifiedDeferred)
+    {
+        output.sv_target0.w = product14;
     }
-    o2.w = (asfloat(r0.xxxx)).w;
-    o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
-    output.sv_target1 = o1.xyzw;
-    output.sv_target2 = o2.xyzw;
-    output.sv_target3 = o3.xyzw;
+    else
+    {
+        output.sv_target0.w = product15;
+        output.sv_target1.w = product15;
+    }
+    if (SimplifiedDeferred)
+    {
+        output.sv_target1.w = product14;
+    }
+    if (PbsReady)
+    {
+        output.sv_target2.xyz = map1Sample.xyz;
+    }
+    else
+    {
+        output.sv_target2.xyz = max(lerp(sum22, dot(sum22, float3(0.2125, 0.7154, 0.0721)), -g_albedoConversions.w),
+            0.0);
+    }
+    if (SimplifiedDeferred)
+    {
+        output.sv_target2.w = product14;
+    }
+    else
+    {
+        output.sv_target2.w = product15;
+    }
     return output;
 }
 
 VS_OUTPUT fxo_entry14(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    float4 o6 = 0;
-    float4 o7 = 0;
-    float4 o8 = 0;
-    float4 o9 = 0;
-    float4 o10 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    uint4 r10 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.xyz = asuint((v0.xyzx)).xyz;
-    r0.w = asuint(((1.0f).xxxx)).w;
-    r1.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r1.x = (r1.xxxx << ((3u).xxxx & 31u)).x;
-    r1.y = asuint((asfloat(((0.0f).xxxx < fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww) ? 0xffffffffu : 0u))).y;
-    r1.z = asuint((asfloat((fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r1.y = (asuint((-asfloat(r1.yyyy))) + r1.zzzz).y;
-    r1.y = asuint((float4(asint(r1.yyyy)))).y;
-    r1.z = asuint((dot(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyzx.xyz).xxxx)).z;
-    r1.z = asuint((min(asfloat(r1.zzzz), (1.0f).xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_680 = (-asfloat(r1.zzzz)) + (1.0f).xxxx;
-    r1.z = asuint((fxo_shader_fxo_precise_680)).z;
-    r1.z = asuint((sqrt(asfloat(r1.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_840 = asfloat(r1.yyyy) * asfloat(r1.zzzz);
-    r1.y = asuint((fxo_shader_fxo_precise_840)).y;
-    precise float4 fxo_shader_fxo_precise_956 = asfloat(r1.yyyy) * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyxz;
-    r1.yzw = asuint((fxo_shader_fxo_precise_956)).yzw;
-    precise float4 fxo_shader_fxo_precise_1104 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, (-asfloat(r1.yyyy)));
-    r2.x = asuint((fxo_shader_fxo_precise_1104)).x;
-    precise float4 fxo_shader_fxo_precise_1303 = asfloat(r2.xxxx) + asfloat(r2.xxxx);
-    r2.x = asuint((fxo_shader_fxo_precise_1303)).x;
-    precise float4 fxo_shader_fxo_precise_1421 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yxyy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zyzz, asfloat(r1.zwzz));
-    r3.xy = asuint((fxo_shader_fxo_precise_1421)).xy;
-    precise float4 fxo_shader_fxo_precise_1619 = asfloat(r3.xyxx) + asfloat(r3.xyxx);
-    r3.xy = asuint((fxo_shader_fxo_precise_1619)).xy;
-    r2.y = asuint((asfloat(r3.xxxx))).y;
-    precise float4 fxo_shader_fxo_precise_1780 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyxx * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xyxx;
-    r4.xy = asuint((fxo_shader_fxo_precise_1780)).xy;
-    precise float4 fxo_shader_fxo_precise_1956 = asfloat(r4.yyyy) + asfloat(r4.xxxx);
-    r2.w = asuint((fxo_shader_fxo_precise_1956)).w;
-    precise float4 fxo_shader_fxo_precise_2074 = mad((-asfloat(r2.wwww)), (2.0f).xxxx, (1.0f).xxxx);
-    r2.z = asuint((fxo_shader_fxo_precise_2074)).z;
-    precise float4 fxo_shader_fxo_precise_2205 = asfloat(r2.yzxy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r4.xyz = asuint((fxo_shader_fxo_precise_2205)).xyz;
-    r2.y = asuint((dot(asfloat(r2.xyzx).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).y;
-    r5.x = asuint(((-asfloat(r2.yyyy)))).x;
-    r6.z = asuint((asfloat(r4.xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_2557 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].yyyx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzy, (-asfloat(r1.zzzw)));
-    r1.zw = asuint((fxo_shader_fxo_precise_2557)).zw;
-    precise float4 fxo_shader_fxo_precise_2758 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz, asfloat(r1.yyyy));
-    r1.y = asuint((fxo_shader_fxo_precise_2758)).y;
-    precise float4 fxo_shader_fxo_precise_2954 = asfloat(r1.yyyy) + asfloat(r1.yyyy);
-    r7.z = asuint((fxo_shader_fxo_precise_2954)).z;
-    precise float4 fxo_shader_fxo_precise_3072 = asfloat(r1.zzwz) + asfloat(r1.zzwz);
-    r1.yz = asuint((fxo_shader_fxo_precise_3072)).yz;
-    r3.w = asuint((asfloat(r1.yyyy))).w;
-    precise float4 fxo_shader_fxo_precise_3233 = fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz * fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].zzzz;
-    r1.w = asuint((fxo_shader_fxo_precise_3233)).w;
-    precise float4 fxo_shader_fxo_precise_3407 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].xxxy, asfloat(r1.wwww));
-    r2.yw = asuint((fxo_shader_fxo_precise_3407)).yw;
-    precise float4 fxo_shader_fxo_precise_3605 = mad((-asfloat(r2.ywyy)), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-    r7.xy = asuint((fxo_shader_fxo_precise_3605)).xy;
-    r3.z = asuint((asfloat(r7.xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_3816 = asfloat(r3.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].yyyy;
-    r8.xyz = asuint((fxo_shader_fxo_precise_3816)).xyz;
-    r1.w = asuint((dot(asfloat(r3.yzwy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).w;
-    r6.y = asuint((asfloat(r8.zzzz))).y;
-    r7.w = asuint((asfloat(r1.zzzz))).w;
-    precise float4 fxo_shader_fxo_precise_4165 = asfloat(r7.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxx;
-    r9.xyz = asuint((fxo_shader_fxo_precise_4165)).xyz;
-    r6.x = asuint((asfloat(r9.yyyy))).x;
-    r6.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].yyyy)).w;
-    r6.y = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r6.xyzw).xyzw).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_4516 = asfloat(r6.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xyzw;
-    r10.xyzw = asuint((fxo_shader_fxo_precise_4516)).xyzw;
-    r8.z = asuint((asfloat(r4.yyyy))).z;
-    r4.y = asuint((asfloat(r8.xxxx))).y;
-    r4.x = asuint((asfloat(r9.xxxx))).x;
-    r8.x = asuint((asfloat(r9.zzzz))).x;
-    r4.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xxxx)).w;
-    r6.x = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r4.xyzw).xyzw).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_5070 = mad(asfloat(r6.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xyzw, asfloat(r10.xyzw));
-    r4.xyzw = asuint((fxo_shader_fxo_precise_5070)).xyzw;
-    r8.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].zzzz)).w;
-    r6.z = asuint((dot(asfloat(r0.xyzw).xyzw, asfloat(r8.xyzw).xyzw).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_5482 = mad(asfloat(r6.zzzz), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xyzw, asfloat(r4.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_5482)).xyzw;
-    o9.xyz = (asfloat(r6.xyzx)).xyz;
-    precise float4 fxo_shader_fxo_precise_5776 = asfloat(r0.xyzw) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_5776).xyzw;
-    precise float4 fxo_shader_fxo_precise_6003 = float4(1.0f, 1.0f, 1.0f, 1.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].zzzz;
-    r5.z = asuint((fxo_shader_fxo_precise_6003)).z;
-    precise float4 fxo_shader_fxo_precise_6169 = asfloat(r2.xxxx) * asfloat(r5.zzzz);
-    o1.z = (fxo_shader_fxo_precise_6169).z;
-    precise float4 fxo_shader_fxo_precise_6279 = float4(2.0f, 2.0f, 0.0f, 0.0f) / fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_6279)).xy;
-    precise float4 fxo_shader_fxo_precise_6447 = asfloat(r0.yyyy) * asfloat(r3.yyyy);
-    o1.y = (fxo_shader_fxo_precise_6447).y;
-    precise float4 fxo_shader_fxo_precise_6557 = asfloat(r3.xxxx) * asfloat(r5.zzzz);
-    o2.z = (fxo_shader_fxo_precise_6557).z;
-    precise float4 fxo_shader_fxo_precise_6667 = asfloat(r0.xxxy) * asfloat(r7.yyyx);
-    r0.zw = asuint((fxo_shader_fxo_precise_6667)).zw;
-    o1.x = (asfloat(r0.zzzz)).x;
-    o2.y = (asfloat(r0.wwww)).y;
-    o1.w = (fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    precise float4 fxo_shader_fxo_precise_6920 = asfloat(r0.xxxx) * asfloat(r1.zzzz);
-    o2.x = (fxo_shader_fxo_precise_6920).x;
-    precise float4 fxo_shader_fxo_precise_7030 = asfloat(r0.yyyy) * asfloat(r1.yyyy);
-    o3.y = (fxo_shader_fxo_precise_7030).y;
-    o2.w = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].wwww).w;
-    precise float4 fxo_shader_fxo_precise_7207 = asfloat(r0.xxxx) * asfloat(r7.zzzz);
-    o3.x = (fxo_shader_fxo_precise_7207).x;
-    r3.xyzw = asuint((floor(fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw))).xyzw;
-    precise float4 fxo_shader_fxo_precise_7405 = asfloat(r3.zzzw) * float4(0.0f, 0.0f, 0.003921569f, 0.003921569f);
-    r0.zw = asuint((fxo_shader_fxo_precise_7405)).zw;
-    precise float4 fxo_shader_fxo_precise_7539 = mad(asfloat(r3.xxyx), float4(0.0f, 0.003921569f, 0.003921569f, 0.0f), (-asfloat(r0.zzwz)));
-    r1.yz = asuint((fxo_shader_fxo_precise_7539)).yz;
-    precise float4 fxo_shader_fxo_precise_7698 = mad(v1.yyyy, asfloat(r1.yyyz), asfloat(r0.zzzw));
-    r0.zw = asuint((fxo_shader_fxo_precise_7698)).zw;
-    precise float4 fxo_shader_fxo_precise_7831 = (-asfloat(r3.xyzw)) + fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r1.xxxx)).x))].xyzw;
-    r3.xyzw = asuint((fxo_shader_fxo_precise_7831)).xyzw;
-    precise float4 fxo_shader_fxo_precise_7992 = asfloat(r3.xyzw) * float4(2.004008f, 2.004008f, 2.004008f, 2.004008f);
-    o6.xyzw = (fxo_shader_fxo_precise_7992).xyzw;
-    precise float4 fxo_shader_fxo_precise_8122 = (-asfloat(r0.wwww)) + asfloat(r0.zzzz);
-    r0.z = asuint((fxo_shader_fxo_precise_8122)).z;
-    precise float4 fxo_shader_fxo_precise_8243 = saturate(mad(v1.xxxx, asfloat(r0.zzzz), asfloat(r0.wwww)));
-    r0.z = asuint((fxo_shader_fxo_precise_8243)).z;
-    r0.w = asuint((floor(abs(fxo_shader_fxo_cb_1[asuint((asfloat(r1.xxxx)).x)].wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_8465 = mad(asfloat(r0.zzzz), (0.999f).xxxx, asfloat(r0.wwww));
-    o3.w = (fxo_shader_fxo_precise_8465).w;
-    precise float4 fxo_shader_fxo_precise_8592 = asfloat(r2.zzzz) * asfloat(r5.zzzz);
-    o3.z = (fxo_shader_fxo_precise_8592).z;
-    r5.yw = asuint((float4(0.0f, 1.0f, 0.0f, 0.5f))).yw;
-    o4.z = (dot(asfloat(r5.xyxx).xy, asfloat(r5.zwzz).xy).xxxx).z;
-    r0.z = asuint((dot(asfloat(r7.ywzy).xyz, fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r1.xxxx)).x))].xyzx.xyz).xxxx)).z;
-    o8.xyz = (asfloat(r7.ywzy)).xyz;
-    precise float4 fxo_shader_fxo_precise_8974 = asfloat(r0.xxxx) * (-asfloat(r0.zzzz));
-    o4.x = (fxo_shader_fxo_precise_8974).x;
-    precise float4 fxo_shader_fxo_precise_9087 = asfloat(r0.yyyy) * (-asfloat(r1.wwww));
-    o4.y = (fxo_shader_fxo_precise_9087).y;
-    o4.w = ((0.0f).xxxx).w;
-    o5.xyzw = (fxo_shader_fxo_cb_1[(3 + asuint((asfloat(r1.xxxx)).x))].xyzw).xyzw;
-    precise float4 fxo_shader_fxo_precise_9301 = fxo_shader_fxo_cb_1[(5 + asuint((asfloat(r1.xxxx)).x))].zwzz * fxo_shader_fxo_cb_1[(5 + asuint((asfloat(r1.xxxx)).x))].xyxx;
-    o7.xy = (fxo_shader_fxo_precise_9301).xy;
-    o7.zw = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r1.xxxx)).x))].xxxy).zw;
-    precise float4 fxo_shader_fxo_precise_9550 = (-1.0f).xxxx + (-fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r1.xxxx)).x))].wwww);
-    o8.w = (fxo_shader_fxo_precise_9550).w;
-    o9.w = (fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r1.xxxx)).x))].zzzz).w;
-    precise float4 fxo_shader_fxo_precise_9759 = float4(999.0f, 999.0f, 0.0f, 0.0f) * fxo_shader_fxo_cb_1[(7 + asuint((asfloat(r1.xxxx)).x))].xyxx;
-    r0.xy = asuint((fxo_shader_fxo_precise_9759)).xy;
-    r0.xy = asuint((floor(asfloat(r0.xyxx)))).xy;
-    r0.zw = asuint((saturate(fxo_shader_fxo_cb_1[(7 + asuint((asfloat(r1.xxxx)).x))].zzzw))).zw;
-    o10.xy = (fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r1.xxxx)).x))].yxyy).xy;
-    precise float4 fxo_shader_fxo_precise_10134 = mad(asfloat(r0.zzzw), float4(0.0f, 0.0f, 0.999f, 0.999f), asfloat(r0.xxxy));
-    o10.zw = (fxo_shader_fxo_precise_10134).zw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = o3.xyzw;
-    output.texcoord3 = o4.xyzw;
-    output.texcoord4 = o5.xyzw;
-    output.texcoord5 = o6.xyzw;
-    output.texcoord6 = o7.xyzw;
-    output.texcoord7 = o8.xyzw;
-    output.texcoord8 = o9.xyzw;
-    output.texcoord9 = o10.xyzw;
+    uint value = uint(input.texcoord4);
+    float row0 = g_decalInstancingStream[value].row0.w;
+    int value1 = (0.0 < row0 ? 1 : 0) + (row0 < 0.0 ? -1 : 0);
+    float3 row01 = g_decalInstancingStream[value].row0.xyz;
+    float3 product = float(value1) * sqrt(1.0 - min(dot(row01, row01), 1.0)) * row01;
+    float product1 = row01.x * row01.z;
+    float sum = product1 - product.y;
+    float sum1 = sum * 2.0;
+    float2 product2 = row01.xy * row01.yz;
+    float2 sum2 = product2 + product.zx;
+    float2 sum3 = sum2 * 2.0;
+    float row2 = g_decalInstancingStream[value].row2.z;
+    float3 row1 = g_decalInstancingStream[value].row1.xyz;
+    float2 sum5 = product2 - product.zx;
+    float sum6 = product1 + product.y;
+    float sum7 = sum6 * 2.0;
+    float2 sum8 = sum5 * 2.0;
+    float3 product3 = row01 * row01;
+    float sum4 = 1.0 - (product3.y + product3.x) * 2.0;
+    float2 sum9 = 1.0 - (row01.xy * row01.xy + product3.z) * 2.0;
+    float row21 = g_decalInstancingStream[value].row2.y;
+    float row22 = g_decalInstancingStream[value].row2.x;
+    float dotProduct = dot(float4(input.position0, 1.0), float4(sum8.x * row22, sum9.x * row21, sum3.y * row2, row1.y));
+    float dotProduct1 = dot(float4(input.position0, 1.0), float4(sum9.y * row22, sum3.x * row21, sum1 * row2, row1.x));
+    float dotProduct2 = dot(float4(input.position0, 1.0), float4(sum7 * row22, sum8.y * row21, sum4 * row2, row1.z));
+    float ratio = 1.0 / row2;
+    float ratio1 = 2.0 / row22;
+    float ratio2 = 2.0 / row21;
+    float4 row4 = g_decalInstancingStream[value].row4;
+    float4 value2 = floor(row4);
+    float2 blended = lerp(value2.zw * 0.003921569, value2.xy * 0.003921569, input.texcoord0.y);
+    output.sv_position0 = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_jitteredViewProjMat);
+    output.texcoord0 = float4(ratio1 * sum9.y, ratio2 * sum3.x, sum1 * ratio, g_decalInstancingStream[value].row1.w);
+    output.texcoord1 = float4(ratio1 * sum8.x, ratio2 * sum9.x, sum3.y * ratio, g_decalInstancingStream[value].row2.w);
+    output.texcoord2 = float4(ratio1 * sum7, ratio2 * sum8.y, sum4 * ratio,
+        saturate(lerp(blended.y, blended.x, input.texcoord0.x)) * 0.999 + floor(abs(row0)));
+    output.texcoord3 = float4(ratio1 * -dot(float3(sum9.y, sum8.x, sum7), row1), ratio2
+        * -dot(float3(sum3.x, sum9.x, sum8.y), row1),
+        dot(float2(-dot(float3(sum1, sum3.y, sum4), row1), 1.0), float2(ratio, 0.5)), 0.0);
+    output.texcoord4 = g_decalInstancingStream[value].row3;
+    output.texcoord5 = (row4 - value2) * 2.004008;
+    output.texcoord6 = float4(g_decalInstancingStream[value].row5.zw * g_decalInstancingStream[value].row5.xy, row22,
+        row21);
+    output.texcoord7 = float4(sum9.y, sum8.x, sum7, -1.0 - g_decalInstancingStream[value].customField0.w);
+    output.texcoord8 = float4(dotProduct1, dotProduct, dotProduct2, g_decalInstancingStream[value].customField0.z);
+    output.texcoord9 = float4(g_decalInstancingStream[value].customField0.yx,
+        saturate(g_decalInstancingStream[value].customField1.zw) * 0.999
+        + floor(999.0 * g_decalInstancingStream[value].customField1.xy));
     return output;
 }
 
-PS_OUTPUT_1 fxo_entry15(VS_OUTPUT input, uniform bool fxo_selection0)
+PS_OUTPUT_1 fxo_entry15(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
 {
     PS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xyzw = input.texcoord4;
-    v6.xyzw = input.texcoord5;
-    v7.xyzw = input.texcoord6;
-    v8.xyzw = input.texcoord7;
-    v9.xyzw = input.texcoord8;
-    v10.xyzw = input.texcoord9;
-    if (fxo_selection0 == true) {
-
-        r0.xy = asuint((asfloat((float4(0.0f, 0.0f, 0.0f, 0.0f) < v7.xyxx) ? 0xffffffffu : 0u))).xy;
-        r0.zw = asuint((asfloat((v7.xxxy < float4(0.0f, 0.0f, 0.0f, 0.0f)) ? 0xffffffffu : 0u))).zw;
-        r0.xy = (asuint((-asfloat(r0.xyxx))) + r0.zwzz).xy;
-        r0.xy = asuint((float4(asint(r0.xyxx)))).xy;
-        precise float4 fxo_shader_fxo_precise_291 = mad((-asfloat(r0.xxxy)), float4(0.0f, 0.0f, 0.5f, 0.5f), float4(0.0f, 0.0f, 0.5f, 0.5f));
-        r0.zw = asuint((fxo_shader_fxo_precise_291)).zw;
-        r1.xy = asuint((floor(v10.zwzz))).xy;
-        precise float4 fxo_shader_fxo_precise_502 = asfloat(r1.xxxx) * (0.001001001f).xxxx;
-        r1.x = asuint((fxo_shader_fxo_precise_502)).x;
-        r1.zw = asuint((frac(v10.wwwz))).zw;
-        precise float4 fxo_shader_fxo_precise_654 = asfloat(r1.zwzz) * float4(1.001001f, 1.001001f, 0.0f, 0.0f);
-        r2.xy = asuint((fxo_shader_fxo_precise_654)).xy;
-        precise float4 fxo_shader_fxo_precise_786 = v0.xxxy * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zzzw;
-        r2.zw = asuint((fxo_shader_fxo_precise_786)).zw;
-        precise float4 fxo_shader_fxo_precise_938 = mad(asfloat(r2.zwzz), float4(2.0f, -2.0f, 0.0f, 0.0f), float4(-1.0f, 1.0f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_938)).xy;
-        r4.xyzw = asuint((tex2Dlod(g_depthSampler, float4(asfloat(r2.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1216 = asfloat(r3.yyyy) * float4(g_invViewProjMat[1][0], g_invViewProjMat[1][1], g_invViewProjMat[1][2], g_invViewProjMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_1216)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1431 = mad(asfloat(r3.xxxx), float4(g_invViewProjMat[0][0], g_invViewProjMat[0][1], g_invViewProjMat[0][2], g_invViewProjMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_1431)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1668 = mad(asfloat(r4.xxxx), float4(g_invViewProjMat[2][0], g_invViewProjMat[2][1], g_invViewProjMat[2][2], g_invViewProjMat[2][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_1668)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1905 = asfloat(r3.xyzw) + float4(g_invViewProjMat[3][0], g_invViewProjMat[3][1], g_invViewProjMat[3][2], g_invViewProjMat[3][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_1905)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2120 = asfloat(r3.xyzx) / asfloat(r3.wwww);
-        r3.xyz = asuint((fxo_shader_fxo_precise_2120)).xyz;
-        precise float4 fxo_shader_fxo_precise_2242 = mad(asfloat(r3.zzzz), v3.xxxy, v4.xxxy);
-        r2.zw = asuint((fxo_shader_fxo_precise_2242)).zw;
-        precise float4 fxo_shader_fxo_precise_2366 = mad(asfloat(r3.yyyy), v2.xxxy, asfloat(r2.zzzw));
-        r2.zw = asuint((fxo_shader_fxo_precise_2366)).zw;
-        precise float4 fxo_shader_fxo_precise_2499 = mad(asfloat(r3.xxxx), v1.xxxy, asfloat(r2.zzzw));
-        r2.zw = asuint((fxo_shader_fxo_precise_2499)).zw;
-        precise float4 fxo_shader_fxo_precise_2632 = mad(asfloat(r2.zzzw), float4(0.0f, 0.0f, 0.5f, -0.5f), float4(0.0f, 0.0f, 0.5f, 0.5f));
-        r2.zw = asuint((fxo_shader_fxo_precise_2632)).zw;
-        precise float4 fxo_shader_fxo_precise_2802 = (-v6.xyxx) + v6.zwzz;
-        r3.xy = asuint((fxo_shader_fxo_precise_2802)).xy;
-        precise float4 fxo_shader_fxo_precise_2907 = mad(asfloat(r2.zzzz), asfloat(r3.xyxx), v6.xyxx);
-        r3.xy = asuint((fxo_shader_fxo_precise_2907)).xy;
-        precise float4 fxo_shader_fxo_precise_3040 = asfloat(r2.wwww) + (-asfloat(r3.xxxx));
-        r3.z = asuint((fxo_shader_fxo_precise_3040)).z;
-        precise float4 fxo_shader_fxo_precise_3161 = (-asfloat(r3.xxxx)) + (1.0f).xxxx;
-        r3.x = asuint((fxo_shader_fxo_precise_3161)).x;
-        precise float4 fxo_shader_fxo_precise_3277 = (-asfloat(r3.yyyy)) + asfloat(r3.xxxx);
-        r3.x = asuint((fxo_shader_fxo_precise_3277)).x;
-        precise float4 fxo_shader_fxo_precise_3398 = asfloat(r3.zzzz) / asfloat(r3.xxxx);
-        r3.x = asuint((fxo_shader_fxo_precise_3398)).x;
-        precise float4 fxo_shader_fxo_precise_3516 = mad((-asfloat(r3.xxxx)), asfloat(r3.xxxx), asfloat(r3.xxxx));
-        r3.x = asuint((fxo_shader_fxo_precise_3516)).x;
-        r3.x = asuint((asfloat((asfloat(r3.xxxx) < (0.0f).xxxx) ? 0xffffffffu : 0u))).x;
-        r3.x = asuint((asuint(asfloat(r3.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-        r3.z = asuint((v1.wwww)).z;
-        r3.w = asuint((v2.wwww)).w;
-        precise float4 fxo_shader_fxo_precise_3891 = mad(asfloat(r2.zzwz), asfloat(r3.zzwz), v10.xxyx);
-        r3.yz = asuint((fxo_shader_fxo_precise_3891)).yz;
-        precise float4 fxo_shader_fxo_precise_4025 = mad(asfloat(r0.xxxy), asfloat(r3.yyyz), asfloat(r0.zzzw));
-        r0.zw = asuint((fxo_shader_fxo_precise_4025)).zw;
-        r0.xy = asuint((frac(asfloat(r0.zwzz)))).xy;
-        precise float4 fxo_shader_fxo_precise_4216 = mad(asfloat(r0.xyzw), v5.zwzw, v5.xyxy);
-        r0.xyzw = asuint((fxo_shader_fxo_precise_4216)).xyzw;
-        r3.yz = asuint((ddx(asfloat(r0.zzwz)))).yz;
-        r0.zw = asuint((ddy(asfloat(r0.zzzw)))).zw;
-        r4.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.xyxx).xy, asfloat(r3.yzyy).xy, asfloat(r0.zwzz).xy).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4571 = asfloat(r2.wwww) / asfloat(r2.xxxx);
-        r3.w = asuint((fxo_shader_fxo_precise_4571)).w;
-        precise float4 fxo_shader_fxo_precise_4689 = mad((-asfloat(r1.zzzz)), (1.001001f).xxxx, asfloat(r2.wwww));
-        r5.x = asuint((fxo_shader_fxo_precise_4689)).x;
-        precise float4 fxo_shader_fxo_precise_4827 = mad((-asfloat(r1.zzzz)), (1.001001f).xxxx, (1.0f).xxxx);
-        r1.z = asuint((fxo_shader_fxo_precise_4827)).z;
-        precise float4 fxo_shader_fxo_precise_4960 = asfloat(r5.xxxx) / asfloat(r1.zzzz);
-        r1.z = asuint((fxo_shader_fxo_precise_4960)).z;
-        r2.x = asuint((asfloat((asfloat(r2.xxxx) >= asfloat(r2.wwww)) ? 0xffffffffu : 0u))).x;
-        precise float4 fxo_shader_fxo_precise_5169 = mad(asfloat(r1.wwww), (1.001001f).xxxx, (-asfloat(r1.xxxx)));
-        r1.w = asuint((fxo_shader_fxo_precise_5169)).w;
-        precise float4 fxo_shader_fxo_precise_5307 = mad(asfloat(r3.wwww), asfloat(r1.wwww), asfloat(r1.xxxx));
-        r1.x = asuint((fxo_shader_fxo_precise_5307)).x;
-        precise float4 fxo_shader_fxo_precise_5447 = mad(asfloat(r1.yyyy), (0.001001001f).xxxx, (-asfloat(r2.yyyy)));
-        r1.y = asuint((fxo_shader_fxo_precise_5447)).y;
-        precise float4 fxo_shader_fxo_precise_5585 = mad(asfloat(r1.zzzz), asfloat(r1.yyyy), asfloat(r2.yyyy));
-        r1.y = asuint((fxo_shader_fxo_precise_5585)).y;
+    float2 value1 = float2((0.0 < input.texcoord6.xy ? 1 : 0) + (input.texcoord6.xy < 0.0 ? -1 : 0));
+    float2 sum = 0.5 - value1 * 0.5;
+    float2 value2 = floor(input.texcoord9.zw);
+    float2 value3 = frac(input.texcoord9.zw);
+    float2 product = value3 * 1.001001;
+    float2 product1 = input.sv_position0.xy * g_screen.zw;
+    float product5 = -value3.y * 1.001001;
+    float2 sum11 = min(max(input.texcoord8.xz, g_atlasDescHM.bound.xy), g_atlasDescHM.bound.zw)
+        - g_atlasDescHM.bound.xy;
+    float2 sum12 = 1.0 / g_atlasDescHM.grid.zw - 1.0;
+    float2 value16 = min(sum12, max(floor(sum11 * g_atlasDescHM.grid.xy), 0.0));
+    float2 sum13 = sum11 * g_atlasDescHM.grid.xy - value16;
+    float4 atlasIndirectHMSample = tex2Dlod(atlasIndirectHMSampler,
+        float4((value16 + 0.5) * g_atlasDescHM.grid.zw, 0.0, 0.0));
+    float value17 = floor(atlasIndirectHMSample.x * g_atlasDescHM.grid.z);
+    float value18 = floor(atlasIndirectHMSample.x - value17 / g_atlasDescHM.grid.z);
+    float product8 = (value18 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x;
+    float product9 = (value17 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
+    float sum14 = value17 + 1.0;
+    float sum15 = (value18 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+    float4 atlasTilesHMSample = tex2Dlod(atlasTilesHMSampler,
+        float4(float2(lerp(product8, (sum15 - 0.5) * g_atlasDescHM.tex.x, sum13.x),
+        lerp(product9, (sum14 * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5) * g_atlasDescHM.tex.y, sum13.y)), 0.0,
+        0.0));
+    float4 sum16 = min(max(input.texcoord8.xzxz + float4(0.5, 0.0, 0.0, 0.5), g_atlasDescHM.bound.xyxy),
+        g_atlasDescHM.bound.zwzw) - g_atlasDescHM.bound.xyxy;
+    float4 value19 = min(sum12.xyxy, max(floor(sum16 * g_atlasDescHM.grid.xyxy), 0.0));
+    float4 sum17 = sum16 * g_atlasDescHM.grid.xyxy - value19;
+    float4 product10 = (value19 + 0.5) * g_atlasDescHM.grid.zwzw;
+    float4 atlasIndirectHMSample1 = tex2Dlod(atlasIndirectHMSampler, float4(product10.xy, 0.0, 0.0));
+    float value20 = floor(atlasIndirectHMSample1.x * g_atlasDescHM.grid.z);
+    float value21 = floor(atlasIndirectHMSample1.x - value20 / g_atlasDescHM.grid.z);
+    float product11 = (value21 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x;
+    float product12 = (value20 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
+    float sum18 = (value20 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+    float sum19 = (value21 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5;
+    float4 atlasIndirectHMSample2 = tex2Dlod(atlasIndirectHMSampler, float4(product10.zw, 0.0, 0.0));
+    float value22 = floor(atlasIndirectHMSample2.x * g_atlasDescHM.grid.z);
+    float value23 = floor(atlasIndirectHMSample2.x - value22 / g_atlasDescHM.grid.z);
+    float product13 = (value23 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x;
+    float product14 = (value22 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
+    float sum20 = (value22 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+    float sum21 = (value23 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5;
+    float sum22 = 0.0 - (tex2Dlod(atlasTilesHMSampler,
+        float4(float2(lerp(product11, sum19 * g_atlasDescHM.tex.x, sum17.x),
+        lerp(product12, (sum18 - 0.5) * g_atlasDescHM.tex.y, sum17.y)), 0.0, 0.0)).x - atlasTilesHMSample.x) * 0.5;
+    float sum23 = 0.25 - (input.texcoord8.x - input.texcoord8.x) * 0.0;
+    float sum24 = 0.0 - (tex2Dlod(atlasTilesHMSampler,
+        float4(float2(lerp(product13, sum21 * g_atlasDescHM.tex.x, sum17.z),
+        lerp(product14, (sum20 - 0.5) * g_atlasDescHM.tex.y, sum17.w)), 0.0, 0.0)).x - atlasTilesHMSample.x) * 0.5;
+    float3 direction = normalize(float3(sum22, sum23, sum24));
+    float3 direction1 = normalize(input.texcoord7.xyz);
+    float3 direction2 = normalize(float3(input.texcoord7.y * sum24 - sum23 * input.texcoord7.z, input.texcoord7.z
+        * sum22 - sum24 * input.texcoord7.x, input.texcoord7.x * sum23 - sum22 * input.texcoord7.y));
+    float3 direction3 = normalize(direction1 - direction * dot(direction, direction1));
+    float3 direction4 = normalize(direction3 * dot(direction3, direction2)
+        + (direction2 - direction * dot(direction, direction2)));
+    bool condition1;
+    float value, value7, value25;
+    float3 ratio, ratio1, value10;
+    float4 transformed2;
+    int value8;
+    if (!IsRenderingVirtualTexture)
+    {
+        value = floor(input.texcoord2.w);
+        float value4 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, 0.0).w * 255.0);
+        float value5 = value4 >= 128.0 ? value4 - 128.0 : value4;
+        float value6 = value5 >= 64.0 ? value5 - 64.0 : value5;
+        value7 = value6 >= 32.0 ? value6 - 32.0 : value6;
+        value8 = int(value7) / 8;
+        float4 product2 = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
+        float value9 = trunc(g_depthMipSkip);
+        float4 sum1 = product2 / g_DRRParams.xyxy - g_TAAParams.xyxy;
+        float4 transformed = mul(float4(float3(sum1.xy, 1.0
+            / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2.xy, value9).x)), 1.0),
+            g_worldReconstructionMat);
+        ratio = transformed.xyz / transformed.w;
+        float4 transformed1 = mul(float4(float3(sum1.zw, 1.0
+            / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2.zw, value9).x)), 1.0),
+            g_worldReconstructionMat);
+        ratio1 = transformed1.xyz / transformed1.w;
+        transformed2 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0
+            / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, value9).x)), 1.0),
+            g_worldReconstructionMat);
     }
-    else {
-
-        r0.x = asuint((floor(v3.wwww))).x;
-        r0.zw = asuint((asfloat((float4(0.0f, 0.0f, 0.0f, 0.0f) < v7.xxxy) ? 0xffffffffu : 0u))).zw;
-        r1.xy = asuint((asfloat((v7.xyxx < float4(0.0f, 0.0f, 0.0f, 0.0f)) ? 0xffffffffu : 0u))).xy;
-        r0.zw = (asuint((-asfloat(r0.zzzw))) + r1.xxxy).zw;
-        r0.zw = asuint((float4(asint(r0.zzzw)))).zw;
-        precise float4 fxo_shader_fxo_precise_330 = mad((-asfloat(r0.zwzz)), float4(0.5f, 0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r1.xy = asuint((fxo_shader_fxo_precise_330)).xy;
-        r1.zw = asuint((floor(v10.zzzw))).zw;
-        precise float4 fxo_shader_fxo_precise_541 = asfloat(r1.zzzz) * (0.001001001f).xxxx;
-        r1.z = asuint((fxo_shader_fxo_precise_541)).z;
-        r2.xy = asuint((frac(v10.wzww))).xy;
-        precise float4 fxo_shader_fxo_precise_693 = asfloat(r2.xxxy) * float4(0.0f, 0.0f, 1.001001f, 1.001001f);
-        r2.zw = asuint((fxo_shader_fxo_precise_693)).zw;
-        precise float4 fxo_shader_fxo_precise_825 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r3.xy = asuint((fxo_shader_fxo_precise_825)).xy;
-        r4.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.xyxx).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1111 = asfloat(r4.wwww) * (255.0f).xxxx;
-        r3.z = asuint((fxo_shader_fxo_precise_1111)).z;
-        r3.z = asuint((ceil(asfloat(r3.zzzz)))).z;
-        r3.w = asuint((asfloat((asfloat(r3.zzzz) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).w;
-        precise float4 fxo_shader_fxo_precise_1357 = asfloat(r3.zzzz) + (-128.0f).xxxx;
-        r4.x = asuint((fxo_shader_fxo_precise_1357)).x;
-        r3.z = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r4.xxxx) : asfloat(r3.zzzz))).z;
-        r3.w = asuint((asfloat((asfloat(r3.zzzz) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).w;
-        precise float4 fxo_shader_fxo_precise_1649 = asfloat(r3.zzzz) + (-64.0f).xxxx;
-        r4.x = asuint((fxo_shader_fxo_precise_1649)).x;
-        r3.z = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r4.xxxx) : asfloat(r3.zzzz))).z;
-        r3.w = asuint((asfloat((asfloat(r3.zzzz) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).w;
-        precise float4 fxo_shader_fxo_precise_1941 = asfloat(r3.zzzz) + (-32.0f).xxxx;
-        r4.x = asuint((fxo_shader_fxo_precise_1941)).x;
-        r3.z = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r4.xxxx) : asfloat(r3.zzzz))).z;
-        r3.w = asuint((asfloat(int4(asfloat(r3.zzzz))))).w;
-        r4.x = asuint((asfloat(asuint(asfloat(r3.wwww)) ^ asuint((asfloat(8u)).xxxx)))).x;
-        r3.w = asuint((asfloat(asuint(max(asint(asfloat(r3.wwww)), asint((-asfloat(r3.wwww)))))))).w;
-        r3.w = (r3.wwww >> ((3u).xxxx & 31u)).w;
-        r4.y = asuint((asfloat(0u - asuint(asfloat(r3.wwww))))).y;
-        r4.x = (r4.xxxx & (2147483648u).xxxx).x;
-        r3.w = asuint((asuint(asfloat(r4.xxxx)) != 0u ? asfloat(r4.yyyy) : asfloat(r3.wwww))).w;
-        r3.w = asuint((float4(asint(r3.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_2674 = mad((-asfloat(r3.wwww)), (8.0f).xxxx, asfloat(r3.zzzz));
-        r0.y = asuint((fxo_shader_fxo_precise_2674)).y;
-        precise float4 fxo_shader_fxo_precise_2812 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r4.xyzw = asuint((fxo_shader_fxo_precise_2812)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2941 = asfloat(r4.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r4.xyzw = asuint((fxo_shader_fxo_precise_2941)).xyzw;
-        r3.z = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).z;
-        r5.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r4.xyxx).xy, asfloat(r3.zzzz).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3358 = asfloat(r4.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_3358)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3537 = asfloat(r6.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r6.xyzw = asuint((fxo_shader_fxo_precise_3537)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3719 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r5.xxxx));
-        r3.w = asuint((fxo_shader_fxo_precise_3719)).w;
-        precise float4 fxo_shader_fxo_precise_3856 = asfloat(r6.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_3856)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4103 = mad(asfloat(r6.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_4103)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4372 = mad(asfloat(r3.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r5.xyzw));
-        r5.xyzw = asuint((fxo_shader_fxo_precise_4372)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4641 = asfloat(r5.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_4641)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4888 = asfloat(r5.xyzx) / asfloat(r5.wwww);
-        r5.xyz = asuint((fxo_shader_fxo_precise_4888)).xyz;
-        r4.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r4.zwzz).xy, asfloat(r3.zzzz).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5155 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r4.xxxx));
-        r3.w = asuint((fxo_shader_fxo_precise_5155)).w;
-        precise float4 fxo_shader_fxo_precise_5292 = asfloat(r6.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r4.xyzw = asuint((fxo_shader_fxo_precise_5292)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5539 = mad(asfloat(r6.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r4.xyzw));
-        r4.xyzw = asuint((fxo_shader_fxo_precise_5539)).xyzw;
-        precise float4 fxo_shader_fxo_precise_5808 = mad(asfloat(r3.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r4.xyzw));
-        r4.xyzw = asuint((fxo_shader_fxo_precise_5808)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6077 = asfloat(r4.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r4.xyzw = asuint((fxo_shader_fxo_precise_6077)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6324 = asfloat(r4.xyzx) / asfloat(r4.wwww);
-        r4.xyz = asuint((fxo_shader_fxo_precise_6324)).xyz;
-        r6.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r3.xyxx).xy, asfloat(r3.zzzz).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6591 = asfloat(r3.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r3.xy = asuint((fxo_shader_fxo_precise_6591)).xy;
-        precise float4 fxo_shader_fxo_precise_6766 = asfloat(r3.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r3.xy = asuint((fxo_shader_fxo_precise_6766)).xy;
-        precise float4 fxo_shader_fxo_precise_6944 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r6.xxxx));
-        r3.z = asuint((fxo_shader_fxo_precise_6944)).z;
-        precise float4 fxo_shader_fxo_precise_7081 = asfloat(r3.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_7081)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7328 = mad(asfloat(r3.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-        r6.xyzw = asuint((fxo_shader_fxo_precise_7328)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7597 = mad(asfloat(r3.zzzz), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r6.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_7597)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7866 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_7866)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8113 = asfloat(r3.xyzx) / asfloat(r3.wwww);
-        r3.xyz = asuint((fxo_shader_fxo_precise_8113)).xyz;
-        precise float4 fxo_shader_fxo_precise_8235 = mad(asfloat(r3.zzzz), v3.xxxy, v4.xxxy);
-        r3.zw = asuint((fxo_shader_fxo_precise_8235)).zw;
-        precise float4 fxo_shader_fxo_precise_8359 = mad(asfloat(r3.yyyy), v2.xxyx, asfloat(r3.zzwz));
-        r3.yz = asuint((fxo_shader_fxo_precise_8359)).yz;
-        precise float4 fxo_shader_fxo_precise_8492 = mad(asfloat(r3.xxxx), v1.xyxx, asfloat(r3.yzyy));
-        r3.xy = asuint((fxo_shader_fxo_precise_8492)).xy;
-        precise float4 fxo_shader_fxo_precise_8625 = mad(asfloat(r3.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_8625)).xy;
-        precise float4 fxo_shader_fxo_precise_8795 = (-v6.xxxy) + v6.zzzw;
-        r3.zw = asuint((fxo_shader_fxo_precise_8795)).zw;
-        precise float4 fxo_shader_fxo_precise_8900 = mad(asfloat(r3.xxxx), asfloat(r3.zzzw), v6.xxxy);
-        r3.zw = asuint((fxo_shader_fxo_precise_8900)).zw;
-        precise float4 fxo_shader_fxo_precise_9033 = (-asfloat(r3.zzzz)) + asfloat(r3.yyyy);
-        r4.w = asuint((fxo_shader_fxo_precise_9033)).w;
-        precise float4 fxo_shader_fxo_precise_9154 = (-asfloat(r3.zzzz)) + (1.0f).xxxx;
-        r3.z = asuint((fxo_shader_fxo_precise_9154)).z;
-        precise float4 fxo_shader_fxo_precise_9270 = (-asfloat(r3.wwww)) + asfloat(r3.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_9270)).z;
-        precise float4 fxo_shader_fxo_precise_9391 = asfloat(r4.wwww) / asfloat(r3.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_9391)).z;
-        precise float4 fxo_shader_fxo_precise_9509 = mad((-asfloat(r3.zzzz)), asfloat(r3.zzzz), asfloat(r3.zzzz));
-        r3.z = asuint((fxo_shader_fxo_precise_9509)).z;
-        r3.z = asuint((asfloat((asfloat(r3.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        r3.z = asuint((asuint(asfloat(r3.zzzz)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_9820 = mad(asfloat(r5.zzzz), v3.xxxy, v4.xxxy);
-        r5.zw = asuint((fxo_shader_fxo_precise_9820)).zw;
-        precise float4 fxo_shader_fxo_precise_9944 = mad(asfloat(r5.yyyy), v2.xxyx, asfloat(r5.zzwz));
-        r5.yz = asuint((fxo_shader_fxo_precise_9944)).yz;
-        precise float4 fxo_shader_fxo_precise_10077 = mad(asfloat(r5.xxxx), v1.xyxx, asfloat(r5.yzyy));
-        r5.xy = asuint((fxo_shader_fxo_precise_10077)).xy;
-        precise float4 fxo_shader_fxo_precise_10212 = mad(asfloat(r5.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r5.xy = asuint((fxo_shader_fxo_precise_10212)).xy;
-        precise float4 fxo_shader_fxo_precise_10384 = mad(asfloat(r4.zzzz), v3.xxxy, v4.xxxy);
-        r4.zw = asuint((fxo_shader_fxo_precise_10384)).zw;
-        precise float4 fxo_shader_fxo_precise_10510 = mad(asfloat(r4.yyyy), v2.xxyx, asfloat(r4.zzwz));
-        r4.yz = asuint((fxo_shader_fxo_precise_10510)).yz;
-        precise float4 fxo_shader_fxo_precise_10645 = mad(asfloat(r4.xxxx), v1.xyxx, asfloat(r4.yzyy));
-        r4.xy = asuint((fxo_shader_fxo_precise_10645)).xy;
-        precise float4 fxo_shader_fxo_precise_10780 = mad(asfloat(r4.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r4.xy = asuint((fxo_shader_fxo_precise_10780)).xy;
-        precise float4 fxo_shader_fxo_precise_10952 = (-asfloat(r3.xyxx)) + asfloat(r5.xyxx);
-        r5.xy = asuint((fxo_shader_fxo_precise_10952)).xy;
-        precise float4 fxo_shader_fxo_precise_11077 = (-asfloat(r3.xxxy)) + asfloat(r4.xxxy);
-        r5.zw = asuint((fxo_shader_fxo_precise_11077)).zw;
-        precise float4 fxo_shader_fxo_precise_11202 = asfloat(r5.xyzw) * abs(v7.xyxy);
-        r4.xyzw = asuint((fxo_shader_fxo_precise_11202)).xyzw;
-        r5.x = asuint((v1.wwww)).x;
-        r5.y = asuint((v2.wwww)).y;
-        precise float4 fxo_shader_fxo_precise_11388 = asfloat(r4.xyzw) * asfloat(r5.xyxy);
-        r4.xyzw = asuint((fxo_shader_fxo_precise_11388)).xyzw;
-        precise float4 fxo_shader_fxo_precise_11514 = mad(asfloat(r3.xyxx), asfloat(r5.xyxx), v10.xyxx);
-        r5.xy = asuint((fxo_shader_fxo_precise_11514)).xy;
-        precise float4 fxo_shader_fxo_precise_11650 = mad(asfloat(r0.zzzw), asfloat(r5.xxxy), asfloat(r1.xxxy));
-        r0.zw = asuint((fxo_shader_fxo_precise_11650)).zw;
-        r0.zw = asuint((frac(asfloat(r0.zzzw)))).zw;
-        precise float4 fxo_shader_fxo_precise_11843 = mad(asfloat(r0.zzzw), v5.zzzw, v5.xxxy);
-        r0.zw = asuint((fxo_shader_fxo_precise_11843)).zw;
-        r5.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.zwzz).xy, asfloat(r4.xyxx).xy, asfloat(r4.zwzz).xy).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_12100 = asfloat(r3.yyyy) / asfloat(r2.zzzz);
-        r1.x = asuint((fxo_shader_fxo_precise_12100)).x;
-        precise float4 fxo_shader_fxo_precise_12220 = mad((-asfloat(r2.xxxx)), (1.001001f).xxxx, asfloat(r3.yyyy));
-        r1.y = asuint((fxo_shader_fxo_precise_12220)).y;
-        precise float4 fxo_shader_fxo_precise_12360 = mad((-asfloat(r2.xxxx)), (1.001001f).xxxx, (1.0f).xxxx);
-        r2.x = asuint((fxo_shader_fxo_precise_12360)).x;
-        precise float4 fxo_shader_fxo_precise_12495 = asfloat(r1.yyyy) / asfloat(r2.xxxx);
-        r1.y = asuint((fxo_shader_fxo_precise_12495)).y;
-        r2.x = asuint((asfloat((asfloat(r2.zzzz) >= asfloat(r3.yyyy)) ? 0xffffffffu : 0u))).x;
-        precise float4 fxo_shader_fxo_precise_12706 = mad(asfloat(r2.yyyy), (1.001001f).xxxx, (-asfloat(r1.zzzz)));
-        r2.y = asuint((fxo_shader_fxo_precise_12706)).y;
-        precise float4 fxo_shader_fxo_precise_12846 = mad(asfloat(r1.xxxx), asfloat(r2.yyyy), asfloat(r1.zzzz));
-        r1.x = asuint((fxo_shader_fxo_precise_12846)).x;
-        precise float4 fxo_shader_fxo_precise_12988 = mad(asfloat(r1.wwww), (0.001001001f).xxxx, (-asfloat(r2.wwww)));
-        r1.z = asuint((fxo_shader_fxo_precise_12988)).z;
-        precise float4 fxo_shader_fxo_precise_13128 = mad(asfloat(r1.yyyy), asfloat(r1.zzzz), asfloat(r2.wwww));
-        r1.y = asuint((fxo_shader_fxo_precise_13128)).y;
+    else
+    {
+        float4 transformed3 = mul(float4(float3(product1 * float2(2.0, -2.0) + float2(-1.0, 1.0),
+            tex2Dlod(g_depthSampler, float4(product1, 0.0, 0.0)).x), 1.0), g_invViewProjMat);
+        condition1 = input.texcoord7.w < 0.0;
+        value25 = condition1 ? 1.0 : 0.0;
+        value10 = transformed3.xyz / transformed3.w;
     }
-    r1.x = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r1.xxxx) : asfloat(r1.yyyy))).x;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_5818 = asfloat(r1.xxxx) * asfloat(r4.wwww);
-        r1.x = asuint((fxo_shader_fxo_precise_5818)).x;
-        precise float4 fxo_shader_fxo_precise_5936 = mad(asfloat(r2.zzwz), v5.zzwz, v5.xxyx);
-        r1.yz = asuint((fxo_shader_fxo_precise_5936)).yz;
-        precise float4 fxo_shader_fxo_precise_6060 = v5.zwzz + v5.xyxx;
-        r2.xy = asuint((fxo_shader_fxo_precise_6060)).xy;
+    if (!IsRenderingVirtualTexture)
+    {
+        value10 = transformed2.xyz / transformed2.w;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_13363 = asfloat(r1.xxxx) * asfloat(r5.wwww);
-        r1.x = asuint((fxo_shader_fxo_precise_13363)).x;
-        precise float4 fxo_shader_fxo_precise_13483 = mad(asfloat(r3.xxyx), v5.zzwz, v5.xxyx);
-        r1.yz = asuint((fxo_shader_fxo_precise_13483)).yz;
-        precise float4 fxo_shader_fxo_precise_13609 = v5.zwzz + v5.xyxx;
-        r2.xy = asuint((fxo_shader_fxo_precise_13609)).xy;
+    float2 sum2 = (value10.x * input.texcoord0.xy
+        + (value10.y * input.texcoord1.xy + (value10.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5)
+        + 0.5;
+    float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum2.x);
+    float ratio2 = (sum2.y - blended.x) / (1.0 - blended.x - blended.y);
+    float value11 = ratio2 - ratio2 * ratio2 < 0.0 ? 0.0 : 1.0;
+    float sum3 = value1.x * (sum2.x * input.texcoord0.w + input.texcoord9.x) + sum.x;
+    float sum4 = value1.y * (sum2.y * input.texcoord1.w + input.texcoord9.y) + sum.y;
+    float sum5 = frac(sum3) * input.texcoord4.z + input.texcoord4.x;
+    float sum6 = frac(sum4) * input.texcoord4.w + input.texcoord4.y;
+    bool condition = product.y >= sum2.y;
+    float blended1 = lerp(value2.x * 0.001001001, value3.x * 1.001001, sum2.y / product.y);
+    float blended2 = lerp(product.x, value2.y * 0.001001001, (product5 + sum2.y) / (product5 + 1.0));
+    float2 sum9 = sum2 * input.texcoord4.zw + input.texcoord4.xy;
+    float2 sum10 = min(input.texcoord4.zw + input.texcoord4.xy, max(sum9, input.texcoord4.xy)) - sum9;
+    float sum7, value12, sum8;
+    float2 product3, product4;
+    if (!IsRenderingVirtualTexture)
+    {
+        product3 = ((ratio.x * input.texcoord0.xy
+            + (ratio.y * input.texcoord1.xy + (ratio.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5)
+            + 0.5 - sum2) * abs(input.texcoord6.xy);
+        product4 = ((ratio1.x * input.texcoord0.xy
+            + (ratio1.y * input.texcoord1.xy + (ratio1.z * input.texcoord2.xy + input.texcoord3.xy)))
+            * float2(0.5, -0.5) + 0.5 - sum2) * abs(input.texcoord6.xy);
     }
-    r2.zw = asuint((max(asfloat(r1.yyyz), v5.xxxy))).zw;
-    r2.xy = asuint((min(asfloat(r2.xyxx), asfloat(r2.zwzz)))).xy;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_6285 = (-asfloat(r1.yyzy)) + asfloat(r2.xxyx);
-        r1.yz = asuint((fxo_shader_fxo_precise_6285)).yz;
+    else
+    {
+        sum7 = sum3 * input.texcoord4.z + input.texcoord4.x;
+        sum8 = sum4 * input.texcoord4.w + input.texcoord4.y;
+        value12 = ddx(sum7);
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_13836 = (-asfloat(r1.yyzy)) + asfloat(r2.xxyx);
-        r1.yz = asuint((fxo_shader_fxo_precise_13836)).yz;
+    float value13;
+    if (!IsRenderingVirtualTexture)
+    {
+        value12 = product3.x * input.texcoord0.w;
     }
-    r1.y = asuint((dot(asfloat(r1.yzyy).xy, asfloat(r1.yzyy).xy).xxxx)).y;
-    r1.y = asuint((asfloat((asfloat(r1.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    r1.y = asuint((asuint(asfloat(r1.yyyy)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_6652 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-        r1.x = asuint((fxo_shader_fxo_precise_6652)).x;
-        precise float4 fxo_shader_fxo_precise_6770 = asfloat(r3.xxxx) * asfloat(r1.xxxx);
-        r1.y = asuint((fxo_shader_fxo_precise_6770)).y;
-        r1.z = asuint((asfloat((asfloat(r1.yyyy) < (0.001f).xxxx) ? 0xffffffffu : 0u))).z;
-        if (asuint((asfloat(r1.zzzz)).x) != 0u) {
+    else
+    {
+        value13 = ddx(sum8);
+    }
+    float value14;
+    if (!IsRenderingVirtualTexture)
+    {
+        value13 = product3.y * input.texcoord1.w;
+    }
+    else
+    {
+        value14 = ddy(sum7);
+    }
+    float value15;
+    if (!IsRenderingVirtualTexture)
+    {
+        value14 = product4.x * input.texcoord0.w;
+    }
+    else
+    {
+        value15 = ddy(sum8);
+    }
+    if (!IsRenderingVirtualTexture)
+    {
+        value15 = product4.y * input.texcoord1.w;
+    }
+    float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler, float2(sum5, sum6), float2(value12, value13),
+        float2(value14, value15));
+    float product6 = value11
+        * ((dot(sum10, sum10) != 0.0 ? 0.0 : 1.0) * ((condition ? blended1 : blended2) * map1Sample.w));
+    float2 sum25 = tex2Dgrad(g_atlasMap2SmlSampler, float2(sum5, sum6), float2(value12, value13),
+        float2(value14, value15)).yw * 2.0 - 1.0;
+    float value24 = min(dot(sum25.yx, sum25.yx), 1.0);
+    float4 map3Sample = tex2Dgrad(g_atlasMap3SmlSampler, float2(sum5, sum6), float2(value12, value13),
+        float2(value14, value15));
+    output.sv_target0.y = map3Sample.y;
+    output.sv_target1.xyz = normalize(sqrt(1.0 - value24) * direction + (sum25.y * direction3 + direction4 * sum25.x))
+        * 0.5 + 0.5;
+    output.sv_target2.xyz = map1Sample.xyz;
+    float product7, product15, sum26;
+    if (!IsRenderingVirtualTexture)
+    {
+        product7 = product6 * tex2Dlod(g_bitwiseLUTMapSmlSampler,
+            float4(float2(value * 0.003921569, (value7 - float(value8) * 8.0) * 0.14285715), 0.0, 0.0)).x;
+    }
+    else
+    {
+        if (product6 < 0.001)
+        {
             discard;
         }
-        r1.z = asuint((asfloat((v8.wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_shader_fxo_precise_7118 = (-v8.wwww) + (-1.0f).xxxx;
-        r1.w = asuint((fxo_shader_fxo_precise_7118)).w;
-        precise float4 fxo_shader_fxo_precise_7225 = v8.wwww + (-1.0f).xxxx;
-        r2.x = asuint((fxo_shader_fxo_precise_7225)).x;
-        r1.w = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.wwww) : asfloat(r2.xxxx))).w;
-        precise float4 fxo_shader_fxo_precise_7422 = v9.xzxz + float4(0.5f, 0.0f, 0.0f, 0.5f);
-        r2.xyzw = asuint((fxo_shader_fxo_precise_7422)).xyzw;
-        r3.xw = asuint((max(v9.xxxz, float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xxxy))).xw;
-        r3.xw = asuint((min(asfloat(r3.xxxw), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).zzzw))).xw;
-        precise float4 fxo_shader_fxo_precise_7848 = asfloat(r3.xxxw) + (-float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xxxy);
-        r3.xw = asuint((fxo_shader_fxo_precise_7848)).xw;
-        precise float4 fxo_shader_fxo_precise_8058 = asfloat(r3.xwxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxx;
-        r5.xy = asuint((fxo_shader_fxo_precise_8058)).xy;
-        r5.xy = asuint((floor(asfloat(r5.xyxx)))).xy;
-        precise float4 fxo_shader_fxo_precise_8311 = float4(1.0f, 1.0f, 1.0f, 1.0f) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_8311)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8532 = asfloat(r6.xyzw) + float4(-1.0f, -1.0f, -1.0f, -1.0f);
-        r6.xyzw = asuint((fxo_shader_fxo_precise_8532)).xyzw;
-        r5.xy = asuint((max(asfloat(r5.xyxx), float4(0.0f, 0.0f, 0.0f, 0.0f)))).xy;
-        r5.xy = asuint((min(asfloat(r6.xyxx), asfloat(r5.xyxx)))).xy;
-        precise float4 fxo_shader_fxo_precise_8816 = mad(asfloat(r3.xxxw), float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xxxy, (-asfloat(r5.xxxy)));
-        r3.xw = asuint((fxo_shader_fxo_precise_8816)).xw;
-        precise float4 fxo_shader_fxo_precise_9044 = asfloat(r5.xyxx) + float4(0.5f, 0.5f, 0.0f, 0.0f);
-        r5.xy = asuint((fxo_shader_fxo_precise_9044)).xy;
-        precise float4 fxo_shader_fxo_precise_9178 = asfloat(r5.xyxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzz;
-        r5.xy = asuint((fxo_shader_fxo_precise_9178)).xy;
-        r5.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r5.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9499 = asfloat(r5.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r4.w = asuint((fxo_shader_fxo_precise_9499)).w;
-        r7.y = asuint((floor(asfloat(r4.wwww)))).y;
-        precise float4 fxo_shader_fxo_precise_9748 = asfloat(r7.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r4.w = asuint((fxo_shader_fxo_precise_9748)).w;
-        precise float4 fxo_shader_fxo_precise_9949 = (-asfloat(r4.wwww)) + asfloat(r5.xxxx);
-        r4.w = asuint((fxo_shader_fxo_precise_9949)).w;
-        r7.x = asuint((floor(asfloat(r4.wwww)))).x;
-        precise float4 fxo_shader_fxo_precise_10118 = mad(asfloat(r7.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-        r5.xy = asuint((fxo_shader_fxo_precise_10118)).xy;
-        precise float4 fxo_shader_fxo_precise_10420 = asfloat(r5.xyxx) + float4(0.5f, 0.5f, 0.0f, 0.0f);
-        r5.xy = asuint((fxo_shader_fxo_precise_10420)).xy;
-        precise float4 fxo_shader_fxo_precise_10556 = asfloat(r5.xyxx) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx;
-        r5.xy = asuint((fxo_shader_fxo_precise_10556)).xy;
-        precise float4 fxo_shader_fxo_precise_10757 = asfloat(r7.xxxy) + float4(0.0f, 0.0f, 1.0f, 1.0f);
-        r5.zw = asuint((fxo_shader_fxo_precise_10757)).zw;
-        precise float4 fxo_shader_fxo_precise_10893 = mad(asfloat(r5.zzzw), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-        r5.zw = asuint((fxo_shader_fxo_precise_10893)).zw;
-        precise float4 fxo_shader_fxo_precise_11198 = asfloat(r5.zzzw) + float4(0.0f, 0.0f, -0.5f, -0.5f);
-        r5.zw = asuint((fxo_shader_fxo_precise_11198)).zw;
-        precise float4 fxo_shader_fxo_precise_11334 = mad(asfloat(r5.zzzw), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy, (-asfloat(r5.xxxy)));
-        r5.zw = asuint((fxo_shader_fxo_precise_11334)).zw;
-        precise float4 fxo_shader_fxo_precise_11560 = mad(asfloat(r3.xxxw), asfloat(r5.zzzw), asfloat(r5.xxxy));
-        r3.xw = asuint((fxo_shader_fxo_precise_11560)).xw;
-        r5.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r3.xwxx).xy, 0.0f, (0.0f).xxxx.x)).yzxw)).xyzw;
-        r2.xyzw = asuint((max(asfloat(r2.xyzw), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxy))).xyzw;
-        r2.xyzw = asuint((min(asfloat(r2.xyzw), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).zwzw))).xyzw;
-        precise float4 fxo_shader_fxo_precise_12133 = asfloat(r2.xyzw) + (-float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxy);
-        r2.xyzw = asuint((fxo_shader_fxo_precise_12133)).xyzw;
-        precise float4 fxo_shader_fxo_precise_12349 = asfloat(r2.xyzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxy;
-        r7.xyzw = asuint((fxo_shader_fxo_precise_12349)).xyzw;
-        r7.xyzw = asuint((floor(asfloat(r7.xyzw)))).xyzw;
-        r7.xyzw = asuint((max(asfloat(r7.xyzw), float4(0.0f, 0.0f, 0.0f, 0.0f)))).xyzw;
-        r6.xyzw = asuint((min(asfloat(r6.xyzw), asfloat(r7.xyzw)))).xyzw;
-        precise float4 fxo_shader_fxo_precise_12766 = mad(asfloat(r2.xyzw), float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxy, (-asfloat(r6.xyzw)));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_12766)).xyzw;
-        precise float4 fxo_shader_fxo_precise_13000 = asfloat(r6.xyzw) + float4(0.5f, 0.5f, 0.5f, 0.5f);
-        r6.xyzw = asuint((fxo_shader_fxo_precise_13000)).xyzw;
-        precise float4 fxo_shader_fxo_precise_13140 = asfloat(r6.xyzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_13140)).xyzw;
-        r7.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r6.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_13467 = asfloat(r7.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r3.x = asuint((fxo_shader_fxo_precise_13467)).x;
-        r6.y = asuint((floor(asfloat(r3.xxxx)))).y;
-        precise float4 fxo_shader_fxo_precise_13718 = asfloat(r6.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r3.x = asuint((fxo_shader_fxo_precise_13718)).x;
-        precise float4 fxo_shader_fxo_precise_13921 = (-asfloat(r3.xxxx)) + asfloat(r7.xxxx);
-        r3.x = asuint((fxo_shader_fxo_precise_13921)).x;
-        r6.x = asuint((floor(asfloat(r3.xxxx)))).x;
-        precise float4 fxo_shader_fxo_precise_14092 = mad(asfloat(r6.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-        r3.xw = asuint((fxo_shader_fxo_precise_14092)).xw;
-        precise float4 fxo_shader_fxo_precise_14394 = asfloat(r3.xxxw) + float4(0.5f, 0.0f, 0.0f, 0.5f);
-        r3.xw = asuint((fxo_shader_fxo_precise_14394)).xw;
-        precise float4 fxo_shader_fxo_precise_14531 = asfloat(r3.xxxw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-        r3.xw = asuint((fxo_shader_fxo_precise_14531)).xw;
-        precise float4 fxo_shader_fxo_precise_14732 = asfloat(r6.xxxy) + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r5.xw = asuint((fxo_shader_fxo_precise_14732)).xw;
-        precise float4 fxo_shader_fxo_precise_14872 = mad(asfloat(r5.xxxw), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-        r5.xw = asuint((fxo_shader_fxo_precise_14872)).xw;
-        precise float4 fxo_shader_fxo_precise_15177 = asfloat(r5.xxxw) + float4(-0.5f, 0.0f, 0.0f, -0.5f);
-        r5.xw = asuint((fxo_shader_fxo_precise_15177)).xw;
-        precise float4 fxo_shader_fxo_precise_15317 = mad(asfloat(r5.xxxw), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy, (-asfloat(r3.xxxw)));
-        r5.xw = asuint((fxo_shader_fxo_precise_15317)).xw;
-        precise float4 fxo_shader_fxo_precise_15543 = mad(asfloat(r2.xyxx), asfloat(r5.xwxx), asfloat(r3.xwxx));
-        r2.xy = asuint((fxo_shader_fxo_precise_15543)).xy;
-        r7.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r2.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        r6.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r6.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_15922 = asfloat(r6.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r2.x = asuint((fxo_shader_fxo_precise_15922)).x;
-        r2.y = asuint((floor(asfloat(r2.xxxx)))).y;
-        precise float4 fxo_shader_fxo_precise_16173 = asfloat(r2.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r3.x = asuint((fxo_shader_fxo_precise_16173)).x;
-        precise float4 fxo_shader_fxo_precise_16376 = (-asfloat(r3.xxxx)) + asfloat(r6.xxxx);
-        r3.x = asuint((fxo_shader_fxo_precise_16376)).x;
-        r2.x = asuint((floor(asfloat(r3.xxxx)))).x;
-        precise float4 fxo_shader_fxo_precise_16547 = mad(asfloat(r2.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-        r3.xw = asuint((fxo_shader_fxo_precise_16547)).xw;
-        precise float4 fxo_shader_fxo_precise_16849 = asfloat(r3.xxxw) + float4(0.5f, 0.0f, 0.0f, 0.5f);
-        r3.xw = asuint((fxo_shader_fxo_precise_16849)).xw;
-        precise float4 fxo_shader_fxo_precise_16989 = asfloat(r3.xxxw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-        r3.xw = asuint((fxo_shader_fxo_precise_16989)).xw;
-        precise float4 fxo_shader_fxo_precise_17190 = asfloat(r2.xyxx) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-        r2.xy = asuint((fxo_shader_fxo_precise_17190)).xy;
-        precise float4 fxo_shader_fxo_precise_17330 = mad(asfloat(r2.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-        r2.xy = asuint((fxo_shader_fxo_precise_17330)).xy;
-        precise float4 fxo_shader_fxo_precise_17635 = asfloat(r2.xyxx) + float4(-0.5f, -0.5f, 0.0f, 0.0f);
-        r2.xy = asuint((fxo_shader_fxo_precise_17635)).xy;
-        precise float4 fxo_shader_fxo_precise_17775 = mad(asfloat(r2.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx, (-asfloat(r3.xwxx)));
-        r2.xy = asuint((fxo_shader_fxo_precise_17775)).xy;
-        precise float4 fxo_shader_fxo_precise_18001 = mad(asfloat(r2.zwzz), asfloat(r2.xyxx), asfloat(r3.xwxx));
-        r2.xy = asuint((fxo_shader_fxo_precise_18001)).xy;
+        product15 = map3Sample.w * input.texcoord8.w;
+        sum26 = product15 * 0.5 + (condition1 ? -input.texcoord7.w - 1.0 : input.texcoord7.w - 1.0);
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_14205 = asfloat(r1.yyyy) * asfloat(r1.xxxx);
-        r1.x = asuint((fxo_shader_fxo_precise_14205)).x;
-        precise float4 fxo_shader_fxo_precise_14325 = asfloat(r3.zzzz) * asfloat(r1.xxxx);
-        r1.x = asuint((fxo_shader_fxo_precise_14325)).x;
-        precise float4 fxo_shader_fxo_precise_14445 = asfloat(r0.xyxx) * float4(0.003921569f, 0.14285715f, 0.0f, 0.0f);
-        r0.xy = asuint((fxo_shader_fxo_precise_14445)).xy;
-        r2.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_14702 = asfloat(r1.xxxx) * asfloat(r2.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_14702)).x;
-        r0.y = asuint((asfloat((asfloat(r0.xxxx) < (0.001f).xxxx) ? 0xffffffffu : 0u))).y;
-        if (asuint((asfloat(r0.yyyy)).x) != 0u) {
+    if (!IsRenderingVirtualTexture)
+    {
+        if (product7 < 0.001)
+        {
             discard;
         }
-        precise float4 fxo_shader_fxo_precise_14976 = v9.xzxz + float4(0.5f, 0.0f, 0.0f, 0.5f);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_14976)).xyzw;
-        r2.xy = asuint((max(v9.xzxx, float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxx))).xy;
-        r2.xy = asuint((min(asfloat(r2.xyxx), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).zwzz))).xy;
-        precise float4 fxo_shader_fxo_precise_15404 = asfloat(r2.xyxx) + (-float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_15404)).xy;
-        precise float4 fxo_shader_fxo_precise_15616 = asfloat(r2.xxxy) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xxxy;
-        r2.zw = asuint((fxo_shader_fxo_precise_15616)).zw;
-        r2.zw = asuint((floor(asfloat(r2.zzzw)))).zw;
-        precise float4 fxo_shader_fxo_precise_15871 = float4(1.0f, 1.0f, 1.0f, 1.0f) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_15871)).xyzw;
-        precise float4 fxo_shader_fxo_precise_16094 = asfloat(r3.xyzw) + float4(-1.0f, -1.0f, -1.0f, -1.0f);
-        r3.xyzw = asuint((fxo_shader_fxo_precise_16094)).xyzw;
-        r2.zw = asuint((max(asfloat(r2.zzzw), float4(0.0f, 0.0f, 0.0f, 0.0f)))).zw;
-        r2.zw = asuint((min(asfloat(r3.xxxy), asfloat(r2.zzzw)))).zw;
-        precise float4 fxo_shader_fxo_precise_16385 = mad(asfloat(r2.xyxx), float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxx, (-asfloat(r2.zwzz)));
-        r2.xy = asuint((fxo_shader_fxo_precise_16385)).xy;
-        precise float4 fxo_shader_fxo_precise_16615 = asfloat(r2.zzzw) + float4(0.0f, 0.0f, 0.5f, 0.5f);
-        r2.zw = asuint((fxo_shader_fxo_precise_16615)).zw;
-        precise float4 fxo_shader_fxo_precise_16755 = asfloat(r2.zzzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzw;
-        r2.zw = asuint((fxo_shader_fxo_precise_16755)).zw;
-        r6.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r2.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_17079 = asfloat(r6.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r0.y = asuint((fxo_shader_fxo_precise_17079)).y;
-        r7.y = asuint((floor(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_17330 = asfloat(r7.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r0.y = asuint((fxo_shader_fxo_precise_17330)).y;
-        precise float4 fxo_shader_fxo_precise_17533 = (-asfloat(r0.yyyy)) + asfloat(r6.xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_17533)).y;
-        r7.x = asuint((floor(asfloat(r0.yyyy)))).x;
-        precise float4 fxo_shader_fxo_precise_17704 = mad(asfloat(r7.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-        r2.zw = asuint((fxo_shader_fxo_precise_17704)).zw;
-        precise float4 fxo_shader_fxo_precise_18006 = asfloat(r2.zzzw) + float4(0.0f, 0.0f, 0.5f, 0.5f);
-        r2.zw = asuint((fxo_shader_fxo_precise_18006)).zw;
-        precise float4 fxo_shader_fxo_precise_18146 = asfloat(r2.zzzw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-        r2.zw = asuint((fxo_shader_fxo_precise_18146)).zw;
-        precise float4 fxo_shader_fxo_precise_18347 = asfloat(r7.xyxx) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-        r6.xy = asuint((fxo_shader_fxo_precise_18347)).xy;
-        precise float4 fxo_shader_fxo_precise_18487 = mad(asfloat(r6.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-        r6.xy = asuint((fxo_shader_fxo_precise_18487)).xy;
-        precise float4 fxo_shader_fxo_precise_18792 = asfloat(r6.xyxx) + float4(-0.5f, -0.5f, 0.0f, 0.0f);
-        r6.xy = asuint((fxo_shader_fxo_precise_18792)).xy;
-        precise float4 fxo_shader_fxo_precise_18932 = mad(asfloat(r6.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx, (-asfloat(r2.zwzz)));
-        r6.xy = asuint((fxo_shader_fxo_precise_18932)).xy;
-        precise float4 fxo_shader_fxo_precise_19158 = mad(asfloat(r2.xyxx), asfloat(r6.xyxx), asfloat(r2.zwzz));
-        r2.xy = asuint((fxo_shader_fxo_precise_19158)).xy;
+        output.sv_target0.xzw = float3(saturate(map3Sample.x * 3.0 - 2.0) * 0.23137255, 0.0, product7);
     }
-    r2.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r2.xyxx).xy, 0.0f, (0.0f).xxxx.x)).yzxw)).xyzw;
-    if (fxo_selection0 == true) {
-        r5.y = asuint((v9.xxxx)).y;
+    else
+    {
+        output.sv_target0.xzw = float3(map3Sample.x, product15, product6);
+        output.sv_target1.w = product6;
     }
-    else {
-        r1.xyzw = asuint((max(asfloat(r1.xyzw), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxy))).xyzw;
-        r1.xyzw = asuint((min(asfloat(r1.xyzw), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).zwzw))).xyzw;
-        precise float4 fxo_shader_fxo_precise_19732 = asfloat(r1.xyzw) + (-float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_19732)).xyzw;
-        precise float4 fxo_shader_fxo_precise_19948 = asfloat(r1.xyzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxy;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_19948)).xyzw;
-        r6.xyzw = asuint((floor(asfloat(r6.xyzw)))).xyzw;
-        r6.xyzw = asuint((max(asfloat(r6.xyzw), float4(0.0f, 0.0f, 0.0f, 0.0f)))).xyzw;
-        r3.xyzw = asuint((min(asfloat(r3.xyzw), asfloat(r6.xyzw)))).xyzw;
-        precise float4 fxo_shader_fxo_precise_20369 = mad(asfloat(r1.xyzw), float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxy, (-asfloat(r3.xyzw)));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_20369)).xyzw;
-        precise float4 fxo_shader_fxo_precise_20603 = asfloat(r3.xyzw) + float4(0.5f, 0.5f, 0.5f, 0.5f);
-        r3.xyzw = asuint((fxo_shader_fxo_precise_20603)).xyzw;
-        precise float4 fxo_shader_fxo_precise_20747 = asfloat(r3.xyzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_20747)).xyzw;
-        r6.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r3.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_21075 = asfloat(r6.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r0.y = asuint((fxo_shader_fxo_precise_21075)).y;
-        r3.y = asuint((floor(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_21326 = asfloat(r3.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r0.y = asuint((fxo_shader_fxo_precise_21326)).y;
-        precise float4 fxo_shader_fxo_precise_21529 = (-asfloat(r0.yyyy)) + asfloat(r6.xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_21529)).y;
-        r3.x = asuint((floor(asfloat(r0.yyyy)))).x;
-        precise float4 fxo_shader_fxo_precise_21700 = mad(asfloat(r3.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-        r2.xw = asuint((fxo_shader_fxo_precise_21700)).xw;
-        precise float4 fxo_shader_fxo_precise_22002 = asfloat(r2.xxxw) + float4(0.5f, 0.0f, 0.0f, 0.5f);
-        r2.xw = asuint((fxo_shader_fxo_precise_22002)).xw;
-        precise float4 fxo_shader_fxo_precise_22142 = asfloat(r2.xxxw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-        r2.xw = asuint((fxo_shader_fxo_precise_22142)).xw;
-        precise float4 fxo_shader_fxo_precise_22343 = asfloat(r3.xyxx) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-        r3.xy = asuint((fxo_shader_fxo_precise_22343)).xy;
-        precise float4 fxo_shader_fxo_precise_22483 = mad(asfloat(r3.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-        r3.xy = asuint((fxo_shader_fxo_precise_22483)).xy;
-        precise float4 fxo_shader_fxo_precise_22788 = asfloat(r3.xyxx) + float4(-0.5f, -0.5f, 0.0f, 0.0f);
-        r3.xy = asuint((fxo_shader_fxo_precise_22788)).xy;
-        precise float4 fxo_shader_fxo_precise_22928 = mad(asfloat(r3.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx, (-asfloat(r2.xwxx)));
-        r3.xy = asuint((fxo_shader_fxo_precise_22928)).xy;
-        precise float4 fxo_shader_fxo_precise_23154 = mad(asfloat(r1.xyxx), asfloat(r3.xyxx), asfloat(r2.xwxx));
-        r1.xy = asuint((fxo_shader_fxo_precise_23154)).xy;
-        r6.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        r3.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r3.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_23533 = asfloat(r3.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r0.y = asuint((fxo_shader_fxo_precise_23533)).y;
-        r1.y = asuint((floor(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_23784 = asfloat(r1.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-        r0.y = asuint((fxo_shader_fxo_precise_23784)).y;
-        precise float4 fxo_shader_fxo_precise_23987 = (-asfloat(r0.yyyy)) + asfloat(r3.xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_23987)).y;
-        r1.x = asuint((floor(asfloat(r0.yyyy)))).x;
-        precise float4 fxo_shader_fxo_precise_24158 = mad(asfloat(r1.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-        r2.xw = asuint((fxo_shader_fxo_precise_24158)).xw;
-        precise float4 fxo_shader_fxo_precise_24460 = asfloat(r2.xxxw) + float4(0.5f, 0.0f, 0.0f, 0.5f);
-        r2.xw = asuint((fxo_shader_fxo_precise_24460)).xw;
-        precise float4 fxo_shader_fxo_precise_24600 = asfloat(r2.xxxw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-        r2.xw = asuint((fxo_shader_fxo_precise_24600)).xw;
-        precise float4 fxo_shader_fxo_precise_24801 = asfloat(r1.xyxx) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-        r1.xy = asuint((fxo_shader_fxo_precise_24801)).xy;
-        precise float4 fxo_shader_fxo_precise_24941 = mad(asfloat(r1.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-        r1.xy = asuint((fxo_shader_fxo_precise_24941)).xy;
-        precise float4 fxo_shader_fxo_precise_25246 = asfloat(r1.xyxx) + float4(-0.5f, -0.5f, 0.0f, 0.0f);
-        r1.xy = asuint((fxo_shader_fxo_precise_25246)).xy;
-        precise float4 fxo_shader_fxo_precise_25386 = mad(asfloat(r1.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx, (-asfloat(r2.xwxx)));
-        r1.xy = asuint((fxo_shader_fxo_precise_25386)).xy;
-        precise float4 fxo_shader_fxo_precise_25612 = mad(asfloat(r1.zwzz), asfloat(r1.xyxx), asfloat(r2.xwxx));
-        r1.xy = asuint((fxo_shader_fxo_precise_25612)).xy;
-        r1.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r1.xyxx).xy, 0.0f, (0.0f).xxxx.x)).yzxw)).xyzw;
+    if (!IsRenderingVirtualTexture)
+    {
+        output.sv_target1.w = product7;
+        output.sv_target2.w = product7;
     }
-    r2.y = asuint((v9.xxxx)).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_18325 = (-asfloat(r5.yyzy)) + asfloat(r2.yyzy);
-        r2.yz = asuint((fxo_shader_fxo_precise_18325)).yz;
-        precise float4 fxo_shader_fxo_precise_18450 = (-asfloat(r5.zzzz)) + asfloat(r7.xxxx);
-        r2.x = asuint((fxo_shader_fxo_precise_18450)).x;
-        precise float4 fxo_shader_fxo_precise_18573 = mad((-asfloat(r2.xyzx)), float4(0.5f, 0.0f, 0.5f, 0.0f), float4(0.0f, 0.25f, 0.0f, 0.0f));
-        r2.xyz = asuint((fxo_shader_fxo_precise_18573)).xyz;
-        precise float4 fxo_shader_fxo_precise_18758 = asfloat(r2.yzxy) * v8.zxyz;
-        r5.xyz = asuint((fxo_shader_fxo_precise_18758)).xyz;
-        precise float4 fxo_shader_fxo_precise_18873 = mad(v8.yzxy, asfloat(r2.zxyz), (-asfloat(r5.xyzx)));
-        r5.xyz = asuint((fxo_shader_fxo_precise_18873)).xyz;
-        r2.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).w;
-        r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_19138 = asfloat(r2.wwww) * asfloat(r2.xyzx);
-        r2.xyz = asuint((fxo_shader_fxo_precise_19138)).xyz;
-        r2.w = asuint((dot(v8.xyzx.xyz, v8.xyzx.xyz).xxxx)).w;
-        r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_19369 = asfloat(r2.wwww) * v8.xyzx;
-        r6.xyz = asuint((fxo_shader_fxo_precise_19369)).xyz;
-        r2.w = asuint((dot(asfloat(r5.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
-        r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_19609 = asfloat(r2.wwww) * asfloat(r5.xyzx);
-        r5.xyz = asuint((fxo_shader_fxo_precise_19609)).xyz;
-        r2.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_shader_fxo_precise_19810 = mad((-asfloat(r2.xyzx)), asfloat(r2.wwww), asfloat(r6.xyzx));
-        r6.xyz = asuint((fxo_shader_fxo_precise_19810)).xyz;
-        r2.w = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-        r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_20084 = asfloat(r2.wwww) * asfloat(r6.xyzx);
-        r6.xyz = asuint((fxo_shader_fxo_precise_20084)).xyz;
-        r2.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_shader_fxo_precise_20285 = mad((-asfloat(r2.xyzx)), asfloat(r2.wwww), asfloat(r5.xyzx));
-        r7.xyz = asuint((fxo_shader_fxo_precise_20285)).xyz;
-        r2.w = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_shader_fxo_precise_20511 = mad(asfloat(r6.xyzx), asfloat(r2.wwww), asfloat(r7.xyzx));
-        r5.xyz = asuint((fxo_shader_fxo_precise_20511)).xyz;
-        r2.w = asuint((dot(asfloat(r5.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
-        r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_20782 = asfloat(r2.wwww) * asfloat(r5.xyzx);
-        r5.xyz = asuint((fxo_shader_fxo_precise_20782)).xyz;
-        r7.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.xyxx).xy, asfloat(r3.yzyy).xy, asfloat(r0.zwzz).xy).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_21037 = mad(asfloat(r7.wwwy), float4(2.0f, 0.0f, 0.0f, 2.0f), float4(-1.0f, 0.0f, 0.0f, -1.0f));
-        r3.xw = asuint((fxo_shader_fxo_precise_21037)).xw;
-        r2.w = asuint((dot(asfloat(r3.xwxx).xy, asfloat(r3.xwxx).xy).xxxx)).w;
-        r2.w = asuint((min(asfloat(r2.wwww), (1.0f).xxxx))).w;
-        precise float4 fxo_shader_fxo_precise_21352 = (-asfloat(r2.wwww)) + (1.0f).xxxx;
-        r2.w = asuint((fxo_shader_fxo_precise_21352)).w;
-        r2.w = asuint((sqrt(asfloat(r2.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_21518 = asfloat(r5.xyzx) * asfloat(r3.wwww);
-        r5.xyz = asuint((fxo_shader_fxo_precise_21518)).xyz;
-        precise float4 fxo_shader_fxo_precise_21642 = mad(asfloat(r3.xxxx), asfloat(r6.xyzx), asfloat(r5.xyzx));
-        r5.xyz = asuint((fxo_shader_fxo_precise_21642)).xyz;
-        precise float4 fxo_shader_fxo_precise_21788 = mad(asfloat(r2.wwww), asfloat(r2.xyzx), asfloat(r5.xyzx));
-        r2.xyz = asuint((fxo_shader_fxo_precise_21788)).xyz;
-        r2.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).w;
-        r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-        precise float4 fxo_shader_fxo_precise_22059 = asfloat(r2.wwww) * asfloat(r2.xyzx);
-        r2.xyz = asuint((fxo_shader_fxo_precise_22059)).xyz;
-        r0.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r0.xyxx).xy, asfloat(r3.yzyy).xy, asfloat(r0.zwzz).xy).xyzw)).xyzw;
-        r0.z = (r1.zzzz & (1065353216u).xxxx).z;
-        precise float4 fxo_shader_fxo_precise_22359 = asfloat(r0.wwww) * v9.wwww;
-        r1.x = asuint((fxo_shader_fxo_precise_22359)).x;
-        precise float4 fxo_shader_fxo_precise_22470 = mad(asfloat(r1.xxxx), (0.5f).xxxx, asfloat(r1.wwww));
-        r0.w = asuint((fxo_shader_fxo_precise_22470)).w;
-        precise float4 fxo_shader_fxo_precise_22608 = mad(asfloat(r0.zzzz), (-asfloat(r0.wwww)), asfloat(r0.wwww));
-        o3.z = (fxo_shader_fxo_precise_22608).z;
-        precise float4 fxo_shader_fxo_precise_22745 = asfloat(r0.wwww) * asfloat(r0.zzzz);
-        o3.y = (fxo_shader_fxo_precise_22745).y;
-        precise float4 fxo_shader_fxo_precise_22857 = mad(asfloat(r2.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-        o1.xyz = (fxo_shader_fxo_precise_22857).xyz;
-        o0.xy = (asfloat(r0.xyxx)).xy;
-        o0.zw = (asfloat(r1.xxxy)).zw;
-        o1.w = (asfloat(r1.yyyy)).w;
-        o2.xyz = (asfloat(r4.xyzx)).xyz;
-        o2.w = (asfloat(r1.yyyy)).w;
-        o3.w = (asfloat(r1.yyyy)).w;
-        o3.x = (asfloat(r0.zzzz)).x;
+    else
+    {
+        output.sv_target2.w = product6;
+        output.sv_target3 = float4(value25, sum26 * value25, sum26 - value25 * sum26, product6);
     }
-    else {
-        r1.y = asuint((v9.xxxx)).y;
-        precise float4 fxo_shader_fxo_precise_25936 = (-asfloat(r2.yyzy)) + asfloat(r1.yyzy);
-        r1.yz = asuint((fxo_shader_fxo_precise_25936)).yz;
-        precise float4 fxo_shader_fxo_precise_26061 = (-asfloat(r2.zzzz)) + asfloat(r6.xxxx);
-        r1.x = asuint((fxo_shader_fxo_precise_26061)).x;
-        precise float4 fxo_shader_fxo_precise_26184 = mad((-asfloat(r1.xyzx)), float4(0.5f, 0.0f, 0.5f, 0.0f), float4(0.0f, 0.25f, 0.0f, 0.0f));
-        r1.xyz = asuint((fxo_shader_fxo_precise_26184)).xyz;
-        precise float4 fxo_shader_fxo_precise_26369 = asfloat(r1.yzxy) * v8.zxyz;
-        r2.xyz = asuint((fxo_shader_fxo_precise_26369)).xyz;
-        precise float4 fxo_shader_fxo_precise_26484 = mad(v8.yzxy, asfloat(r1.zxyz), (-asfloat(r2.xyzx)));
-        r2.xyz = asuint((fxo_shader_fxo_precise_26484)).xyz;
-        r0.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-        r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_26749 = asfloat(r0.yyyy) * asfloat(r1.xyzx);
-        r1.xyz = asuint((fxo_shader_fxo_precise_26749)).xyz;
-        r0.y = asuint((dot(v8.xyzx.xyz, v8.xyzx.xyz).xxxx)).y;
-        r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_26980 = asfloat(r0.yyyy) * v8.xyzx;
-        r3.xyz = asuint((fxo_shader_fxo_precise_26980)).xyz;
-        r0.y = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-        r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_27220 = asfloat(r0.yyyy) * asfloat(r2.xyzx);
-        r2.xyz = asuint((fxo_shader_fxo_precise_27220)).xyz;
-        r0.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).y;
-        precise float4 fxo_shader_fxo_precise_27421 = mad((-asfloat(r1.xyzx)), asfloat(r0.yyyy), asfloat(r3.xyzx));
-        r3.xyz = asuint((fxo_shader_fxo_precise_27421)).xyz;
-        r0.y = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).y;
-        r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_27695 = asfloat(r0.yyyy) * asfloat(r3.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_27695)).xyz;
-        r0.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-        precise float4 fxo_shader_fxo_precise_27896 = mad((-asfloat(r1.xyzx)), asfloat(r0.yyyy), asfloat(r2.xyzx));
-        r6.xyz = asuint((fxo_shader_fxo_precise_27896)).xyz;
-        r0.y = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-        precise float4 fxo_shader_fxo_precise_28122 = mad(asfloat(r3.xyzx), asfloat(r0.yyyy), asfloat(r6.xyzx));
-        r2.xyz = asuint((fxo_shader_fxo_precise_28122)).xyz;
-        r0.y = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).y;
-        r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_28393 = asfloat(r0.yyyy) * asfloat(r2.xyzx);
-        r2.xyz = asuint((fxo_shader_fxo_precise_28393)).xyz;
-        r6.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.zwzz).xy, asfloat(r4.xyxx).xy, asfloat(r4.zwzz).xy).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_28648 = mad(asfloat(r6.wyww), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(-1.0f, -1.0f, 0.0f, 0.0f));
-        r6.xy = asuint((fxo_shader_fxo_precise_28648)).xy;
-        r0.y = asuint((dot(asfloat(r6.xyxx).xy, asfloat(r6.xyxx).xy).xxxx)).y;
-        r0.y = asuint((min(asfloat(r0.yyyy), (1.0f).xxxx))).y;
-        precise float4 fxo_shader_fxo_precise_28963 = (-asfloat(r0.yyyy)) + (1.0f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_28963)).y;
-        r0.y = asuint((sqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_29129 = asfloat(r2.xyzx) * asfloat(r6.yyyy);
-        r2.xyz = asuint((fxo_shader_fxo_precise_29129)).xyz;
-        precise float4 fxo_shader_fxo_precise_29253 = mad(asfloat(r6.xxxx), asfloat(r3.xyzx), asfloat(r2.xyzx));
-        r2.xyz = asuint((fxo_shader_fxo_precise_29253)).xyz;
-        precise float4 fxo_shader_fxo_precise_29399 = mad(asfloat(r0.yyyy), asfloat(r1.xyzx), asfloat(r2.xyzx));
-        r1.xyz = asuint((fxo_shader_fxo_precise_29399)).xyz;
-        r0.y = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).y;
-        r0.y = asuint((rsqrt(asfloat(r0.yyyy)))).y;
-        precise float4 fxo_shader_fxo_precise_29670 = asfloat(r0.yyyy) * asfloat(r1.xyzx);
-        r1.xyz = asuint((fxo_shader_fxo_precise_29670)).xyz;
-        r2.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r0.zwzz).xy, asfloat(r4.xyxx).xy, asfloat(r4.zwzz).xy).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_29925 = saturate(mad(asfloat(r2.xxxx), (3.0f).xxxx, (-2.0f).xxxx));
-        r0.y = asuint((fxo_shader_fxo_precise_29925)).y;
-        precise float4 fxo_shader_fxo_precise_30069 = asfloat(r0.yyyy) * (0.23137255f).xxxx;
-        o0.x = (fxo_shader_fxo_precise_30069).x;
-        precise float4 fxo_shader_fxo_precise_30177 = mad(asfloat(r1.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-        o1.xyz = (fxo_shader_fxo_precise_30177).xyz;
-        o0.y = (asfloat(r2.yyyy)).y;
-        o0.z = ((0.0f).xxxx).z;
-        o0.w = (asfloat(r0.xxxx)).w;
-        o1.w = (asfloat(r0.xxxx)).w;
-        o2.xyz = (asfloat(r5.xyzx)).xyz;
-        o2.w = (asfloat(r0.xxxx)).w;
-        o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
+    if (!IsRenderingVirtualTexture)
+    {
+        output.sv_target3 = 0.0;
     }
-    output.sv_target0 = o0.xyzw;
-    output.sv_target1 = o1.xyzw;
-    output.sv_target2 = o2.xyzw;
-    output.sv_target3 = o3.xyzw;
     return output;
 }
 
 VS_OUTPUT_3 fxo_entry16(VS_INPUT_2 input)
 {
     VS_OUTPUT_3 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    uint4 r0 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyzw = input.position0;
-    v1.x = asfloat(input.normal0);
-    v2.x = asfloat(input.binormal0);
-    v3.x = asfloat(input.tangent0);
-    v4.xy = input.texcoord0;
-    v5.xyzw = input.color0;
-    v6.x = input.texcoord4;
-
-    precise float4 fxo_shader_fxo_precise_0 = v0.yyyy * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]).xyzw;
-    r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-    precise float4 fxo_shader_fxo_precise_188 = mad(v0.xxxx, float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]).xyzw, asfloat(r0.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_188)).xyzw;
-    precise float4 fxo_shader_fxo_precise_402 = mad(v0.zzzz, float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]).xyzw, asfloat(r0.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_402)).xyzw;
-    precise float4 fxo_shader_fxo_precise_616 = mad(v0.wwww, float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]).xyzw, asfloat(r0.xyzw));
-    o0.xyzw = (fxo_shader_fxo_precise_616).xyzw;
-    o1.xyz = (v0.xyzx).xyz;
-    o1.w = (v5.wwww).w;
-    r0.y = (asuint(v3.xxxx) >> ((8u).xxxx & 31u)).y;
-    r0.z = (asuint(v3.xxxx) >> ((16u).xxxx & 31u)).z;
-    r0.xy = (r0.yzyy & uint4(255u, 255u, 0u, 0u)).xy;
-    r0.yz = asuint((float4(r0.xxyx))).yz;
-    r0.w = (asuint(v3.xxxx) & (255u).xxxx).w;
-    r0.x = asuint((float4(r0.wwww))).x;
-    precise float4 fxo_shader_fxo_precise_1163 = mad(asfloat(r0.xyzx), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-    o2.xyz = (fxo_shader_fxo_precise_1163).xyz;
-    r0.x = asuint((asfloat(uint4(v6.xxxx)))).x;
-    r0.x = (r0.xxxx << ((3u).xxxx & 31u)).x;
-    precise float4 fxo_shader_fxo_precise_1412 = v4.xxxy * fxo_shader_fxo_cb_1[(3 + asuint((asfloat(r0.xxxx)).x))].zzzw;
-    o3.zw = (fxo_shader_fxo_precise_1412).zw;
-    o4.xyzw = (fxo_shader_fxo_cb_1[(3 + asuint((asfloat(r0.xxxx)).x))].xyzw).xyzw;
-    o3.xy = (v4.xyxx).xy;
-    o5.xy = (v5.xyxx).xy;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyz;
-    output.texcoord2 = o3.xyzw;
-    output.texcoord3 = o4.xyzw;
-    output.texcoord4 = o5.xy;
+    uint value = input.tangent0 >> 8u & 255u;
+    uint value1 = input.tangent0 >> 16u & 255u;
+    uint value2 = uint(input.texcoord4);
+    float2 row3 = g_decalInstancingStream[value2].row3.zw;
+    output.sv_position0 = input.position0.w * g_viewProjMat[3] + mul(input.position0.xyz, (float3x4)g_viewProjMat);
+    output.texcoord0 = float4(input.position0.xyz, input.color0.w);
+    output.texcoord1 = float3(float(input.tangent0 & 255u) * 0.007874016 - 1.0, float(value) * 0.007874016 - 1.0,
+        float(value1) * 0.007874016 - 1.0);
+    output.texcoord2 = float4(input.texcoord0, input.texcoord0 * row3);
+    output.texcoord3 = float4(g_decalInstancingStream[value2].row3.xy, row3);
+    output.texcoord4 = input.color0.xy;
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry17(VS_OUTPUT_3 input)
 {
     PS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyz = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xy = input.texcoord4;
-
-    r0.xy = asuint((frac(v3.xyxx))).xy;
-    precise float4 fxo_shader_fxo_precise_40 = mad(asfloat(r0.xyxx), v4.zwzz, v4.xyxx);
-    r0.xy = asuint((fxo_shader_fxo_precise_40)).xy;
-    r0.zw = asuint((ddx(v3.zzzw))).zw;
-    r1.xy = asuint((ddy(v3.zwzz))).xy;
-    r2.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.xyxx).xy, asfloat(r0.zwzz).xy, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_369 = v4.zzzw + v4.xxxy;
-    r1.zw = asuint((fxo_shader_fxo_precise_369)).zw;
-    r3.xy = asuint((max(asfloat(r0.xyxx), v4.xyxx))).xy;
-    r1.zw = asuint((min(asfloat(r1.zzzw), asfloat(r3.xxxy)))).zw;
-    precise float4 fxo_shader_fxo_precise_592 = (-asfloat(r0.xxxy)) + asfloat(r1.zzzw);
-    r1.zw = asuint((fxo_shader_fxo_precise_592)).zw;
-    r1.z = asuint((dot(asfloat(r1.zwzz).xy, asfloat(r1.zwzz).xy).xxxx)).z;
-    r1.z = asuint((asfloat((asfloat(r1.zzzz) != (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r1.z = asuint((asuint(asfloat(r1.zzzz)) != 0u ? (0.0f).xxxx : v1.wwww)).z;
-    precise float4 fxo_shader_fxo_precise_951 = asfloat(r1.zzzz) * asfloat(r2.wwww);
-    r1.w = asuint((fxo_shader_fxo_precise_951)).w;
-    r2.w = asuint((asfloat((asfloat(r1.wwww) < (0.001f).xxxx) ? 0xffffffffu : 0u))).w;
-    if (asuint((asfloat(r2.wwww)).x) != 0u) {
+    float2 sum = frac(input.texcoord2.xy) * input.texcoord3.zw + input.texcoord3.xy;
+    float2 gradientX = ddx(input.texcoord2.zw);
+    float2 gradientY = ddy(input.texcoord2.zw);
+    float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler, sum, gradientX, gradientY);
+    float2 sum1 = min(input.texcoord3.zw + input.texcoord3.xy, max(sum, input.texcoord3.xy)) - sum;
+    float product = (dot(sum1, sum1) != 0.0 ? 0.0 : input.texcoord0.w) * map1Sample.w;
+    if (product < 0.001)
+    {
         discard;
     }
-    precise float4 fxo_shader_fxo_precise_1220 = v1.xzxz + float4(0.5f, 0.0f, 0.0f, 0.5f);
-    r3.xyzw = asuint((fxo_shader_fxo_precise_1220)).xyzw;
-    r4.xy = asuint((max(v1.xzxx, float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxx))).xy;
-    r4.xy = asuint((min(asfloat(r4.xyxx), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).zwzz))).xy;
-    precise float4 fxo_shader_fxo_precise_1642 = asfloat(r4.xyxx) + (-float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxx);
-    r4.xy = asuint((fxo_shader_fxo_precise_1642)).xy;
-    precise float4 fxo_shader_fxo_precise_1852 = asfloat(r4.xxxy) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xxxy;
-    r4.zw = asuint((fxo_shader_fxo_precise_1852)).zw;
-    r4.zw = asuint((floor(asfloat(r4.zzzw)))).zw;
-    precise float4 fxo_shader_fxo_precise_2105 = float4(1.0f, 1.0f, 1.0f, 1.0f) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzw;
-    r5.xyzw = asuint((fxo_shader_fxo_precise_2105)).xyzw;
-    precise float4 fxo_shader_fxo_precise_2323 = asfloat(r5.xyzw) + float4(-1.0f, -1.0f, -1.0f, -1.0f);
-    r5.xyzw = asuint((fxo_shader_fxo_precise_2323)).xyzw;
-    r4.zw = asuint((max(asfloat(r4.zzzw), float4(0.0f, 0.0f, 0.0f, 0.0f)))).zw;
-    r4.zw = asuint((min(asfloat(r5.xxxy), asfloat(r4.zzzw)))).zw;
-    precise float4 fxo_shader_fxo_precise_2607 = mad(asfloat(r4.xyxx), float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxx, (-asfloat(r4.zwzz)));
-    r4.xy = asuint((fxo_shader_fxo_precise_2607)).xy;
-    precise float4 fxo_shader_fxo_precise_2835 = asfloat(r4.zzzw) + float4(0.0f, 0.0f, 0.5f, 0.5f);
-    r4.zw = asuint((fxo_shader_fxo_precise_2835)).zw;
-    precise float4 fxo_shader_fxo_precise_2969 = asfloat(r4.zzzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzw;
-    r4.zw = asuint((fxo_shader_fxo_precise_2969)).zw;
-    r6.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r4.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_3290 = asfloat(r6.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-    r2.w = asuint((fxo_shader_fxo_precise_3290)).w;
-    r7.y = asuint((floor(asfloat(r2.wwww)))).y;
-    precise float4 fxo_shader_fxo_precise_3539 = asfloat(r7.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-    r2.w = asuint((fxo_shader_fxo_precise_3539)).w;
-    precise float4 fxo_shader_fxo_precise_3740 = (-asfloat(r2.wwww)) + asfloat(r6.xxxx);
-    r2.w = asuint((fxo_shader_fxo_precise_3740)).w;
-    r7.x = asuint((floor(asfloat(r2.wwww)))).x;
-    precise float4 fxo_shader_fxo_precise_3909 = mad(asfloat(r7.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-    r4.zw = asuint((fxo_shader_fxo_precise_3909)).zw;
-    precise float4 fxo_shader_fxo_precise_4209 = asfloat(r4.zzzw) + float4(0.0f, 0.0f, 0.5f, 0.5f);
-    r4.zw = asuint((fxo_shader_fxo_precise_4209)).zw;
-    precise float4 fxo_shader_fxo_precise_4343 = asfloat(r4.zzzw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-    r4.zw = asuint((fxo_shader_fxo_precise_4343)).zw;
-    precise float4 fxo_shader_fxo_precise_4542 = asfloat(r7.xyxx) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-    r6.xy = asuint((fxo_shader_fxo_precise_4542)).xy;
-    precise float4 fxo_shader_fxo_precise_4676 = mad(asfloat(r6.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-    r6.xy = asuint((fxo_shader_fxo_precise_4676)).xy;
-    precise float4 fxo_shader_fxo_precise_4979 = asfloat(r6.xyxx) + float4(-0.5f, -0.5f, 0.0f, 0.0f);
-    r6.xy = asuint((fxo_shader_fxo_precise_4979)).xy;
-    precise float4 fxo_shader_fxo_precise_5113 = mad(asfloat(r6.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx, (-asfloat(r4.zwzz)));
-    r6.xy = asuint((fxo_shader_fxo_precise_5113)).xy;
-    precise float4 fxo_shader_fxo_precise_5337 = mad(asfloat(r4.xyxx), asfloat(r6.xyxx), asfloat(r4.zwzz));
-    r4.xy = asuint((fxo_shader_fxo_precise_5337)).xy;
-    r4.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r4.xyxx).xy, 0.0f, (0.0f).xxxx.x)).yzxw)).xyzw;
-    r3.xyzw = asuint((max(asfloat(r3.xyzw), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxy))).xyzw;
-    r3.xyzw = asuint((min(asfloat(r3.xyzw), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).zwzw))).xyzw;
-    precise float4 fxo_shader_fxo_precise_5908 = asfloat(r3.xyzw) + (-float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xyxy);
-    r3.xyzw = asuint((fxo_shader_fxo_precise_5908)).xyzw;
-    precise float4 fxo_shader_fxo_precise_6122 = asfloat(r3.xyzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxy;
-    r6.xyzw = asuint((fxo_shader_fxo_precise_6122)).xyzw;
-    r6.xyzw = asuint((floor(asfloat(r6.xyzw)))).xyzw;
-    r6.xyzw = asuint((max(asfloat(r6.xyzw), float4(0.0f, 0.0f, 0.0f, 0.0f)))).xyzw;
-    r5.xyzw = asuint((min(asfloat(r5.xyzw), asfloat(r6.xyzw)))).xyzw;
-    precise float4 fxo_shader_fxo_precise_6537 = mad(asfloat(r3.xyzw), float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxy, (-asfloat(r5.xyzw)));
-    r3.xyzw = asuint((fxo_shader_fxo_precise_6537)).xyzw;
-    precise float4 fxo_shader_fxo_precise_6769 = asfloat(r5.xyzw) + float4(0.5f, 0.5f, 0.5f, 0.5f);
-    r5.xyzw = asuint((fxo_shader_fxo_precise_6769)).xyzw;
-    precise float4 fxo_shader_fxo_precise_6907 = asfloat(r5.xyzw) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzw;
-    r5.xyzw = asuint((fxo_shader_fxo_precise_6907)).xyzw;
-    r6.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r5.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_7232 = asfloat(r6.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-    r2.w = asuint((fxo_shader_fxo_precise_7232)).w;
-    r5.y = asuint((floor(asfloat(r2.wwww)))).y;
-    precise float4 fxo_shader_fxo_precise_7481 = asfloat(r5.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-    r2.w = asuint((fxo_shader_fxo_precise_7481)).w;
-    precise float4 fxo_shader_fxo_precise_7682 = (-asfloat(r2.wwww)) + asfloat(r6.xxxx);
-    r2.w = asuint((fxo_shader_fxo_precise_7682)).w;
-    r5.x = asuint((floor(asfloat(r2.wwww)))).x;
-    precise float4 fxo_shader_fxo_precise_7851 = mad(asfloat(r5.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-    r4.xw = asuint((fxo_shader_fxo_precise_7851)).xw;
-    precise float4 fxo_shader_fxo_precise_8151 = asfloat(r4.xxxw) + float4(0.5f, 0.0f, 0.0f, 0.5f);
-    r4.xw = asuint((fxo_shader_fxo_precise_8151)).xw;
-    precise float4 fxo_shader_fxo_precise_8285 = asfloat(r4.xxxw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-    r4.xw = asuint((fxo_shader_fxo_precise_8285)).xw;
-    precise float4 fxo_shader_fxo_precise_8484 = asfloat(r5.xyxx) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-    r5.xy = asuint((fxo_shader_fxo_precise_8484)).xy;
-    precise float4 fxo_shader_fxo_precise_8618 = mad(asfloat(r5.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-    r5.xy = asuint((fxo_shader_fxo_precise_8618)).xy;
-    precise float4 fxo_shader_fxo_precise_8921 = asfloat(r5.xyxx) + float4(-0.5f, -0.5f, 0.0f, 0.0f);
-    r5.xy = asuint((fxo_shader_fxo_precise_8921)).xy;
-    precise float4 fxo_shader_fxo_precise_9055 = mad(asfloat(r5.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx, (-asfloat(r4.xwxx)));
-    r5.xy = asuint((fxo_shader_fxo_precise_9055)).xy;
-    precise float4 fxo_shader_fxo_precise_9279 = mad(asfloat(r3.xyxx), asfloat(r5.xyxx), asfloat(r4.xwxx));
-    r3.xy = asuint((fxo_shader_fxo_precise_9279)).xy;
-    r6.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r3.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    r5.xyzw = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(r5.zwzz).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_9654 = asfloat(r5.xxxx) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-    r2.w = asuint((fxo_shader_fxo_precise_9654)).w;
-    r3.y = asuint((floor(asfloat(r2.wwww)))).y;
-    precise float4 fxo_shader_fxo_precise_9903 = asfloat(r3.yyyy) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz;
-    r2.w = asuint((fxo_shader_fxo_precise_9903)).w;
-    precise float4 fxo_shader_fxo_precise_10104 = (-asfloat(r2.wwww)) + asfloat(r5.xxxx);
-    r2.w = asuint((fxo_shader_fxo_precise_10104)).w;
-    r3.x = asuint((floor(asfloat(r2.wwww)))).x;
-    precise float4 fxo_shader_fxo_precise_10275 = mad(asfloat(r3.xxxy), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-    r4.xw = asuint((fxo_shader_fxo_precise_10275)).xw;
-    precise float4 fxo_shader_fxo_precise_10577 = asfloat(r4.xxxw) + float4(0.5f, 0.0f, 0.0f, 0.5f);
-    r4.xw = asuint((fxo_shader_fxo_precise_10577)).xw;
-    precise float4 fxo_shader_fxo_precise_10713 = asfloat(r4.xxxw) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy;
-    r4.xw = asuint((fxo_shader_fxo_precise_10713)).xw;
-    precise float4 fxo_shader_fxo_precise_10914 = asfloat(r3.xyxx) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-    r3.xy = asuint((fxo_shader_fxo_precise_10914)).xy;
-    precise float4 fxo_shader_fxo_precise_11050 = mad(asfloat(r3.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-    r3.xy = asuint((fxo_shader_fxo_precise_11050)).xy;
-    precise float4 fxo_shader_fxo_precise_11355 = asfloat(r3.xyxx) + float4(-0.5f, -0.5f, 0.0f, 0.0f);
-    r3.xy = asuint((fxo_shader_fxo_precise_11355)).xy;
-    precise float4 fxo_shader_fxo_precise_11491 = mad(asfloat(r3.xyxx), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx, (-asfloat(r4.xwxx)));
-    r3.xy = asuint((fxo_shader_fxo_precise_11491)).xy;
-    precise float4 fxo_shader_fxo_precise_11717 = mad(asfloat(r3.zwzz), asfloat(r3.xyxx), asfloat(r4.xwxx));
-    r3.xy = asuint((fxo_shader_fxo_precise_11717)).xy;
-    r3.xyzw = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(r3.xyxx).xy, 0.0f, (0.0f).xxxx.x)).yzxw)).xyzw;
-    r4.y = asuint((v1.xxxx)).y;
-    r3.y = asuint((v1.xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_12040 = (-asfloat(r4.yyzy)) + asfloat(r3.yyzy);
-    r3.yz = asuint((fxo_shader_fxo_precise_12040)).yz;
-    precise float4 fxo_shader_fxo_precise_12165 = (-asfloat(r4.zzzz)) + asfloat(r6.xxxx);
-    r3.x = asuint((fxo_shader_fxo_precise_12165)).x;
-    precise float4 fxo_shader_fxo_precise_12288 = mad((-asfloat(r3.xyzx)), float4(0.5f, 0.0f, 0.5f, 0.0f), float4(0.0f, 0.25f, 0.0f, 0.0f));
-    r3.xyz = asuint((fxo_shader_fxo_precise_12288)).xyz;
-    precise float4 fxo_shader_fxo_precise_12465 = asfloat(r3.yzxy) * v2.zxyz;
-    r4.xyz = asuint((fxo_shader_fxo_precise_12465)).xyz;
-    precise float4 fxo_shader_fxo_precise_12580 = mad(v2.yzxy, asfloat(r3.zxyz), (-asfloat(r4.xyzx)));
-    r4.xyz = asuint((fxo_shader_fxo_precise_12580)).xyz;
-    r2.w = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).w;
-    r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_12845 = asfloat(r2.wwww) * asfloat(r3.xyzx);
-    r3.xyz = asuint((fxo_shader_fxo_precise_12845)).xyz;
-    r2.w = asuint((dot(v2.xyzx.xyz, v2.xyzx.xyz).xxxx)).w;
-    r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_13076 = asfloat(r2.wwww) * v2.xyzx;
-    r5.xyz = asuint((fxo_shader_fxo_precise_13076)).xyz;
-    r2.w = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).w;
-    r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_13316 = asfloat(r2.wwww) * asfloat(r4.xyzx);
-    r4.xyz = asuint((fxo_shader_fxo_precise_13316)).xyz;
-    r2.w = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
-    precise float4 fxo_shader_fxo_precise_13517 = mad((-asfloat(r3.xyzx)), asfloat(r2.wwww), asfloat(r5.xyzx));
-    r5.xyz = asuint((fxo_shader_fxo_precise_13517)).xyz;
-    r2.w = asuint((dot(asfloat(r5.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
-    r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_13791 = asfloat(r2.wwww) * asfloat(r5.xyzx);
-    r5.xyz = asuint((fxo_shader_fxo_precise_13791)).xyz;
-    r2.w = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).w;
-    precise float4 fxo_shader_fxo_precise_13992 = mad((-asfloat(r3.xyzx)), asfloat(r2.wwww), asfloat(r4.xyzx));
-    r6.xyz = asuint((fxo_shader_fxo_precise_13992)).xyz;
-    r2.w = asuint((dot(asfloat(r5.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).w;
-    precise float4 fxo_shader_fxo_precise_14218 = mad(asfloat(r5.xyzx), asfloat(r2.wwww), asfloat(r6.xyzx));
-    r4.xyz = asuint((fxo_shader_fxo_precise_14218)).xyz;
-    r2.w = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).w;
-    r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_14489 = asfloat(r2.wwww) * asfloat(r4.xyzx);
-    r4.xyz = asuint((fxo_shader_fxo_precise_14489)).xyz;
-    r6.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.xyxx).xy, asfloat(r0.zwzz).xy, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_14744 = mad(asfloat(r6.wyww), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(-1.0f, -1.0f, 0.0f, 0.0f));
-    r6.xy = asuint((fxo_shader_fxo_precise_14744)).xy;
-    r2.w = asuint((dot(asfloat(r6.xyxx).xy, asfloat(r6.xyxx).xy).xxxx)).w;
-    r2.w = asuint((min(asfloat(r2.wwww), (1.0f).xxxx))).w;
-    precise float4 fxo_shader_fxo_precise_15050 = (-asfloat(r2.wwww)) + (1.0f).xxxx;
-    r2.w = asuint((fxo_shader_fxo_precise_15050)).w;
-    r2.w = asuint((sqrt(asfloat(r2.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_15215 = asfloat(r4.xyzx) * asfloat(r6.yyyy);
-    r4.xyz = asuint((fxo_shader_fxo_precise_15215)).xyz;
-    precise float4 fxo_shader_fxo_precise_15339 = mad(asfloat(r6.xxxx), asfloat(r5.xyzx), asfloat(r4.xyzx));
-    r4.xyz = asuint((fxo_shader_fxo_precise_15339)).xyz;
-    precise float4 fxo_shader_fxo_precise_15485 = mad(asfloat(r2.wwww), asfloat(r3.xyzx), asfloat(r4.xyzx));
-    r3.xyz = asuint((fxo_shader_fxo_precise_15485)).xyz;
-    r2.w = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).w;
-    r2.w = asuint((rsqrt(asfloat(r2.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_15756 = asfloat(r2.wwww) * asfloat(r3.xyzx);
-    r3.xyz = asuint((fxo_shader_fxo_precise_15756)).xyz;
-    r0.xyzw = asuint((tex2Dgrad(g_atlasMap3SmlSampler, asfloat(r0.xyxx).xy, asfloat(r0.zwzz).xy, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_16011 = asfloat(r0.wwww) * v5.yyyy;
-    r1.z = asuint((fxo_shader_fxo_precise_16011)).z;
-    precise float4 fxo_shader_fxo_precise_16122 = mad(asfloat(r1.zzzz), (0.5f).xxxx, v5.xxxx);
-    o3.y = (fxo_shader_fxo_precise_16122).y;
-    precise float4 fxo_shader_fxo_precise_16242 = mad(asfloat(r3.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-    o1.xyz = (fxo_shader_fxo_precise_16242).xyz;
-    o0.xy = (asfloat(r0.xyxx)).xy;
-    o0.zw = (asfloat(r1.zzzw)).zw;
-    o1.w = (asfloat(r1.wwww)).w;
-    o2.xyz = (asfloat(r2.xyzx)).xyz;
-    o2.w = (asfloat(r1.wwww)).w;
-    o3.xz = (float4(1.0f, 0.0f, 0.0f, 0.0f)).xz;
-    o3.w = (asfloat(r1.wwww)).w;
-    output.sv_target0 = o0.xyzw;
-    output.sv_target1 = o1.xyzw;
-    output.sv_target2 = o2.xyzw;
-    output.sv_target3 = o3.xyzw;
+    float2 sum2 = min(max(input.texcoord0.xz, g_atlasDescHM.bound.xy), g_atlasDescHM.bound.zw) - g_atlasDescHM.bound.xy;
+    float2 sum3 = 1.0 / g_atlasDescHM.grid.zw - 1.0;
+    float2 value = min(sum3, max(floor(sum2 * g_atlasDescHM.grid.xy), 0.0));
+    float2 sum4 = sum2 * g_atlasDescHM.grid.xy - value;
+    float4 atlasIndirectHMSample = tex2Dlod(atlasIndirectHMSampler,
+        float4((value + 0.5) * g_atlasDescHM.grid.zw, 0.0, 0.0));
+    float value1 = floor(atlasIndirectHMSample.x * g_atlasDescHM.grid.z);
+    float value2 = floor(atlasIndirectHMSample.x - value1 / g_atlasDescHM.grid.z);
+    float product1 = (value2 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x;
+    float product2 = (value1 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
+    float sum5 = value1 + 1.0;
+    float sum6 = (value2 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+    float4 atlasTilesHMSample = tex2Dlod(atlasTilesHMSampler,
+        float4(float2(lerp(product1, (sum6 - 0.5) * g_atlasDescHM.tex.x, sum4.x),
+        lerp(product2, (sum5 * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5) * g_atlasDescHM.tex.y, sum4.y)), 0.0,
+        0.0));
+    float4 sum7 = min(max(input.texcoord0.xzxz + float4(0.5, 0.0, 0.0, 0.5), g_atlasDescHM.bound.xyxy),
+        g_atlasDescHM.bound.zwzw) - g_atlasDescHM.bound.xyxy;
+    float4 value3 = min(sum3.xyxy, max(floor(sum7 * g_atlasDescHM.grid.xyxy), 0.0));
+    float4 sum8 = sum7 * g_atlasDescHM.grid.xyxy - value3;
+    float4 product3 = (value3 + 0.5) * g_atlasDescHM.grid.zwzw;
+    float4 atlasIndirectHMSample1 = tex2Dlod(atlasIndirectHMSampler, float4(product3.xy, 0.0, 0.0));
+    float value4 = floor(atlasIndirectHMSample1.x * g_atlasDescHM.grid.z);
+    float value5 = floor(atlasIndirectHMSample1.x - value4 / g_atlasDescHM.grid.z);
+    float product4 = (value5 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x;
+    float product5 = (value4 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
+    float sum9 = (value4 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+    float sum10 = (value5 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5;
+    float4 atlasIndirectHMSample2 = tex2Dlod(atlasIndirectHMSampler, float4(product3.zw, 0.0, 0.0));
+    float value6 = floor(atlasIndirectHMSample2.x * g_atlasDescHM.grid.z);
+    float value7 = floor(atlasIndirectHMSample2.x - value6 / g_atlasDescHM.grid.z);
+    float product6 = (value7 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x;
+    float product7 = (value6 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
+    float sum11 = (value6 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+    float sum12 = (value7 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5;
+    float sum13 = 0.0 - (tex2Dlod(atlasTilesHMSampler,
+        float4(float2(lerp(product4, sum10 * g_atlasDescHM.tex.x, sum8.x),
+        lerp(product5, (sum9 - 0.5) * g_atlasDescHM.tex.y, sum8.y)), 0.0, 0.0)).x - atlasTilesHMSample.x) * 0.5;
+    float sum14 = 0.25 - (input.texcoord0.x - input.texcoord0.x) * 0.0;
+    float sum15 = 0.0 - (tex2Dlod(atlasTilesHMSampler,
+        float4(float2(lerp(product6, sum12 * g_atlasDescHM.tex.x, sum8.z),
+        lerp(product7, (sum11 - 0.5) * g_atlasDescHM.tex.y, sum8.w)), 0.0, 0.0)).x - atlasTilesHMSample.x) * 0.5;
+    float3 direction = normalize(float3(sum13, sum14, sum15));
+    float3 direction1 = normalize(input.texcoord1);
+    float3 direction2 = normalize(float3(input.texcoord1.y * sum15 - sum14 * input.texcoord1.z, input.texcoord1.z
+        * sum13 - sum15 * input.texcoord1.x, input.texcoord1.x * sum14 - sum13 * input.texcoord1.y));
+    float3 direction3 = normalize(direction1 - direction * dot(direction, direction1));
+    float3 direction4 = normalize(direction3 * dot(direction3, direction2)
+        + (direction2 - direction * dot(direction, direction2)));
+    float2 sum16 = tex2Dgrad(g_atlasMap2SmlSampler, sum, gradientX, gradientY).yw * 2.0 - 1.0;
+    float value8 = min(dot(sum16.yx, sum16.yx), 1.0);
+    float4 map3Sample = tex2Dgrad(g_atlasMap3SmlSampler, sum, gradientX, gradientY);
+    float product8 = map3Sample.w * input.texcoord4.y;
+    output.sv_target0 = float4(map3Sample.xy, product8, product);
+    output.sv_target1 = float4(normalize(sqrt(1.0 - value8) * direction
+        + (sum16.y * direction3 + direction4 * sum16.x)) * 0.5 + 0.5, product);
+    output.sv_target2 = float4(map1Sample.xyz, product);
+    output.sv_target3 = float4(1.0, product8 * 0.5 + input.texcoord4.x, 0.0, product);
     return output;
 }
 
-PS_OUTPUT fxo_entry18(VS_OUTPUT input, uniform bool fxo_selection0)
+PS_OUTPUT fxo_entry18(VS_OUTPUT input, uniform bool SimplifiedDeferred)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    if (fxo_selection0 == false) {
-        uint4 r6 = 0u;
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        precise float4 fxo_shader_fxo_precise_0 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-        precise float4 fxo_shader_fxo_precise_119 = asfloat(r0.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r0.xyzw = asuint((fxo_shader_fxo_precise_119)).xyzw;
-        precise float4 fxo_shader_fxo_precise_284 = asfloat(r0.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_284)).xyzw;
-        precise float4 fxo_shader_fxo_precise_461 = asfloat(r1.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_461)).xyzw;
-        precise float4 fxo_shader_fxo_precise_641 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_641)).xyzw;
-        precise float4 fxo_shader_fxo_precise_886 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_886)).xyzw;
-        r1.x = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).x;
-        r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        r0.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.zwzz).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1548 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r0.xxxx));
-        r0.x = asuint((fxo_shader_fxo_precise_1548)).x;
-        precise float4 fxo_shader_fxo_precise_1681 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.y = asuint((fxo_shader_fxo_precise_1681)).y;
-        precise float4 fxo_shader_fxo_precise_1816 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_1816)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2085 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2085)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2332 = asfloat(r2.xxyz) / asfloat(r2.wwww);
-        r0.yzw = asuint((fxo_shader_fxo_precise_2332)).yzw;
-        precise float4 fxo_shader_fxo_precise_2454 = mad(asfloat(r0.wwww), v3.xyxx, v4.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_2454)).xy;
-        precise float4 fxo_shader_fxo_precise_2578 = mad(asfloat(r0.zzzz), v2.xxxy, asfloat(r2.xxxy));
-        r0.zw = asuint((fxo_shader_fxo_precise_2578)).zw;
-        precise float4 fxo_shader_fxo_precise_2711 = mad(asfloat(r0.yyyy), v1.xxyx, asfloat(r0.zzwz));
-        r0.yz = asuint((fxo_shader_fxo_precise_2711)).yz;
-        precise float4 fxo_shader_fxo_precise_2844 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r2.xy = asuint((fxo_shader_fxo_precise_2844)).xy;
-        r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3143 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.w = asuint((fxo_shader_fxo_precise_3143)).w;
-        precise float4 fxo_shader_fxo_precise_3280 = asfloat(r2.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_3280)).xy;
-        r2.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3589 = asfloat(r2.wwww) * (255.0f).xxxx;
-        r2.x = asuint((fxo_shader_fxo_precise_3589)).x;
-        r2.x = asuint((ceil(asfloat(r2.xxxx)))).x;
-        precise float4 fxo_shader_fxo_precise_3749 = asfloat(r1.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_3749)).xy;
-        precise float4 fxo_shader_fxo_precise_3927 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_3927)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4174 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4174)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4443 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4443)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4712 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4712)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4959 = asfloat(r3.xxyz) / asfloat(r3.wwww);
-        r2.yzw = asuint((fxo_shader_fxo_precise_4959)).yzw;
-        precise float4 fxo_shader_fxo_precise_5081 = mad(asfloat(r2.wwww), v3.xyzx, v4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_5081)).xyz;
-        precise float4 fxo_shader_fxo_precise_5207 = mad(asfloat(r2.zzzz), v2.xyzx, asfloat(r3.xyzx));
-        r3.xyz = asuint((fxo_shader_fxo_precise_5207)).xyz;
-        precise float4 fxo_shader_fxo_precise_5342 = mad(asfloat(r2.yyyy), v1.xxyz, asfloat(r3.xxyz));
-        r2.yzw = asuint((fxo_shader_fxo_precise_5342)).yzw;
-        precise float4 fxo_shader_fxo_precise_5477 = mad(asfloat(r2.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_5477)).xy;
-        precise float4 fxo_shader_fxo_precise_5647 = saturate(asfloat(r2.wwww) + asfloat(r2.wwww));
-        r0.w = asuint((fxo_shader_fxo_precise_5647)).w;
-        precise float4 fxo_shader_fxo_precise_5775 = (-v6.xyxx) + v6.zwzz;
-        r1.xy = asuint((fxo_shader_fxo_precise_5775)).xy;
-        precise float4 fxo_shader_fxo_precise_5880 = mad(asfloat(r3.xxxx), asfloat(r1.xyxx), v6.xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_5880)).xy;
-        r4.xy = asuint(((-asfloat(r1.xyxx)))).xy;
-        r4.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_6095 = mad(asfloat(r0.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r4.zxzz));
-        r5.xy = asuint((fxo_shader_fxo_precise_6095)).xy;
-        precise float4 fxo_shader_fxo_precise_6251 = asfloat(r5.yyyy) + (0.5f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_6251)).y;
-        precise float4 fxo_shader_fxo_precise_6364 = asfloat(r4.xxxx) + (1.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_6364)).z;
-        precise float4 fxo_shader_fxo_precise_6477 = asfloat(r4.yyyy) + asfloat(r0.zzzz);
-        r0.z = asuint((fxo_shader_fxo_precise_6477)).z;
-        precise float4 fxo_shader_fxo_precise_6595 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r5.z = asuint((fxo_shader_fxo_precise_6595)).z;
-        precise float4 fxo_shader_fxo_precise_6713 = asfloat(r3.yyyy) + asfloat(r4.xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_6713)).y;
-        precise float4 fxo_shader_fxo_precise_6831 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_6831)).z;
-        precise float4 fxo_shader_fxo_precise_6949 = (-asfloat(r3.xzxx)) + asfloat(r5.xzxx);
-        r5.xy = asuint((fxo_shader_fxo_precise_6949)).xy;
-        precise float4 fxo_shader_fxo_precise_7072 = asfloat(r1.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_7072)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7319 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7319)).xyzw;
+    float4 product = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
+    float4 sum = product / g_DRRParams.xyxy - g_TAAParams.xyxy;
+    float value = trunc(g_depthMipSkip);
+    float hierarchicalZMapX;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX = tex2Dlod(g_hierarchicalZMapSampler, float4(product.xy, 0.0, value)).x;
     }
-    if (fxo_selection0 == true) {
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        precise float4 fxo_shader_fxo_precise_0 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-        precise float4 fxo_shader_fxo_precise_119 = asfloat(r0.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r0.xyzw = asuint((fxo_shader_fxo_precise_119)).xyzw;
-        precise float4 fxo_shader_fxo_precise_284 = asfloat(r0.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_284)).xyzw;
-        precise float4 fxo_shader_fxo_precise_461 = asfloat(r1.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_461)).xyzw;
-        precise float4 fxo_shader_fxo_precise_641 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_641)).xyzw;
-        precise float4 fxo_shader_fxo_precise_886 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_886)).xyzw;
-        r1.x = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).x;
-        r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.xyxx).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        r0.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.zwzz).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1510 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r0.xxxx));
-        r0.x = asuint((fxo_shader_fxo_precise_1510)).x;
-        precise float4 fxo_shader_fxo_precise_1643 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.y = asuint((fxo_shader_fxo_precise_1643)).y;
-        precise float4 fxo_shader_fxo_precise_1778 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_1778)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2047 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2047)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2294 = asfloat(r2.xxyz) / asfloat(r2.wwww);
-        r0.yzw = asuint((fxo_shader_fxo_precise_2294)).yzw;
-        precise float4 fxo_shader_fxo_precise_2416 = mad(asfloat(r0.wwww), v3.xyxx, v4.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_2416)).xy;
-        precise float4 fxo_shader_fxo_precise_2540 = mad(asfloat(r0.zzzz), v2.xxxy, asfloat(r2.xxxy));
-        r0.zw = asuint((fxo_shader_fxo_precise_2540)).zw;
-        precise float4 fxo_shader_fxo_precise_2673 = mad(asfloat(r0.yyyy), v1.xxyx, asfloat(r0.zzwz));
-        r0.yz = asuint((fxo_shader_fxo_precise_2673)).yz;
-        precise float4 fxo_shader_fxo_precise_2806 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r2.xy = asuint((fxo_shader_fxo_precise_2806)).xy;
-        r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.xyxx).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3086 = asfloat(r2.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_3086)).xy;
-        precise float4 fxo_shader_fxo_precise_3261 = asfloat(r1.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_3261)).xy;
-        precise float4 fxo_shader_fxo_precise_3439 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.w = asuint((fxo_shader_fxo_precise_3439)).w;
-        precise float4 fxo_shader_fxo_precise_3576 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3576)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3823 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3823)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4092 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_4092)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4361 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_4361)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4608 = asfloat(r2.xyzx) / asfloat(r2.wwww);
-        r2.xyz = asuint((fxo_shader_fxo_precise_4608)).xyz;
-        precise float4 fxo_shader_fxo_precise_4730 = mad(asfloat(r2.zzzz), v3.xyzx, v4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_4730)).xyz;
-        precise float4 fxo_shader_fxo_precise_4856 = mad(asfloat(r2.yyyy), v2.xxyz, asfloat(r3.xxyz));
-        r2.yzw = asuint((fxo_shader_fxo_precise_4856)).yzw;
-        precise float4 fxo_shader_fxo_precise_4991 = mad(asfloat(r2.xxxx), v1.xyzx, asfloat(r2.yzwy));
-        r2.xyz = asuint((fxo_shader_fxo_precise_4991)).xyz;
-        precise float4 fxo_shader_fxo_precise_5126 = mad(asfloat(r2.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_5126)).xy;
-        precise float4 fxo_shader_fxo_precise_5296 = saturate(asfloat(r2.zzzz) + asfloat(r2.zzzz));
-        r0.w = asuint((fxo_shader_fxo_precise_5296)).w;
-        precise float4 fxo_shader_fxo_precise_5424 = (-v6.xyxx) + v6.zwzz;
-        r1.xy = asuint((fxo_shader_fxo_precise_5424)).xy;
-        precise float4 fxo_shader_fxo_precise_5529 = mad(asfloat(r3.xxxx), asfloat(r1.xyxx), v6.xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_5529)).xy;
-        r2.xy = asuint(((-asfloat(r1.xyxx)))).xy;
-        r2.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_5744 = mad(asfloat(r0.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r2.zxzz));
-        r4.xy = asuint((fxo_shader_fxo_precise_5744)).xy;
-        precise float4 fxo_shader_fxo_precise_5900 = asfloat(r4.yyyy) + (0.5f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_5900)).y;
-        precise float4 fxo_shader_fxo_precise_6013 = asfloat(r2.xxxx) + (1.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_6013)).z;
-        precise float4 fxo_shader_fxo_precise_6126 = asfloat(r2.yyyy) + asfloat(r0.zzzz);
-        r0.z = asuint((fxo_shader_fxo_precise_6126)).z;
-        precise float4 fxo_shader_fxo_precise_6244 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r4.z = asuint((fxo_shader_fxo_precise_6244)).z;
-        precise float4 fxo_shader_fxo_precise_6362 = asfloat(r2.xxxx) + asfloat(r3.yyyy);
-        r0.y = asuint((fxo_shader_fxo_precise_6362)).y;
-        precise float4 fxo_shader_fxo_precise_6480 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_6480)).z;
-        precise float4 fxo_shader_fxo_precise_6598 = (-asfloat(r3.xzxx)) + asfloat(r4.xzxx);
-        r4.xy = asuint((fxo_shader_fxo_precise_6598)).xy;
-        precise float4 fxo_shader_fxo_precise_6721 = asfloat(r1.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_6721)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6968 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_6968)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7237 = mad(asfloat(r0.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r1.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7237)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7506 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7506)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7753 = asfloat(r1.xyzx) / asfloat(r1.wwww);
-        r1.xyz = asuint((fxo_shader_fxo_precise_7753)).xyz;
-        precise float4 fxo_shader_fxo_precise_7875 = mad(asfloat(r1.zzzz), v3.xyxx, v4.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_7875)).xy;
-        precise float4 fxo_shader_fxo_precise_7999 = mad(asfloat(r1.yyyy), v2.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_7999)).xy;
-        precise float4 fxo_shader_fxo_precise_8132 = mad(asfloat(r1.xxxx), v1.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8132)).xy;
-        precise float4 fxo_shader_fxo_precise_8265 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r2.zxzz));
-        r1.xy = asuint((fxo_shader_fxo_precise_8265)).xy;
-        precise float4 fxo_shader_fxo_precise_8421 = asfloat(r1.yyyy) + (0.5f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_8421)).x;
-        precise float4 fxo_shader_fxo_precise_8534 = asfloat(r0.xxxx) / asfloat(r0.zzzz);
-        r1.z = asuint((fxo_shader_fxo_precise_8534)).z;
-        precise float4 fxo_shader_fxo_precise_8652 = (-asfloat(r3.xxxz)) + asfloat(r1.xxxz);
-        r4.zw = asuint((fxo_shader_fxo_precise_8652)).zw;
-        precise float4 fxo_shader_fxo_precise_8775 = asfloat(r4.xyzw) * abs(v7.xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8775)).xyzw;
+    else
+    {
+        hierarchicalZMapX = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.xy, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_7588 = mad(asfloat(r0.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r1.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7588)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7857 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7857)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8104 = asfloat(r1.xyzx) / asfloat(r1.wwww);
-        r1.xyz = asuint((fxo_shader_fxo_precise_8104)).xyz;
-        precise float4 fxo_shader_fxo_precise_8226 = mad(asfloat(r1.zzzz), v3.xyxx, v4.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_8226)).xy;
-        precise float4 fxo_shader_fxo_precise_8350 = mad(asfloat(r1.yyyy), v2.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8350)).xy;
-        precise float4 fxo_shader_fxo_precise_8483 = mad(asfloat(r1.xxxx), v1.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8483)).xy;
-        precise float4 fxo_shader_fxo_precise_8616 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r4.zxzz));
-        r1.xy = asuint((fxo_shader_fxo_precise_8616)).xy;
-        precise float4 fxo_shader_fxo_precise_8772 = asfloat(r1.yyyy) + (0.5f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_8772)).x;
-        precise float4 fxo_shader_fxo_precise_8885 = asfloat(r0.xxxx) / asfloat(r0.zzzz);
-        r1.z = asuint((fxo_shader_fxo_precise_8885)).z;
-        precise float4 fxo_shader_fxo_precise_9003 = (-asfloat(r3.xxxz)) + asfloat(r1.xxxz);
-        r5.zw = asuint((fxo_shader_fxo_precise_9003)).zw;
-        precise float4 fxo_shader_fxo_precise_9126 = asfloat(r5.xyzw) * abs(v7.xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_9126)).xyzw;
+    float hierarchicalZMapX1;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX1 = tex2Dlod(g_hierarchicalZMapSampler, float4(product.zw, 0.0, value)).x;
     }
-    r0.x = asuint((v1.wwww)).x;
-    r0.y = asuint((v2.wwww)).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_8959 = asfloat(r0.xyxy) * asfloat(r1.xyzw);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8959)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9083 = asfloat(r0.xyxx) * asfloat(r3.xzxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9083)).xy;
-        precise float4 fxo_shader_fxo_precise_9203 = mad(asfloat(r3.xzxx), v5.zwzz, v5.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_9203)).xy;
-        precise float4 fxo_shader_fxo_precise_9327 = mad((-asfloat(r3.zzzz)), asfloat(r3.zzzz), asfloat(r3.zzzz));
-        r0.z = asuint((fxo_shader_fxo_precise_9327)).z;
+    else
+    {
+        hierarchicalZMapX1 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.zw, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_9310 = asfloat(r0.xyxy) * asfloat(r1.xyzw);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_9310)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9434 = asfloat(r0.xyxx) * asfloat(r3.xzxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9434)).xy;
-        precise float4 fxo_shader_fxo_precise_9554 = mad(asfloat(r3.xxzx), v5.zzwz, v5.xxyx);
-        r2.yz = asuint((fxo_shader_fxo_precise_9554)).yz;
-        precise float4 fxo_shader_fxo_precise_9678 = mad((-asfloat(r3.zzzz)), asfloat(r3.zzzz), asfloat(r3.zzzz));
-        r0.z = asuint((fxo_shader_fxo_precise_9678)).z;
+    float2 product1 = input.sv_position0.xy * g_screen.zw;
+    float hierarchicalZMapX2;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX2 = tex2Dlod(g_hierarchicalZMapSampler, float4(product1, 0.0, value)).x;
     }
-    r0.z = asuint((asfloat((asfloat(r0.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r0.xy = asuint((frac(asfloat(r0.xyxx)))).xy;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_9604 = mad(asfloat(r0.xyxx), v5.zwzz, v5.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9604)).xy;
+    else
+    {
+        hierarchicalZMapX2 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_9955 = mad(asfloat(r0.xyxx), v5.zwzz, v5.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9955)).xy;
+    float2 sum1 = input.texcoord4.zw + input.texcoord4.xy;
+    float product2 = frac(input.texcoord2.w) * 1.001001;
+    output.sv_target0.xyz = float3(1.0, 0.0, 0.0);
+    float4 transformed = mul(float4(float3(sum.zw, 1.0 / abs(hierarchicalZMapX1)), 1.0), g_worldReconstructionMat);
+    float3 ratio = transformed.xyz / transformed.w;
+    float2 product3 = (ratio.x * input.texcoord0.xy
+        + (ratio.y * input.texcoord1.xy + (ratio.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed1 = mul(float4(float3(sum.xy, 1.0 / abs(hierarchicalZMapX)), 1.0), g_worldReconstructionMat);
+    float3 ratio1 = transformed1.xyz / transformed1.w;
+    float2 product4 = (ratio1.x * input.texcoord0.xy
+        + (ratio1.y * input.texcoord1.xy + (ratio1.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed2 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0 / abs(hierarchicalZMapX2)),
+        1.0), g_worldReconstructionMat);
+    float3 ratio2 = transformed2.xyz / transformed2.w;
+    float3 sum2 = ratio2.x * input.texcoord0.xyz
+        + (ratio2.y * input.texcoord1.xyz + (ratio2.z * input.texcoord2.xyz + input.texcoord3.xyz));
+    float2 sum3 = sum2.xy * float2(0.5, -0.5) + 0.5;
+    float factor = saturate(sum2.z * 2.0);
+    float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum3.x);
+    float sum4 = 1.0 - blended.x - blended.y;
+    float ratio3 = (sum3.y - blended.x) / sum4;
+    float product5 = input.texcoord0.w * ((product3.x + 0.5 - sum3.x) * abs(input.texcoord6.x));
+    float product6 = input.texcoord1.w * (((product3.y - blended.x + 0.5) / sum4 - ratio3) * abs(input.texcoord6.y));
+    float product7 = input.texcoord0.w * ((product4.x + 0.5 - sum3.x) * abs(input.texcoord6.x));
+    float product8 = input.texcoord1.w * (((product4.y - blended.x + 0.5) / sum4 - ratio3) * abs(input.texcoord6.y));
+    float product9 = input.texcoord1.w * ratio3;
+    float sum5 = sum3.x * input.texcoord4.z + input.texcoord4.x;
+    float sum6 = ratio3 * input.texcoord4.w + input.texcoord4.y;
+    bool condition = ratio3 - ratio3 * ratio3 < 0.0;
+    float value6 = frac(input.texcoord0.w * sum3.x);
+    float product10 = factor
+        * sqrt(tex2Dgrad(g_atlasMap4SmlSampler,
+        float2(value6 * input.texcoord4.z + input.texcoord4.x, frac(product9) * input.texcoord4.w + input.texcoord4.y),
+        float2(product7, product8), float2(product5, product6)).y);
+    float sum7 = min(max(sum5, input.texcoord4.x), sum1.x) - sum5;
+    float sum8 = min(max(sum6, input.texcoord4.y), sum1.y) - sum6;
+    float product11 = product2
+        * ((condition ? 0.0 : 1.0) * ((dot(float2(sum7, sum8), float2(sum7, sum8)) != 0.0 ? 0.0 : 1.0) * product10));
+    if (!SimplifiedDeferred)
+    {
+        float value1 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, 0.0).w * 255.0);
+        float value2 = value1 >= 128.0 ? value1 - 128.0 : value1;
+        float value3 = value2 >= 64.0 ? value2 - 64.0 : value2;
+        float value4 = value3 >= 32.0 ? value3 - 32.0 : value3;
+        float value5 = float(int(value4) / 8);
+        output.sv_target0.w = product11
+            * tex2Dlod(g_bitwiseLUTMapSmlSampler,
+            float4(float2(floor(input.texcoord2.w) * 0.003921569, (value4 - value5 * 8.0) * 0.14285715), 0.0, 0.0)).x;
     }
-    r1.xyzw = asuint((tex2Dgrad(g_atlasMap4SmlSampler, asfloat(r0.xyxx).xy, asfloat(r1.xyxx).xy, asfloat(r1.zwzz).xy).xyzw)).xyzw;
-    r0.x = asuint((sqrt(asfloat(r1.yyyy)))).x;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_9906 = asfloat(r0.wwww) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_9906)).x;
-        r0.yw = asuint((max(asfloat(r2.xxxy), v5.xxxy))).yw;
-        precise float4 fxo_shader_fxo_precise_10081 = v5.zwzz + v5.xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_10081)).xy;
+    else
+    {
+        output.sv_target0.w = product11;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_10257 = asfloat(r0.wwww) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10257)).x;
-        r0.yw = asuint((max(asfloat(r2.yyyz), v5.xxxy))).yw;
-        precise float4 fxo_shader_fxo_precise_10434 = v5.zwzz + v5.xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_10434)).xy;
-    }
-    r0.yw = asuint((min(asfloat(r0.yyyw), asfloat(r1.xxxy)))).yw;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10251 = (-asfloat(r2.xxxy)) + asfloat(r0.yyyw);
-        r0.yw = asuint((fxo_shader_fxo_precise_10251)).yw;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_10604 = (-asfloat(r2.yyyz)) + asfloat(r0.yyyw);
-        r0.yw = asuint((fxo_shader_fxo_precise_10604)).yw;
-    }
-    r0.y = asuint((dot(asfloat(r0.ywyy).xy, asfloat(r0.ywyy).xy).xxxx)).y;
-    r0.y = asuint((asfloat((asfloat(r0.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    r0.yz = asuint((asuint(asfloat(r0.yyzy)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : float4(0.0f, 1.0f, 1.0f, 0.0f))).yz;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10660 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10660)).x;
-        precise float4 fxo_shader_fxo_precise_10780 = asfloat(r0.zzzz) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10780)).x;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_11013 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11013)).x;
-        precise float4 fxo_shader_fxo_precise_11133 = asfloat(r0.zzzz) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11133)).x;
-    }
-    r0.y = asuint((frac(v3.wwww))).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10938 = asfloat(r0.yyyy) * (1.001001f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_10938)).y;
-        precise float4 fxo_shader_fxo_precise_11053 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        o0.w = (fxo_shader_fxo_precise_11053).w;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_11291 = asfloat(r0.yyyy) * (1.001001f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_11291)).y;
-        precise float4 fxo_shader_fxo_precise_11406 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11406)).x;
-        r0.y = asuint((asfloat((asfloat(r2.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-        precise float4 fxo_shader_fxo_precise_11612 = asfloat(r2.xxxx) + (-128.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_11612)).z;
-        r0.y = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r2.xxxx))).y;
-        r0.z = asuint((asfloat((asfloat(r0.yyyy) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_shader_fxo_precise_11906 = asfloat(r0.yyyy) + (-64.0f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_11906)).w;
-        r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-        r0.z = asuint((asfloat((asfloat(r0.yyyy) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_shader_fxo_precise_12200 = asfloat(r0.yyyy) + (-32.0f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_12200)).w;
-        r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-        r0.z = asuint((asfloat(int4(asfloat(r0.yyyy))))).z;
-        r0.w = asuint((asfloat(asuint(asfloat(r0.zzzz)) ^ asuint((asfloat(8u)).xxxx)))).w;
-        r0.z = asuint((asfloat(asuint(max(asint(asfloat(r0.zzzz)), asint((-asfloat(r0.zzzz)))))))).z;
-        r0.z = (r0.zzzz >> ((3u).xxxx & 31u)).z;
-        r0.w = (r0.wwww & (2147483648u).xxxx).w;
-        r1.x = asuint((asfloat(0u - asuint(asfloat(r0.zzzz))))).x;
-        r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.xxxx) : asfloat(r0.zzzz))).z;
-        r0.z = asuint((float4(asint(r0.zzzz)))).z;
-        precise float4 fxo_shader_fxo_precise_12935 = mad((-asfloat(r0.zzzz)), (8.0f).xxxx, asfloat(r0.yyyy));
-        r1.y = asuint((fxo_shader_fxo_precise_12935)).y;
-        r1.x = asuint((floor(v3.wwww))).x;
-        precise float4 fxo_shader_fxo_precise_13114 = asfloat(r1.xxyx) * float4(0.0f, 0.003921569f, 0.14285715f, 0.0f);
-        r0.yz = asuint((fxo_shader_fxo_precise_13114)).yz;
-        r1.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r0.yzyy).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_13371 = asfloat(r0.xxxx) * asfloat(r1.xxxx);
-        o0.w = (fxo_shader_fxo_precise_13371).w;
-    }
-    o0.xyz = (float4(1.0f, 0.0f, 0.0f, 0.0f)).xyz;
-    output.sv_target0 = o0.xyzw;
     return output;
 }
 
 VS_OUTPUT_4 fxo_entry19(VS_INPUT input)
 {
     VS_OUTPUT_4 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r0.x = (r0.xxxx << ((3u).xxxx & 31u)).x;
-    r0.y = asuint((asfloat(((0.0f).xxxx < fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].wwww) ? 0xffffffffu : 0u))).y;
-    r0.z = asuint((asfloat((fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r0.y = (asuint((-asfloat(r0.yyyy))) + r0.zzzz).y;
-    r0.y = asuint((float4(asint(r0.yyyy)))).y;
-    r0.z = asuint((dot(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyzx.xyz, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyzx.xyz).xxxx)).z;
-    r0.z = asuint((min(asfloat(r0.zzzz), (1.0f).xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_609 = (-asfloat(r0.zzzz)) + (1.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_609)).z;
-    r0.z = asuint((sqrt(asfloat(r0.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_769 = asfloat(r0.yyyy) * asfloat(r0.zzzz);
-    r0.y = asuint((fxo_shader_fxo_precise_769)).y;
-    precise float4 fxo_shader_fxo_precise_885 = asfloat(r0.yyyy) * fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].yyxz;
-    r0.yzw = asuint((fxo_shader_fxo_precise_885)).yzw;
-    precise float4 fxo_shader_fxo_precise_1033 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].yxyy, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zyzz, (-asfloat(r0.zwzz)));
-    r1.xy = asuint((fxo_shader_fxo_precise_1033)).xy;
-    precise float4 fxo_shader_fxo_precise_1234 = asfloat(r1.yyyx) + asfloat(r1.yyyx);
-    r1.xw = asuint((fxo_shader_fxo_precise_1234)).xw;
-    r2.w = asuint((asfloat(r1.xxxx))).w;
-    precise float4 fxo_shader_fxo_precise_1395 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz, asfloat(r0.yyyy));
-    r3.x = asuint((fxo_shader_fxo_precise_1395)).x;
-    precise float4 fxo_shader_fxo_precise_1591 = asfloat(r3.xxxx) + asfloat(r3.xxxx);
-    r2.z = asuint((fxo_shader_fxo_precise_1591)).z;
-    precise float4 fxo_shader_fxo_precise_1709 = fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz * fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz;
-    r3.x = asuint((fxo_shader_fxo_precise_1709)).x;
-    precise float4 fxo_shader_fxo_precise_1883 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyxx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyxx, asfloat(r3.xxxx));
-    r3.xy = asuint((fxo_shader_fxo_precise_1883)).xy;
-    precise float4 fxo_shader_fxo_precise_2081 = mad((-asfloat(r3.xyxx)), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-    r2.xy = asuint((fxo_shader_fxo_precise_2081)).xy;
-    precise float4 fxo_shader_fxo_precise_2248 = asfloat(r2.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].xxxx;
-    r3.xyz = asuint((fxo_shader_fxo_precise_2248)).xyz;
-    r1.z = asuint((asfloat(r2.xxxx))).z;
-    r2.x = asuint((asfloat(r3.yyyy))).x;
-    precise float4 fxo_shader_fxo_precise_2486 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxxx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzz, (-asfloat(r0.yyyy)));
-    r0.y = asuint((fxo_shader_fxo_precise_2486)).y;
-    precise float4 fxo_shader_fxo_precise_2685 = mad(fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].yyyx, fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].zzzy, asfloat(r0.zzzw));
-    r0.zw = asuint((fxo_shader_fxo_precise_2685)).zw;
-    precise float4 fxo_shader_fxo_precise_2883 = asfloat(r0.zwzz) + asfloat(r0.zwzz);
-    r1.xy = asuint((fxo_shader_fxo_precise_2883)).xy;
-    precise float4 fxo_shader_fxo_precise_3003 = asfloat(r0.yyyy) + asfloat(r0.yyyy);
-    r4.x = asuint((fxo_shader_fxo_precise_3003)).x;
-    r4.y = asuint((asfloat(r1.xxxx))).y;
-    precise float4 fxo_shader_fxo_precise_3162 = asfloat(r1.ywzy) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].yyyy;
-    r1.xyz = asuint((fxo_shader_fxo_precise_3162)).xyz;
-    precise float4 fxo_shader_fxo_precise_3318 = fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxyx * fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xxyx;
-    r0.yz = asuint((fxo_shader_fxo_precise_3318)).yz;
-    precise float4 fxo_shader_fxo_precise_3494 = asfloat(r0.zzzz) + asfloat(r0.yyyy);
-    r0.y = asuint((fxo_shader_fxo_precise_3494)).y;
-    precise float4 fxo_shader_fxo_precise_3612 = mad((-asfloat(r0.yyyy)), (2.0f).xxxx, (1.0f).xxxx);
-    r4.z = asuint((fxo_shader_fxo_precise_3612)).z;
-    precise float4 fxo_shader_fxo_precise_3745 = asfloat(r4.xxyz) * fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].zzzz;
-    r0.yzw = asuint((fxo_shader_fxo_precise_3745)).yzw;
-    r2.z = asuint((asfloat(r0.zzzz))).z;
-    r2.y = asuint((asfloat(r1.zzzz))).y;
-    r4.xyz = asuint((v0.xyzx)).xyz;
-    r4.w = asuint(((1.0f).xxxx)).w;
-    r2.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].yyyy)).w;
-    r0.z = asuint((dot(asfloat(r4.xyzw).xyzw, asfloat(r2.xyzw).xyzw).xxxx)).z;
-    precise float4 fxo_shader_fxo_precise_4209 = asfloat(r0.zzzz) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xyzw;
-    r2.xyzw = asuint((fxo_shader_fxo_precise_4209)).xyzw;
-    r3.y = asuint((asfloat(r1.xxxx))).y;
-    r1.x = asuint((asfloat(r3.zzzz))).x;
-    r3.z = asuint((asfloat(r0.yyyy))).z;
-    r1.z = asuint((asfloat(r0.wwww))).z;
-    r3.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].xxxx)).w;
-    r1.w = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].zzzz)).w;
-    r0.x = asuint((dot(asfloat(r4.xyzw).xyzw, asfloat(r1.xyzw).xyzw).xxxx)).x;
-    r0.y = asuint((dot(asfloat(r4.xyzw).xyzw, asfloat(r3.xyzw).xyzw).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_4916 = mad(asfloat(r0.yyyy), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_4916)).xyzw;
-    precise float4 fxo_shader_fxo_precise_5173 = mad(asfloat(r0.xxxx), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xyzw, asfloat(r1.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_5173)).xyzw;
-    precise float4 fxo_shader_fxo_precise_5430 = asfloat(r0.xyzw) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_5430).xyzw;
-    output.sv_position0 = o0.xyzw;
+    uint value = uint(input.texcoord4);
+    float row0 = g_decalInstancingStream[value].row0.w;
+    int value1 = (0.0 < row0 ? 1 : 0) + (row0 < 0.0 ? -1 : 0);
+    float3 row01 = g_decalInstancingStream[value].row0.xyz;
+    float3 product = float(value1) * sqrt(1.0 - min(dot(row01, row01), 1.0)) * row01;
+    float2 product1 = row01.xy * row01.yz;
+    float2 sum = product1 - product.zx;
+    float2 sum1 = sum * 2.0;
+    float product2 = row01.x * row01.z;
+    float sum2 = product2 + product.y;
+    float row2 = g_decalInstancingStream[value].row2.x;
+    float product5 = sum1.x * row2;
+    float product6 = sum2 * 2.0 * row2;
+    float sum4 = product2 - product.y;
+    float2 sum5 = product1 + product.zx;
+    float2 sum6 = sum5 * 2.0;
+    float sum7 = sum4 * 2.0;
+    float row21 = g_decalInstancingStream[value].row2.y;
+    float product7 = sum6.x * row21;
+    float product8 = sum1.y * row21;
+    float3 product3 = row01 * row01;
+    float2 sum3 = 1.0 - (row01.xy * row01.xy + product3.z) * 2.0;
+    float product4 = sum3.y * row2;
+    float product9 = sum3.x * row21;
+    float sum8 = 1.0 - (product3.y + product3.x) * 2.0;
+    float row22 = g_decalInstancingStream[value].row2.z;
+    output.sv_position0 = mul(float4(float3(dot(float4(input.position0, 1.0),
+        float4(product4, product7, sum7 * row22, g_decalInstancingStream[value].row1.x)),
+        dot(float4(input.position0, 1.0),
+        float4(product5, product9, sum6.y * row22, g_decalInstancingStream[value].row1.y)),
+        dot(float4(input.position0, 1.0),
+        float4(product6, product8, sum8 * row22, g_decalInstancingStream[value].row1.z))), 1.0), g_jitteredViewProjMat);
     return output;
 }
 
 PS_OUTPUT fxo_entry20(VS_OUTPUT_4 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 o0 = 0;
-
-    v0.xyzw = input.sv_position0;
-
-    o0.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = 0.0;
     return output;
 }
 
 VS_OUTPUT_5 fxo_entry21(VS_INPUT input)
 {
     VS_OUTPUT_5 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r0.x = (r0.xxxx << ((3u).xxxx & 31u)).x;
-    r0.y = asuint((asfloat((v0.xxxx < (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    r0.zw = asuint((asfloat((float4(0.0f, 0.0f, 0.0f, 0.0f) < v0.zzzy) ? 0xffffffffu : 0u))).zw;
-    r1.x = (r0.zzzz & r0.yyyy).x;
-    if (asuint((asfloat(r1.xxxx)).x) != 0u) {
-        r1.xyz = asuint((fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyzx)).xyz;
+    uint value = uint(input.texcoord4);
+    bool condition = input.position0.x < 0.0;
+    bool2 condition1 = 0.0 < input.position0.yz;
+    float3 value1;
+    if (condition1.y && condition)
+    {
+        value1 = g_decalInstancingStream[value].row0.xyz;
     }
-    else {
-        r1.w = asuint((asfloat(((0.0f).xxxx < v0.xxxx) ? 0xffffffffu : 0u))).w;
-        r0.z = (r0.zzzz & r1.wwww).z;
-        if (asuint((asfloat(r0.zzzz)).x) != 0u) {
-            r1.xyz = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].xyzx)).xyz;
-        }
-        else {
-            r0.z = asuint((asfloat((v0.zzzz < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-            r0.y = (r0.zzzz & r0.yyyy).y;
-            if (asuint((asfloat(r0.yyyy)).x) != 0u) {
-                r1.xyz = asuint((fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r0.xxxx)).x))].xyzx)).xyz;
-            }
-            else {
-                r1.xyz = asuint((fxo_shader_fxo_cb_1[(7 + asuint((asfloat(r0.xxxx)).x))].xyzx)).xyz;
-            }
-        }
+    else if (condition1.y && 0.0 < input.position0.x)
+    {
+        value1 = g_decalInstancingStream[value].row1.xyz;
     }
-    r0.y = asuint((asuint(asfloat(r0.wwww)) != 0u ? (0.5f).xxxx : (-0.5f).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_1219 = asfloat(r0.yyyy) + asfloat(r1.yyyy);
-    r0.y = asuint((fxo_shader_fxo_precise_1219)).y;
-    precise float4 fxo_shader_fxo_precise_1337 = asfloat(r0.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xyzw;
-    r2.xyzw = asuint((fxo_shader_fxo_precise_1337)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1572 = mad(asfloat(r1.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-    r2.xyzw = asuint((fxo_shader_fxo_precise_1572)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1829 = mad(asfloat(r1.zzzz), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xyzw, asfloat(r2.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_1829)).xyzw;
-    precise float4 fxo_shader_fxo_precise_2086 = asfloat(r1.xyzw) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_2086).xyzw;
-    o1.xyz = (fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xyzx).xyz;
-    o1.w = (fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].wwww).w;
-    o2.xyz = (fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].xyzx).xyz;
-    o2.w = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].wwww).w;
-    o3.xyz = (fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r0.xxxx)).x))].xyzx).xyz;
-    o3.w = ((0.0f).xxxx).w;
-    o4.xyz = (fxo_shader_fxo_cb_1[(7 + asuint((asfloat(r0.xxxx)).x))].xyzx).xyz;
-    o4.w = ((0.0f).xxxx).w;
-    o5.xy = (fxo_shader_fxo_cb_1[(3 + asuint((asfloat(r0.xxxx)).x))].xyxx).xy;
-    o5.z = (fxo_shader_fxo_cb_1[(7 + asuint((asfloat(r0.xxxx)).x))].wwww).z;
-    o5.w = (fxo_shader_fxo_cb_1[(2 + asuint((asfloat(r0.xxxx)).x))].xxxx).w;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = o3.xyzw;
-    output.texcoord3 = o4.xyzw;
-    output.texcoord4 = o5.xyzw;
+    else if (input.position0.z < 0.0 && condition)
+    {
+        value1 = g_decalInstancingStream[value].customField0.xyz;
+    }
+    else
+    {
+        value1 = g_decalInstancingStream[value].customField1.xyz;
+    }
+    output.sv_position0 = mul(float4(float3(value1.x, (condition1.x ? 0.5 : -0.5) + value1.y, value1.z), 1.0),
+        g_jitteredViewProjMat);
+    output.texcoord0 = float4(g_decalInstancingStream[value].row0.xyz, g_decalInstancingStream[value].row1.w);
+    output.texcoord1 = float4(g_decalInstancingStream[value].row1.xyz, g_decalInstancingStream[value].row2.w);
+    output.texcoord2 = float4(g_decalInstancingStream[value].customField0.xyz, 0.0);
+    output.texcoord3 = float4(g_decalInstancingStream[value].customField1.xyz, 0.0);
+    output.texcoord4 = float4(g_decalInstancingStream[value].row3.xy, g_decalInstancingStream[value].customField1.w,
+        g_decalInstancingStream[value].row2.x);
     return output;
 }
 
-PS_OUTPUT_2 fxo_entry22(VS_OUTPUT_5 input, uniform bool fxo_selection0, uniform bool fxo_selection1)
+PS_OUTPUT_2 fxo_entry22(VS_OUTPUT_5 input, uniform bool IsRenderingVirtualTexture, uniform bool PbsReady)
 {
     PS_OUTPUT_2 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o4 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-    v4.xyzw = input.texcoord3;
-    v5.xyzw = input.texcoord4;
-
-    precise float4 fxo_shader_fxo_precise_0 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-    r0.xy = asuint((fxo_shader_fxo_precise_0)).xy;
-    r1.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_287 = asfloat(r0.xxxy) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xxxy;
-    r0.zw = asuint((fxo_shader_fxo_precise_287)).zw;
-    precise float4 fxo_shader_fxo_precise_460 = asfloat(r0.zzzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xxxy);
-    r0.zw = asuint((fxo_shader_fxo_precise_460)).zw;
-    precise float4 fxo_shader_fxo_precise_636 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r1.xxxx));
-    r1.x = asuint((fxo_shader_fxo_precise_636)).x;
-    precise float4 fxo_shader_fxo_precise_767 = asfloat(r0.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xxzw;
-    r1.yzw = asuint((fxo_shader_fxo_precise_767)).yzw;
-    precise float4 fxo_shader_fxo_precise_1010 = mad(asfloat(r0.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xxzw, asfloat(r1.yyzw));
-    r1.yzw = asuint((fxo_shader_fxo_precise_1010)).yzw;
-    precise float4 fxo_shader_fxo_precise_1277 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xzwx, asfloat(r1.yzwy));
-    r1.xyz = asuint((fxo_shader_fxo_precise_1277)).xyz;
-    precise float4 fxo_shader_fxo_precise_1544 = asfloat(r1.xyzx) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xzwx;
-    r1.xyz = asuint((fxo_shader_fxo_precise_1544)).xyz;
-    precise float4 fxo_shader_fxo_precise_1789 = asfloat(r1.xxxy) / asfloat(r1.zzzz);
-    r0.zw = asuint((fxo_shader_fxo_precise_1789)).zw;
-    precise float4 fxo_shader_fxo_precise_1909 = asfloat(r0.zzzw) + (-v1.xxxz);
-    r0.zw = asuint((fxo_shader_fxo_precise_1909)).zw;
-    precise float4 fxo_shader_fxo_precise_2023 = (-v1.xzxx) + v2.xzxx;
-    r1.xy = asuint((fxo_shader_fxo_precise_2023)).xy;
-    precise float4 fxo_shader_fxo_precise_2128 = (-v1.xxxz) + v3.xxxz;
-    r1.zw = asuint((fxo_shader_fxo_precise_2128)).zw;
-    precise float4 fxo_shader_fxo_precise_2233 = v1.xzxx + (-v2.xzxx);
-    r2.xy = asuint((fxo_shader_fxo_precise_2233)).xy;
-    precise float4 fxo_shader_fxo_precise_2338 = asfloat(r2.xyxx) + (-v3.xzxx);
-    r2.xy = asuint((fxo_shader_fxo_precise_2338)).xy;
-    precise float4 fxo_shader_fxo_precise_2452 = asfloat(r2.xyxx) + v4.xzxx;
-    r2.xy = asuint((fxo_shader_fxo_precise_2452)).xy;
-    precise float4 fxo_shader_fxo_precise_2563 = asfloat(r1.wwww) * asfloat(r2.xxxx);
-    r2.z = asuint((fxo_shader_fxo_precise_2563)).z;
-    precise float4 fxo_shader_fxo_precise_2681 = mad(asfloat(r1.zzzz), asfloat(r2.yyyy), (-asfloat(r2.zzzz)));
-    r2.z = asuint((fxo_shader_fxo_precise_2681)).z;
-    precise float4 fxo_shader_fxo_precise_2824 = asfloat(r0.zzzz) * asfloat(r2.yyyy);
-    r2.w = asuint((fxo_shader_fxo_precise_2824)).w;
-    precise float4 fxo_shader_fxo_precise_2942 = mad(asfloat(r2.xxxx), asfloat(r0.wwww), (-asfloat(r2.wwww)));
-    r2.w = asuint((fxo_shader_fxo_precise_2942)).w;
-    precise float4 fxo_shader_fxo_precise_3085 = asfloat(r1.zzzz) * asfloat(r1.yyyy);
-    r3.x = asuint((fxo_shader_fxo_precise_3085)).x;
-    precise float4 fxo_shader_fxo_precise_3203 = mad(asfloat(r1.xxxx), asfloat(r1.wwww), (-asfloat(r3.xxxx)));
-    r3.x = asuint((fxo_shader_fxo_precise_3203)).x;
-    precise float4 fxo_shader_fxo_precise_3346 = asfloat(r2.wwww) + (-asfloat(r3.xxxx));
-    r2.w = asuint((fxo_shader_fxo_precise_3346)).w;
-    precise float4 fxo_shader_fxo_precise_3467 = asfloat(r0.zzzz) * asfloat(r1.yyyy);
-    r3.x = asuint((fxo_shader_fxo_precise_3467)).x;
-    precise float4 fxo_shader_fxo_precise_3585 = mad(asfloat(r1.xxxx), asfloat(r0.wwww), (-asfloat(r3.xxxx)));
-    r3.x = asuint((fxo_shader_fxo_precise_3585)).x;
-    r3.y = asuint((asfloat((abs(asfloat(r2.zzzz)) < (0.001f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_3817 = (-asfloat(r3.xxxx)) / asfloat(r2.wwww);
-    r3.z = asuint((fxo_shader_fxo_precise_3817)).z;
-    precise float4 fxo_shader_fxo_precise_3938 = asfloat(r2.zzzz) * asfloat(r3.xxxx);
-    r3.x = asuint((fxo_shader_fxo_precise_3938)).x;
-    precise float4 fxo_shader_fxo_precise_4056 = asfloat(r3.xxxx) * (4.0f).xxxx;
-    r3.x = asuint((fxo_shader_fxo_precise_4056)).x;
-    precise float4 fxo_shader_fxo_precise_4168 = mad(asfloat(r2.wwww), asfloat(r2.wwww), (-asfloat(r3.xxxx)));
-    r3.x = asuint((fxo_shader_fxo_precise_4168)).x;
-    r3.w = asuint((asfloat((asfloat(r3.xxxx) >= (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r4.x = asuint((asfloat(~asuint(asfloat(r3.wwww))))).x;
-    r3.x = asuint((sqrt(asfloat(r3.xxxx)))).x;
-    precise float4 fxo_shader_fxo_precise_4502 = (-asfloat(r2.wwww)) + asfloat(r3.xxxx);
-    r2.w = asuint((fxo_shader_fxo_precise_4502)).w;
-    precise float4 fxo_shader_fxo_precise_4623 = asfloat(r2.wwww) * (0.5f).xxxx;
-    r2.w = asuint((fxo_shader_fxo_precise_4623)).w;
-    precise float4 fxo_shader_fxo_precise_4735 = asfloat(r2.wwww) / asfloat(r2.zzzz);
-    r2.z = asuint((fxo_shader_fxo_precise_4735)).z;
-    r2.z = (r2.zzzz & r3.wwww).z;
-    r5.y = asuint((asuint(asfloat(r3.yyyy)) != 0u ? asfloat(r3.zzzz) : asfloat(r2.zzzz))).y;
-    r2.z = asuint((asuint(asfloat(r3.yyyy)) != 0u ? (0.0f).xxxx : asfloat(r4.xxxx))).z;
-    precise float4 fxo_shader_fxo_precise_5067 = mad(asfloat(r5.yyyy), asfloat(r2.xyxx), asfloat(r1.xyxx));
-    r1.xy = asuint((fxo_shader_fxo_precise_5067)).xy;
-    r2.x = asuint((asfloat((abs(asfloat(r1.yyyy)) < abs(asfloat(r1.xxxx))) ? 0xffffffffu : 0u))).x;
-    precise float4 fxo_shader_fxo_precise_5309 = mad((-asfloat(r1.zzzw)), asfloat(r5.yyyy), asfloat(r0.zzzw));
-    r0.zw = asuint((fxo_shader_fxo_precise_5309)).zw;
-    precise float4 fxo_shader_fxo_precise_5454 = asfloat(r0.zzzw) / asfloat(r1.xxxy);
-    r0.zw = asuint((fxo_shader_fxo_precise_5454)).zw;
-    r5.x = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.wwww))).x;
-    r1.xy = asuint((asuint(asfloat(r2.zzzz)) != 0u ? float4(-1.0f, -1.0f, 0.0f, 0.0f) : asfloat(r5.yxyy))).xy;
-    r2.xyzw = asuint((asfloat((asfloat(r1.yxyx) < float4(asfloat(2147483648u), -0.001f, -1.0f, -1.0f)) ? 0xffffffffu : 0u))).xyzw;
-    r0.zw = asuint((asfloat((float4(0.0f, 0.0f, 1.0f, 1.001f) < asfloat(r1.yyyx)) ? 0xffffffffu : 0u))).zw;
-    r0.z = asuint((asfloat(asuint(asfloat(r0.zzzz)) | asuint(asfloat(r2.xxxx))))).z;
-    r0.z = asuint((asfloat(asuint(asfloat(r2.yyyy)) | asuint(asfloat(r0.zzzz))))).z;
-    r0.z = asuint((asfloat(asuint(asfloat(r0.wwww)) | asuint(asfloat(r0.zzzz))))).z;
-    r0.w = asuint((asfloat(asuint(asfloat(r2.wwww)) | asuint(asfloat(r2.zzzz))))).w;
-    r0.z = asuint((asfloat(asuint(asfloat(r0.wwww)) | asuint(asfloat(r0.zzzz))))).z;
-    if (asuint((asfloat(r0.zzzz)).x) != 0u) {
+    float2 product = input.sv_position0.xy * g_screen.zw;
+    float3 transformed = mul(float4(float3(product / g_DRRParams.xy - g_TAAParams.xy, 1.0
+        / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).x)), 1.0),
+        g_worldReconstructionMat).xzw;
+    float2 sum = transformed.xy / transformed.z - input.texcoord0.xz;
+    float2 sum1 = input.texcoord1.xz - input.texcoord0.xz;
+    float2 sum2 = input.texcoord2.xz - input.texcoord0.xz;
+    float2 sum3 = input.texcoord0.xz - input.texcoord1.xz - input.texcoord2.xz + input.texcoord3.xz;
+    float sum4 = sum2.x * sum3.y - sum2.y * sum3.x;
+    float sum5 = sum3.x * sum.y - sum.x * sum3.y - (sum1.x * sum2.y - sum2.x * sum1.y);
+    float sum6 = sum1.x * sum.y - sum.x * sum1.y;
+    bool condition = abs(sum4) < 0.001;
+    float sum7 = sum5 * sum5 - sum4 * sum6 * 4.0;
+    bool condition1 = sum7 >= 0.0;
+    float value = condition ? -sum6 / sum5 : condition1 ? (sqrt(sum7) - sum5) * 0.5 / sum4 : 0.0;
+    bool condition2 = condition ? false : !condition1;
+    float2 sum8 = value * sum3 + sum1;
+    float2 ratio = (sum - sum2 * value) / sum8;
+    float value1 = condition2 ? -1.0 : value;
+    float value2 = condition2 ? -1.0 : abs(sum8.y) < abs(sum8.x) ? ratio.x : ratio.y;
+    bool2 condition3 = value2 < float2(-0.0, -1.0);
+    bool2 condition4 = value1 < float2(-0.001, -1.0);
+    if (condition4.y || condition3.y || 1.001 < value1 || condition4.x || 1.0 < value2 || condition3.x)
+    {
         discard;
     }
-    precise float4 fxo_shader_fxo_precise_6486 = (-v1.xyzx) + v2.xyzx;
-    r2.xyz = asuint((fxo_shader_fxo_precise_6486)).xyz;
-    r0.z = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).z;
-    r0.w = asuint((asfloat((asfloat(r0.zzzz) == (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r0.z = asuint((rsqrt(asfloat(r0.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_6804 = asfloat(r0.zzzz) * asfloat(r2.xyzx);
-    r2.xyz = asuint((fxo_shader_fxo_precise_6804)).xyz;
-    r2.yzw = asuint((asuint(asfloat(r0.wwww)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : asfloat(r2.xxyz))).yzw;
-    precise float4 fxo_shader_fxo_precise_7037 = (-v1.xyzx) + v3.xyzx;
-    r3.xyz = asuint((fxo_shader_fxo_precise_7037)).xyz;
-    r0.z = asuint((dot(asfloat(r3.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).z;
-    r0.w = asuint((asfloat((asfloat(r0.zzzz) == (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r0.z = asuint((rsqrt(asfloat(r0.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_7355 = asfloat(r0.zzzz) * asfloat(r3.xyzx);
-    r3.xyz = asuint((fxo_shader_fxo_precise_7355)).xyz;
-    r3.xyz = asuint((asuint(asfloat(r0.wwww)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : asfloat(r3.xyzx))).xyz;
-    precise float4 fxo_shader_fxo_precise_7588 = asfloat(r2.wyzw) * asfloat(r3.yzxy);
-    r4.xyz = asuint((fxo_shader_fxo_precise_7588)).xyz;
-    precise float4 fxo_shader_fxo_precise_7710 = mad(asfloat(r2.zwyz), asfloat(r3.zxyz), (-asfloat(r4.xyzx)));
-    r4.xyz = asuint((fxo_shader_fxo_precise_7710)).xyz;
-    r0.z = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).z;
-    r0.w = asuint((asfloat((asfloat(r0.zzzz) == (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r0.z = asuint((rsqrt(asfloat(r0.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_8068 = asfloat(r0.zzzz) * asfloat(r4.xyzx);
-    r4.xyz = asuint((fxo_shader_fxo_precise_8068)).xyz;
-    r4.xyz = asuint((asuint(asfloat(r0.wwww)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : asfloat(r4.xyzx))).xyz;
-    r0.z = asuint((asfloat((asfloat(r4.yyyy) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    precise float4 fxo_shader_fxo_precise_8386 = (-v2.xyzx) + v4.xyzx;
-    r5.xyz = asuint((fxo_shader_fxo_precise_8386)).xyz;
-    r0.w = asuint((dot(asfloat(r5.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
-    r3.w = asuint((asfloat((asfloat(r0.wwww) == (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r0.w = asuint((rsqrt(asfloat(r0.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_8704 = asfloat(r0.wwww) * asfloat(r5.xyzx);
-    r5.xyz = asuint((fxo_shader_fxo_precise_8704)).xyz;
-    r5.xyz = asuint((asuint(asfloat(r3.wwww)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : asfloat(r5.xyzx))).xyz;
-    precise float4 fxo_shader_fxo_precise_8937 = asfloat(r2.wyzw) * asfloat(r5.yzxy);
-    r6.xyz = asuint((fxo_shader_fxo_precise_8937)).xyz;
-    precise float4 fxo_shader_fxo_precise_9059 = mad(asfloat(r2.zwyz), asfloat(r5.zxyz), (-asfloat(r6.xyzx)));
-    r6.xyz = asuint((fxo_shader_fxo_precise_9059)).xyz;
-    r0.w = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-    r3.w = asuint((asfloat((asfloat(r0.wwww) == (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r0.w = asuint((rsqrt(asfloat(r0.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_9417 = asfloat(r0.wwww) * asfloat(r6.xyzx);
-    r6.xyz = asuint((fxo_shader_fxo_precise_9417)).xyz;
-    r6.xyz = asuint((asuint(asfloat(r3.wwww)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : asfloat(r6.xyzx))).xyz;
-    r3.xyz = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r5.xyzx) : asfloat(r3.xyzx))).xyz;
-    r4.xyz = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r6.xyzx) : asfloat(r4.xyzx))).xyz;
-    r5.x = asuint((abs(v1.wwww))).x;
-    r5.y = asuint((abs(v2.wwww))).y;
-    r0.z = asuint((asfloat(((0.0f).xxxx < v1.wwww) ? 0xffffffffu : 0u))).z;
-    r0.w = asuint((asfloat((v1.wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r0.z = (asuint((-asfloat(r0.zzzz))) + r0.wwww).z;
-    r0.z = asuint((float4(asint(r0.zzzz)))).z;
-    r0.z = asuint((asfloat((asfloat(r0.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r6.yzw = asuint(((-asfloat(r2.yyzw)))).yzw;
-    precise float4 fxo_shader_fxo_precise_10304 = (-asfloat(r1.xyxx)) + float4(1.0f, 1.0f, 0.0f, 0.0f);
-    r7.xy = asuint((fxo_shader_fxo_precise_10304)).xy;
-    r6.x = asuint((asfloat(r7.yyyy))).x;
-    r2.x = asuint((asfloat(r1.yyyy))).x;
-    r2.xyzw = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r6.xyzw) : asfloat(r2.xyzw))).xyzw;
-    r0.z = asuint((asfloat(((0.0f).xxxx < v2.wwww) ? 0xffffffffu : 0u))).z;
-    r0.w = asuint((asfloat((v2.wwww < (0.0f).xxxx) ? 0xffffffffu : 0u))).w;
-    r0.z = (asuint((-asfloat(r0.zzzz))) + r0.wwww).z;
-    r0.z = asuint((float4(asint(r0.zzzz)))).z;
-    r0.z = asuint((asfloat((asfloat(r0.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r7.yzw = asuint(((-asfloat(r2.yyzw)))).yzw;
-    r1.yzw = asuint((asfloat(r2.yyzw))).yzw;
-    r1.xyzw = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r7.xyzw) : asfloat(r1.xyzw))).xyzw;
-    r2.y = asuint((asfloat(r1.xxxx))).y;
-    r6.x = asuint(((0.0f).xxxx)).x;
-    r6.y = asuint((v5.wwww)).y;
-    precise float4 fxo_shader_fxo_precise_11263 = mad(asfloat(r2.xxxy), asfloat(r5.xxxy), asfloat(r6.xxxy));
-    r0.zw = asuint((fxo_shader_fxo_precise_11263)).zw;
-    r2.xy = asuint((ddx(asfloat(r0.zwzz)))).xy;
-    r2.zw = asuint((ddy(asfloat(r0.zzzw)))).zw;
-    r5.xyzw = asuint((tex2Dgrad(g_atlasMap1SmlSampler, asfloat(r0.zwzz).xy, asfloat(r2.xyxx).xy, asfloat(r2.zwzz).xy).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_11634 = (-v5.xxxx) + v5.yyyy;
-    r3.w = asuint((fxo_shader_fxo_precise_11634)).w;
-    precise float4 fxo_shader_fxo_precise_11739 = mad(asfloat(r1.xxxx), asfloat(r3.wwww), v5.xxxx);
-    r1.x = asuint((fxo_shader_fxo_precise_11739)).x;
-    r2.xyzw = asuint((tex2Dgrad(g_atlasMap2SmlSampler, asfloat(r0.zwzz).xy, asfloat(r2.xyxx).xy, asfloat(r2.zwzz).xy).xyzw)).xyzw;
-    r6.x = asuint((ceil(v5.zzzz))).x;
-    r0.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_12175 = asfloat(r0.wwww) * (255.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_12175)).x;
-    r0.x = asuint((ceil(asfloat(r0.xxxx)))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_12423 = asfloat(r0.xxxx) + (-128.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_12423)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_12717 = asfloat(r0.xxxx) + (-64.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_12717)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat((asfloat(r0.xxxx) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    precise float4 fxo_shader_fxo_precise_13011 = asfloat(r0.xxxx) + (-32.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_13011)).z;
-    r0.x = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.xxxx))).x;
-    r0.y = asuint((asfloat(int4(asfloat(r0.xxxx))))).y;
-    r0.z = asuint((asfloat(asuint(asfloat(r0.yyyy)) ^ asuint((asfloat(8u)).xxxx)))).z;
-    r0.y = asuint((asfloat(asuint(max(asint(asfloat(r0.yyyy)), asint((-asfloat(r0.yyyy)))))))).y;
-    r0.y = (r0.yyyy >> ((3u).xxxx & 31u)).y;
-    r0.w = asuint((asfloat(0u - asuint(asfloat(r0.yyyy))))).w;
-    r0.z = (r0.zzzz & (2147483648u).xxxx).z;
-    r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-    r0.y = asuint((float4(asint(r0.yyyy)))).y;
-    precise float4 fxo_shader_fxo_precise_13746 = mad((-asfloat(r0.yyyy)), (8.0f).xxxx, asfloat(r0.xxxx));
-    r6.y = asuint((fxo_shader_fxo_precise_13746)).y;
-    precise float4 fxo_shader_fxo_precise_13886 = asfloat(r6.xyxx) * float4(0.003921569f, 0.14285715f, 0.0f, 0.0f);
-    r0.xy = asuint((fxo_shader_fxo_precise_13886)).xy;
-    r0.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-    precise float4 fxo_shader_fxo_precise_14143 = asfloat(r0.xxxx) * asfloat(r1.xxxx);
-    r0.x = asuint((fxo_shader_fxo_precise_14143)).x;
-    r6.x = asuint((asfloat(r5.wwww))).x;
-    r6.y = asuint((asfloat(r2.xxxx))).y;
-    precise float4 fxo_shader_fxo_precise_14345 = asfloat(r0.xxxx) * asfloat(r6.xyxx);
-    r0.xy = asuint((fxo_shader_fxo_precise_14345)).xy;
-    precise float4 fxo_shader_fxo_precise_14467 = mad(asfloat(r2.wwwy), float4(0.0f, 0.0f, 2.0f, 2.0f), float4(0.0f, 0.0f, -1.0f, -1.0f));
-    r0.zw = asuint((fxo_shader_fxo_precise_14467)).zw;
-    r1.x = asuint((dot(asfloat(r0.zwzz).xy, asfloat(r0.zwzz).xy).xxxx)).x;
-    r1.x = asuint((min(asfloat(r1.xxxx), (1.0f).xxxx))).x;
-    precise float4 fxo_shader_fxo_precise_14773 = (-asfloat(r1.xxxx)) + (1.0f).xxxx;
-    r1.x = asuint((fxo_shader_fxo_precise_14773)).x;
-    r1.x = asuint((sqrt(asfloat(r1.xxxx)))).x;
-    precise float4 fxo_shader_fxo_precise_14938 = asfloat(r3.xyzx) * asfloat(r0.wwww);
-    r2.xyz = asuint((fxo_shader_fxo_precise_14938)).xyz;
-    precise float4 fxo_shader_fxo_precise_15062 = mad(asfloat(r0.zzzz), asfloat(r1.yyzw), asfloat(r2.xxyz));
-    r1.yzw = asuint((fxo_shader_fxo_precise_15062)).yzw;
-    precise float4 fxo_shader_fxo_precise_15208 = mad(asfloat(r1.xxxx), asfloat(r4.xyzx), asfloat(r1.yzwy));
-    r1.xyz = asuint((fxo_shader_fxo_precise_15208)).xyz;
-    r0.z = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).z;
-    r0.z = asuint((rsqrt(asfloat(r0.zzzz)))).z;
-    precise float4 fxo_shader_fxo_precise_15479 = asfloat(r0.zzzz) * asfloat(r1.xyzx);
-    r1.xyz = asuint((fxo_shader_fxo_precise_15479)).xyz;
-    precise float4 fxo_shader_fxo_precise_15603 = mad(asfloat(r1.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), float4(0.5f, 0.5f, 0.5f, 0.0f));
-    o1.xyz = (fxo_shader_fxo_precise_15603).xyz;
-    o0.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    o1.w = (asfloat(r0.yyyy)).w;
-    o2.xyz = (asfloat(r5.xyzx)).xyz;
-    o2.w = (asfloat(r0.xxxx)).w;
-    o4.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
-    output.sv_target1 = o1.xyzw;
-    output.sv_target2 = o2.xyzw;
-    output.sv_target4 = o4.xyzw;
+    float sum9 = input.texcoord1.y - input.texcoord0.y;
+    float3 value3 = dot(float3(sum1.x, sum9, sum1.y), float3(sum1.x, sum9, sum1.y)) == 0.0 ? 0.0
+        : normalize(float3(sum1.x, sum9, sum1.y));
+    float sum10 = input.texcoord2.y - input.texcoord0.y;
+    float3 value4 = dot(float3(sum2.x, sum10, sum2.y), float3(sum2.x, sum10, sum2.y)) == 0.0 ? 0.0
+        : normalize(float3(sum2.x, sum10, sum2.y));
+    float3 sum11 = value3 * value4.yzx - value3.yzx * value4;
+    float3 value5 = dot(sum11.yzx, sum11.yzx) == 0.0 ? 0.0 : normalize(sum11.yzx);
+    bool condition5 = value5.y < 0.0;
+    float3 sum12 = input.texcoord3.xyz - input.texcoord1.xyz;
+    float3 value6 = dot(sum12, sum12) == 0.0 ? 0.0 : normalize(sum12);
+    float3 sum13 = value3 * value6.yzx - value3.yzx * value6;
+    float3 value7 = condition5 ? value6 : value4;
+    float3 value8 = condition5 ? (dot(sum13.yzx, sum13.yzx) == 0.0 ? 0.0 : normalize(sum13.yzx)) : value5;
+    bool condition6 = float((0.0 < input.texcoord0.w ? 1 : 0) + (input.texcoord0.w < 0.0 ? -1 : 0)) < 0.0;
+    float3 value9 = condition6 ? -value3 : value3;
+    bool condition7 = float((0.0 < input.texcoord1.w ? 1 : 0) + (input.texcoord1.w < 0.0 ? -1 : 0)) < 0.0;
+    float value10 = condition7 ? 1.0 - value1 : value1;
+    float3 value11 = condition7 ? -value9 : value9;
+    float sum14 = (condition6 ? 1.0 - value2 : value2) * abs(input.texcoord0.w) + 0.0;
+    float sum15 = value10 * abs(input.texcoord1.w) + input.texcoord4.w;
+    float gradientX = ddx(sum14);
+    float gradientX1 = ddx(sum15);
+    float gradientY = ddy(sum14);
+    float gradientY1 = ddy(sum15);
+    float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler, float2(sum14, sum15), float2(gradientX, gradientX1),
+        float2(gradientY, gradientY1));
+    float blended = lerp(input.texcoord4.x, input.texcoord4.y, value10);
+    float4 map2Sample = tex2Dgrad(g_atlasMap2SmlSampler, float2(sum14, sum15), float2(gradientX, gradientX1),
+        float2(gradientY, gradientY1));
+    float value12 = ceil(input.texcoord4.z);
+    float value13 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).w * 255.0);
+    float value14 = value13 >= 128.0 ? value13 - 128.0 : value13;
+    float value15 = value14 >= 64.0 ? value14 - 64.0 : value14;
+    float value16 = value15 >= 32.0 ? value15 - 32.0 : value15;
+    int value17 = int(value16) / 8;
+    float product1 = tex2Dlod(g_bitwiseLUTMapSmlSampler,
+        float4(float2(value12 * 0.003921569, (value16 - float(value17) * 8.0) * 0.14285715), 0.0, 0.0)).x * blended;
+    float product2 = product1 * map2Sample.x;
+    float2 sum16 = map2Sample.yw * 2.0 - 1.0;
+    float value18 = min(dot(sum16.yx, sum16.yx), 1.0);
+    output.sv_target0 = 0.0;
+    output.sv_target1 = float4(normalize(sqrt(1.0 - value18) * value8 + (sum16.y * value11 + value7 * sum16.x)) * 0.5
+        + 0.5, product2);
+    output.sv_target2 = float4(map1Sample.xyz, product1 * map1Sample.w);
+    output.sv_target4 = 0.0;
     return output;
 }
 
 VS_OUTPUT_2 fxo_entry23(VS_INPUT input)
 {
     VS_OUTPUT_2 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    float4 fxo_shader_fxo_cb_1[128];
-    fxo_shader_fxo_cb_1[0] = float4(g_decalInstancingStream[0].row0.x, g_decalInstancingStream[0].row0.y, g_decalInstancingStream[0].row0.z, g_decalInstancingStream[0].row0.w);
-    fxo_shader_fxo_cb_1[1] = float4(g_decalInstancingStream[0].row1.x, g_decalInstancingStream[0].row1.y, g_decalInstancingStream[0].row1.z, g_decalInstancingStream[0].row1.w);
-    fxo_shader_fxo_cb_1[2] = float4(g_decalInstancingStream[0].row2.x, g_decalInstancingStream[0].row2.y, g_decalInstancingStream[0].row2.z, g_decalInstancingStream[0].row2.w);
-    fxo_shader_fxo_cb_1[3] = float4(g_decalInstancingStream[0].row3.x, g_decalInstancingStream[0].row3.y, g_decalInstancingStream[0].row3.z, g_decalInstancingStream[0].row3.w);
-    fxo_shader_fxo_cb_1[4] = float4(g_decalInstancingStream[0].row4.x, g_decalInstancingStream[0].row4.y, g_decalInstancingStream[0].row4.z, g_decalInstancingStream[0].row4.w);
-    fxo_shader_fxo_cb_1[5] = float4(g_decalInstancingStream[0].row5.x, g_decalInstancingStream[0].row5.y, g_decalInstancingStream[0].row5.z, g_decalInstancingStream[0].row5.w);
-    fxo_shader_fxo_cb_1[6] = float4(g_decalInstancingStream[0].customField0.x, g_decalInstancingStream[0].customField0.y, g_decalInstancingStream[0].customField0.z, g_decalInstancingStream[0].customField0.w);
-    fxo_shader_fxo_cb_1[7] = float4(g_decalInstancingStream[0].customField1.x, g_decalInstancingStream[0].customField1.y, g_decalInstancingStream[0].customField1.z, g_decalInstancingStream[0].customField1.w);
-    fxo_shader_fxo_cb_1[8] = float4(g_decalInstancingStream[1].row0.x, g_decalInstancingStream[1].row0.y, g_decalInstancingStream[1].row0.z, g_decalInstancingStream[1].row0.w);
-    fxo_shader_fxo_cb_1[9] = float4(g_decalInstancingStream[1].row1.x, g_decalInstancingStream[1].row1.y, g_decalInstancingStream[1].row1.z, g_decalInstancingStream[1].row1.w);
-    fxo_shader_fxo_cb_1[10] = float4(g_decalInstancingStream[1].row2.x, g_decalInstancingStream[1].row2.y, g_decalInstancingStream[1].row2.z, g_decalInstancingStream[1].row2.w);
-    fxo_shader_fxo_cb_1[11] = float4(g_decalInstancingStream[1].row3.x, g_decalInstancingStream[1].row3.y, g_decalInstancingStream[1].row3.z, g_decalInstancingStream[1].row3.w);
-    fxo_shader_fxo_cb_1[12] = float4(g_decalInstancingStream[1].row4.x, g_decalInstancingStream[1].row4.y, g_decalInstancingStream[1].row4.z, g_decalInstancingStream[1].row4.w);
-    fxo_shader_fxo_cb_1[13] = float4(g_decalInstancingStream[1].row5.x, g_decalInstancingStream[1].row5.y, g_decalInstancingStream[1].row5.z, g_decalInstancingStream[1].row5.w);
-    fxo_shader_fxo_cb_1[14] = float4(g_decalInstancingStream[1].customField0.x, g_decalInstancingStream[1].customField0.y, g_decalInstancingStream[1].customField0.z, g_decalInstancingStream[1].customField0.w);
-    fxo_shader_fxo_cb_1[15] = float4(g_decalInstancingStream[1].customField1.x, g_decalInstancingStream[1].customField1.y, g_decalInstancingStream[1].customField1.z, g_decalInstancingStream[1].customField1.w);
-    fxo_shader_fxo_cb_1[16] = float4(g_decalInstancingStream[2].row0.x, g_decalInstancingStream[2].row0.y, g_decalInstancingStream[2].row0.z, g_decalInstancingStream[2].row0.w);
-    fxo_shader_fxo_cb_1[17] = float4(g_decalInstancingStream[2].row1.x, g_decalInstancingStream[2].row1.y, g_decalInstancingStream[2].row1.z, g_decalInstancingStream[2].row1.w);
-    fxo_shader_fxo_cb_1[18] = float4(g_decalInstancingStream[2].row2.x, g_decalInstancingStream[2].row2.y, g_decalInstancingStream[2].row2.z, g_decalInstancingStream[2].row2.w);
-    fxo_shader_fxo_cb_1[19] = float4(g_decalInstancingStream[2].row3.x, g_decalInstancingStream[2].row3.y, g_decalInstancingStream[2].row3.z, g_decalInstancingStream[2].row3.w);
-    fxo_shader_fxo_cb_1[20] = float4(g_decalInstancingStream[2].row4.x, g_decalInstancingStream[2].row4.y, g_decalInstancingStream[2].row4.z, g_decalInstancingStream[2].row4.w);
-    fxo_shader_fxo_cb_1[21] = float4(g_decalInstancingStream[2].row5.x, g_decalInstancingStream[2].row5.y, g_decalInstancingStream[2].row5.z, g_decalInstancingStream[2].row5.w);
-    fxo_shader_fxo_cb_1[22] = float4(g_decalInstancingStream[2].customField0.x, g_decalInstancingStream[2].customField0.y, g_decalInstancingStream[2].customField0.z, g_decalInstancingStream[2].customField0.w);
-    fxo_shader_fxo_cb_1[23] = float4(g_decalInstancingStream[2].customField1.x, g_decalInstancingStream[2].customField1.y, g_decalInstancingStream[2].customField1.z, g_decalInstancingStream[2].customField1.w);
-    fxo_shader_fxo_cb_1[24] = float4(g_decalInstancingStream[3].row0.x, g_decalInstancingStream[3].row0.y, g_decalInstancingStream[3].row0.z, g_decalInstancingStream[3].row0.w);
-    fxo_shader_fxo_cb_1[25] = float4(g_decalInstancingStream[3].row1.x, g_decalInstancingStream[3].row1.y, g_decalInstancingStream[3].row1.z, g_decalInstancingStream[3].row1.w);
-    fxo_shader_fxo_cb_1[26] = float4(g_decalInstancingStream[3].row2.x, g_decalInstancingStream[3].row2.y, g_decalInstancingStream[3].row2.z, g_decalInstancingStream[3].row2.w);
-    fxo_shader_fxo_cb_1[27] = float4(g_decalInstancingStream[3].row3.x, g_decalInstancingStream[3].row3.y, g_decalInstancingStream[3].row3.z, g_decalInstancingStream[3].row3.w);
-    fxo_shader_fxo_cb_1[28] = float4(g_decalInstancingStream[3].row4.x, g_decalInstancingStream[3].row4.y, g_decalInstancingStream[3].row4.z, g_decalInstancingStream[3].row4.w);
-    fxo_shader_fxo_cb_1[29] = float4(g_decalInstancingStream[3].row5.x, g_decalInstancingStream[3].row5.y, g_decalInstancingStream[3].row5.z, g_decalInstancingStream[3].row5.w);
-    fxo_shader_fxo_cb_1[30] = float4(g_decalInstancingStream[3].customField0.x, g_decalInstancingStream[3].customField0.y, g_decalInstancingStream[3].customField0.z, g_decalInstancingStream[3].customField0.w);
-    fxo_shader_fxo_cb_1[31] = float4(g_decalInstancingStream[3].customField1.x, g_decalInstancingStream[3].customField1.y, g_decalInstancingStream[3].customField1.z, g_decalInstancingStream[3].customField1.w);
-    fxo_shader_fxo_cb_1[32] = float4(g_decalInstancingStream[4].row0.x, g_decalInstancingStream[4].row0.y, g_decalInstancingStream[4].row0.z, g_decalInstancingStream[4].row0.w);
-    fxo_shader_fxo_cb_1[33] = float4(g_decalInstancingStream[4].row1.x, g_decalInstancingStream[4].row1.y, g_decalInstancingStream[4].row1.z, g_decalInstancingStream[4].row1.w);
-    fxo_shader_fxo_cb_1[34] = float4(g_decalInstancingStream[4].row2.x, g_decalInstancingStream[4].row2.y, g_decalInstancingStream[4].row2.z, g_decalInstancingStream[4].row2.w);
-    fxo_shader_fxo_cb_1[35] = float4(g_decalInstancingStream[4].row3.x, g_decalInstancingStream[4].row3.y, g_decalInstancingStream[4].row3.z, g_decalInstancingStream[4].row3.w);
-    fxo_shader_fxo_cb_1[36] = float4(g_decalInstancingStream[4].row4.x, g_decalInstancingStream[4].row4.y, g_decalInstancingStream[4].row4.z, g_decalInstancingStream[4].row4.w);
-    fxo_shader_fxo_cb_1[37] = float4(g_decalInstancingStream[4].row5.x, g_decalInstancingStream[4].row5.y, g_decalInstancingStream[4].row5.z, g_decalInstancingStream[4].row5.w);
-    fxo_shader_fxo_cb_1[38] = float4(g_decalInstancingStream[4].customField0.x, g_decalInstancingStream[4].customField0.y, g_decalInstancingStream[4].customField0.z, g_decalInstancingStream[4].customField0.w);
-    fxo_shader_fxo_cb_1[39] = float4(g_decalInstancingStream[4].customField1.x, g_decalInstancingStream[4].customField1.y, g_decalInstancingStream[4].customField1.z, g_decalInstancingStream[4].customField1.w);
-    fxo_shader_fxo_cb_1[40] = float4(g_decalInstancingStream[5].row0.x, g_decalInstancingStream[5].row0.y, g_decalInstancingStream[5].row0.z, g_decalInstancingStream[5].row0.w);
-    fxo_shader_fxo_cb_1[41] = float4(g_decalInstancingStream[5].row1.x, g_decalInstancingStream[5].row1.y, g_decalInstancingStream[5].row1.z, g_decalInstancingStream[5].row1.w);
-    fxo_shader_fxo_cb_1[42] = float4(g_decalInstancingStream[5].row2.x, g_decalInstancingStream[5].row2.y, g_decalInstancingStream[5].row2.z, g_decalInstancingStream[5].row2.w);
-    fxo_shader_fxo_cb_1[43] = float4(g_decalInstancingStream[5].row3.x, g_decalInstancingStream[5].row3.y, g_decalInstancingStream[5].row3.z, g_decalInstancingStream[5].row3.w);
-    fxo_shader_fxo_cb_1[44] = float4(g_decalInstancingStream[5].row4.x, g_decalInstancingStream[5].row4.y, g_decalInstancingStream[5].row4.z, g_decalInstancingStream[5].row4.w);
-    fxo_shader_fxo_cb_1[45] = float4(g_decalInstancingStream[5].row5.x, g_decalInstancingStream[5].row5.y, g_decalInstancingStream[5].row5.z, g_decalInstancingStream[5].row5.w);
-    fxo_shader_fxo_cb_1[46] = float4(g_decalInstancingStream[5].customField0.x, g_decalInstancingStream[5].customField0.y, g_decalInstancingStream[5].customField0.z, g_decalInstancingStream[5].customField0.w);
-    fxo_shader_fxo_cb_1[47] = float4(g_decalInstancingStream[5].customField1.x, g_decalInstancingStream[5].customField1.y, g_decalInstancingStream[5].customField1.z, g_decalInstancingStream[5].customField1.w);
-    fxo_shader_fxo_cb_1[48] = float4(g_decalInstancingStream[6].row0.x, g_decalInstancingStream[6].row0.y, g_decalInstancingStream[6].row0.z, g_decalInstancingStream[6].row0.w);
-    fxo_shader_fxo_cb_1[49] = float4(g_decalInstancingStream[6].row1.x, g_decalInstancingStream[6].row1.y, g_decalInstancingStream[6].row1.z, g_decalInstancingStream[6].row1.w);
-    fxo_shader_fxo_cb_1[50] = float4(g_decalInstancingStream[6].row2.x, g_decalInstancingStream[6].row2.y, g_decalInstancingStream[6].row2.z, g_decalInstancingStream[6].row2.w);
-    fxo_shader_fxo_cb_1[51] = float4(g_decalInstancingStream[6].row3.x, g_decalInstancingStream[6].row3.y, g_decalInstancingStream[6].row3.z, g_decalInstancingStream[6].row3.w);
-    fxo_shader_fxo_cb_1[52] = float4(g_decalInstancingStream[6].row4.x, g_decalInstancingStream[6].row4.y, g_decalInstancingStream[6].row4.z, g_decalInstancingStream[6].row4.w);
-    fxo_shader_fxo_cb_1[53] = float4(g_decalInstancingStream[6].row5.x, g_decalInstancingStream[6].row5.y, g_decalInstancingStream[6].row5.z, g_decalInstancingStream[6].row5.w);
-    fxo_shader_fxo_cb_1[54] = float4(g_decalInstancingStream[6].customField0.x, g_decalInstancingStream[6].customField0.y, g_decalInstancingStream[6].customField0.z, g_decalInstancingStream[6].customField0.w);
-    fxo_shader_fxo_cb_1[55] = float4(g_decalInstancingStream[6].customField1.x, g_decalInstancingStream[6].customField1.y, g_decalInstancingStream[6].customField1.z, g_decalInstancingStream[6].customField1.w);
-    fxo_shader_fxo_cb_1[56] = float4(g_decalInstancingStream[7].row0.x, g_decalInstancingStream[7].row0.y, g_decalInstancingStream[7].row0.z, g_decalInstancingStream[7].row0.w);
-    fxo_shader_fxo_cb_1[57] = float4(g_decalInstancingStream[7].row1.x, g_decalInstancingStream[7].row1.y, g_decalInstancingStream[7].row1.z, g_decalInstancingStream[7].row1.w);
-    fxo_shader_fxo_cb_1[58] = float4(g_decalInstancingStream[7].row2.x, g_decalInstancingStream[7].row2.y, g_decalInstancingStream[7].row2.z, g_decalInstancingStream[7].row2.w);
-    fxo_shader_fxo_cb_1[59] = float4(g_decalInstancingStream[7].row3.x, g_decalInstancingStream[7].row3.y, g_decalInstancingStream[7].row3.z, g_decalInstancingStream[7].row3.w);
-    fxo_shader_fxo_cb_1[60] = float4(g_decalInstancingStream[7].row4.x, g_decalInstancingStream[7].row4.y, g_decalInstancingStream[7].row4.z, g_decalInstancingStream[7].row4.w);
-    fxo_shader_fxo_cb_1[61] = float4(g_decalInstancingStream[7].row5.x, g_decalInstancingStream[7].row5.y, g_decalInstancingStream[7].row5.z, g_decalInstancingStream[7].row5.w);
-    fxo_shader_fxo_cb_1[62] = float4(g_decalInstancingStream[7].customField0.x, g_decalInstancingStream[7].customField0.y, g_decalInstancingStream[7].customField0.z, g_decalInstancingStream[7].customField0.w);
-    fxo_shader_fxo_cb_1[63] = float4(g_decalInstancingStream[7].customField1.x, g_decalInstancingStream[7].customField1.y, g_decalInstancingStream[7].customField1.z, g_decalInstancingStream[7].customField1.w);
-    fxo_shader_fxo_cb_1[64] = float4(g_decalInstancingStream[8].row0.x, g_decalInstancingStream[8].row0.y, g_decalInstancingStream[8].row0.z, g_decalInstancingStream[8].row0.w);
-    fxo_shader_fxo_cb_1[65] = float4(g_decalInstancingStream[8].row1.x, g_decalInstancingStream[8].row1.y, g_decalInstancingStream[8].row1.z, g_decalInstancingStream[8].row1.w);
-    fxo_shader_fxo_cb_1[66] = float4(g_decalInstancingStream[8].row2.x, g_decalInstancingStream[8].row2.y, g_decalInstancingStream[8].row2.z, g_decalInstancingStream[8].row2.w);
-    fxo_shader_fxo_cb_1[67] = float4(g_decalInstancingStream[8].row3.x, g_decalInstancingStream[8].row3.y, g_decalInstancingStream[8].row3.z, g_decalInstancingStream[8].row3.w);
-    fxo_shader_fxo_cb_1[68] = float4(g_decalInstancingStream[8].row4.x, g_decalInstancingStream[8].row4.y, g_decalInstancingStream[8].row4.z, g_decalInstancingStream[8].row4.w);
-    fxo_shader_fxo_cb_1[69] = float4(g_decalInstancingStream[8].row5.x, g_decalInstancingStream[8].row5.y, g_decalInstancingStream[8].row5.z, g_decalInstancingStream[8].row5.w);
-    fxo_shader_fxo_cb_1[70] = float4(g_decalInstancingStream[8].customField0.x, g_decalInstancingStream[8].customField0.y, g_decalInstancingStream[8].customField0.z, g_decalInstancingStream[8].customField0.w);
-    fxo_shader_fxo_cb_1[71] = float4(g_decalInstancingStream[8].customField1.x, g_decalInstancingStream[8].customField1.y, g_decalInstancingStream[8].customField1.z, g_decalInstancingStream[8].customField1.w);
-    fxo_shader_fxo_cb_1[72] = float4(g_decalInstancingStream[9].row0.x, g_decalInstancingStream[9].row0.y, g_decalInstancingStream[9].row0.z, g_decalInstancingStream[9].row0.w);
-    fxo_shader_fxo_cb_1[73] = float4(g_decalInstancingStream[9].row1.x, g_decalInstancingStream[9].row1.y, g_decalInstancingStream[9].row1.z, g_decalInstancingStream[9].row1.w);
-    fxo_shader_fxo_cb_1[74] = float4(g_decalInstancingStream[9].row2.x, g_decalInstancingStream[9].row2.y, g_decalInstancingStream[9].row2.z, g_decalInstancingStream[9].row2.w);
-    fxo_shader_fxo_cb_1[75] = float4(g_decalInstancingStream[9].row3.x, g_decalInstancingStream[9].row3.y, g_decalInstancingStream[9].row3.z, g_decalInstancingStream[9].row3.w);
-    fxo_shader_fxo_cb_1[76] = float4(g_decalInstancingStream[9].row4.x, g_decalInstancingStream[9].row4.y, g_decalInstancingStream[9].row4.z, g_decalInstancingStream[9].row4.w);
-    fxo_shader_fxo_cb_1[77] = float4(g_decalInstancingStream[9].row5.x, g_decalInstancingStream[9].row5.y, g_decalInstancingStream[9].row5.z, g_decalInstancingStream[9].row5.w);
-    fxo_shader_fxo_cb_1[78] = float4(g_decalInstancingStream[9].customField0.x, g_decalInstancingStream[9].customField0.y, g_decalInstancingStream[9].customField0.z, g_decalInstancingStream[9].customField0.w);
-    fxo_shader_fxo_cb_1[79] = float4(g_decalInstancingStream[9].customField1.x, g_decalInstancingStream[9].customField1.y, g_decalInstancingStream[9].customField1.z, g_decalInstancingStream[9].customField1.w);
-    fxo_shader_fxo_cb_1[80] = float4(g_decalInstancingStream[10].row0.x, g_decalInstancingStream[10].row0.y, g_decalInstancingStream[10].row0.z, g_decalInstancingStream[10].row0.w);
-    fxo_shader_fxo_cb_1[81] = float4(g_decalInstancingStream[10].row1.x, g_decalInstancingStream[10].row1.y, g_decalInstancingStream[10].row1.z, g_decalInstancingStream[10].row1.w);
-    fxo_shader_fxo_cb_1[82] = float4(g_decalInstancingStream[10].row2.x, g_decalInstancingStream[10].row2.y, g_decalInstancingStream[10].row2.z, g_decalInstancingStream[10].row2.w);
-    fxo_shader_fxo_cb_1[83] = float4(g_decalInstancingStream[10].row3.x, g_decalInstancingStream[10].row3.y, g_decalInstancingStream[10].row3.z, g_decalInstancingStream[10].row3.w);
-    fxo_shader_fxo_cb_1[84] = float4(g_decalInstancingStream[10].row4.x, g_decalInstancingStream[10].row4.y, g_decalInstancingStream[10].row4.z, g_decalInstancingStream[10].row4.w);
-    fxo_shader_fxo_cb_1[85] = float4(g_decalInstancingStream[10].row5.x, g_decalInstancingStream[10].row5.y, g_decalInstancingStream[10].row5.z, g_decalInstancingStream[10].row5.w);
-    fxo_shader_fxo_cb_1[86] = float4(g_decalInstancingStream[10].customField0.x, g_decalInstancingStream[10].customField0.y, g_decalInstancingStream[10].customField0.z, g_decalInstancingStream[10].customField0.w);
-    fxo_shader_fxo_cb_1[87] = float4(g_decalInstancingStream[10].customField1.x, g_decalInstancingStream[10].customField1.y, g_decalInstancingStream[10].customField1.z, g_decalInstancingStream[10].customField1.w);
-    fxo_shader_fxo_cb_1[88] = float4(g_decalInstancingStream[11].row0.x, g_decalInstancingStream[11].row0.y, g_decalInstancingStream[11].row0.z, g_decalInstancingStream[11].row0.w);
-    fxo_shader_fxo_cb_1[89] = float4(g_decalInstancingStream[11].row1.x, g_decalInstancingStream[11].row1.y, g_decalInstancingStream[11].row1.z, g_decalInstancingStream[11].row1.w);
-    fxo_shader_fxo_cb_1[90] = float4(g_decalInstancingStream[11].row2.x, g_decalInstancingStream[11].row2.y, g_decalInstancingStream[11].row2.z, g_decalInstancingStream[11].row2.w);
-    fxo_shader_fxo_cb_1[91] = float4(g_decalInstancingStream[11].row3.x, g_decalInstancingStream[11].row3.y, g_decalInstancingStream[11].row3.z, g_decalInstancingStream[11].row3.w);
-    fxo_shader_fxo_cb_1[92] = float4(g_decalInstancingStream[11].row4.x, g_decalInstancingStream[11].row4.y, g_decalInstancingStream[11].row4.z, g_decalInstancingStream[11].row4.w);
-    fxo_shader_fxo_cb_1[93] = float4(g_decalInstancingStream[11].row5.x, g_decalInstancingStream[11].row5.y, g_decalInstancingStream[11].row5.z, g_decalInstancingStream[11].row5.w);
-    fxo_shader_fxo_cb_1[94] = float4(g_decalInstancingStream[11].customField0.x, g_decalInstancingStream[11].customField0.y, g_decalInstancingStream[11].customField0.z, g_decalInstancingStream[11].customField0.w);
-    fxo_shader_fxo_cb_1[95] = float4(g_decalInstancingStream[11].customField1.x, g_decalInstancingStream[11].customField1.y, g_decalInstancingStream[11].customField1.z, g_decalInstancingStream[11].customField1.w);
-    fxo_shader_fxo_cb_1[96] = float4(g_decalInstancingStream[12].row0.x, g_decalInstancingStream[12].row0.y, g_decalInstancingStream[12].row0.z, g_decalInstancingStream[12].row0.w);
-    fxo_shader_fxo_cb_1[97] = float4(g_decalInstancingStream[12].row1.x, g_decalInstancingStream[12].row1.y, g_decalInstancingStream[12].row1.z, g_decalInstancingStream[12].row1.w);
-    fxo_shader_fxo_cb_1[98] = float4(g_decalInstancingStream[12].row2.x, g_decalInstancingStream[12].row2.y, g_decalInstancingStream[12].row2.z, g_decalInstancingStream[12].row2.w);
-    fxo_shader_fxo_cb_1[99] = float4(g_decalInstancingStream[12].row3.x, g_decalInstancingStream[12].row3.y, g_decalInstancingStream[12].row3.z, g_decalInstancingStream[12].row3.w);
-    fxo_shader_fxo_cb_1[100] = float4(g_decalInstancingStream[12].row4.x, g_decalInstancingStream[12].row4.y, g_decalInstancingStream[12].row4.z, g_decalInstancingStream[12].row4.w);
-    fxo_shader_fxo_cb_1[101] = float4(g_decalInstancingStream[12].row5.x, g_decalInstancingStream[12].row5.y, g_decalInstancingStream[12].row5.z, g_decalInstancingStream[12].row5.w);
-    fxo_shader_fxo_cb_1[102] = float4(g_decalInstancingStream[12].customField0.x, g_decalInstancingStream[12].customField0.y, g_decalInstancingStream[12].customField0.z, g_decalInstancingStream[12].customField0.w);
-    fxo_shader_fxo_cb_1[103] = float4(g_decalInstancingStream[12].customField1.x, g_decalInstancingStream[12].customField1.y, g_decalInstancingStream[12].customField1.z, g_decalInstancingStream[12].customField1.w);
-    fxo_shader_fxo_cb_1[104] = float4(g_decalInstancingStream[13].row0.x, g_decalInstancingStream[13].row0.y, g_decalInstancingStream[13].row0.z, g_decalInstancingStream[13].row0.w);
-    fxo_shader_fxo_cb_1[105] = float4(g_decalInstancingStream[13].row1.x, g_decalInstancingStream[13].row1.y, g_decalInstancingStream[13].row1.z, g_decalInstancingStream[13].row1.w);
-    fxo_shader_fxo_cb_1[106] = float4(g_decalInstancingStream[13].row2.x, g_decalInstancingStream[13].row2.y, g_decalInstancingStream[13].row2.z, g_decalInstancingStream[13].row2.w);
-    fxo_shader_fxo_cb_1[107] = float4(g_decalInstancingStream[13].row3.x, g_decalInstancingStream[13].row3.y, g_decalInstancingStream[13].row3.z, g_decalInstancingStream[13].row3.w);
-    fxo_shader_fxo_cb_1[108] = float4(g_decalInstancingStream[13].row4.x, g_decalInstancingStream[13].row4.y, g_decalInstancingStream[13].row4.z, g_decalInstancingStream[13].row4.w);
-    fxo_shader_fxo_cb_1[109] = float4(g_decalInstancingStream[13].row5.x, g_decalInstancingStream[13].row5.y, g_decalInstancingStream[13].row5.z, g_decalInstancingStream[13].row5.w);
-    fxo_shader_fxo_cb_1[110] = float4(g_decalInstancingStream[13].customField0.x, g_decalInstancingStream[13].customField0.y, g_decalInstancingStream[13].customField0.z, g_decalInstancingStream[13].customField0.w);
-    fxo_shader_fxo_cb_1[111] = float4(g_decalInstancingStream[13].customField1.x, g_decalInstancingStream[13].customField1.y, g_decalInstancingStream[13].customField1.z, g_decalInstancingStream[13].customField1.w);
-    fxo_shader_fxo_cb_1[112] = float4(g_decalInstancingStream[14].row0.x, g_decalInstancingStream[14].row0.y, g_decalInstancingStream[14].row0.z, g_decalInstancingStream[14].row0.w);
-    fxo_shader_fxo_cb_1[113] = float4(g_decalInstancingStream[14].row1.x, g_decalInstancingStream[14].row1.y, g_decalInstancingStream[14].row1.z, g_decalInstancingStream[14].row1.w);
-    fxo_shader_fxo_cb_1[114] = float4(g_decalInstancingStream[14].row2.x, g_decalInstancingStream[14].row2.y, g_decalInstancingStream[14].row2.z, g_decalInstancingStream[14].row2.w);
-    fxo_shader_fxo_cb_1[115] = float4(g_decalInstancingStream[14].row3.x, g_decalInstancingStream[14].row3.y, g_decalInstancingStream[14].row3.z, g_decalInstancingStream[14].row3.w);
-    fxo_shader_fxo_cb_1[116] = float4(g_decalInstancingStream[14].row4.x, g_decalInstancingStream[14].row4.y, g_decalInstancingStream[14].row4.z, g_decalInstancingStream[14].row4.w);
-    fxo_shader_fxo_cb_1[117] = float4(g_decalInstancingStream[14].row5.x, g_decalInstancingStream[14].row5.y, g_decalInstancingStream[14].row5.z, g_decalInstancingStream[14].row5.w);
-    fxo_shader_fxo_cb_1[118] = float4(g_decalInstancingStream[14].customField0.x, g_decalInstancingStream[14].customField0.y, g_decalInstancingStream[14].customField0.z, g_decalInstancingStream[14].customField0.w);
-    fxo_shader_fxo_cb_1[119] = float4(g_decalInstancingStream[14].customField1.x, g_decalInstancingStream[14].customField1.y, g_decalInstancingStream[14].customField1.z, g_decalInstancingStream[14].customField1.w);
-    fxo_shader_fxo_cb_1[120] = float4(g_decalInstancingStream[15].row0.x, g_decalInstancingStream[15].row0.y, g_decalInstancingStream[15].row0.z, g_decalInstancingStream[15].row0.w);
-    fxo_shader_fxo_cb_1[121] = float4(g_decalInstancingStream[15].row1.x, g_decalInstancingStream[15].row1.y, g_decalInstancingStream[15].row1.z, g_decalInstancingStream[15].row1.w);
-    fxo_shader_fxo_cb_1[122] = float4(g_decalInstancingStream[15].row2.x, g_decalInstancingStream[15].row2.y, g_decalInstancingStream[15].row2.z, g_decalInstancingStream[15].row2.w);
-    fxo_shader_fxo_cb_1[123] = float4(g_decalInstancingStream[15].row3.x, g_decalInstancingStream[15].row3.y, g_decalInstancingStream[15].row3.z, g_decalInstancingStream[15].row3.w);
-    fxo_shader_fxo_cb_1[124] = float4(g_decalInstancingStream[15].row4.x, g_decalInstancingStream[15].row4.y, g_decalInstancingStream[15].row4.z, g_decalInstancingStream[15].row4.w);
-    fxo_shader_fxo_cb_1[125] = float4(g_decalInstancingStream[15].row5.x, g_decalInstancingStream[15].row5.y, g_decalInstancingStream[15].row5.z, g_decalInstancingStream[15].row5.w);
-    fxo_shader_fxo_cb_1[126] = float4(g_decalInstancingStream[15].customField0.x, g_decalInstancingStream[15].customField0.y, g_decalInstancingStream[15].customField0.z, g_decalInstancingStream[15].customField0.w);
-    fxo_shader_fxo_cb_1[127] = float4(g_decalInstancingStream[15].customField1.x, g_decalInstancingStream[15].customField1.y, g_decalInstancingStream[15].customField1.z, g_decalInstancingStream[15].customField1.w);
-
-    v0.xyz = input.position0;
-    v1.xy = input.texcoord0;
-    v2.x = asfloat(input.normal0);
-    v3.x = input.texcoord4;
-
-    r0.x = asuint((asfloat(uint4(v3.xxxx)))).x;
-    r0.x = (r0.xxxx << ((3u).xxxx & 31u)).x;
-    r0.y = asuint((asfloat((v0.xxxx < (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    r0.zw = asuint((asfloat((float4(0.0f, 0.0f, 0.0f, 0.0f) < v0.zzzy) ? 0xffffffffu : 0u))).zw;
-    r1.x = (r0.zzzz & r0.yyyy).x;
-    if (asuint((asfloat(r1.xxxx)).x) != 0u) {
-        r1.xy = asuint((fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].xzxx)).xy;
-        r2.x = asuint((fxo_shader_fxo_cb_1[asuint((asfloat(r0.xxxx)).x)].yyyy)).x;
+    uint value = uint(input.texcoord4);
+    bool condition = input.position0.x < 0.0;
+    bool2 condition1 = 0.0 < input.position0.yz;
+    float value2;
+    float2 value1;
+    if (condition1.y && condition)
+    {
+        value1 = g_decalInstancingStream[value].row0.xz;
+        value2 = g_decalInstancingStream[value].row0.y;
     }
-    else {
-        r2.y = asuint((asfloat(((0.0f).xxxx < v0.xxxx) ? 0xffffffffu : 0u))).y;
-        r0.z = (r0.zzzz & r2.yyyy).z;
-        if (asuint((asfloat(r0.zzzz)).x) != 0u) {
-            r1.xy = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].xzxx)).xy;
-            r2.x = asuint((fxo_shader_fxo_cb_1[(1 + asuint((asfloat(r0.xxxx)).x))].yyyy)).x;
-        }
-        else {
-            r0.z = asuint((asfloat((v0.zzzz < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-            r0.y = (r0.zzzz & r0.yyyy).y;
-            if (asuint((asfloat(r0.yyyy)).x) != 0u) {
-                r1.xy = asuint((fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r0.xxxx)).x))].xzxx)).xy;
-                r2.x = asuint((fxo_shader_fxo_cb_1[(6 + asuint((asfloat(r0.xxxx)).x))].yyyy)).x;
-            }
-            else {
-                r1.xy = asuint((fxo_shader_fxo_cb_1[(7 + asuint((asfloat(r0.xxxx)).x))].xzxx)).xy;
-                r2.x = asuint((fxo_shader_fxo_cb_1[(7 + asuint((asfloat(r0.xxxx)).x))].yyyy)).x;
-            }
-        }
+    else if (condition1.y && 0.0 < input.position0.x)
+    {
+        value1 = g_decalInstancingStream[value].row1.xz;
+        value2 = g_decalInstancingStream[value].row1.y;
     }
-    r0.y = asuint((asuint(asfloat(r0.wwww)) != 0u ? (0.5f).xxxx : (-0.5f).xxxx)).y;
-    precise float4 fxo_shader_fxo_precise_1541 = asfloat(r0.yyyy) + asfloat(r2.xxxx);
-    r1.z = asuint((fxo_shader_fxo_precise_1541)).z;
-    precise float4 fxo_shader_fxo_precise_1659 = asfloat(r1.zzzz) * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]).xyzw;
-    r2.xyzw = asuint((fxo_shader_fxo_precise_1659)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1862 = mad(asfloat(r1.xxxx), float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]).xyzw, asfloat(r2.xyzw));
-    r2.xyzw = asuint((fxo_shader_fxo_precise_1862)).xyzw;
-    precise float4 fxo_shader_fxo_precise_2087 = mad(asfloat(r1.yyyy), float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]).xyzw, asfloat(r2.xyzw));
-    r2.xyzw = asuint((fxo_shader_fxo_precise_2087)).xyzw;
-    precise float4 fxo_shader_fxo_precise_2312 = asfloat(r2.xyzw) + float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_2312).xyzw;
-    o1.xy = (v0.xzxx).xy;
-    o1.zw = (fxo_shader_fxo_cb_1[(4 + asuint((asfloat(r0.xxxx)).x))].zzzw).zw;
-    r1.w = asuint(((0.0f).xxxx)).w;
-    o2.xyzw = (asfloat(r1.xzyw)).xyzw;
-    o3.xyzw = (v0.xyzz).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = o3.xyzw;
+    else if (input.position0.z < 0.0 && condition)
+    {
+        value1 = g_decalInstancingStream[value].customField0.xz;
+        value2 = g_decalInstancingStream[value].customField0.y;
+    }
+    else
+    {
+        value1 = g_decalInstancingStream[value].customField1.xz;
+        value2 = g_decalInstancingStream[value].customField1.y;
+    }
+    float sum = (condition1.x ? 0.5 : -0.5) + value2;
+    output.sv_position0 = mul(float4(float3(value1.x, sum, value1.y), 1.0), g_viewProjMat);
+    output.texcoord0 = float4(input.position0.xz, g_decalInstancingStream[value].row4.zw);
+    output.texcoord1 = float4(value1.x, sum, value1.y, 0.0);
+    output.texcoord2 = input.position0.xyzz;
     return output;
 }
 
 PS_OUTPUT fxo_entry24(VS_OUTPUT_2 input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-    v3.xyzw = input.texcoord2;
-
-    precise float4 fxo_shader_fxo_precise_0 = v2.yyyy * float4(g_vtHeightMapFrustum0IndirectionTexMat[1][0], g_vtHeightMapFrustum0IndirectionTexMat[1][1], g_vtHeightMapFrustum0IndirectionTexMat[1][2], g_vtHeightMapFrustum0IndirectionTexMat[1][3]).xyzw;
-    r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-    precise float4 fxo_shader_fxo_precise_288 = mad(v2.xxxx, float4(g_vtHeightMapFrustum0IndirectionTexMat[0][0], g_vtHeightMapFrustum0IndirectionTexMat[0][1], g_vtHeightMapFrustum0IndirectionTexMat[0][2], g_vtHeightMapFrustum0IndirectionTexMat[0][3]).xyzw, asfloat(r0.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_288)).xyzw;
-    precise float4 fxo_shader_fxo_precise_602 = mad(v2.zzzz, float4(g_vtHeightMapFrustum0IndirectionTexMat[2][0], g_vtHeightMapFrustum0IndirectionTexMat[2][1], g_vtHeightMapFrustum0IndirectionTexMat[2][2], g_vtHeightMapFrustum0IndirectionTexMat[2][3]).xyzw, asfloat(r0.xyzw));
-    r0.xyzw = asuint((fxo_shader_fxo_precise_602)).xyzw;
-    precise float4 fxo_shader_fxo_precise_916 = asfloat(r0.xyzw) + float4(g_vtHeightMapFrustum0IndirectionTexMat[3][0], g_vtHeightMapFrustum0IndirectionTexMat[3][1], g_vtHeightMapFrustum0IndirectionTexMat[3][2], g_vtHeightMapFrustum0IndirectionTexMat[3][3]).xyzw;
-    r0.xyzw = asuint((fxo_shader_fxo_precise_916)).xyzw;
-    r1.xy = asuint((floor(asfloat(r0.xyxx)))).xy;
-    precise float4 fxo_shader_fxo_precise_1267 = asfloat(r0.xyxx) + (-asfloat(r1.xyxx));
-    r0.xy = asuint((fxo_shader_fxo_precise_1267)).xy;
-    r1.xy = asuint((saturate(asfloat(r0.zwzz)))).xy;
-    r0.zw = asuint((asfloat((asfloat(r0.zzzw) == asfloat(r1.xxxy)) ? 0xffffffffu : 0u))).zw;
-    r0.z = (r0.wwww & r0.zzzz).z;
-    if (asuint((asfloat(r0.zzzz)).x) != 0u) {
-        r1.xyzw = asuint((tex2Dlod(g_vtHeightMapIndirectionTexture0Sampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
+    float4 transformed = mul(float4(input.texcoord1.xyz, 1.0), g_vtHeightMapFrustum0IndirectionTexMat);
+    float2 sum = transformed.xy - floor(transformed.xy);
+    bool2 condition = transformed.zw == saturate(transformed.zw);
+    float4 vtHeightMapFrustum0IndirectionTextureXyzw;
+    if (condition.y && condition.x)
+    {
+        vtHeightMapFrustum0IndirectionTextureXyzw = tex2Dlod(g_vtHeightMapIndirectionTexture0Sampler,
+            float4(sum, 0.0, 0.0));
     }
-    else {
-        r1.xyzw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xyzw;
+    else
+    {
+        vtHeightMapFrustum0IndirectionTextureXyzw = 0.0;
     }
-    r0.z = asuint((asfloat((asfloat(r1.wwww) != (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    if (asuint((asfloat(r0.zzzz)).x) != 0u) {
-        precise float4 fxo_shader_fxo_precise_1969 = float4(g_vtParams.x, g_vtParams.y, g_vtParams.z, g_vtParams.w).xxxx + (65536.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_1969)).z;
-        precise float4 fxo_shader_fxo_precise_2140 = (-asfloat(r1.zzzz)) + asfloat(r0.zzzz);
-        r0.z = asuint((fxo_shader_fxo_precise_2140)).z;
-        precise float4 fxo_shader_fxo_precise_2269 = asfloat(r0.zzzz) * (1.5259022e-05f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_2269)).z;
-        r0.z = asuint((frac(asfloat(r0.zzzz)))).z;
-        precise float4 fxo_shader_fxo_precise_2440 = asfloat(r0.zzzz) * float4(g_vtParams.x, g_vtParams.y, g_vtParams.z, g_vtParams.w).zzzz;
-        r0.z = asuint((fxo_shader_fxo_precise_2440)).z;
-        precise float4 fxo_shader_fxo_precise_2617 = saturate(asfloat(r0.zzzz) * (3e+05f).xxxx);
-        r0.z = asuint((fxo_shader_fxo_precise_2617)).z;
-        r0.w = asuint((floor(abs(asfloat(r1.wwww))))).w;
-        precise float4 fxo_shader_fxo_precise_2804 = asfloat(r0.wwww) * float4(g_vtHeightMapAtlas0Params.x, g_vtHeightMapAtlas0Params.y, g_vtHeightMapAtlas0Params.z, g_vtHeightMapAtlas0Params.w).xxxy;
-        r1.zw = asuint((fxo_shader_fxo_precise_2804)).zw;
-        precise float4 fxo_shader_fxo_precise_3043 = mad(asfloat(r1.zwzz), asfloat(r0.xyxx), asfloat(r1.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_3043)).xy;
-        r1.xyzw = asuint((tex2Dlod(g_vtHeightMapAtlas0TextureSmlOrigSampler, float4(asfloat(r0.xyxx).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3332 = asfloat(r1.zzzz) + (-1.0f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_3332)).x;
-        precise float4 fxo_shader_fxo_precise_3453 = mad(asfloat(r0.zzzz), asfloat(r0.xxxx), (1.0f).xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_3453)).x;
+    float value;
+    if (vtHeightMapFrustum0IndirectionTextureXyzw.w != 0.0)
+    {
+        float factor = saturate(frac((g_vtParams.x + 65536.0 - vtHeightMapFrustum0IndirectionTextureXyzw.z)
+            * 0.000015259022) * g_vtParams.z * 300000.0);
+        value = factor * (tex2Dlod(g_vtHeightMapAtlas0TextureSmlOrigSampler,
+            float4(floor(abs(vtHeightMapFrustum0IndirectionTextureXyzw.w)) * g_vtHeightMapAtlas0Params.xy * sum
+            + vtHeightMapFrustum0IndirectionTextureXyzw.xy, 0.0, 0.0)).z - 1.0) + 1.0;
     }
-    else {
-        r0.x = asuint(((1.0f).xxxx)).x;
+    else
+    {
+        value = 1.0;
     }
-    precise float4 fxo_shader_fxo_precise_3659 = mad(v3.zzzz, (0.5f).xxxx, (0.5f).xxxx);
-    r0.y = asuint((fxo_shader_fxo_precise_3659)).y;
-    precise float4 fxo_shader_fxo_precise_3780 = (-v1.wwww) + v1.zzzz;
-    r0.z = asuint((fxo_shader_fxo_precise_3780)).z;
-    precise float4 fxo_shader_fxo_precise_3883 = mad(asfloat(r0.yyyy), asfloat(r0.zzzz), v1.wwww);
-    r0.y = asuint((fxo_shader_fxo_precise_3883)).y;
-    precise float4 fxo_shader_fxo_precise_4014 = asfloat(r0.xxxx) * asfloat(r0.yyyy);
-    o0.xyzw = (fxo_shader_fxo_precise_4014).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = value * lerp(input.texcoord0.w, input.texcoord0.z, input.texcoord2.z * 0.5 + 0.5);
     return output;
 }
 
-PS_OUTPUT fxo_entry25(VS_OUTPUT input, uniform bool fxo_selection0)
+PS_OUTPUT fxo_entry25(VS_OUTPUT input, uniform bool SimplifiedDeferred)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 v7 = 0;
-    float4 v8 = 0;
-    float4 v9 = 0;
-    float4 v10 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    if (fxo_selection0 == false) {
-        uint4 r6 = 0u;
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        precise float4 fxo_shader_fxo_precise_0 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-        precise float4 fxo_shader_fxo_precise_119 = asfloat(r0.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r0.xyzw = asuint((fxo_shader_fxo_precise_119)).xyzw;
-        precise float4 fxo_shader_fxo_precise_284 = asfloat(r0.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_284)).xyzw;
-        precise float4 fxo_shader_fxo_precise_461 = asfloat(r1.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_461)).xyzw;
-        precise float4 fxo_shader_fxo_precise_641 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_641)).xyzw;
-        precise float4 fxo_shader_fxo_precise_886 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_886)).xyzw;
-        r1.x = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).x;
-        r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        r0.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.zwzz).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1548 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r0.xxxx));
-        r0.x = asuint((fxo_shader_fxo_precise_1548)).x;
-        precise float4 fxo_shader_fxo_precise_1681 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.y = asuint((fxo_shader_fxo_precise_1681)).y;
-        precise float4 fxo_shader_fxo_precise_1816 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_1816)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2085 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2085)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2332 = asfloat(r2.xxyz) / asfloat(r2.wwww);
-        r0.yzw = asuint((fxo_shader_fxo_precise_2332)).yzw;
-        precise float4 fxo_shader_fxo_precise_2454 = mad(asfloat(r0.wwww), v3.xyxx, v4.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_2454)).xy;
-        precise float4 fxo_shader_fxo_precise_2578 = mad(asfloat(r0.zzzz), v2.xxxy, asfloat(r2.xxxy));
-        r0.zw = asuint((fxo_shader_fxo_precise_2578)).zw;
-        precise float4 fxo_shader_fxo_precise_2711 = mad(asfloat(r0.yyyy), v1.xxyx, asfloat(r0.zzwz));
-        r0.yz = asuint((fxo_shader_fxo_precise_2711)).yz;
-        precise float4 fxo_shader_fxo_precise_2844 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r2.xy = asuint((fxo_shader_fxo_precise_2844)).xy;
-        r3.xyzw = asuint((g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, asfloat(r1.xxxx).x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3143 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.w = asuint((fxo_shader_fxo_precise_3143)).w;
-        precise float4 fxo_shader_fxo_precise_3280 = asfloat(r2.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_3280)).xy;
-        r2.xyzw = asuint((g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r2.xyxx).xy, (0.0f).xxxx.x).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3589 = asfloat(r2.wwww) * (255.0f).xxxx;
-        r2.x = asuint((fxo_shader_fxo_precise_3589)).x;
-        r2.x = asuint((ceil(asfloat(r2.xxxx)))).x;
-        precise float4 fxo_shader_fxo_precise_3749 = asfloat(r1.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_3749)).xy;
-        precise float4 fxo_shader_fxo_precise_3927 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_3927)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4174 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4174)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4443 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r3.xyzw));
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4443)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4712 = asfloat(r3.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r3.xyzw = asuint((fxo_shader_fxo_precise_4712)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4959 = asfloat(r3.xxyz) / asfloat(r3.wwww);
-        r2.yzw = asuint((fxo_shader_fxo_precise_4959)).yzw;
-        precise float4 fxo_shader_fxo_precise_5081 = mad(asfloat(r2.wwww), v3.xyzx, v4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_5081)).xyz;
-        precise float4 fxo_shader_fxo_precise_5207 = mad(asfloat(r2.zzzz), v2.xyzx, asfloat(r3.xyzx));
-        r3.xyz = asuint((fxo_shader_fxo_precise_5207)).xyz;
-        precise float4 fxo_shader_fxo_precise_5342 = mad(asfloat(r2.yyyy), v1.xxyz, asfloat(r3.xxyz));
-        r2.yzw = asuint((fxo_shader_fxo_precise_5342)).yzw;
-        precise float4 fxo_shader_fxo_precise_5477 = mad(asfloat(r2.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_5477)).xy;
-        precise float4 fxo_shader_fxo_precise_5647 = saturate(asfloat(r2.wwww) + asfloat(r2.wwww));
-        r0.w = asuint((fxo_shader_fxo_precise_5647)).w;
-        precise float4 fxo_shader_fxo_precise_5775 = (-v6.xyxx) + v6.zwzz;
-        r1.xy = asuint((fxo_shader_fxo_precise_5775)).xy;
-        precise float4 fxo_shader_fxo_precise_5880 = mad(asfloat(r3.xxxx), asfloat(r1.xyxx), v6.xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_5880)).xy;
-        r4.xy = asuint(((-asfloat(r1.xyxx)))).xy;
-        r4.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_6095 = mad(asfloat(r0.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r4.zxzz));
-        r5.xy = asuint((fxo_shader_fxo_precise_6095)).xy;
-        precise float4 fxo_shader_fxo_precise_6251 = asfloat(r5.yyyy) + (0.5f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_6251)).y;
-        precise float4 fxo_shader_fxo_precise_6364 = asfloat(r4.xxxx) + (1.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_6364)).z;
-        precise float4 fxo_shader_fxo_precise_6477 = asfloat(r4.yyyy) + asfloat(r0.zzzz);
-        r0.z = asuint((fxo_shader_fxo_precise_6477)).z;
-        precise float4 fxo_shader_fxo_precise_6595 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r5.z = asuint((fxo_shader_fxo_precise_6595)).z;
-        precise float4 fxo_shader_fxo_precise_6713 = asfloat(r3.yyyy) + asfloat(r4.xxxx);
-        r0.y = asuint((fxo_shader_fxo_precise_6713)).y;
-        precise float4 fxo_shader_fxo_precise_6831 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_6831)).z;
-        precise float4 fxo_shader_fxo_precise_6949 = (-asfloat(r3.xzxx)) + asfloat(r5.xzxx);
-        r5.xy = asuint((fxo_shader_fxo_precise_6949)).xy;
-        precise float4 fxo_shader_fxo_precise_7072 = asfloat(r1.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r6.xyzw = asuint((fxo_shader_fxo_precise_7072)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7319 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r6.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7319)).xyzw;
+    float4 product = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
+    float4 sum = product / g_DRRParams.xyxy - g_TAAParams.xyxy;
+    float value = trunc(g_depthMipSkip);
+    float hierarchicalZMapX;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX = tex2Dlod(g_hierarchicalZMapSampler, float4(product.xy, 0.0, value)).x;
     }
-    if (fxo_selection0 == true) {
-
-        v0.xyzw = input.sv_position0;
-        v1.xyzw = input.texcoord0;
-        v2.xyzw = input.texcoord1;
-        v3.xyzw = input.texcoord2;
-        v4.xyzw = input.texcoord3;
-        v5.xyzw = input.texcoord4;
-        v6.xyzw = input.texcoord5;
-        v7.xyzw = input.texcoord6;
-        v8.xyzw = input.texcoord7;
-        v9.xyzw = input.texcoord8;
-        v10.xyzw = input.texcoord9;
-
-        precise float4 fxo_shader_fxo_precise_0 = v0.xyxy + float4(1.0f, 0.0f, 0.0f, 1.0f);
-        r0.xyzw = asuint((fxo_shader_fxo_precise_0)).xyzw;
-        precise float4 fxo_shader_fxo_precise_119 = asfloat(r0.xyzw) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzw;
-        r0.xyzw = asuint((fxo_shader_fxo_precise_119)).xyzw;
-        precise float4 fxo_shader_fxo_precise_284 = asfloat(r0.xyzw) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxy;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_284)).xyzw;
-        precise float4 fxo_shader_fxo_precise_461 = asfloat(r1.xyzw) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_461)).xyzw;
-        precise float4 fxo_shader_fxo_precise_641 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_641)).xyzw;
-        precise float4 fxo_shader_fxo_precise_886 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_886)).xyzw;
-        r1.x = asuint((trunc(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, g_depthMipSkip, 0.0f).zzzz))).x;
-        r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.xyxx).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        r0.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r0.zwzz).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_1510 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r0.xxxx));
-        r0.x = asuint((fxo_shader_fxo_precise_1510)).x;
-        precise float4 fxo_shader_fxo_precise_1643 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.y = asuint((fxo_shader_fxo_precise_1643)).y;
-        precise float4 fxo_shader_fxo_precise_1778 = mad(asfloat(r0.yyyy), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_1778)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2047 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_2047)).xyzw;
-        precise float4 fxo_shader_fxo_precise_2294 = asfloat(r2.xxyz) / asfloat(r2.wwww);
-        r0.yzw = asuint((fxo_shader_fxo_precise_2294)).yzw;
-        precise float4 fxo_shader_fxo_precise_2416 = mad(asfloat(r0.wwww), v3.xyxx, v4.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_2416)).xy;
-        precise float4 fxo_shader_fxo_precise_2540 = mad(asfloat(r0.zzzz), v2.xxxy, asfloat(r2.xxxy));
-        r0.zw = asuint((fxo_shader_fxo_precise_2540)).zw;
-        precise float4 fxo_shader_fxo_precise_2673 = mad(asfloat(r0.yyyy), v1.xxyx, asfloat(r0.zzwz));
-        r0.yz = asuint((fxo_shader_fxo_precise_2673)).yz;
-        precise float4 fxo_shader_fxo_precise_2806 = v0.xyxx * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz;
-        r2.xy = asuint((fxo_shader_fxo_precise_2806)).xy;
-        r3.xyzw = asuint((tex2Dlod(g_hierarchicalZMapSampler, float4(asfloat(r2.xyxx).xy, 0.0f, asfloat(r1.xxxx).x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3086 = asfloat(r2.xyxx) / float4(g_DRRParams.x, g_DRRParams.y, g_DRRParams.z, g_DRRParams.w).xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_3086)).xy;
-        precise float4 fxo_shader_fxo_precise_3261 = asfloat(r1.xyxx) + (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_3261)).xy;
-        precise float4 fxo_shader_fxo_precise_3439 = float4(1.0f, 1.0f, 1.0f, 1.0f) / abs(asfloat(r3.xxxx));
-        r0.w = asuint((fxo_shader_fxo_precise_3439)).w;
-        precise float4 fxo_shader_fxo_precise_3576 = asfloat(r1.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3576)).xyzw;
-        precise float4 fxo_shader_fxo_precise_3823 = mad(asfloat(r1.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_3823)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4092 = mad(asfloat(r0.wwww), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r2.xyzw));
-        r2.xyzw = asuint((fxo_shader_fxo_precise_4092)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4361 = asfloat(r2.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r2.xyzw = asuint((fxo_shader_fxo_precise_4361)).xyzw;
-        precise float4 fxo_shader_fxo_precise_4608 = asfloat(r2.xyzx) / asfloat(r2.wwww);
-        r2.xyz = asuint((fxo_shader_fxo_precise_4608)).xyz;
-        precise float4 fxo_shader_fxo_precise_4730 = mad(asfloat(r2.zzzz), v3.xyzx, v4.xyzx);
-        r3.xyz = asuint((fxo_shader_fxo_precise_4730)).xyz;
-        precise float4 fxo_shader_fxo_precise_4856 = mad(asfloat(r2.yyyy), v2.xxyz, asfloat(r3.xxyz));
-        r2.yzw = asuint((fxo_shader_fxo_precise_4856)).yzw;
-        precise float4 fxo_shader_fxo_precise_4991 = mad(asfloat(r2.xxxx), v1.xyzx, asfloat(r2.yzwy));
-        r2.xyz = asuint((fxo_shader_fxo_precise_4991)).xyz;
-        precise float4 fxo_shader_fxo_precise_5126 = mad(asfloat(r2.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        r3.xy = asuint((fxo_shader_fxo_precise_5126)).xy;
-        precise float4 fxo_shader_fxo_precise_5296 = saturate(asfloat(r2.zzzz) + asfloat(r2.zzzz));
-        r0.w = asuint((fxo_shader_fxo_precise_5296)).w;
-        precise float4 fxo_shader_fxo_precise_5424 = (-v6.xyxx) + v6.zwzz;
-        r1.xy = asuint((fxo_shader_fxo_precise_5424)).xy;
-        precise float4 fxo_shader_fxo_precise_5529 = mad(asfloat(r3.xxxx), asfloat(r1.xyxx), v6.xyxx);
-        r1.xy = asuint((fxo_shader_fxo_precise_5529)).xy;
-        r2.xy = asuint(((-asfloat(r1.xyxx)))).xy;
-        r2.z = asuint(((0.5f).xxxx)).z;
-        precise float4 fxo_shader_fxo_precise_5744 = mad(asfloat(r0.yzyy), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r2.zxzz));
-        r4.xy = asuint((fxo_shader_fxo_precise_5744)).xy;
-        precise float4 fxo_shader_fxo_precise_5900 = asfloat(r4.yyyy) + (0.5f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_5900)).y;
-        precise float4 fxo_shader_fxo_precise_6013 = asfloat(r2.xxxx) + (1.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_6013)).z;
-        precise float4 fxo_shader_fxo_precise_6126 = asfloat(r2.yyyy) + asfloat(r0.zzzz);
-        r0.z = asuint((fxo_shader_fxo_precise_6126)).z;
-        precise float4 fxo_shader_fxo_precise_6244 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r4.z = asuint((fxo_shader_fxo_precise_6244)).z;
-        precise float4 fxo_shader_fxo_precise_6362 = asfloat(r2.xxxx) + asfloat(r3.yyyy);
-        r0.y = asuint((fxo_shader_fxo_precise_6362)).y;
-        precise float4 fxo_shader_fxo_precise_6480 = asfloat(r0.yyyy) / asfloat(r0.zzzz);
-        r3.z = asuint((fxo_shader_fxo_precise_6480)).z;
-        precise float4 fxo_shader_fxo_precise_6598 = (-asfloat(r3.xzxx)) + asfloat(r4.xzxx);
-        r4.xy = asuint((fxo_shader_fxo_precise_6598)).xy;
-        precise float4 fxo_shader_fxo_precise_6721 = asfloat(r1.wwww) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]).xyzw;
-        r5.xyzw = asuint((fxo_shader_fxo_precise_6721)).xyzw;
-        precise float4 fxo_shader_fxo_precise_6968 = mad(asfloat(r1.zzzz), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]).xyzw, asfloat(r5.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_6968)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7237 = mad(asfloat(r0.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r1.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7237)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7506 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7506)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7753 = asfloat(r1.xyzx) / asfloat(r1.wwww);
-        r1.xyz = asuint((fxo_shader_fxo_precise_7753)).xyz;
-        precise float4 fxo_shader_fxo_precise_7875 = mad(asfloat(r1.zzzz), v3.xyxx, v4.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_7875)).xy;
-        precise float4 fxo_shader_fxo_precise_7999 = mad(asfloat(r1.yyyy), v2.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_7999)).xy;
-        precise float4 fxo_shader_fxo_precise_8132 = mad(asfloat(r1.xxxx), v1.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8132)).xy;
-        precise float4 fxo_shader_fxo_precise_8265 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r2.zxzz));
-        r1.xy = asuint((fxo_shader_fxo_precise_8265)).xy;
-        precise float4 fxo_shader_fxo_precise_8421 = asfloat(r1.yyyy) + (0.5f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_8421)).x;
-        precise float4 fxo_shader_fxo_precise_8534 = asfloat(r0.xxxx) / asfloat(r0.zzzz);
-        r1.z = asuint((fxo_shader_fxo_precise_8534)).z;
-        precise float4 fxo_shader_fxo_precise_8652 = (-asfloat(r3.xxxz)) + asfloat(r1.xxxz);
-        r4.zw = asuint((fxo_shader_fxo_precise_8652)).zw;
-        precise float4 fxo_shader_fxo_precise_8775 = asfloat(r4.xyzw) * abs(v7.xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8775)).xyzw;
+    else
+    {
+        hierarchicalZMapX = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.xy, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_7588 = mad(asfloat(r0.xxxx), float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]).xyzw, asfloat(r1.xyzw));
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7588)).xyzw;
-        precise float4 fxo_shader_fxo_precise_7857 = asfloat(r1.xyzw) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]).xyzw;
-        r1.xyzw = asuint((fxo_shader_fxo_precise_7857)).xyzw;
-        precise float4 fxo_shader_fxo_precise_8104 = asfloat(r1.xyzx) / asfloat(r1.wwww);
-        r1.xyz = asuint((fxo_shader_fxo_precise_8104)).xyz;
-        precise float4 fxo_shader_fxo_precise_8226 = mad(asfloat(r1.zzzz), v3.xyxx, v4.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_8226)).xy;
-        precise float4 fxo_shader_fxo_precise_8350 = mad(asfloat(r1.yyyy), v2.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8350)).xy;
-        precise float4 fxo_shader_fxo_precise_8483 = mad(asfloat(r1.xxxx), v1.xyxx, asfloat(r0.xyxx));
-        r0.xy = asuint((fxo_shader_fxo_precise_8483)).xy;
-        precise float4 fxo_shader_fxo_precise_8616 = mad(asfloat(r0.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), asfloat(r4.zxzz));
-        r1.xy = asuint((fxo_shader_fxo_precise_8616)).xy;
-        precise float4 fxo_shader_fxo_precise_8772 = asfloat(r1.yyyy) + (0.5f).xxxx;
-        r0.x = asuint((fxo_shader_fxo_precise_8772)).x;
-        precise float4 fxo_shader_fxo_precise_8885 = asfloat(r0.xxxx) / asfloat(r0.zzzz);
-        r1.z = asuint((fxo_shader_fxo_precise_8885)).z;
-        precise float4 fxo_shader_fxo_precise_9003 = (-asfloat(r3.xxxz)) + asfloat(r1.xxxz);
-        r5.zw = asuint((fxo_shader_fxo_precise_9003)).zw;
-        precise float4 fxo_shader_fxo_precise_9126 = asfloat(r5.xyzw) * abs(v7.xyxy);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_9126)).xyzw;
+    float hierarchicalZMapX1;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX1 = tex2Dlod(g_hierarchicalZMapSampler, float4(product.zw, 0.0, value)).x;
     }
-    r0.x = asuint((v1.wwww)).x;
-    r0.y = asuint((v2.wwww)).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_8959 = asfloat(r0.xyxy) * asfloat(r1.xyzw);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_8959)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9083 = asfloat(r0.xyxx) * asfloat(r3.xzxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9083)).xy;
-        precise float4 fxo_shader_fxo_precise_9203 = mad(asfloat(r3.xzxx), v5.zwzz, v5.xyxx);
-        r2.xy = asuint((fxo_shader_fxo_precise_9203)).xy;
-        precise float4 fxo_shader_fxo_precise_9327 = mad((-asfloat(r3.zzzz)), asfloat(r3.zzzz), asfloat(r3.zzzz));
-        r0.z = asuint((fxo_shader_fxo_precise_9327)).z;
+    else
+    {
+        hierarchicalZMapX1 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.zw, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_9310 = asfloat(r0.xyxy) * asfloat(r1.xyzw);
-        r1.xyzw = asuint((fxo_shader_fxo_precise_9310)).xyzw;
-        precise float4 fxo_shader_fxo_precise_9434 = asfloat(r0.xyxx) * asfloat(r3.xzxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9434)).xy;
-        precise float4 fxo_shader_fxo_precise_9554 = mad(asfloat(r3.xxzx), v5.zzwz, v5.xxyx);
-        r2.yz = asuint((fxo_shader_fxo_precise_9554)).yz;
-        precise float4 fxo_shader_fxo_precise_9678 = mad((-asfloat(r3.zzzz)), asfloat(r3.zzzz), asfloat(r3.zzzz));
-        r0.z = asuint((fxo_shader_fxo_precise_9678)).z;
+    float2 product1 = input.sv_position0.xy * g_screen.zw;
+    float hierarchicalZMapX2;
+    if (SimplifiedDeferred)
+    {
+        hierarchicalZMapX2 = tex2Dlod(g_hierarchicalZMapSampler, float4(product1, 0.0, value)).x;
     }
-    r0.z = asuint((asfloat((asfloat(r0.zzzz) < (0.0f).xxxx) ? 0xffffffffu : 0u))).z;
-    r0.xy = asuint((frac(asfloat(r0.xyxx)))).xy;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_9604 = mad(asfloat(r0.xyxx), v5.zwzz, v5.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9604)).xy;
+    else
+    {
+        hierarchicalZMapX2 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, value).x;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_9955 = mad(asfloat(r0.xyxx), v5.zwzz, v5.xyxx);
-        r0.xy = asuint((fxo_shader_fxo_precise_9955)).xy;
+    float2 sum1 = input.texcoord4.zw + input.texcoord4.xy;
+    float product2 = frac(input.texcoord2.w) * 1.001001;
+    float4 transformed = mul(float4(float3(sum.zw, 1.0 / abs(hierarchicalZMapX1)), 1.0), g_worldReconstructionMat);
+    float3 ratio = transformed.xyz / transformed.w;
+    float2 product3 = (ratio.x * input.texcoord0.xy
+        + (ratio.y * input.texcoord1.xy + (ratio.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed1 = mul(float4(float3(sum.xy, 1.0 / abs(hierarchicalZMapX)), 1.0), g_worldReconstructionMat);
+    float3 ratio1 = transformed1.xyz / transformed1.w;
+    float2 product4 = (ratio1.x * input.texcoord0.xy
+        + (ratio1.y * input.texcoord1.xy + (ratio1.z * input.texcoord2.xy + input.texcoord3.xy))) * float2(0.5, -0.5);
+    float4 transformed2 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0 / abs(hierarchicalZMapX2)),
+        1.0), g_worldReconstructionMat);
+    float3 ratio2 = transformed2.xyz / transformed2.w;
+    float3 sum2 = ratio2.x * input.texcoord0.xyz
+        + (ratio2.y * input.texcoord1.xyz + (ratio2.z * input.texcoord2.xyz + input.texcoord3.xyz));
+    float2 sum3 = sum2.xy * float2(0.5, -0.5) + 0.5;
+    float factor = saturate(sum2.z * 2.0);
+    float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum3.x);
+    float sum4 = 1.0 - blended.x - blended.y;
+    float ratio3 = (sum3.y - blended.x) / sum4;
+    float product5 = input.texcoord0.w * ((product3.x + 0.5 - sum3.x) * abs(input.texcoord6.x));
+    float product6 = input.texcoord1.w * (((product3.y - blended.x + 0.5) / sum4 - ratio3) * abs(input.texcoord6.y));
+    float product7 = input.texcoord0.w * ((product4.x + 0.5 - sum3.x) * abs(input.texcoord6.x));
+    float product8 = input.texcoord1.w * (((product4.y - blended.x + 0.5) / sum4 - ratio3) * abs(input.texcoord6.y));
+    float product9 = input.texcoord0.w * sum3.x;
+    float product10 = input.texcoord1.w * ratio3;
+    float sum5 = sum3.x * input.texcoord4.z + input.texcoord4.x;
+    float sum6 = ratio3 * input.texcoord4.w + input.texcoord4.y;
+    bool condition = ratio3 - ratio3 * ratio3 < 0.0;
+    float product11 = factor
+        * tex2Dgrad(g_atlasMap4SmlSampler,
+        float2(frac(product9) * input.texcoord4.z + input.texcoord4.x, frac(product10) * input.texcoord4.w
+        + input.texcoord4.y), float2(product7, product8), float2(product5, product6)).x;
+    float sum7 = min(max(sum5, input.texcoord4.x), sum1.x) - sum5;
+    float sum8 = min(max(sum6, input.texcoord4.y), sum1.y) - sum6;
+    float product12 = product2
+        * ((condition ? 0.0 : 1.0) * ((dot(float2(sum7, sum8), float2(sum7, sum8)) != 0.0 ? 0.0 : 1.0) * product11));
+    if (!SimplifiedDeferred)
+    {
+        float value1 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, 0.0).w * 255.0);
+        float value2 = value1 >= 128.0 ? value1 - 128.0 : value1;
+        float value3 = value2 >= 64.0 ? value2 - 64.0 : value2;
+        float value4 = value3 >= 32.0 ? value3 - 32.0 : value3;
+        float value5 = float(int(value4) / 8);
+        output.sv_target0 = product12
+            * tex2Dlod(g_bitwiseLUTMapSmlSampler,
+            float4(float2(floor(input.texcoord2.w) * 0.003921569, (value4 - value5 * 8.0) * 0.14285715), 0.0, 0.0)).x;
     }
-    r1.xyzw = asuint((tex2Dgrad(g_atlasMap4SmlSampler, asfloat(r0.xyxx).xy, asfloat(r1.xyxx).xy, asfloat(r1.zwzz).xy).xyzw)).xyzw;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_9859 = asfloat(r0.wwww) * asfloat(r1.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_9859)).x;
-        r0.yw = asuint((max(asfloat(r2.xxxy), v5.xxxy))).yw;
-        precise float4 fxo_shader_fxo_precise_10034 = v5.zwzz + v5.xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_10034)).xy;
+    else
+    {
+        output.sv_target0 = product12;
     }
-    else {
-        precise float4 fxo_shader_fxo_precise_10210 = asfloat(r0.wwww) * asfloat(r1.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10210)).x;
-        r0.yw = asuint((max(asfloat(r2.yyyz), v5.xxxy))).yw;
-        precise float4 fxo_shader_fxo_precise_10387 = v5.zwzz + v5.xyxx;
-        r1.xy = asuint((fxo_shader_fxo_precise_10387)).xy;
-    }
-    r0.yw = asuint((min(asfloat(r0.yyyw), asfloat(r1.xxxy)))).yw;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10204 = (-asfloat(r2.xxxy)) + asfloat(r0.yyyw);
-        r0.yw = asuint((fxo_shader_fxo_precise_10204)).yw;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_10557 = (-asfloat(r2.yyyz)) + asfloat(r0.yyyw);
-        r0.yw = asuint((fxo_shader_fxo_precise_10557)).yw;
-    }
-    r0.y = asuint((dot(asfloat(r0.ywyy).xy, asfloat(r0.ywyy).xy).xxxx)).y;
-    r0.y = asuint((asfloat((asfloat(r0.yyyy) != (0.0f).xxxx) ? 0xffffffffu : 0u))).y;
-    r0.yz = asuint((asuint(asfloat(r0.yyzy)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : float4(0.0f, 1.0f, 1.0f, 0.0f))).yz;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10613 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10613)).x;
-        precise float4 fxo_shader_fxo_precise_10733 = asfloat(r0.zzzz) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10733)).x;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_10966 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_10966)).x;
-        precise float4 fxo_shader_fxo_precise_11086 = asfloat(r0.zzzz) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11086)).x;
-    }
-    r0.y = asuint((frac(v3.wwww))).y;
-    if (fxo_selection0 == true) {
-        precise float4 fxo_shader_fxo_precise_10891 = asfloat(r0.yyyy) * (1.001001f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_10891)).y;
-        precise float4 fxo_shader_fxo_precise_11006 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        o0.xyzw = (fxo_shader_fxo_precise_11006).xyzw;
-    }
-    else {
-        precise float4 fxo_shader_fxo_precise_11244 = asfloat(r0.yyyy) * (1.001001f).xxxx;
-        r0.y = asuint((fxo_shader_fxo_precise_11244)).y;
-        precise float4 fxo_shader_fxo_precise_11359 = asfloat(r0.yyyy) * asfloat(r0.xxxx);
-        r0.x = asuint((fxo_shader_fxo_precise_11359)).x;
-        r0.y = asuint((asfloat((asfloat(r2.xxxx) >= (128.0f).xxxx) ? 0xffffffffu : 0u))).y;
-        precise float4 fxo_shader_fxo_precise_11565 = asfloat(r2.xxxx) + (-128.0f).xxxx;
-        r0.z = asuint((fxo_shader_fxo_precise_11565)).z;
-        r0.y = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.zzzz) : asfloat(r2.xxxx))).y;
-        r0.z = asuint((asfloat((asfloat(r0.yyyy) >= (64.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_shader_fxo_precise_11859 = asfloat(r0.yyyy) + (-64.0f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_11859)).w;
-        r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-        r0.z = asuint((asfloat((asfloat(r0.yyyy) >= (32.0f).xxxx) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_shader_fxo_precise_12153 = asfloat(r0.yyyy) + (-32.0f).xxxx;
-        r0.w = asuint((fxo_shader_fxo_precise_12153)).w;
-        r0.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.wwww) : asfloat(r0.yyyy))).y;
-        r0.z = asuint((asfloat(int4(asfloat(r0.yyyy))))).z;
-        r0.w = asuint((asfloat(asuint(asfloat(r0.zzzz)) ^ asuint((asfloat(8u)).xxxx)))).w;
-        r0.z = asuint((asfloat(asuint(max(asint(asfloat(r0.zzzz)), asint((-asfloat(r0.zzzz)))))))).z;
-        r0.z = (r0.zzzz >> ((3u).xxxx & 31u)).z;
-        r0.w = (r0.wwww & (2147483648u).xxxx).w;
-        r1.x = asuint((asfloat(0u - asuint(asfloat(r0.zzzz))))).x;
-        r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.xxxx) : asfloat(r0.zzzz))).z;
-        r0.z = asuint((float4(asint(r0.zzzz)))).z;
-        precise float4 fxo_shader_fxo_precise_12888 = mad((-asfloat(r0.zzzz)), (8.0f).xxxx, asfloat(r0.yyyy));
-        r1.y = asuint((fxo_shader_fxo_precise_12888)).y;
-        r1.x = asuint((floor(v3.wwww))).x;
-        precise float4 fxo_shader_fxo_precise_13067 = asfloat(r1.xxyx) * float4(0.0f, 0.003921569f, 0.14285715f, 0.0f);
-        r0.yz = asuint((fxo_shader_fxo_precise_13067)).yz;
-        r1.xyzw = asuint((tex2Dlod(g_bitwiseLUTMapSmlSampler, float4(asfloat(r0.yzyy).xy, 0.0f, (0.0f).xxxx.x)).xyzw)).xyzw;
-        precise float4 fxo_shader_fxo_precise_13324 = asfloat(r0.xxxx) * asfloat(r1.xxxx);
-        o0.xyzw = (fxo_shader_fxo_precise_13324).xyzw;
-    }
-    output.sv_target0 = o0.xyzw;
     return output;
 }
 
@@ -9346,13 +2564,13 @@ technique AmbientOcclusion
             SrcBlendAlpha = ONE;
             DestBlendAlpha = ONE;
             BlendOpAlpha = MIN;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9388,7 +2606,7 @@ technique CopyTexture
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = NOTEQUAL;
@@ -9424,13 +2642,13 @@ technique DebugModeOverdraw
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9463,13 +2681,13 @@ technique DebugModeRenderCost
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9502,13 +2720,13 @@ technique DebugModeTexelDensity
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9541,13 +2759,13 @@ technique DynamicHeightmap
             SrcBlendAlpha = ONE;
             DestBlendAlpha = ONE;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9580,22 +2798,22 @@ technique PBS
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
             StencilRef = 0;
             StencilMask = 15;
             StencilWriteMask = 15;
-            ColorWriteMask0 = ((g_isRenderingVirtualTexture) ? RED | GREEN | ALPHA : RED | GREEN);
-            ColorWriteMask1 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask2 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
+            ColorWriteMask0 = (g_isRenderingVirtualTexture) ? RED | GREEN | ALPHA : RED | GREEN;
+            ColorWriteMask1 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask2 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
             ColorWriteMask3 = NONE;
             ColorWriteMask4 = NONE;
             MultisampleEnable = false;
@@ -9619,13 +2837,13 @@ technique PBSDisplacement
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9633,9 +2851,9 @@ technique PBSDisplacement
             StencilMask = 15;
             StencilWriteMask = 15;
             ColorWriteMask0 = ALL;
-            ColorWriteMask1 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask2 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask3 = ((g_isRenderingVirtualTexture) ? ALL : NONE);
+            ColorWriteMask1 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask2 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask3 = (g_isRenderingVirtualTexture) ? ALL : NONE;
             ColorWriteMask4 = NONE;
             MultisampleEnable = false;
             AlphaToCoverage = false;
@@ -9658,22 +2876,22 @@ technique PBSParallax
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
             StencilRef = 0;
             StencilMask = 15;
             StencilWriteMask = 15;
-            ColorWriteMask0 = ((g_isRenderingVirtualTexture) ? RED | GREEN | ALPHA : RED | GREEN);
-            ColorWriteMask1 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask2 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
+            ColorWriteMask0 = (g_isRenderingVirtualTexture) ? RED | GREEN | ALPHA : RED | GREEN;
+            ColorWriteMask1 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask2 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
             ColorWriteMask3 = NONE;
             ColorWriteMask4 = NONE;
             MultisampleEnable = false;
@@ -9697,13 +2915,13 @@ technique PBSRoad
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9711,9 +2929,9 @@ technique PBSRoad
             StencilMask = 15;
             StencilWriteMask = 15;
             ColorWriteMask0 = ALL;
-            ColorWriteMask1 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask2 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask3 = ((g_isRenderingVirtualTexture) ? ALL : NONE);
+            ColorWriteMask1 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask2 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask3 = (g_isRenderingVirtualTexture) ? ALL : NONE;
             ColorWriteMask4 = NONE;
             MultisampleEnable = false;
             AlphaToCoverage = false;
@@ -9736,13 +2954,13 @@ technique RoadMesh
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9750,9 +2968,9 @@ technique RoadMesh
             StencilMask = 15;
             StencilWriteMask = 15;
             ColorWriteMask0 = ALL;
-            ColorWriteMask1 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask2 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask3 = ((g_isRenderingVirtualTexture) ? ALL : NONE);
+            ColorWriteMask1 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask2 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask3 = (g_isRenderingVirtualTexture) ? ALL : NONE;
             ColorWriteMask4 = NONE;
             MultisampleEnable = false;
             AlphaToCoverage = false;
@@ -9775,13 +2993,13 @@ technique Shadows
             SrcBlendAlpha = SRC_ALPHA;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9852,7 +3070,7 @@ technique Stencil
             DepthAccess = READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? LEQUAL : GEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? LEQUAL : GEQUAL;
             CullMode = CW;
             FillMode = SOLID;
             StencilFunc = ALWAYS;
@@ -9888,13 +3106,13 @@ technique Trace
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
             CullMode = CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9927,13 +3145,13 @@ technique TraceDisplacement
             SrcBlendAlpha = ZERO;
             DestBlendAlpha = INV_SRC_ALPHA;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -9941,9 +3159,9 @@ technique TraceDisplacement
             StencilMask = 15;
             StencilWriteMask = 15;
             ColorWriteMask0 = ALL;
-            ColorWriteMask1 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask2 = ((g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE);
-            ColorWriteMask3 = ((g_isRenderingVirtualTexture) ? ALL : NONE);
+            ColorWriteMask1 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask2 = (g_isRenderingVirtualTexture) ? ALL : RED | GREEN | BLUE;
+            ColorWriteMask3 = (g_isRenderingVirtualTexture) ? ALL : NONE;
             ColorWriteMask4 = NONE;
             MultisampleEnable = false;
             AlphaToCoverage = false;
@@ -9966,13 +3184,13 @@ technique TraceDynamicHeightmap
             SrcBlendAlpha = ONE;
             DestBlendAlpha = ONE;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;
@@ -10005,13 +3223,13 @@ technique Wetness
             SrcBlendAlpha = ONE;
             DestBlendAlpha = ONE;
             BlendOpAlpha = ADD;
-            DepthAccess = ((g_isRenderingVirtualTexture) ? NONE : READ);
+            DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? ((g_cameraIsInsideDecal) ? LEQUAL : GEQUAL) : ((g_cameraIsInsideDecal) ? GEQUAL : LEQUAL));
-            CullMode = ((g_cameraIsInsideDecal) ? CW : CCW);
+            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
-            StencilFunc = ((g_useStencil) ? LESS : DISABLE);
+            StencilFunc = (g_useStencil) ? LESS : DISABLE;
             StencilFail = KEEP;
             StencilDepthFail = DECRSAT;
             StencilPass = KEEP;

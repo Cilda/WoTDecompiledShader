@@ -13,7 +13,7 @@ bool g_grayscaleMode;
 bool g_isArray;
 
 // --- selection variables ($Selection) ---
-selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
+shared selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
 
 Texture2D g_backgroundMap;
 Texture2D g_diffuseMap;
@@ -66,79 +66,43 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    uint4 r0 = 0u;
-
-    v0.xy = input.position0;
-    v1.xy = input.texcoord0;
-    v2.xyzw = input.color0;
-
-    o0.xy = (v0.xyxx).xy;
-    o0.zw = (float4(0.0f, 0.0f, 0.0f, 1.0f)).zw;
-    precise float4 fxo_shader_fxo_precise_71 = float4(g_uvTransform.x, g_uvTransform.y, g_uvTransform.z, g_uvTransform.w).xyxx + float4(0.5f, 0.5f, 0.0f, 0.0f);
-    r0.xy = asuint((fxo_shader_fxo_precise_71)).xy;
-    precise float4 fxo_shader_fxo_precise_260 = v1.xxxy + float4(0.0f, 0.0f, -0.5f, -0.5f);
-    r0.zw = asuint((fxo_shader_fxo_precise_260)).zw;
-    precise float4 fxo_shader_fxo_precise_381 = mad(asfloat(r0.zwzz), float4(g_uvTransform.x, g_uvTransform.y, g_uvTransform.z, g_uvTransform.w).zwzz, asfloat(r0.xyxx));
-    o1.xy = (fxo_shader_fxo_precise_381).xy;
-    precise float4 fxo_shader_fxo_precise_576 = v1.xxxy * float4(g_backgroundUVScale.x, g_backgroundUVScale.y, g_backgroundUVScale.z, g_backgroundUVScale.w).xxxy;
-    o1.zw = (fxo_shader_fxo_precise_576).zw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xy;
-    output.texcoord1 = o1.zw;
+    output.sv_position0 = float4(input.position0, 0.0, 1.0);
+    output.texcoord0 = (input.texcoord0 - 0.5) * g_uvTransform.zw + (g_uvTransform.xy + 0.5);
+    output.texcoord1 = input.texcoord0 * g_backgroundUVScale.xy;
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xy = input.texcoord0;
-    v1.zw = input.texcoord1;
-
-    if (asuint((float4(asfloat((g_backgroundFill) ? 0xffffffffu : 0u), asfloat((g_disableAlpha) ? 0xffffffffu : 0u), asfloat((g_grayscaleMode) ? 0xffffffffu : 0u), asfloat((g_isArray) ? 0xffffffffu : 0u)).xxxx).x) == 0u) {
-        r0.xyzw = asuint((tex2D(g_backgroundMapSmplSampler, v1.zwzz.xy).xyzw)).xyzw;
+    float4 backgroundMapXyzw;
+    if (!g_backgroundFill)
+    {
+        backgroundMapXyzw = tex2D(g_backgroundMapSmplSampler, input.texcoord1);
     }
-    else {
-        r0.xyzw = asuint((float4(g_backgroundColor.x, g_backgroundColor.y, g_backgroundColor.z, g_backgroundColor.w).xyzw)).xyzw;
+    else
+    {
+        backgroundMapXyzw = g_backgroundColor;
     }
-    if (asuint((float4(asfloat((g_backgroundFill) ? 0xffffffffu : 0u), asfloat((g_disableAlpha) ? 0xffffffffu : 0u), asfloat((g_grayscaleMode) ? 0xffffffffu : 0u), asfloat((g_isArray) ? 0xffffffffu : 0u)).wwww).x) != 0u) {
-        r1.xy = asuint((v1.xyxx)).xy;
-        r1.z = asuint((float4(g_mip, g_element, 0.0f, 0.0f).yyyy)).z;
-        r1.xyzw = asuint((g_diffuseMapArray.SampleLevel(SS_TEXTURE_VIEWER_shared, asfloat(r1.xyzx).xyz, float4(g_mip, g_element, 0.0f, 0.0f).xxxx.x).xyzw)).xyzw;
+    float4 diffuseMapArrayXyzw;
+    if (g_isArray)
+    {
+        diffuseMapArrayXyzw = g_diffuseMapArray.SampleLevel(SS_TEXTURE_VIEWER_shared,
+            float3(input.texcoord0, g_element), g_mip);
     }
-    else {
-        r1.xyzw = asuint((g_diffuseMap.SampleLevel(SS_TEXTURE_VIEWER_shared, v1.xyxx.xy, float4(g_mip, g_element, 0.0f, 0.0f).xxxx.x).xyzw)).xyzw;
+    else
+    {
+        diffuseMapArrayXyzw = g_diffuseMap.SampleLevel(SS_TEXTURE_VIEWER_shared, input.texcoord0, g_mip);
     }
-    r2.xy = asuint((asfloat((v1.xyxx < float4(0.0f, 0.0f, 0.0f, 0.0f)) ? 0xffffffffu : 0u))).xy;
-    r2.zw = asuint((asfloat((float4(0.0f, 0.0f, 1.0f, 1.0f) < v1.xxxy) ? 0xffffffffu : 0u))).zw;
-    r2.x = asuint((asfloat(asuint(asfloat(r2.zzzz)) | asuint(asfloat(r2.xxxx))))).x;
-    r2.x = asuint((asfloat(asuint(asfloat(r2.yyyy)) | asuint(asfloat(r2.xxxx))))).x;
-    r2.x = asuint((asfloat(asuint(asfloat(r2.wwww)) | asuint(asfloat(r2.xxxx))))).x;
-    r3.x = asuint((dot(asfloat(r1.xyzw).xyzw, float4(g_colorMultiplier.x, g_colorMultiplier.y, g_colorMultiplier.z, g_colorMultiplier.w).xyzw.xyzw).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_1723 = asfloat(r1.xyzw) * float4(g_colorMultiplier.x, g_colorMultiplier.y, g_colorMultiplier.z, g_colorMultiplier.w).xyzw;
-    r1.xyzw = asuint((fxo_shader_fxo_precise_1723)).xyzw;
-    r1.w = asuint((asuint(float4(asfloat((g_backgroundFill) ? 0xffffffffu : 0u), asfloat((g_disableAlpha) ? 0xffffffffu : 0u), asfloat((g_grayscaleMode) ? 0xffffffffu : 0u), asfloat((g_isArray) ? 0xffffffffu : 0u)).yyyy) != 0u ? (1.0f).xxxx : asfloat(r1.wwww))).w;
-    r3.y = asuint(((1.0f).xxxx)).y;
-    r1.xyzw = asuint((saturate(asuint(float4(asfloat((g_backgroundFill) ? 0xffffffffu : 0u), asfloat((g_disableAlpha) ? 0xffffffffu : 0u), asfloat((g_grayscaleMode) ? 0xffffffffu : 0u), asfloat((g_isArray) ? 0xffffffffu : 0u)).zzzz) != 0u ? asfloat(r3.xxxy) : asfloat(r1.xyzw)))).xyzw;
-    precise float4 fxo_shader_fxo_precise_2511 = (-asfloat(r0.xyzw)) + asfloat(r1.xyzw);
-    r3.xyzw = asuint((fxo_shader_fxo_precise_2511)).xyzw;
-    precise float4 fxo_shader_fxo_precise_2638 = mad(asfloat(r1.wwww), asfloat(r3.xyzw), asfloat(r0.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_2638)).xyzw;
-    o0.xyzw = (asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r0.xyzw) : asfloat(r1.xyzw)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    bool2 condition = input.texcoord0 < 0.0;
+    bool2 condition1 = 1.0 < input.texcoord0;
+    bool condition2 = condition.y || condition1.x || condition.x;
+    float4 product = diffuseMapArrayXyzw * g_colorMultiplier;
+    float factor = saturate(g_grayscaleMode ? 1.0 : g_disableAlpha ? 1.0 : product.w);
+    output.sv_target0 = condition1.y || condition2 ? backgroundMapXyzw
+        : float4(lerp(backgroundMapXyzw.xyz,
+        saturate(g_grayscaleMode ? dot(diffuseMapArrayXyzw, g_colorMultiplier) : product.xyz), factor),
+        lerp(backgroundMapXyzw.w, factor, factor));
     return output;
 }
 
@@ -158,7 +122,7 @@ technique TextureViewer
             DepthAccess = NONE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = NONE;
             FillMode = SOLID;
             StencilFunc = DISABLE;

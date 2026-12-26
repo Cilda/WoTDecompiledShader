@@ -96,9 +96,9 @@ shared ubuffer PerFrame
     FogParams g_fogParams : FogParams;
     VFogParams g_volumetricFogParams : VolumetricFogParams;
     WindParamsPack g_windParams : WindParams;
-    float4 g_HDRParams : HDRParams;
-    float4 g_envLumMultipliers : EnvLumMultipliers;
-    float4 g_gammaCorrection : GammaCorrection;
+    float4 g_HDRParams : HDRParams = float4(0.0, 1.0, 1.0, 1.0);
+    float4 g_envLumMultipliers : EnvLumMultipliers = float4(1.0, 1.0, 1.0, 1.0);
+    float4 g_gammaCorrection : GammaCorrection = float4(1.0, 1.0, 0.0, 0.0);
     float4 g_shadowBlendParams : ShadowBlendParams;
     float4 g_asmParams : AsmParams;
     float4 g_specularParams : SpecularParams;
@@ -168,29 +168,29 @@ ubuffer PerObject
 
 // --- loose global constants ($Globals) ---
 float2 g_FSQuadTCAdjust;
-bool dynamicObject < int exposed = 1; string name = "Dynamic Object"; string desc = "Whether this material should be treated as part of a dynamic object or not"; string groupName = "Material Settings.Params"; >;
+bool dynamicObject < bool exposed = true; string name = "Dynamic Object"; string desc = "Whether this material should be treated as part of a dynamic object or not"; string groupName = "Material Settings.Params"; >;
 float4x4 g_world : World;
 float4x4 g_prevWorld : PrevWorld;
 float4x4 g_instancingStream[16] : InstancingStream;
-float4 g_tintColor < int exposed = 1; string name = "Tint Color"; string control = "ColorPicker"; string alphaMode = "Alpha"; string groupName = "Material Settings.Diffuse"; >;
-float4 g_glowColor < int exposed = 1; string name = "Glow Color"; string control = "ColorPicker"; string alphaMode = "Alpha"; string groupName = "Material Settings.Lighting"; >;
-float g_emissionFactor < int exposed = 1; string name = "Emission Factor"; string groupName = "Material Settings.Lighting"; float4 range = {1, 1000, 0.1, 1}; >;
-float g_innerConeAngle < int exposed = 1; string name = "Inner Cone Angle"; string groupName = "Material Settings.Cone"; float4 range = {0, 90, 1, 1}; >;
-float g_outterConeAngle < int exposed = 1; string name = "Outter Cone Angle"; string groupName = "Material Settings.Cone"; float4 range = {0, 180, 1, 1}; >;
-bool g_enableEnvMultiplier < int exposed = 1; string name = "Enable Environment Luminance Multipliers"; string groupName = "Environment override"; string desc = "Controls whether VFX models multiplier parameter from Environment settings is applied"; >;
+float4 g_tintColor < bool exposed = true; string name = "Tint Color"; string control = "ColorPicker"; string alphaMode = "Alpha"; string groupName = "Material Settings.Diffuse"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_glowColor < bool exposed = true; string name = "Glow Color"; string control = "ColorPicker"; string alphaMode = "Alpha"; string groupName = "Material Settings.Lighting"; > = float4(1.0, 1.0, 1.0, 0.0);
+float g_emissionFactor < bool exposed = true; string name = "Emission Factor"; string groupName = "Material Settings.Lighting"; float4 range = {1, 1000, 0.1, 1}; > = 1.0;
+float g_innerConeAngle < bool exposed = true; string name = "Inner Cone Angle"; string groupName = "Material Settings.Cone"; float4 range = {0, 90, 1, 1}; >;
+float g_outterConeAngle < bool exposed = true; string name = "Outter Cone Angle"; string groupName = "Material Settings.Cone"; float4 range = {0, 180, 1, 1}; > = 90.0;
+bool g_enableEnvMultiplier < bool exposed = true; string name = "Enable Environment Luminance Multipliers"; string groupName = "Environment override"; string desc = "Controls whether VFX models multiplier parameter from Environment settings is applied"; >;
 
 // --- selection variables ($Selection) ---
-selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
-selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
-selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
-selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
-selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
-selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
-selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
-selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
-selection bool g_useWireFrame : UseWireFrame = false : [true, false];
-selection bool doubleSided < int exposed = 1; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
-selection int srcBlend < int exposed = 1; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+shared selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
+shared selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
+shared selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
+shared selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
+shared selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
+shared selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
+shared selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
+shared selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
+shared selection bool g_useWireFrame : UseWireFrame = false : [true, false];
+selection bool doubleSided < bool exposed = true; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
+selection int srcBlend < bool exposed = true; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -201,7 +201,7 @@ selection int srcBlend < int exposed = 1; string name = "Source Blend"; string d
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 5 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int destBlend < int exposed = 1; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+selection int destBlend < bool exposed = true; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -212,65 +212,65 @@ selection int destBlend < int exposed = 1; string name = "Destination Blend"; st
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 6 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int texAddressMode < int exposed = 1; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
+selection int texAddressMode < bool exposed = true; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
 
-Texture2D g_GBufferChannel0 : GBufferChannel0;
-Texture2D g_GBufferChannel1 : GBufferChannel1;
-Texture2D g_GBufferChannel2 : GBufferChannel2;
-Texture2D g_GBufferChannel3 : GBufferChannel3;
-Texture2D g_GBufferChannel4 : GBufferChannel4;
-Texture2D g_PMREM : PMREM;
-Texture2D g_EnvBRDFLut : EnvBRDFLut;
-Texture2D g_normalsGGXRough : NormalsGGXRough;
-Texture2D g_hierarchicalZMap : HierarchicalZMap;
-Texture2D g_staticDirtNormalMap : StaticDirtNormal;
-Texture2D g_hammersleyLUT : HammersleyLUT;
-Texture2D g_noiseMap : NoiseMap;
-Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
-Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
-Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
-Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
-Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
-Texture2D g_SSRMap : SSRmap;
-Texture2D g_SSRSourceMap : SSRSourcemap;
-Texture2D g_decalsBuffer0 : DecalsBuffer0;
-Texture2D g_decalsBuffer1 : DecalsBuffer1;
-Texture2D g_decalsBuffer2 : DecalsBuffer2;
-Texture2D g_decalsBuffer3 : DecalsBuffer3;
-Texture2D g_decalsBufferDepth : DecalsBufferDepth;
-Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
-Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
-Texture2D g_ditherTexture : DitherTexture;
-Texture2D g_moments : OITMoments;
-Texture2D g_opticalDepth : OITOpticalDepth;
-Texture3D g_volumetricFogTexture : VolumetricFogTexture;
-Texture2D g_asmIndexTexture : AsmIndexTexture;
-Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
-Texture2D g_asmDemTexture : AsmDemTexture;
-Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
-Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
-Texture3D g_shGrid3D : SHGrid;
-Texture3D g_localLightsFrustum : LocalLightsFrustum;
+shared Texture2D g_GBufferChannel0 : GBufferChannel0;
+shared Texture2D g_GBufferChannel1 : GBufferChannel1;
+shared Texture2D g_GBufferChannel2 : GBufferChannel2;
+shared Texture2D g_GBufferChannel3 : GBufferChannel3;
+shared Texture2D g_GBufferChannel4 : GBufferChannel4;
+shared Texture2D g_PMREM : PMREM;
+shared Texture2D g_EnvBRDFLut : EnvBRDFLut;
+shared Texture2D g_normalsGGXRough : NormalsGGXRough;
+shared Texture2D g_hierarchicalZMap : HierarchicalZMap;
+shared Texture2D g_staticDirtNormalMap : StaticDirtNormal;
+shared Texture2D g_hammersleyLUT : HammersleyLUT;
+shared Texture2D g_noiseMap : NoiseMap;
+shared Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
+shared Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
+shared Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
+shared Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
+shared Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
+shared Texture2D g_SSRMap : SSRmap;
+shared Texture2D g_SSRSourceMap : SSRSourcemap;
+shared Texture2D g_decalsBuffer0 : DecalsBuffer0;
+shared Texture2D g_decalsBuffer1 : DecalsBuffer1;
+shared Texture2D g_decalsBuffer2 : DecalsBuffer2;
+shared Texture2D g_decalsBuffer3 : DecalsBuffer3;
+shared Texture2D g_decalsBufferDepth : DecalsBufferDepth;
+shared Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
+shared Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
+shared Texture2D g_ditherTexture : DitherTexture;
+shared Texture2D g_moments : OITMoments;
+shared Texture2D g_opticalDepth : OITOpticalDepth;
+shared Texture3D g_volumetricFogTexture : VolumetricFogTexture;
+shared Texture2D g_asmIndexTexture : AsmIndexTexture;
+shared Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
+shared Texture2D g_asmDemTexture : AsmDemTexture;
+shared Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
+shared Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
+shared Texture3D g_shGrid3D : SHGrid;
+shared Texture3D g_localLightsFrustum : LocalLightsFrustum;
 StructuredBuffer g_lightIndexList : LightIndexList;
-Texture2D g_forceFieldTexture : ForceFieldTexture;
-Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
-Texture2D g_atlasTilesHM : TerrainAtlasHM;
-Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
-Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
-Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
-Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
-Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
-texture2D g_diffuseMap < int exposed = 1; string name = "Diffuse Map"; string groupName = "Material Settings.Diffuse"; >;
+shared Texture2D g_forceFieldTexture : ForceFieldTexture;
+shared Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
+shared Texture2D g_atlasTilesHM : TerrainAtlasHM;
+shared Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
+shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
+shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
+shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
+shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
+texture2D g_diffuseMap < bool exposed = true; string name = "Diffuse Map"; string groupName = "Material Settings.Diffuse"; >;
 
 sampler diffuseSampler = sampler_state
 {
     Texture = g_diffuseMap;
     SamplerState = SamplerState {
-        AddressU = ((texAddressMode == 1) ? WRAP : ((texAddressMode == 2) ? MIRROR : CLAMP));
-        AddressV = ((texAddressMode == 1) ? WRAP : ((texAddressMode == 2) ? MIRROR : CLAMP));
-        AddressW = ((texAddressMode == 1) ? WRAP : ((texAddressMode == 2) ? MIRROR : CLAMP));
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
         MinFilter = g_minMagFilter;
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
@@ -302,177 +302,50 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-
-    v0.xyzw = input.position0;
-    v1.x = asfloat(input.normal0);
-    v2.xyzw = input.color0;
-    v3.xy = input.texcoord0;
-
-    precise float4 fxo_shader_fxo_precise_0 = v0.yyyy * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx;
-    r0.xyz = asuint((fxo_shader_fxo_precise_0)).xyz;
-    precise float4 fxo_shader_fxo_precise_162 = mad(v0.xxxx, float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyzx, asfloat(r0.xyzx));
-    r0.xyz = asuint((fxo_shader_fxo_precise_162)).xyz;
-    precise float4 fxo_shader_fxo_precise_350 = mad(v0.zzzz, float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(r0.xyzx));
-    r0.xyz = asuint((fxo_shader_fxo_precise_350)).xyz;
-    precise float4 fxo_shader_fxo_precise_538 = asfloat(r0.xyzx) + float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzx;
-    r0.xyz = asuint((fxo_shader_fxo_precise_538)).xyz;
-    precise float4 fxo_shader_fxo_precise_713 = asfloat(r0.yyyy) * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]).xyzw;
-    r1.xyzw = asuint((fxo_shader_fxo_precise_713)).xyzw;
-    precise float4 fxo_shader_fxo_precise_914 = mad(asfloat(r0.xxxx), float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]).xyzw, asfloat(r1.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_914)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1137 = mad(asfloat(r0.zzzz), float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]).xyzw, asfloat(r1.xyzw));
-    r1.xyzw = asuint((fxo_shader_fxo_precise_1137)).xyzw;
-    precise float4 fxo_shader_fxo_precise_1362 = asfloat(r1.xyzw) + float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]).xyzw;
-    o0.xyzw = (fxo_shader_fxo_precise_1362).xyzw;
-    r1.y = (asuint(v1.xxxx) >> ((8u).xxxx & 31u)).y;
-    r1.z = (asuint(v1.xxxx) >> ((16u).xxxx & 31u)).z;
-    r1.xy = (r1.yzyy & uint4(255u, 255u, 0u, 0u)).xy;
-    r1.yz = asuint((float4(r1.xxyx))).yz;
-    r0.w = (asuint(v1.xxxx) & (255u).xxxx).w;
-    r1.x = asuint((float4(r0.wwww))).x;
-    precise float4 fxo_shader_fxo_precise_1846 = mad(asfloat(r1.xyzx), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-    r1.xyz = asuint((fxo_shader_fxo_precise_1846)).xyz;
-    precise float4 fxo_shader_fxo_precise_2010 = asfloat(r1.yyyy) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx;
-    r2.xyz = asuint((fxo_shader_fxo_precise_2010)).xyz;
-    precise float4 fxo_shader_fxo_precise_2187 = mad(asfloat(r1.xxxx), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(r2.xyxz));
-    r1.xyw = asuint((fxo_shader_fxo_precise_2187)).xyw;
-    precise float4 fxo_shader_fxo_precise_2386 = mad(asfloat(r1.zzzz), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(r1.xywx));
-    r1.xyz = asuint((fxo_shader_fxo_precise_2386)).xyz;
-    r0.w = asuint((dot(asfloat(r1.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).w;
-    r0.w = asuint((rsqrt(asfloat(r0.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_2710 = asfloat(r0.wwww) * asfloat(r1.xyzx);
-    r1.xyz = asuint((fxo_shader_fxo_precise_2710)).xyz;
-    precise float4 fxo_shader_fxo_precise_2832 = (-float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzx) + float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx;
-    r2.xyz = asuint((fxo_shader_fxo_precise_2832)).xyz;
-    r0.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).w;
-    r0.w = asuint((rsqrt(asfloat(r0.wwww)))).w;
-    precise float4 fxo_shader_fxo_precise_3192 = asfloat(r0.wwww) * asfloat(r2.xyzx);
-    r2.xyz = asuint((fxo_shader_fxo_precise_3192)).xyz;
-    r0.w = asuint((saturate(dot(asfloat(r1.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx))).w;
-    precise float4 fxo_shader_fxo_precise_3401 = mad((-float4(g_emissionFactor, g_innerConeAngle, g_outterConeAngle, asfloat((g_enableEnvMultiplier) ? 0xffffffffu : 0u)).yzyy), float4(0.011111111f, 0.011111111f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-    r1.xy = asuint((fxo_shader_fxo_precise_3401)).xy;
-    precise float4 fxo_shader_fxo_precise_3675 = asfloat(r0.wwww) + (-asfloat(r1.yyyy));
-    r0.w = asuint((fxo_shader_fxo_precise_3675)).w;
-    precise float4 fxo_shader_fxo_precise_3796 = (-asfloat(r1.yyyy)) + asfloat(r1.xxxx);
-    r1.x = asuint((fxo_shader_fxo_precise_3796)).x;
-    precise float4 fxo_shader_fxo_precise_3917 = saturate(asfloat(r0.wwww) / asfloat(r1.xxxx));
-    o1.w = (fxo_shader_fxo_precise_3917).w;
-    o1.xy = (v3.xyxx).xy;
-    o1.z = ((0.0f).xxxx).z;
-    precise float4 fxo_shader_fxo_precise_4091 = asfloat(r0.xzxz) + (-float4(g_fogParams.m_innerBB.x, g_fogParams.m_innerBB.y, g_fogParams.m_innerBB.z, g_fogParams.m_innerBB.w).xyzw);
-    r1.xyzw = asuint((fxo_shader_fxo_precise_4091)).xyzw;
-    precise float4 fxo_shader_fxo_precise_4313 = saturate(asfloat(r1.xyzw) * float4(g_fogParams.m_outerBB.x, g_fogParams.m_outerBB.y, g_fogParams.m_outerBB.z, g_fogParams.m_outerBB.w).xyzw);
-    r1.xyzw = asuint((fxo_shader_fxo_precise_4313)).xyzw;
-    r1.xy = asuint((max(asfloat(r1.ywyy), asfloat(r1.xzxx)))).xy;
-    r0.w = asuint((max(asfloat(r1.yyyy), asfloat(r1.xxxx)))).w;
-    precise float4 fxo_shader_fxo_precise_4672 = mad((-asfloat(r0.yyyy)), (0.001f).xxxx, float4(g_fogParams.m_scatterStartEnabled.x, g_fogParams.m_scatterStartEnabled.y, g_fogParams.m_scatterStartEnabled.z, g_fogParams.m_scatterStartEnabled.w).zzzz);
-    r1.x = asuint((fxo_shader_fxo_precise_4672)).x;
-    precise float4 fxo_shader_fxo_precise_4953 = asfloat(r0.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx);
-    r0.xyz = asuint((fxo_shader_fxo_precise_4953)).xyz;
-    precise float4 fxo_shader_fxo_precise_5133 = saturate(asfloat(r1.xxxx) * float4(g_fogParams.m_scatterStartEnabled.x, g_fogParams.m_scatterStartEnabled.y, g_fogParams.m_scatterStartEnabled.z, g_fogParams.m_scatterStartEnabled.w).wwww);
-    r1.x = asuint((fxo_shader_fxo_precise_5133)).x;
-    precise float4 fxo_shader_fxo_precise_5404 = asfloat(r0.wwww) * asfloat(r1.xxxx);
-    r0.w = asuint((fxo_shader_fxo_precise_5404)).w;
-    r1.x = asuint((asfloat((float4(0.0f, 0.0f, 0.0f, 0.0f) != float4(g_fogParams.m_colorEdgeFog.x, g_fogParams.m_colorEdgeFog.y, g_fogParams.m_colorEdgeFog.z, g_fogParams.m_colorEdgeFog.w).wwww) ? 0xffffffffu : 0u))).x;
-    r0.w = (r0.wwww & r1.xxxx).w;
-    r1.x = asuint((asfloat(((0.001f).xxxx < abs(asfloat(r0.yyyy))) ? 0xffffffffu : 0u))).x;
-    r1.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? asfloat(r0.yyyy) : (0.001f).xxxx)).x;
-    r0.x = asuint((dot(asfloat(r0.xyzx).xyz, asfloat(r0.xyzx).xyz).xxxx)).x;
-    precise float4 fxo_shader_fxo_precise_6031 = asfloat(r1.xxxx) * float4(g_fogParams.m_densityHeightFalloffDistance.x, g_fogParams.m_densityHeightFalloffDistance.y, g_fogParams.m_densityHeightFalloffDistance.z, g_fogParams.m_densityHeightFalloffDistance.w).yyyy;
-    r0.y = asuint((fxo_shader_fxo_precise_6031)).y;
-    r0.z = asuint((exp2((-asfloat(r0.yyyy))))).z;
-    precise float4 fxo_shader_fxo_precise_6378 = (-asfloat(r0.zzzz)) + (1.0f).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_6378)).z;
-    precise float4 fxo_shader_fxo_precise_6494 = asfloat(r0.zzzz) * float4(g_fogParamsView.x, g_fogParamsView.y, g_fogParamsView.z, g_fogParamsView.w).xxxx;
-    r0.z = asuint((fxo_shader_fxo_precise_6494)).z;
-    precise float4 fxo_shader_fxo_precise_6683 = asfloat(r0.zzzz) / asfloat(r0.yyyy);
-    r0.y = asuint((fxo_shader_fxo_precise_6683)).y;
-    r0.z = asuint((rsqrt(asfloat(r0.xxxx)))).z;
-    precise float4 fxo_shader_fxo_precise_6849 = mad(asfloat(r0.xxxx), asfloat(r0.zzzz), (-float4(g_fogParams.m_densityHeightFalloffDistance.x, g_fogParams.m_densityHeightFalloffDistance.y, g_fogParams.m_densityHeightFalloffDistance.z, g_fogParams.m_densityHeightFalloffDistance.w).zzzz));
-    r0.x = asuint((fxo_shader_fxo_precise_6849)).x;
-    r0.x = asuint((max(asfloat(r0.xxxx), (0.0f).xxxx))).x;
-    precise float4 fxo_shader_fxo_precise_7230 = asfloat(r0.xxxx) * asfloat(r0.yyyy);
-    r0.x = asuint((fxo_shader_fxo_precise_7230)).x;
-    r0.x = asuint((exp2((-asfloat(r0.xxxx))))).x;
-    r0.x = asuint((min(asfloat(r0.xxxx), (1.0f).xxxx))).x;
-    precise float4 fxo_shader_fxo_precise_7457 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-    r0.x = asuint((fxo_shader_fxo_precise_7457)).x;
-    precise float4 fxo_shader_fxo_precise_7573 = (-asfloat(r0.xxxx)) + (1.0f).xxxx;
-    r0.y = asuint((fxo_shader_fxo_precise_7573)).y;
-    precise float4 fxo_shader_fxo_precise_7689 = mad(asfloat(r0.wwww), asfloat(r0.yyyy), asfloat(r0.xxxx));
-    r0.x = asuint((fxo_shader_fxo_precise_7689)).x;
-    precise float4 fxo_shader_fxo_precise_7829 = asfloat(r0.xxxx) * float4(g_fogParams.m_colorEdgeFog.x, g_fogParams.m_colorEdgeFog.y, g_fogParams.m_colorEdgeFog.z, g_fogParams.m_colorEdgeFog.w).xxyz;
-    r0.yzw = asuint((fxo_shader_fxo_precise_7829)).yzw;
-    precise float4 fxo_shader_fxo_precise_8066 = mad((-asfloat(r0.xxxx)), float4(g_fogParams.m_scatterStartEnabled.x, g_fogParams.m_scatterStartEnabled.y, g_fogParams.m_scatterStartEnabled.z, g_fogParams.m_scatterStartEnabled.w).yyyy, (1.0f).xxxx);
-    r1.w = asuint((fxo_shader_fxo_precise_8066)).w;
-    precise float4 fxo_shader_fxo_precise_8347 = asfloat(r0.yzwy) * float4(g_fogParams.m_scatterStartEnabled.x, g_fogParams.m_scatterStartEnabled.y, g_fogParams.m_scatterStartEnabled.z, g_fogParams.m_scatterStartEnabled.w).yyyy;
-    r1.xyz = asuint((fxo_shader_fxo_precise_8347)).xyz;
-    precise float4 fxo_shader_fxo_precise_8612 = mad(asfloat(r1.xyzx), float4(g_localFogForwardParams.x, g_localFogForwardParams.y, g_localFogForwardParams.z, g_localFogForwardParams.w).wwww, float4(g_localFogForwardParams.x, g_localFogForwardParams.y, g_localFogForwardParams.z, g_localFogForwardParams.w).xyzx);
-    r0.xyz = asuint((fxo_shader_fxo_precise_8612)).xyz;
-    precise float4 fxo_shader_fxo_precise_8962 = asfloat(r1.wwww) * float4(g_localFogForwardParams.x, g_localFogForwardParams.y, g_localFogForwardParams.z, g_localFogForwardParams.w).wwww;
-    r0.w = asuint((fxo_shader_fxo_precise_8962)).w;
-    r2.x = asuint((asfloat((float4(0.0f, 0.0f, 0.0f, 0.0f) != float4(g_localFogForwardEnable.x, g_localFogForwardEnable.y, g_localFogForwardEnable.z, g_localFogForwardEnable.w).xxxx) ? 0xffffffffu : 0u))).x;
-    o2.xyzw = (asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r0.xyzw) : asfloat(r1.xyzw)).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xyzw;
-    output.texcoord1 = o2.xyzw;
+    float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
+    float value = float(input.normal0 >> 8u & 255u);
+    float value1 = float(input.normal0 >> 16u & 255u);
+    float3 direction = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
+        value1 * 0.007874016 - 1.0), (float3x3)g_world));
+    float3 direction1 = normalize(g_cameraPos.xyz - g_world[3].xyz);
+    float sum = 1.0 - g_outterConeAngle * 0.011111111;
+    float4 factor = saturate((transformed.xzxz - g_fogParams.m_innerBB) * g_fogParams.m_outerBB);
+    float2 value2 = max(factor.yw, factor.xz);
+    float3 sum1 = transformed - g_cameraPos.xyz;
+    float value3 = 0.0 != g_fogParams.m_colorEdgeFog.w ? max(value2.y, value2.x)
+        * saturate((g_fogParams.m_scatterStartEnabled.z - transformed.y * 0.001) * g_fogParams.m_scatterStartEnabled.w)
+        : 0.0;
+    float dotProduct = dot(sum1, sum1);
+    float product = (0.001 < abs(sum1.y) ? sum1.y : 0.001) * g_fogParams.m_densityHeightFalloffDistance.y;
+    float ratio = (1.0 - exp2(-product)) * g_fogParamsView.x / product;
+    float value4 = rsqrt(dotProduct);
+    float blended = lerp(1.0
+        - min(exp2(-(max(dotProduct * value4 - g_fogParams.m_densityHeightFalloffDistance.z, 0.0) * ratio)), 1.0), 1.0,
+        value3);
+    float sum2 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+    float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
+    bool condition = 0.0 != g_localFogForwardEnable.x;
+    output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
+    output.texcoord0 = float4(input.texcoord0, 0.0,
+        saturate((saturate(dot(direction, direction1)) - sum) / (1.0 - g_innerConeAngle * 0.011111111 - sum)));
+    output.texcoord1 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
+        : product1, condition ? sum2 * g_localFogForwardParams.w : sum2);
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyzw = input.texcoord0;
-    v2.xyzw = input.texcoord1;
-
-    r0.xyzw = asuint((tex2D(diffuseSampler, v1.xyxx.xy).xyzw)).xyzw;
-    r0.xyz = asuint((log2(asfloat(r0.xyzx)))).xyz;
-    precise float4 fxo_shader_fxo_precise_120 = asfloat(r0.xyzx) * float4(g_gammaCorrection.x, g_gammaCorrection.y, g_gammaCorrection.z, g_gammaCorrection.w).xxxx;
-    r0.xyz = asuint((fxo_shader_fxo_precise_120)).xyz;
-    r0.xyz = asuint((exp2(asfloat(r0.xyzx)))).xyz;
-    precise float4 fxo_shader_fxo_precise_370 = mad(asfloat(r0.xyzx), float4(g_tintColor.x, g_tintColor.y, g_tintColor.z, g_tintColor.w).xyzx, (-float4(g_glowColor.x, g_glowColor.y, g_glowColor.z, g_glowColor.w).xyzx));
-    r0.xyz = asuint((fxo_shader_fxo_precise_370)).xyz;
-    precise float4 fxo_shader_fxo_precise_625 = mad(float4(g_glowColor.x, g_glowColor.y, g_glowColor.z, g_glowColor.w).wwww, (2.0f).xxxx, (-1.0f).xxxx);
-    r1.x = asuint((fxo_shader_fxo_precise_625)).x;
-    precise float4 fxo_shader_fxo_precise_806 = saturate(mad(asfloat(r0.wwww), float4(g_tintColor.x, g_tintColor.y, g_tintColor.z, g_tintColor.w).wwww, (-asfloat(r1.xxxx))));
-    r1.x = asuint((fxo_shader_fxo_precise_806)).x;
-    precise float4 fxo_shader_fxo_precise_1012 = asfloat(r0.wwww) * float4(g_tintColor.x, g_tintColor.y, g_tintColor.z, g_tintColor.w).wwww;
-    r0.w = asuint((fxo_shader_fxo_precise_1012)).w;
-    o0.w = (asfloat(r0.wwww)).w;
-    precise float4 fxo_shader_fxo_precise_1218 = mad(asfloat(r1.xxxx), asfloat(r0.xyzx), float4(g_glowColor.x, g_glowColor.y, g_glowColor.z, g_glowColor.w).xyzx);
-    r0.xyz = asuint((fxo_shader_fxo_precise_1218)).xyz;
-    precise float4 fxo_shader_fxo_precise_1417 = v1.wwww * float4(g_emissionFactor, g_innerConeAngle, g_outterConeAngle, asfloat((g_enableEnvMultiplier) ? 0xffffffffu : 0u)).xxxx;
-    r0.w = asuint((fxo_shader_fxo_precise_1417)).w;
-    precise float4 fxo_shader_fxo_precise_1629 = asfloat(r0.wwww) * asfloat(r0.xyzx);
-    r0.xyz = asuint((fxo_shader_fxo_precise_1629)).xyz;
-    r0.w = asuint((asuint(float4(g_emissionFactor, g_innerConeAngle, g_outterConeAngle, asfloat((g_enableEnvMultiplier) ? 0xffffffffu : 0u)).wwww) != 0u ? float4(g_envLumMultipliers.x, g_envLumMultipliers.y, g_envLumMultipliers.z, g_envLumMultipliers.w).xxxx : (1.0f).xxxx)).w;
-    precise float4 fxo_shader_fxo_precise_2028 = asfloat(r0.wwww) * asfloat(r0.xyzx);
-    r0.xyz = asuint((fxo_shader_fxo_precise_2028)).xyz;
-    precise float4 fxo_shader_fxo_precise_2150 = mad(asfloat(r0.xyzx), v2.wwww, v2.xyzx);
-    o0.xyz = (fxo_shader_fxo_precise_2150).xyz;
-    output.sv_target0 = o0.xyzw;
+    float4 diffuseMapSample = tex2D(diffuseSampler, input.texcoord0.xy);
+    float3 power = pow(diffuseMapSample.xyz, g_gammaCorrection.x);
+    float factor = saturate(diffuseMapSample.w * g_tintColor.w - (g_glowColor.w * 2.0 - 1.0));
+    output.sv_target0 = float4((g_enableEnvMultiplier ? g_envLumMultipliers.x : 1.0)
+        * (input.texcoord0.w * g_emissionFactor * lerp(g_glowColor.xyz, power * g_tintColor.xyz, factor))
+        * input.texcoord1.w + input.texcoord1.xyz, diffuseMapSample.w * g_tintColor.w);
     return output;
 }
 
-technique ColorTransparent < int renderType = 0; int channelType = 1; int skinned = 0; int instanced = 0; int dualUV = 0; >
+technique ColorTransparent < int renderType = 0; int channelType = 1; bool skinned = false; bool instanced = false; bool dualUV = false; >
 {
     pass Main
     {
@@ -488,7 +361,7 @@ technique ColorTransparent < int renderType = 0; int channelType = 1; int skinne
             DepthAccess = READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
             CullMode = CCW;
             FillMode = SOLID;
             StencilFunc = DISABLE;

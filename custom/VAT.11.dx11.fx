@@ -96,9 +96,9 @@ shared ubuffer PerFrame
     FogParams g_fogParams : FogParams;
     VFogParams g_volumetricFogParams : VolumetricFogParams;
     WindParamsPack g_windParams : WindParams;
-    float4 g_HDRParams : HDRParams;
-    float4 g_envLumMultipliers : EnvLumMultipliers;
-    float4 g_gammaCorrection : GammaCorrection;
+    float4 g_HDRParams : HDRParams = float4(0.0, 1.0, 1.0, 1.0);
+    float4 g_envLumMultipliers : EnvLumMultipliers = float4(1.0, 1.0, 1.0, 1.0);
+    float4 g_gammaCorrection : GammaCorrection = float4(1.0, 1.0, 0.0, 0.0);
     float4 g_shadowBlendParams : ShadowBlendParams;
     float4 g_asmParams : AsmParams;
     float4 g_specularParams : SpecularParams;
@@ -168,44 +168,44 @@ ubuffer PerObject
 
 // --- loose global constants ($Globals) ---
 float2 g_FSQuadTCAdjust;
-bool dynamicObject < int exposed = 1; string name = "Dynamic Object"; string desc = "Whether this material should be treated as part of a dynamic object or not"; string groupName = "Material Settings.Params"; >;
+bool dynamicObject < bool exposed = true; string name = "Dynamic Object"; string desc = "Whether this material should be treated as part of a dynamic object or not"; string groupName = "Material Settings.Params"; >;
 float4x4 g_world : World;
 float4x4 g_prevWorld : PrevWorld;
 float4x4 g_instancingStream[16] : InstancingStream;
-float g_ditherCoeff < int exposed = 1; string Name = "Dithering coefficient"; string GroupName = "Dithering"; float4 range = {0, 100, 1, 1}; >;
-int alphaReference < int exposed = 1; string name = "Reference Value"; string desc = "The alpha value cut-off value"; string groupName = "Material Settings.Alpha Test"; float4 range = {0, 255, 1, 0}; >;
-int g_PixelShaderMode < int exposed = 1; string groupName = "VATParam"; string name = "Shader Mode [0 - tile] [1 - ext]"; >;
-int g_VATmode < int exposed = 1; string groupName = "VATParam"; string name = "VAT Mode [0] [1]"; >;
-int g_Loop < int exposed = 1; string groupName = "VATParam"; string name = "Loop animation [0] [1]"; >;
-float g_FrameCount < int exposed = 1; string groupName = "VATParam"; string name = "Frame Count"; >;
-float g_AnimSpeed < int exposed = 1; string groupName = "VATParam"; string name = "Anim Speed"; string Control = "Slider"; float4 Range = {1, 1000, 0.01, 2}; >;
-float g_houdiniFPS < int exposed = 1; string groupName = "VATParam"; string name = "Houdini FPS"; string Control = "Slider"; float4 Range = {0, 1000, 0.01, 2}; >;
-float g_destroyTime < int exposed = 1; string groupName = "VATParam"; string name = "Anim time"; string control = "Slider"; float4 range = {0, 1, 0.01, 4}; >;
-float g_CPUDeltaT < int exposed = 1; int hidden = 1; >;
-bool g_useNormalPackDXT1 < int exposed = 1; string name = "Use Normal Map DXT1"; string groupName = "Material Settings.Params"; >;
-float4 g_dirtColorParams < int exposed = 1; string xGroupName = "Dirt Settings"; string xyzwControl = "Slider"; float4 xyzwRange = {0, 1, 0.01, 2}; string xName = "Gloss"; string yGroupName = "Tiles Settings"; string yName = "Tiles1 Color Tex Influence"; string zGroupName = "Tiles Settings"; string zName = "Tiles2 Color Tex Influence"; string wGroupName = "Tiles Settings"; string wName = "Tiles3 Color Tex Influence"; >;
-float4 g_tile0Tint < int exposed = 1; string groupName = "Tiles Settings"; string name = "Tile1 Tint Color"; string control = "ColorPicker"; >;
-float4 g_tile1Tint < int exposed = 1; string groupName = "Tiles Settings"; string name = "Tile2 Tint Color"; string control = "ColorPicker"; >;
-float4 g_tile2Tint < int exposed = 1; string groupName = "Tiles Settings"; string name = "Tile3 Tint Color"; string control = "ColorPicker"; >;
-float g_offsetU < int exposed = 1; string groupName = "Scale and offset texture"; string name = "Offset U"; >;
-float g_offsetV < int exposed = 1; string groupName = "Scale and offset texture"; string name = "Offset V"; >;
-float g_scaleU < int exposed = 1; string groupName = "Scale and offset texture"; string name = "Scale U"; >;
-float g_scaleV < int exposed = 1; string groupName = "Scale and offset texture"; string name = "Scale V"; >;
-float4 g_dirtColor < int exposed = 1; string groupName = "Dirt Settings"; string xName = "Dirt Colorization"; float4 xRange = {0, 1, 0.05, 2}; string wName = "Gradient"; float4 wRange = {0, 1, 0.05, 2}; >;
-bool g_enableTerrainBlending < int exposed = 1; >;
+float g_ditherCoeff < bool exposed = true; string Name = "Dithering coefficient"; string GroupName = "Dithering"; float4 range = {0, 100, 1, 1}; > = 100.0;
+int alphaReference < bool exposed = true; string name = "Reference Value"; string desc = "The alpha value cut-off value"; string groupName = "Material Settings.Alpha Test"; float4 range = {0, 255, 1, 0}; >;
+int g_PixelShaderMode < bool exposed = true; string groupName = "VATParam"; string name = "Shader Mode [0 - tile] [1 - ext]"; >;
+int g_VATmode < bool exposed = true; string groupName = "VATParam"; string name = "VAT Mode [0] [1]"; > = 1;
+int g_Loop < bool exposed = true; string groupName = "VATParam"; string name = "Loop animation [0] [1]"; >;
+float g_FrameCount < bool exposed = true; string groupName = "VATParam"; string name = "Frame Count"; > = 1.0;
+float g_AnimSpeed < bool exposed = true; string groupName = "VATParam"; string name = "Anim Speed"; string Control = "Slider"; float4 Range = {1, 1000, 0.01, 2}; > = 1.0;
+float g_houdiniFPS < bool exposed = true; string groupName = "VATParam"; string name = "Houdini FPS"; string Control = "Slider"; float4 Range = {0, 1000, 0.01, 2}; > = 30.0;
+float g_destroyTime < bool exposed = true; string groupName = "VATParam"; string name = "Anim time"; string control = "Slider"; float4 range = {0, 1, 0.01, 4}; > = 1.0;
+float g_CPUDeltaT < bool exposed = true; bool hidden = true; >;
+bool g_useNormalPackDXT1 < bool exposed = true; string name = "Use Normal Map DXT1"; string groupName = "Material Settings.Params"; >;
+float4 g_dirtColorParams < bool exposed = true; string xGroupName = "Dirt Settings"; string xyzwControl = "Slider"; float4 xyzwRange = {0, 1, 0.01, 2}; string xName = "Gloss"; string yGroupName = "Tiles Settings"; string yName = "Tiles1 Color Tex Influence"; string zGroupName = "Tiles Settings"; string zName = "Tiles2 Color Tex Influence"; string wGroupName = "Tiles Settings"; string wName = "Tiles3 Color Tex Influence"; > = float4(0.1, 0.0, 0.0, 0.0);
+float4 g_tile0Tint < bool exposed = true; string groupName = "Tiles Settings"; string name = "Tile1 Tint Color"; string control = "ColorPicker"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_tile1Tint < bool exposed = true; string groupName = "Tiles Settings"; string name = "Tile2 Tint Color"; string control = "ColorPicker"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_tile2Tint < bool exposed = true; string groupName = "Tiles Settings"; string name = "Tile3 Tint Color"; string control = "ColorPicker"; > = float4(1.0, 1.0, 1.0, 1.0);
+float g_offsetU < bool exposed = true; string groupName = "Scale and offset texture"; string name = "Offset U"; > = 1.0;
+float g_offsetV < bool exposed = true; string groupName = "Scale and offset texture"; string name = "Offset V"; > = 1.0;
+float g_scaleU < bool exposed = true; string groupName = "Scale and offset texture"; string name = "Scale U"; > = 1.0;
+float g_scaleV < bool exposed = true; string groupName = "Scale and offset texture"; string name = "Scale V"; > = 1.0;
+float4 g_dirtColor < bool exposed = true; string groupName = "Dirt Settings"; string xName = "Dirt Colorization"; float4 xRange = {0, 1, 0.05, 2}; string wName = "Gradient"; float4 wRange = {0, 1, 0.05, 2}; > = float4(0.47, 0.43, 0.38, 1.0);
+bool g_enableTerrainBlending < bool exposed = true; >;
 
 // --- selection variables ($Selection) ---
-selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
-selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
-selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
-selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
-selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
-selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
-selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
-selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
-selection bool g_useWireFrame : UseWireFrame = false : [true, false];
-selection bool doubleSided < int exposed = 1; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
-selection int srcBlend < int exposed = 1; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+shared selection bool g_reverseDepthEnable : ReverseDepthEnabled = false : [true, false];
+shared selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
+shared selection TexFilterType g_mipFilter : MipFilter = LINEAR : [LINEAR, POINT, NONE];
+shared selection TexFilterType g_minMagFilter : MinMagFilter = LINEAR : [ANISOTROPIC, LINEAR, POINT];
+shared selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
+shared selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
+shared selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
+shared selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
+shared selection bool g_useWireFrame : UseWireFrame = false : [true, false];
+selection bool doubleSided < bool exposed = true; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
+selection int srcBlend < bool exposed = true; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -216,7 +216,7 @@ selection int srcBlend < int exposed = 1; string name = "Source Blend"; string d
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 5 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int destBlend < int exposed = 1; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+selection int destBlend < bool exposed = true; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
 ('ONE', 2);
 ('SRCCOLOR', 3);
 ('INVSRCCOLOR', 4);
@@ -227,75 +227,75 @@ selection int destBlend < int exposed = 1; string name = "Destination Blend"; st
 ('DESTCOLOR', 9);
 ('INVDESTCOLOR', 10);
 ('SRCALPHASAT', 11);"; > = 6 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-selection int texAddressMode < int exposed = 1; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
+selection int texAddressMode < bool exposed = true; string name = "Texture Address Mode"; string desc = "D3D Texture Address Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
-selection bool ditherTestEnable < int exposed = 1; string name = "Enable"; string desc = "Whether an alpha test should be performed"; string groupName = "Dithering"; > = false : [true, false];
+selection bool ditherTestEnable < bool exposed = true; string name = "Enable"; string desc = "Whether an alpha test should be performed"; string groupName = "Dithering"; > = false : [true, false];
 
-Texture2D g_GBufferChannel0 : GBufferChannel0;
-Texture2D g_GBufferChannel1 : GBufferChannel1;
-Texture2D g_GBufferChannel2 : GBufferChannel2;
-Texture2D g_GBufferChannel3 : GBufferChannel3;
-Texture2D g_GBufferChannel4 : GBufferChannel4;
-Texture2D g_PMREM : PMREM;
-Texture2D g_EnvBRDFLut : EnvBRDFLut;
-Texture2D g_normalsGGXRough : NormalsGGXRough;
-Texture2D g_hierarchicalZMap : HierarchicalZMap;
-Texture2D g_staticDirtNormalMap : StaticDirtNormal;
-Texture2D g_hammersleyLUT : HammersleyLUT;
-Texture2D g_noiseMap : NoiseMap;
-Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
-Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
-Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
-Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
-Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
-Texture2D g_SSRMap : SSRmap;
-Texture2D g_SSRSourceMap : SSRSourcemap;
-Texture2D g_decalsBuffer0 : DecalsBuffer0;
-Texture2D g_decalsBuffer1 : DecalsBuffer1;
-Texture2D g_decalsBuffer2 : DecalsBuffer2;
-Texture2D g_decalsBuffer3 : DecalsBuffer3;
-Texture2D g_decalsBufferDepth : DecalsBufferDepth;
-Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
-Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
-Texture2D g_ditherTexture : DitherTexture;
-Texture2D g_moments : OITMoments;
-Texture2D g_opticalDepth : OITOpticalDepth;
-Texture3D g_volumetricFogTexture : VolumetricFogTexture;
-Texture2D g_asmIndexTexture : AsmIndexTexture;
-Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
-Texture2D g_asmDemTexture : AsmDemTexture;
-Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
-Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
-Texture3D g_shGrid3D : SHGrid;
-Texture3D g_localLightsFrustum : LocalLightsFrustum;
+shared Texture2D g_GBufferChannel0 : GBufferChannel0;
+shared Texture2D g_GBufferChannel1 : GBufferChannel1;
+shared Texture2D g_GBufferChannel2 : GBufferChannel2;
+shared Texture2D g_GBufferChannel3 : GBufferChannel3;
+shared Texture2D g_GBufferChannel4 : GBufferChannel4;
+shared Texture2D g_PMREM : PMREM;
+shared Texture2D g_EnvBRDFLut : EnvBRDFLut;
+shared Texture2D g_normalsGGXRough : NormalsGGXRough;
+shared Texture2D g_hierarchicalZMap : HierarchicalZMap;
+shared Texture2D g_staticDirtNormalMap : StaticDirtNormal;
+shared Texture2D g_hammersleyLUT : HammersleyLUT;
+shared Texture2D g_noiseMap : NoiseMap;
+shared Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
+shared Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
+shared Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
+shared Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
+shared Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
+shared Texture2D g_SSRMap : SSRmap;
+shared Texture2D g_SSRSourceMap : SSRSourcemap;
+shared Texture2D g_decalsBuffer0 : DecalsBuffer0;
+shared Texture2D g_decalsBuffer1 : DecalsBuffer1;
+shared Texture2D g_decalsBuffer2 : DecalsBuffer2;
+shared Texture2D g_decalsBuffer3 : DecalsBuffer3;
+shared Texture2D g_decalsBufferDepth : DecalsBufferDepth;
+shared Texture2DArray g_gpuDecalsGradientsAtlas : GpuDecalsGradients;
+shared Texture2DArray g_defaultMicroDetailAtlas : DefaultMicroDetailAtlas;
+shared Texture2D g_ditherTexture : DitherTexture;
+shared Texture2D g_moments : OITMoments;
+shared Texture2D g_opticalDepth : OITOpticalDepth;
+shared Texture3D g_volumetricFogTexture : VolumetricFogTexture;
+shared Texture2D g_asmIndexTexture : AsmIndexTexture;
+shared Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
+shared Texture2D g_asmDemTexture : AsmDemTexture;
+shared Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
+shared Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
+shared Texture3D g_shGrid3D : SHGrid;
+shared Texture3D g_localLightsFrustum : LocalLightsFrustum;
 StructuredBuffer g_lightIndexList : LightIndexList;
-Texture2D g_forceFieldTexture : ForceFieldTexture;
-Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
-Texture2D g_atlasTilesHM : TerrainAtlasHM;
-Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
-Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
-Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
-Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
-Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
-Texture2D normalMap < int exposed = 1; string name = "Normal Map"; string desc = "The normal map for the material"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_ANM;{diffuseMap}_NM"; string fileFilter = "*_ANM.png;*_ANM.tga;*_ANM.dds;*_BANM.dds;*_NM.tga"; >;
-Texture2D diffuseMap < int exposed = 1; string name = "Albedo Map"; string desc = "The albedo map for the material"; string groupName = "Texture Maps"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds;*_BAM.dds"; >;
-texture2D PosTexture < int exposed = 1; string name = "Position texture"; string groupName = "VATParam.textures"; >;
-texture2D RotTexture < int exposed = 1; string name = "Rotation texture"; string groupName = "VATParam.textures"; >;
-texture2D PivotTexture < int exposed = 1; string name = "Pivot texture"; string groupName = "VATParam.textures"; >;
-texture2D metallicGlossMap < int exposed = 1; string name = "Metallic and Gloss Map"; string desc = "The metallic and gloss map for the material"; string groupName = "Texture Maps"; string fileFilter = "*_GMM.png;*_GMM.tga;*_GMM.dds;*_BGMM.dds"; string autoValue = "{diffuseMap}_GMM"; >;
-texture2D albedoHeightTile0 < int exposed = 1; string groupName = "Texture Maps.Tile 1"; string name = "Albedo Height"; string desc = "RGB-albedo, A-Height"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds"; >;
-texture2D albedoHeightTile1 < int exposed = 1; string groupName = "Texture Maps.Tile 2"; string name = "Albedo Height"; string desc = "RGB-albedo, A-Height"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds"; >;
-texture2D albedoHeightTile2 < int exposed = 1; string groupName = "Texture Maps.Tile 3"; string name = "Albedo Height"; string desc = "RGB-albedo, A-Height"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds"; >;
-texture2D normalGlossSpecTile0 < int exposed = 1; string groupName = "Texture Maps.Tile 1.Normal and Metallic"; string name = "Normal Gloss Spec"; string desc = "R-gloss, G-normal.y, B-empty, A-normal.x"; string autoValue = "{albedoHeightTile0}_GBMT"; string fileFilter = "*_GBMT.png;*_GBMT.tga;*_GBMT.dds"; >;
-texture2D normalGlossSpecTile1 < int exposed = 1; string groupName = "Texture Maps.Tile 2.Normal and Metallic"; string name = "Normal Gloss Spec"; string desc = "R-gloss, G-normal.y, B-empty, A-normal.x"; string autoValue = "{albedoHeightTile1}_GBMT"; string fileFilter = "*_GBMT.png;*_GBMT.tga;*_GBMT.dds"; >;
-texture2D normalGlossSpecTile2 < int exposed = 1; string groupName = "Texture Maps.Tile 3.Normal and Metallic"; string name = "Normal Gloss Spec"; string desc = "R-gloss, G-normal.y, B-empty, A-normal.x"; string autoValue = "{albedoHeightTile2}_GBMT"; string fileFilter = "*_GBMT.png;*_GBMT.tga;*_GBMT.dds"; >;
-texture2D metallicAOTile0 < int exposed = 1; string groupName = "Texture Maps.Tile 1.Normal and Metallic"; string name = "Metallic AO"; string desc = "R-metallic, G-AO, B-empty, A-empty"; string autoValue = "{albedoHeightTile0}_MAO"; string fileFilter = "*_MAO.png;*_MAO.tga;*_MAO.dds"; >;
-texture2D metallicAOTile1 < int exposed = 1; string groupName = "Texture Maps.Tile 2.Normal and Metallic"; string name = "Metallic AO"; string desc = "R-metallic, G-AO, B-empty, A-empty"; string autoValue = "{albedoHeightTile1}_MAO"; string fileFilter = "*_MAO.png;*_MAO.tga;*_MAO.dds"; >;
-texture2D metallicAOTile2 < int exposed = 1; string groupName = "Texture Maps.Tile 3.Normal and Metallic"; string name = "Metallic AO"; string desc = "R-metallic, G-AO, B-empty, A-empty"; string autoValue = "{albedoHeightTile2}_MAO"; string fileFilter = "*_MAO.png;*_MAO.tga;*_MAO.dds"; >;
-Texture2D blendMask < int exposed = 1; string groupName = "Texture Maps.Global Maps"; string name = "Blend Mask"; >;
-texture2D colorTex < int exposed = 1; string groupName = "Texture Maps.Global Maps"; string name = "Color Texture"; string desc = "RGB-albedo, A-empty"; >;
-texture2D dirtMap < int exposed = 1; string groupName = "Dirt Settings"; string name = "Dirt Map"; >;
+shared Texture2D g_forceFieldTexture : ForceFieldTexture;
+shared Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
+shared Texture2D g_atlasTilesHM : TerrainAtlasHM;
+shared Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
+shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
+shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
+shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
+shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
+Texture2D normalMap < bool exposed = true; string name = "Normal Map"; string desc = "The normal map for the material"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_ANM;{diffuseMap}_NM"; string fileFilter = "*_ANM.png;*_ANM.tga;*_ANM.dds;*_BANM.dds;*_NM.tga"; >;
+Texture2D diffuseMap < bool exposed = true; string name = "Albedo Map"; string desc = "The albedo map for the material"; string groupName = "Texture Maps"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds;*_BAM.dds"; >;
+texture2D PosTexture < bool exposed = true; string name = "Position texture"; string groupName = "VATParam.textures"; >;
+texture2D RotTexture < bool exposed = true; string name = "Rotation texture"; string groupName = "VATParam.textures"; >;
+texture2D PivotTexture < bool exposed = true; string name = "Pivot texture"; string groupName = "VATParam.textures"; >;
+texture2D metallicGlossMap < bool exposed = true; string name = "Metallic and Gloss Map"; string desc = "The metallic and gloss map for the material"; string groupName = "Texture Maps"; string fileFilter = "*_GMM.png;*_GMM.tga;*_GMM.dds;*_BGMM.dds"; string autoValue = "{diffuseMap}_GMM"; >;
+texture2D albedoHeightTile0 < bool exposed = true; string groupName = "Texture Maps.Tile 1"; string name = "Albedo Height"; string desc = "RGB-albedo, A-Height"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds"; >;
+texture2D albedoHeightTile1 < bool exposed = true; string groupName = "Texture Maps.Tile 2"; string name = "Albedo Height"; string desc = "RGB-albedo, A-Height"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds"; >;
+texture2D albedoHeightTile2 < bool exposed = true; string groupName = "Texture Maps.Tile 3"; string name = "Albedo Height"; string desc = "RGB-albedo, A-Height"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds"; >;
+texture2D normalGlossSpecTile0 < bool exposed = true; string groupName = "Texture Maps.Tile 1.Normal and Metallic"; string name = "Normal Gloss Spec"; string desc = "R-gloss, G-normal.y, B-empty, A-normal.x"; string autoValue = "{albedoHeightTile0}_GBMT"; string fileFilter = "*_GBMT.png;*_GBMT.tga;*_GBMT.dds"; >;
+texture2D normalGlossSpecTile1 < bool exposed = true; string groupName = "Texture Maps.Tile 2.Normal and Metallic"; string name = "Normal Gloss Spec"; string desc = "R-gloss, G-normal.y, B-empty, A-normal.x"; string autoValue = "{albedoHeightTile1}_GBMT"; string fileFilter = "*_GBMT.png;*_GBMT.tga;*_GBMT.dds"; >;
+texture2D normalGlossSpecTile2 < bool exposed = true; string groupName = "Texture Maps.Tile 3.Normal and Metallic"; string name = "Normal Gloss Spec"; string desc = "R-gloss, G-normal.y, B-empty, A-normal.x"; string autoValue = "{albedoHeightTile2}_GBMT"; string fileFilter = "*_GBMT.png;*_GBMT.tga;*_GBMT.dds"; >;
+texture2D metallicAOTile0 < bool exposed = true; string groupName = "Texture Maps.Tile 1.Normal and Metallic"; string name = "Metallic AO"; string desc = "R-metallic, G-AO, B-empty, A-empty"; string autoValue = "{albedoHeightTile0}_MAO"; string fileFilter = "*_MAO.png;*_MAO.tga;*_MAO.dds"; >;
+texture2D metallicAOTile1 < bool exposed = true; string groupName = "Texture Maps.Tile 2.Normal and Metallic"; string name = "Metallic AO"; string desc = "R-metallic, G-AO, B-empty, A-empty"; string autoValue = "{albedoHeightTile1}_MAO"; string fileFilter = "*_MAO.png;*_MAO.tga;*_MAO.dds"; >;
+texture2D metallicAOTile2 < bool exposed = true; string groupName = "Texture Maps.Tile 3.Normal and Metallic"; string name = "Metallic AO"; string desc = "R-metallic, G-AO, B-empty, A-empty"; string autoValue = "{albedoHeightTile2}_MAO"; string fileFilter = "*_MAO.png;*_MAO.tga;*_MAO.dds"; >;
+Texture2D blendMask < bool exposed = true; string groupName = "Texture Maps.Global Maps"; string name = "Blend Mask"; >;
+texture2D colorTex < bool exposed = true; string groupName = "Texture Maps.Global Maps"; string name = "Color Texture"; string desc = "RGB-albedo, A-empty"; >;
+texture2D dirtMap < bool exposed = true; string groupName = "Dirt Settings"; string name = "Dirt Map"; >;
 
 struct VS_OUTPUT
 {
@@ -321,42 +321,18 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    float4 v4 = 0;
-    float4 v5 = 0;
-    float4 v6 = 0;
-    float4 o0 = 0;
-
-    v0.xyzw = input.position0;
-    v1.x = asfloat(input.normal0);
-    v2.x = asfloat(input.binormal0);
-    v3.x = asfloat(input.tangent0);
-    v4.xy = input.texcoord0;
-    v5.xy = input.texcoord1;
-    v6.xyzw = input.color0;
-
-    o0.xyzw = (float4(0.0f, 0.0f, -10000.0f, 0.0f)).xyzw;
-    output.sv_position0 = o0.xyzw;
+    output.sv_position0 = float4(0.0, 0.0, -10000.0, 0.0);
     return output;
 }
 
-PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool fxo_selection0)
+PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool DitherTestEnable)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 o0 = 0;
-
-    v0.xyzw = input.sv_position0;
-
-    o0.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    output.sv_target0 = o0.xyzw;
+    output.sv_target0 = 0.0;
     return output;
 }
 
-technique Color < int renderType = 0; int channelType = 0; int skinned = 0; int instanced = 0; int dualUV = 1; >
+technique Color < int renderType = 0; int channelType = 0; bool skinned = false; bool instanced = false; bool dualUV = true; >
 {
     pass Main
     {
@@ -372,9 +348,9 @@ technique Color < int renderType = 0; int channelType = 0; int skinned = 0; int 
             DepthAccess = READ_WRITE;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = ((g_reverseDepthEnable) ? GEQUAL : LEQUAL);
-            CullMode = ((doubleSided) ? NONE : CCW);
-            FillMode = ((g_useWireFrame) ? WIREFRAME : SOLID);
+            DepthFunc = (g_reverseDepthEnable) ? GEQUAL : LEQUAL;
+            CullMode = (doubleSided) ? NONE : CCW;
+            FillMode = (g_useWireFrame) ? WIREFRAME : SOLID;
             StencilFunc = ALWAYS;
             StencilFail = KEEP;
             StencilDepthFail = KEEP;
@@ -385,7 +361,7 @@ technique Color < int renderType = 0; int channelType = 0; int skinned = 0; int 
             ColorWriteMask0 = ALL;
             ColorWriteMask1 = ALL;
             ColorWriteMask2 = ALL;
-            ColorWriteMask3 = ((g_writeGBufferVelocity) ? ALL : NONE);
+            ColorWriteMask3 = (g_writeGBufferVelocity) ? ALL : NONE;
             ColorWriteMask4 = NONE;
             MultisampleEnable = false;
             AlphaToCoverage = false;
