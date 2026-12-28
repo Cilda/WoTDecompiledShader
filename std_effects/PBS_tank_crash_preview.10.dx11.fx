@@ -1,0 +1,1367 @@
+// Decompiled by fxopack.
+
+struct FogParams
+{
+    float4 m_densityHeightFalloffDistance;
+    float4 m_colorEdgeFog;
+    float4 m_scatterColorSunExp;
+    float4 m_outerBB;
+    float4 m_innerBB;
+    float4 m_scatterStartEnabled;
+    float4 m_centerPosition;
+};
+
+struct PBRParams
+{
+    float mossDirectMult;
+    float mossIndirectMult;
+    float mossSheenFactor;
+    float mossGrassSheenFactor;
+    float3 mossAddColor;
+    float mossAddColorTint;
+    float mossIndirectBRDFFactor;
+    float mossMinMaskMult;
+    float mossMaxMaskMult;
+    float snowDirectMult;
+    float3 snowScatterColor;
+    float snowScatterColorTint;
+    float snowIndirectMultShittySS;
+    float snowIndirectMultBase;
+    float snowIndirectBRDFFactor;
+    float snowMinMaskMult;
+    float snowMaxMaskMult;
+    int shadingModel;
+    float padding0;
+    float padding1;
+};
+
+struct AlbedoParams
+{
+    float4 baseColor;
+    float4 params;
+};
+
+struct WindParamsPack
+{
+    float4 p0;
+    float4 p1;
+};
+
+struct SunLight
+{
+    float4 m_color;
+    float4 m_ambient;
+    float3 m_dir;
+    float padding;
+};
+
+struct PSLightMult
+{
+    float m_PsDirLightMultDeferred;
+    float m_PsIndirLightMultDeferred;
+    float m_PsDirLightMultForward;
+    float m_PsIndirLightMultForward;
+    float m_PsIllumMultDeferred;
+    float m_PsIllumMultForward;
+    float m_PsRibbonMultDeferred;
+    float m_PsRibbonMultForward;
+};
+
+struct AtlasDesc
+{
+    float4 bound;
+    float4 grid;
+    float4 tex;
+};
+
+struct PointLight
+{
+    float4 position;
+    float4 colour;
+    float4 areaRadius;
+};
+
+struct SpotLight
+{
+    float4 position;
+    float4 colour;
+    float4 attenuation;
+    float4 orientation;
+};
+
+shared ubuffer PerFrame
+{
+    float g_volumetricEffectsMul : VolumetricEffectsMul;
+    float g_sunVisibility : SunVisibility;
+    int g_lightingQuality : LightingQuality;
+    bool g_writeGBufferVelocityBranch : WriteGBufferVelocityBranch;
+    float4 g_textureQuality : TextureQuality;
+    float4 g_time : Time;
+    float4 g_TAAParams : TAAParams;
+    float4x4 g_reprojectionMat : ReprojectionMat;
+    float4 g_DRRParams : DRRParams;
+    FogParams g_fogParams : FogParams;
+    PBRParams g_pbrParams : PBRParams;
+    AlbedoParams g_albedoParams : AlbedoParams;
+    WindParamsPack g_windParams : WindParams;
+    float4 g_HDRParams : HDRParams = float4(0.0, 1.0, 1.0, 1.0);
+    float4 g_gammaCorrection : GammaCorrection = float4(1.0, 1.0, 0.0, 0.0);
+    float4 g_shadowBlendParams : ShadowBlendParams;
+    float4 g_asmParams : AsmParams;
+    float4 g_specularParams : SpecularParams;
+    float4 g_PMREMSettings : PMREMSettings;
+    float4 g_flakesParams : FlakesParams;
+    float4 g_SSRparams : SSRparams;
+    float4x4 g_SSAOParams : SSAOParams;
+    SunLight g_sunLight : SunLight;
+    PSLightMult g_PSLightMult : PSLightMult;
+    float4 g_shGridSize : SHGridSize;
+    float g_shGridFade : SHGridFade;
+    float4 g_sh9[7] : REM_SH9;
+    float4 g_remSHParams : REM_SH_PARAMS;
+    float4 g_envDirtColor : DirtColor;
+    float4x4 g_forceFieldMatrix : ForceFieldMatrix;
+    float4x4 g_forceFieldPrevMatrix : ForceFieldPrevMatrix;
+    AtlasDesc g_atlasDescHM : TerrainAtlasDescHM;
+    float4 g_worldXZBounds : WorldXZBounds;
+    float4 g_clusterUVSize : ClusterUVSize;
+    bool g_enableEnvironmentDependentEmission : EnableEnvironmentDependentEmission;
+    float g_lodLinearBias : LodLinearBias;
+    float4 g_pyrometerParams : PyrometerParams;
+    float4 g_TAAParams2 : TAAParams2;
+};
+
+shared ubuffer PerScreen
+{
+    float4 g_screen : Screen;
+};
+
+shared ubuffer PerView
+{
+    float4x4 g_viewMat : View;
+    float4x4 g_invViewMat : InvView;
+    float4x4 g_projMat : Projection;
+    float4x4 g_viewProjMat : ViewProjection;
+    float4x4 g_invViewProjMat : InvViewProjection;
+    float4x4 g_lastViewProjMat : LastViewProjection;
+    float4x4 g_jitteredViewProjMat : JitteredViewProjection;
+    float4x4 g_jitteredProjMat : JitteredProjection;
+    float4x4 g_environmentMat : EnvironmentTransform;
+    float4x4 g_cameraDirsWS : CameraDirsWS;
+    float4x4 g_cameraDirsVS : CameraDirsVS;
+    float4x4 g_asmDistantIndexTexMat : AsmDistantIndexTexMat;
+    float4x4 g_asmIndexTexMat : AsmIndexTexMat;
+    float4x4 g_asmInvDistantIndexTexMat : AsmInvDistantIndexTexMat;
+    float4x4 g_asmInvIndexTexMat : AsmInvIndexTexMat;
+    float4x4 g_worldReconstructionMat : WorldReconstructionMat;
+    float4 g_fogParamsView : FogParamsView;
+    float4 g_cameraPos : CameraPos;
+    float4 g_lodCameraPos : LodCameraPos;
+    float3 g_cameraDir : CameraDir;
+    float4 g_farNearPlane : FarNearPlanes;
+    float4 g_farPlane : FarPlane;
+    float4 g_shadowAlgoParams : ShadowAlgoParams;
+    float4 g_clipPlane : ClipPlane;
+    bool g_clipPlaneEnable : ClipPlaneEnable;
+    float4 g_viewPort : ViewPort;
+};
+
+ubuffer PerObject
+{
+    PointLight g_globalOmniLights[128] : GlobalOmniLights;
+    SpotLight g_globalSpotLights[128] : GlobalSpotLights;
+};
+
+// --- loose global constants ($Globals) ---
+int4 g_instancingParams : InstancingParams;
+float2 g_FSQuadTCAdjust;
+bool dynamicObject < bool exposed = true; string name = "Dynamic Object"; string desc = "Whether this material should be treated as part of a dynamic object or not"; string groupName = "Material Settings.Params"; >;
+bool applyOverlay < string name = "Apply overlay material"; string groupName = "Material Settings.Params"; >;
+float4x4 g_world : World;
+float4x4 g_prevWorld : PrevWorld;
+uint g_objectID : ObjectID;
+int alphaReference < bool exposed = true; string name = "Reference Value"; string desc = "The alpha value cut-off value"; string groupName = "Material Settings.Alpha Test"; float4 range = {0, 255, 1, 0}; >;
+bool g_alphaFromAlbedo < bool exposed = true; string name = "Read Alpha From Albedo "; string groupName = "Texture Maps"; >;
+bool g_useNormalPackDXT1 < bool exposed = true; string name = "Use Normal Map DXT1"; string groupName = "Material Settings.Params"; > = true;
+bool g_usePaintMap < bool exposed = true; string name = "Use Paint Map"; string groupName = "Material Settings.Params"; >;
+bool g_useGMCamoTexture < bool exposed = true; string name = "Use Gloss/Metallic camouflage texture"; string desc = "false - use specified glossCamo and metallicCamo values per channel, true - use texture"; string groupName = "Repaint Settings"; >;
+float4 g_baseColor < bool exposed = true; string name = "Base tank nation color"; string control = "ColorPicker"; string groupName = "Repaint Settings"; > = float4(1.0, 1.0, 1.0, 0.0);
+float4 g_repaintColor1 < bool exposed = true; string name = "Repaint color 1"; string control = "ColorPicker"; string groupName = "Repaint Settings"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_repaintColor2 < bool exposed = true; string name = "Repaint color 2"; string control = "ColorPicker"; string groupName = "Repaint Settings"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_repaintColor3 < bool exposed = true; string name = "Repaint color 3"; string control = "ColorPicker"; string groupName = "Repaint Settings"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_repaintMetallic < bool exposed = true; string name = "Repaint metallic"; string desc = "x - region1, y - region2, z - region3, w - repaint strength (UI TODO)"; string groupName = "Repaint Settings"; > = float4(0.23, 0.23, 0.23, 0.0);
+float4 g_repaintGloss < bool exposed = true; string name = "Repaint gloss"; string desc = "x - region1, y - region2, z - region3, w - repaint fading (UI TODO)"; string groupName = "Repaint Settings"; > = float4(0.509, 0.509, 0.509, 0.0);
+float g_exclusionImpact < bool exposed = true; string name = "Exclusion impact"; > = 1.0;
+bool g_forceCamoUV0 < bool exposed = true; string name = "Force UV0 for camo"; >;
+float4 g_projectionDecal1Tint < bool exposed = true; string name = "Tint Color"; string groupName = "Decals Settings.Decal 1"; string control = "ColorPicker"; string alphaMode = "None"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_projectionDecal1PosDoubleSided < bool exposed = true; string name = "Position (x, y, z) / Double Sided (w - 0 or 1)"; string desc = "Decal position in object space"; string groupName = "Decals Settings.Decal 1"; >;
+float4 g_projectionDecal1ScaleMaxAngleCos < bool exposed = true; string name = "Scale (x, y, z) / Max Angle Cosine (w)"; string desc = "Decal scale in decals local space / Cosine of max angle that allows projection"; string groupName = "Decals Settings.Decal 1"; > = float4(1.0, 10.0, 2.0, 1.0);
+float4 g_projectionDecal1RotationQuaternion < bool exposed = true; string name = "Rotation"; string desc = "Decal rotation quaternion"; string groupName = "Decals Settings.Decal 1"; > = float4(0.0, 0.0, 0.0, 1.0);
+bool g_decalUseEmission1 < bool exposed = true; string name = "Use emission"; string groupName = "Decals Settings.Decal 1"; >;
+float g_decalForwardEmissionBrightness1 < bool exposed = true; string name = "Forward emission brightness"; string groupName = "Decals Settings.Decal 1"; > = 1.0;
+float g_decalDeferredEmissionBrightness1 < bool exposed = true; string name = "Forward deferred brightness"; string groupName = "Decals Settings.Decal 1"; > = 1.0;
+float g_decalEmissionAnimationSpeed1 < bool exposed = true; string name = "Emission animation speed"; string groupName = "Decals Settings.Decal 1"; > = 1.0;
+float4 g_projectionDecal2Tint < bool exposed = true; string name = "Tint Color"; string groupName = "Decals Settings.Decal 2"; string control = "ColorPicker"; string alphaMode = "None"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_projectionDecal2PosDoubleSided < bool exposed = true; string name = "Position (x, y, z) / Double Sided (w - 0 or 1)"; string desc = "Decal position in object space"; string groupName = "Decals Settings.Decal 2"; >;
+float4 g_projectionDecal2ScaleMaxAngleCos < bool exposed = true; string name = "Scale (x, y, z) / Max Angle Cosine (w)"; string desc = "Decal scale in decals local space / Cosine of max angle that allows projection"; string groupName = "Decals Settings.Decal 2"; > = float4(1.0, 10.0, 2.0, 1.0);
+float4 g_projectionDecal2RotationQuaternion < bool exposed = true; string name = "Rotation"; string desc = "Decal rotation quaternion"; string groupName = "Decals Settings.Decal 2"; > = float4(0.0, 0.0, 0.0, 1.0);
+bool g_decalUseEmission2 < bool exposed = true; string name = "Use emission"; string groupName = "Decals Settings.Decal 2"; >;
+float g_decalForwardEmissionBrightness2 < bool exposed = true; string name = "Forward emission brightness"; string groupName = "Decals Settings.Decal 2"; > = 1.0;
+float g_decalDeferredEmissionBrightness2 < bool exposed = true; string name = "Forward deferred brightness"; string groupName = "Decals Settings.Decal 2"; > = 1.0;
+float g_decalEmissionAnimationSpeed2 < bool exposed = true; string name = "Emission animation speed"; string groupName = "Decals Settings.Decal 2"; > = 1.0;
+float4 g_projectionDecal3Tint < bool exposed = true; string name = "Tint Color"; string groupName = "Decals Settings.Decal 3"; string control = "ColorPicker"; string alphaMode = "None"; > = float4(1.0, 1.0, 1.0, 1.0);
+float4 g_projectionDecal3PosDoubleSided < bool exposed = true; string name = "Position (x, y, z) / Double Sided (w - 0 or 1)"; string desc = "Decal position in object space"; string groupName = "Decals Settings.Decal 3"; >;
+float4 g_projectionDecal3ScaleMaxAngleCos < bool exposed = true; string name = "Scale (x, y, z) / Max Angle Cosine (w)"; string desc = "Decal scale in decals local space / Cosine of max angle that allows projection"; string groupName = "Decals Settings.Decal 3"; > = float4(1.0, 10.0, 2.0, 1.0);
+float4 g_projectionDecal3RotationQuaternion < bool exposed = true; string name = "Rotation"; string desc = "Decal rotation quaternion"; string groupName = "Decals Settings.Decal 3"; > = float4(0.0, 0.0, 0.0, 1.0);
+bool g_decalUseEmission3 < bool exposed = true; string name = "Use emission"; string groupName = "Decals Settings.Decal 3"; >;
+float g_decalForwardEmissionBrightness3 < bool exposed = true; string name = "Forward emission brightness"; string groupName = "Decals Settings.Decal 3"; > = 1.0;
+float g_decalDeferredEmissionBrightness3 < bool exposed = true; string name = "Forward deferred brightness"; string groupName = "Decals Settings.Decal 3"; > = 1.0;
+float g_decalEmissionAnimationSpeed3 < bool exposed = true; string name = "Emission animation speed"; string groupName = "Decals Settings.Decal 3"; > = 1.0;
+float4 g_crashUVTiling < bool exposed = true; string name = "Crash Tile Map UV"; string groupName = "Detail Settings"; float4 range = {1, 100, 0.01, 3}; > = float4(3.0, 3.0, 0.0, 0.0);
+bool g_isAlive < bool exposed = true; > = true;
+float g_edgeDrawerData < bool exposedRuntime = true; >;
+float4 g_detailUVTiling < bool exposed = true; string name = "Metallic Detail Map UV"; string desc = "Metallic Detail Map uv tiling"; string groupName = "Detail Settings"; float4 range = {1, 100, 0.01, 3}; > = float4(7.0, 7.0, 0.0, 0.0);
+bool g_isChassis < bool exposed = true; string name = "Is Chassis"; string groupName = "Dirt Settings"; >;
+float4 g_tankSize < bool exposed = true; string xName = "Tank Size Min"; string yName = "Tank Size Max"; string zName = "Tank Size Offset"; string groupName = "Dirt Settings"; float4 range = {0, 100, 0.01, 2}; > = float4(0.0, 1.9, 0.5, 0.0);
+float4 g_dirtWetParams < bool exposed = true; string xName = "Wet Dirt Level Start"; string yName = "Wet Dirt Level End"; string zName = "Wet Level"; string wName = "Wet Strength"; string groupName = "Dirt Settings"; > = float4(0.0, 0.0, 0.0, 1.0);
+float g_waterLevelWS < bool exposed = true; string name = "Water level WS"; string groupName = "Dirt Settings"; > = -1000.0;
+
+// --- selection variables ($Selection) ---
+shared selection bool g_writeGBufferVelocity : WriteGBufferVelocity = false : [true, false];
+shared selection int g_shadowAlgo : ShadowAlgo = 0 : [0, 1, 2, 3, 4];
+shared selection int g_maxAnisotropy : MaxAnisotropy = 1 : [16, 8, 4, 2, 1];
+shared selection int g_mipMapLodBias : MipMapLodBias = 0 : [0, 1, 2];
+shared selection StateColorMask g_shadowColorWriteMask : ShadowColorWriteMask = ALL : [ALL, NONE];
+shared selection bool g_useSlopeScaledDepthBias : UseSlopeScaledDepthBias = false : [true, false];
+selection bool doubleSided < bool exposed = true; string name = "Double Sided"; string desc = "Whether the material is draw on both sides"; string groupName = "Material Settings.Params"; > = false : [true, false];
+selection int srcBlend < bool exposed = true; string name = "Source Blend"; string desc = "D3D Source blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+('ONE', 2);
+('SRCCOLOR', 3);
+('INVSRCCOLOR', 4);
+('SRCALPHA', 5);
+('INVSRCALPHA', 6);
+('DESTALPHA', 7);
+('INVDESTALPHA', 8);
+('DESTCOLOR', 9);
+('INVDESTCOLOR', 10);
+('SRCALPHASAT', 11);"; > = 5 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+selection int destBlend < bool exposed = true; string name = "Destination Blend"; string desc = "D3D Destination blend factor for blending with backbuffer"; string groupName = "Material Settings.Blend"; string control = "ComboBox"; string values = "('ZERO', 1);
+('ONE', 2);
+('SRCCOLOR', 3);
+('INVSRCCOLOR', 4);
+('SRCALPHA', 5);
+('INVSRCALPHA', 6);
+('DESTALPHA', 7);
+('INVDESTALPHA', 8);
+('DESTCOLOR', 9);
+('INVDESTCOLOR', 10);
+('SRCALPHASAT', 11);"; > = 6 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+selection int texAddressMode < bool exposed = true; string name = "Texture Address Mode"; string desc = "D3D Texture Adress Mode"; string groupName = "Material Settings.Shading"; string control = "ComboBox"; string values = "('Wrap', 1);
+('Mirror', 2);
+('Clamp', 3);"; > = 1 : [1, 2, 3];
+selection bool alphaTestEnable < bool exposed = true; string name = "Enable"; string desc = "Whether an alpha test should be performed"; string groupName = "Material Settings.Alpha Test"; > = false : [true, false];
+selection bool g_useRepaint < bool exposed = true; string name = "Enable"; string groupName = "Repaint Settings"; > = false : [true, false];
+selection bool g_useOldCamoDetail < bool exposed = true; string name = "Use old camo detail"; string groupName = "Repaint Settings"; > = false : [true, false];
+selection int g_enabledProjectionDecalsCount < bool exposed = true; string name = "Enabled decals count"; string groupName = "Decals Settings"; > = 0 : [0, 1, 2, 3];
+selection int g_edgeDrawerModelDrawMode < bool exposedRuntime = true; > = 0 : [0, 1, 2, 3];
+selection bool g_destructibleOverlay < bool exposedRuntime = true; > = false : [true, false];
+selection bool g_useDetailMetallic = false : [true, false];
+selection bool g_enableDirt < bool exposed = true; string name = "Enable"; string groupName = "Dirt Settings"; > = false : [false, true];
+
+shared Texture2D g_GBufferChannel0 : GBufferChannel0;
+shared Texture2D g_GBufferChannel1 : GBufferChannel1;
+shared Texture2D g_GBufferChannel2 : GBufferChannel2;
+shared Texture2D g_GBufferChannel3 : GBufferChannel3;
+shared Texture2D g_PMREM : PMREM;
+shared Texture2D g_EnvBRDFLut : EnvBRDFLut;
+shared Texture2D g_normalsGGXRough : NormalsGGXRough;
+shared Texture2D g_hierarchicalZMap : HierarchicalZMap;
+shared Texture2D g_staticDirtNormalMap : StaticDirtNormal;
+shared Texture2D g_hammersleyLUT : HammersleyLUT;
+shared Texture2D g_noiseMap : NoiseMap;
+shared Texture2D g_blueNoiseMap : BlueNoiseMap;
+shared Texture2D g_ditherMap : DitherMap;
+shared Texture2D g_bitwiseLUTMap : BitwiseLUTMap;
+shared Texture2D g_speedTreeMaterialsMap : SpeedTreeMaterials;
+shared Texture2D g_speedTreePropertyAtlas : SpeedTreeProperties;
+shared Texture2D g_ssShadowMap : ShadowScreenSpaceMap;
+shared Texture2D g_depthBasedEffectsTexture : DepthBasedEffectsTexture;
+shared Texture2D g_SSRMap : SSRmap;
+shared Texture2D g_SSRSourceMap : SSRSourcemap;
+shared Texture2D g_asmIndexTexture : AsmIndexTexture;
+shared Texture2D g_asmDistantIndexTexture : AsmDistantIndexTexture;
+shared Texture2D g_asmDemTexture : AsmDemTexture;
+shared Texture2D g_asmDepthAtlasTexture : AsmDepthAtlasTexture;
+shared Texture2D g_vsmDepthAtlasTexture : VsmDepthAtlasTexture;
+shared Texture3D g_shGrid3D : SHGrid;
+shared Texture3D g_localLightsFrustum : LocalLightsFrustum;
+StructuredBuffer g_lightIndexList : LightIndexList;
+Buffer g_instancingStream : InstancingStream;
+shared Texture2D g_forceFieldTexture : ForceFieldTexture;
+shared Texture2D g_forceFieldPrevTexture : ForceFieldPrevTexture;
+shared Texture2D g_atlasTilesHM : TerrainAtlasHM;
+shared Texture2D g_atlasIndirectHM : TerrainAtlasIndirectHM;
+shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
+shared Texture2D g_avgLumTex : AvgLumMap;
+Texture2D diffuseMap < bool exposed = true; string name = "Albedo Map"; string desc = "The albedo map for the material"; string groupName = "Texture Maps"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds;*_BAM.dds"; >;
+Texture2D normalMap < bool exposed = true; string name = "Normal Map"; string desc = "The normal map for the material"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_ANM;{diffuseMap}_NM"; string fileFilter = "*_ANM.png;*_ANM.tga;*_ANM.dds;*_BANM.dds;*_NM.tga"; >;
+Texture2D alphaTestMap < bool exposed = true; string name = "AlphaTest Map"; string desc = "The alphatest map for the material"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_Alpha"; string fileFilter = "*_Alpha.png;*_Alpha.tga;*_Alpha.dds"; >;
+Texture2D metallicMap < bool exposed = true; string name = "Metallic Map"; string desc = "The metallic map for the material"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_MM"; string fileFilter = "*_MM.png;*_MM.tga;*_MM.dds;"; >;
+Texture2D glossMap < bool exposed = true; string name = "Gloss Map"; string desc = "The gloss map for the material"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_GM"; string fileFilter = "*_GM.png;*_GM.tga;*_GM.dds;"; >;
+Texture2D aoMap < bool exposed = true; string name = "Ambient Occlusion Map"; string desc = "The ambient occlusion map for the material"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_AO"; string fileFilter = "*_AO.png;*_AO.tga;*_AO.dds;"; >;
+Texture2D g_paintMap < bool exposed = true; string name = "Paint Map (BM)"; string groupName = "Texture Maps"; string autoValue = "{diffuseMap}_BM"; string fileFilter = "*_BM.png;*_BM.tga;*_BM.dds;"; >;
+Texture2D colorIdMap < bool exposed = true; string name = "Color Id Map"; string groupName = "Repaint Settings"; >;
+Texture2D exclusionMap < bool exposed = true; string name = "Exclusion Map"; >;
+Texture2D g_projectionDecalMap1 < bool exposed = true; string name = "Decal Texture"; string groupName = "Decals Settings.Decal 1"; >;
+Texture2D g_projectionDecalGMMap1 < bool exposed = true; string name = "Decal Gloss"; string groupName = "Decals Settings.Decal 1"; >;
+Texture2D g_decalEmissionMap1 < bool exposed = true; string name = "Emission map"; string groupName = "Decals Settings.Decal 1"; >;
+Texture2D g_decalEmissionPatternMap1 < bool exposed = true; string name = "Emission pattern map"; string groupName = "Decals Settings.Decal 1"; >;
+Texture2D g_projectionDecalMap2 < bool exposed = true; string name = "Decal Texture"; string groupName = "Decals Settings.Decal 2"; >;
+Texture2D g_projectionDecalGMMap2 < bool exposed = true; string name = "Decal Gloss"; string groupName = "Decals Settings.Decal 2"; >;
+Texture2D g_decalEmissionMap2 < bool exposed = true; string name = "Emission map"; string groupName = "Decals Settings.Decal 2"; >;
+Texture2D g_decalEmissionPatternMap2 < bool exposed = true; string name = "Emission pattern map"; string groupName = "Decals Settings.Decal 2"; >;
+Texture2D g_projectionDecalMap3 < bool exposed = true; string name = "Decal Texture"; string groupName = "Decals Settings.Decal 3"; >;
+Texture2D g_projectionDecalGMMap3 < bool exposed = true; string name = "Decal Gloss"; string groupName = "Decals Settings.Decal 3"; >;
+Texture2D g_decalEmissionMap3 < bool exposed = true; string name = "Emission map"; string groupName = "Decals Settings.Decal 3"; >;
+Texture2D g_decalEmissionPatternMap3 < bool exposed = true; string name = "Emission pattern map"; string groupName = "Decals Settings.Decal 3"; >;
+Texture2D crashTileMap < bool exposed = true; string name = "Crash Tile Map"; string desc = "The crash tile map"; string groupName = "Detail Settings"; >;
+
+SamplerState SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
+};
+sampler alphaTestMapSampler = sampler_state
+{
+    Texture = alphaTestMap;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler aoSmlSampler = sampler_state
+{
+    Texture = aoMap;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
+    };
+};
+
+sampler g_crashTileSmlSampler = sampler_state
+{
+    Texture = crashTileMap;
+    SamplerState = SamplerState {
+        AddressU = WRAP;
+        AddressV = WRAP;
+        AddressW = WRAP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
+    };
+};
+
+sampler g_asmDemSampler = sampler_state
+{
+    Texture = g_asmDemTexture;
+    SamplerState = SamplerState {
+        AddressU = BORDER;
+        AddressV = BORDER;
+        AddressW = BORDER;
+        MinFilter = POINT;
+        MagFilter = POINT;
+        MipFilter = POINT;
+        MaxAnisotropy = 1;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler g_asmIndexSampler = sampler_state
+{
+    Texture = g_asmIndexTexture;
+    SamplerState = SamplerState {
+        AddressU = BORDER;
+        AddressV = BORDER;
+        AddressW = BORDER;
+        MinFilter = POINT;
+        MagFilter = POINT;
+        MipFilter = POINT;
+        MaxAnisotropy = 1;
+        MipLODBias = 0.0;
+        BorderColor = 0;
+    };
+};
+
+sampler g_projectionDecalGMMap1Sampler = sampler_state
+{
+    Texture = g_projectionDecalGMMap1;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler g_projectionDecalGMMap2Sampler = sampler_state
+{
+    Texture = g_projectionDecalGMMap2;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler g_projectionDecalGMMap3Sampler = sampler_state
+{
+    Texture = g_projectionDecalGMMap3;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler g_projectionDecalMap1Sampler = sampler_state
+{
+    Texture = g_projectionDecalMap1;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler g_projectionDecalMap2Sampler = sampler_state
+{
+    Texture = g_projectionDecalMap2;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler g_projectionDecalMap3Sampler = sampler_state
+{
+    Texture = g_projectionDecalMap3;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler g_globalDirtNormalSmlSampler = sampler_state
+{
+    Texture = g_staticDirtNormalMap;
+    SamplerState = SamplerState {
+        AddressU = WRAP;
+        AddressV = WRAP;
+        AddressW = WRAP;
+        MinFilter = LINEAR;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = 1;
+        MipLODBias = 0.0;
+    };
+};
+
+sampler glossSmlSampler = sampler_state
+{
+    Texture = glossMap;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
+    };
+};
+
+sampler metallicSmlSampler = sampler_state
+{
+    Texture = metallicMap;
+    SamplerState = SamplerState {
+        AddressU = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressV = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        AddressW = (texAddressMode == 1) ? WRAP : (texAddressMode == 2) ? MIRROR : CLAMP;
+        MinFilter = ANISOTROPIC;
+        MagFilter = LINEAR;
+        MipFilter = LINEAR;
+        MaxAnisotropy = g_maxAnisotropy;
+        MipLODBias = (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0;
+    };
+};
+
+struct VS_OUTPUT
+{
+    float4 sv_position0 : SV_Position0;
+    float2 texcoord0 : TEXCOORD0;
+    float3 texcoord1 : TEXCOORD1;
+    float3 texcoord2 : TEXCOORD2;
+    float3 texcoord3 : TEXCOORD3;
+    float4 texcoord4 : TEXCOORD4;
+    float3 texcoord5 : TEXCOORD5;
+    float4 texcoord6 : TEXCOORD6;
+    float4 texcoord7 : TEXCOORD7;
+    float4 texcoord10 : TEXCOORD10;
+};
+
+struct PS_OUTPUT
+{
+    float4 sv_target0 : SV_Target0;
+    float4 sv_target1 : SV_Target1;
+    float4 sv_target2 : SV_Target2;
+    float4 sv_target3 : SV_Target3;
+};
+
+struct VS_OUTPUT_1
+{
+    float4 sv_position0 : SV_Position0;
+    float2 texcoord0 : TEXCOORD0;
+    float4 texcoord1 : TEXCOORD1;
+};
+
+struct PS_OUTPUT_1
+{
+    float4 sv_target0 : SV_Target0;
+};
+
+struct VS_INPUT
+{
+    float4 position0 : POSITION0;
+    uint normal0 : NORMAL0;
+    uint tangent0 : TANGENT0;
+    float2 texcoord0 : TEXCOORD0;
+    float4 color0 : COLOR0;
+};
+
+struct VS_INPUT_1
+{
+    float4 position0 : POSITION0;
+    uint normal0 : NORMAL0;
+    uint tangent0 : TANGENT0;
+    float2 texcoord0 : TEXCOORD0;
+    float4 color0 : COLOR0;
+    uint sv_instanceid0 : SV_InstanceID0;
+};
+
+struct VS_INPUT_2
+{
+    float4 position0 : POSITION0;
+    uint normal0 : NORMAL0;
+    float2 texcoord0 : TEXCOORD0;
+    float4 color0 : COLOR0;
+};
+
+struct VS_INPUT_3
+{
+    float4 position0 : POSITION0;
+    uint normal0 : NORMAL0;
+    float2 texcoord0 : TEXCOORD0;
+    float4 color0 : COLOR0;
+    uint sv_instanceid0 : SV_InstanceID0;
+};
+
+VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt, uniform int EnabledProjectionDecalsCount)
+{
+    VS_OUTPUT output;
+    float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
+    float4 transformed1 = mul(float4(transformed, 1.0), g_jitteredViewProjMat);
+    float sum = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float sum1 = float(input.normal0 & 255u) * 0.007874016 - 1.0;
+    float sum2 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum3 = float(input.tangent0 & 255u) * 0.007874016 - 1.0;
+    float sum4 = float(input.tangent0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum5 = float(input.tangent0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float sum6 = float(input.tangent0 >> 24u) * 0.007874016 - 1.0;
+    float product = sum1 * sum5;
+    float product1 = sum2 * sum3;
+    float sum7 = sum2 * sum5 - sum * sum4;
+
+    output.sv_position0 = transformed1;
+    output.texcoord0 = input.texcoord0;
+    output.texcoord1 = normalize(mul(float3(sum1, sum2, sum), (float3x3)g_world));
+    output.texcoord2 = normalize(mul(float3(sum3, sum4, sum5), (float3x3)g_world));
+    output.texcoord3 = normalize(mul(float3(sum6 * sum7, sum6 * (sum * sum3 - product), sum6
+        * (sum1 * sum4 - product1)), (float3x3)g_world));
+    output.texcoord4.xyz = transformed;
+
+    if (!EnableDirt)
+    {
+        output.texcoord4.w = transformed1.w;
+    }
+    else
+    {
+        output.texcoord4.w = saturate((input.position0.y + g_tankSize.z - g_tankSize.x)
+            / (g_tankSize.y - g_tankSize.x));
+    }
+
+    output.texcoord5 = g_writeGBufferVelocityBranch
+        ? mul(float4(mul(float4(input.position0.xyz, 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw : 0.0;
+
+    float sum32, sum37, sum40, dotProduct2, value1, sum41, ratio3, sum49, sum54, sum57, dotProduct4, value2, sum58,
+        ratio5, sum39, sum56;
+    float2 sum34, sum51;
+
+    if (EnabledProjectionDecalsCount != 0)
+    {
+        float2 product2 = g_projectionDecal1RotationQuaternion.zw * g_projectionDecal1RotationQuaternion.xy;
+        float sum8 = g_projectionDecal1RotationQuaternion.x * g_projectionDecal1RotationQuaternion.z - product2.y;
+        float sum9 = product2.y + product2.x;
+        float sum10 = sum9 * 2.0;
+        float sum11 = sum8 * 2.0;
+        float3 product3 = g_projectionDecal1RotationQuaternion.xyw * g_projectionDecal1RotationQuaternion.xyx;
+        float sum12 = 1.0 - (product3.y + product3.x) * 2.0;
+        float2 product4 = g_projectionDecal1RotationQuaternion.yz * g_projectionDecal1RotationQuaternion.z;
+        float3 sum13 = product4.yyx + product3;
+        float sum14 = product4.x - product3.z;
+        float sum15 = sum14 * 2.0;
+        float sum16 = sum13.z * 2.0;
+        float2 sum17 = 1.0 - sum13.xy * 2.0;
+        float2 ratio = 2.0 / g_projectionDecal1ScaleMaxAngleCos.xz;
+        float product5 = g_projectionDecal1RotationQuaternion.w * g_projectionDecal1RotationQuaternion.z;
+        float product6 = g_projectionDecal1RotationQuaternion.x * g_projectionDecal1RotationQuaternion.y;
+        float sum18 = product6 - product5;
+        float sum19 = product6 + product5;
+        float sum20 = sum19 * 2.0;
+        float sum21 = sum18 * 2.0;
+        float sum22 = dot(float4(input.position0.xyz, 1.0),
+            float4(sum17.y * ratio.x, sum21 * ratio.x, sum10 * ratio.x, ratio.x
+            * -dot(float3(sum17.y, sum21, sum10), g_projectionDecal1PosDoubleSided.xyz))) * 0.5 + 0.5;
+        float sum23 = 0.5 - dot(float4(input.position0.xyz, 1.0),
+            float4(-sum11 * ratio.y, -sum16 * ratio.y, -sum12 * ratio.y,
+            -dot(float3(-sum11, -sum16, -sum12), g_projectionDecal1PosDoubleSided.xyz) * ratio.y)) * 0.5;
+        float3 direction = normalize(float3(sum1, sum2, sum));
+        float dotProduct = dot(float3(sum20, sum17.x, sum15), g_projectionDecal1PosDoubleSided.xyz);
+        float dotProduct1 = dot(-normalize(float3(sum20, sum17.x, sum15)), direction);
+        float value = 0.0 < g_projectionDecal1PosDoubleSided.w ? abs(dotProduct1) : dotProduct1;
+        float sum24 = 1.0 - g_projectionDecal1ScaleMaxAngleCos.w;
+        float ratio1 = 1.0 / g_projectionDecal1ScaleMaxAngleCos.y;
+
+        if (EnabledProjectionDecalsCount >= 2)
+        {
+            float2 product7 = g_projectionDecal2RotationQuaternion.zw * g_projectionDecal2RotationQuaternion.xy;
+            float sum25 = g_projectionDecal2RotationQuaternion.x * g_projectionDecal2RotationQuaternion.z - product7.y;
+            float sum26 = product7.y + product7.x;
+            float sum27 = sum26 * 2.0;
+            float sum28 = sum25 * 2.0;
+            float3 product8 = g_projectionDecal2RotationQuaternion.xyw * g_projectionDecal2RotationQuaternion.xyx;
+            float sum29 = 1.0 - (product8.y + product8.x) * 2.0;
+            float2 product9 = g_projectionDecal2RotationQuaternion.yz * g_projectionDecal2RotationQuaternion.z;
+            float3 sum30 = product9.yyx + product8;
+            float sum31 = product9.x - product8.z;
+
+            sum32 = sum31 * 2.0;
+
+            float sum33 = sum30.z * 2.0;
+
+            sum34 = 1.0 - sum30.xy * 2.0;
+
+            float2 ratio2 = 2.0 / g_projectionDecal2ScaleMaxAngleCos.xz;
+            float product10 = g_projectionDecal2RotationQuaternion.w * g_projectionDecal2RotationQuaternion.z;
+            float product11 = g_projectionDecal2RotationQuaternion.x * g_projectionDecal2RotationQuaternion.y;
+            float sum35 = product11 - product10;
+            float sum36 = product11 + product10;
+
+            sum37 = sum36 * 2.0;
+
+            float sum38 = sum35 * 2.0;
+
+            sum39 = dot(float4(input.position0.xyz, 1.0),
+                float4(sum34.y * ratio2.x, sum38 * ratio2.x, sum27 * ratio2.x, ratio2.x
+                * -dot(float3(sum34.y, sum38, sum27), g_projectionDecal2PosDoubleSided.xyz))) * 0.5 + 0.5;
+            sum40 = 0.5 - dot(float4(input.position0.xyz, 1.0),
+                float4(-sum28 * ratio2.y, -sum33 * ratio2.y, -sum29 * ratio2.y,
+                -dot(float3(-sum28, -sum33, -sum29), g_projectionDecal2PosDoubleSided.xyz) * ratio2.y)) * 0.5;
+            dotProduct2 = dot(float3(sum37, sum34.x, sum32), g_projectionDecal2PosDoubleSided.xyz);
+
+            float dotProduct3 = dot(-normalize(float3(sum37, sum34.x, sum32)), direction);
+
+            value1 = 0.0 < g_projectionDecal2PosDoubleSided.w ? abs(dotProduct3) : dotProduct3;
+            sum41 = 1.0 - g_projectionDecal2ScaleMaxAngleCos.w;
+            ratio3 = 1.0 / g_projectionDecal2ScaleMaxAngleCos.y;
+
+            if (EnabledProjectionDecalsCount == 3)
+            {
+                float2 product12 = g_projectionDecal3RotationQuaternion.zw * g_projectionDecal3RotationQuaternion.xy;
+                float sum42 = g_projectionDecal3RotationQuaternion.x * g_projectionDecal3RotationQuaternion.z
+                    - product12.y;
+                float sum43 = product12.y + product12.x;
+                float sum44 = sum43 * 2.0;
+                float sum45 = sum42 * 2.0;
+                float3 product13 = g_projectionDecal3RotationQuaternion.xyw * g_projectionDecal3RotationQuaternion.xyx;
+                float sum46 = 1.0 - (product13.y + product13.x) * 2.0;
+                float2 product14 = g_projectionDecal3RotationQuaternion.yz * g_projectionDecal3RotationQuaternion.z;
+                float3 sum47 = product14.yyx + product13;
+                float sum48 = product14.x - product13.z;
+
+                sum49 = sum48 * 2.0;
+
+                float sum50 = sum47.z * 2.0;
+
+                sum51 = 1.0 - sum47.xy * 2.0;
+
+                float2 ratio4 = 2.0 / g_projectionDecal3ScaleMaxAngleCos.xz;
+                float product15 = g_projectionDecal3RotationQuaternion.w * g_projectionDecal3RotationQuaternion.z;
+                float product16 = g_projectionDecal3RotationQuaternion.x * g_projectionDecal3RotationQuaternion.y;
+                float sum52 = product16 - product15;
+                float sum53 = product16 + product15;
+
+                sum54 = sum53 * 2.0;
+
+                float sum55 = sum52 * 2.0;
+
+                sum56 = dot(float4(input.position0.xyz, 1.0),
+                    float4(sum51.y * ratio4.x, sum55 * ratio4.x, sum44 * ratio4.x, ratio4.x
+                    * -dot(float3(sum51.y, sum55, sum44), g_projectionDecal3PosDoubleSided.xyz))) * 0.5 + 0.5;
+                sum57 = 0.5 - dot(float4(input.position0.xyz, 1.0),
+                    float4(-sum45 * ratio4.y, -sum50 * ratio4.y, -sum46 * ratio4.y,
+                    -dot(float3(-sum45, -sum50, -sum46), g_projectionDecal3PosDoubleSided.xyz) * ratio4.y)) * 0.5;
+                dotProduct4 = dot(float3(sum54, sum51.x, sum49), g_projectionDecal3PosDoubleSided.xyz);
+
+                float dotProduct5 = dot(-normalize(float3(sum54, sum51.x, sum49)), direction);
+
+                value2 = 0.0 < g_projectionDecal3PosDoubleSided.w ? abs(dotProduct5) : dotProduct5;
+                sum58 = 1.0 - g_projectionDecal3ScaleMaxAngleCos.w;
+                ratio5 = 1.0 / g_projectionDecal3ScaleMaxAngleCos.y;
+            }
+        }
+
+        output.texcoord6 = float4(sum22, sum23,
+            dot(float4(input.position0.xyz, 1.0),
+            float4(ratio1 * sum20, sum17.x * ratio1, ratio1 * sum15,
+            dot(float2(-dotProduct, 1.0), float2(ratio1, 0.5)))), value >= sum24 ? 1.0 : 0.0);
+    }
+    else
+    {
+        output.texcoord6 = 0.0;
+    }
+
+    if (EnabledProjectionDecalsCount <= 1)
+    {
+        output.texcoord7 = 0.0;
+    }
+    else
+    {
+        output.texcoord7 = float4(sum39, sum40,
+            dot(float4(input.position0.xyz, 1.0),
+            float4(ratio3 * sum37, sum34.x * ratio3, ratio3 * sum32,
+            dot(float2(-dotProduct2, 1.0), float2(ratio3, 0.5)))), value1 >= sum41 ? 1.0 : 0.0);
+    }
+
+    if (EnabledProjectionDecalsCount != 3)
+    {
+        output.texcoord10 = 0.0;
+    }
+    else
+    {
+        output.texcoord10 = float4(sum56, sum57,
+            dot(float4(input.position0.xyz, 1.0),
+            float4(ratio5 * sum54, sum51.x * ratio5, ratio5 * sum49,
+            dot(float2(-dotProduct4, 1.0), float2(ratio5, 0.5)))), value2 >= sum58 ? 1.0 : 0.0);
+    }
+
+    return output;
+}
+
+PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform bool AlphaTestEnable,
+    uniform bool EnableDirt, uniform int EnabledProjectionDecalsCount, uniform bool UseDetailMetallic,
+    uniform bool UseOldCamoDetail, uniform bool UseRepaint)
+{
+    PS_OUTPUT output;
+    float4 normalMapSample = normalMap.Sample(SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared, input.texcoord0);
+    float4 diffuseMapSample = diffuseMap.Sample(SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared, input.texcoord0);
+    float4 aoMapSample = tex2D(aoSmlSampler, input.texcoord0);
+    float4 metallicMapSample = tex2D(metallicSmlSampler, input.texcoord0);
+    float sum = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
+    float sum1 = normalMapSample.y * 2.0 - 1.0;
+    float value = sqrt(1.0 - min(dot(float2(sum, sum1), float2(sum, sum1)), 1.0));
+    float4 crashTileMapSample = tex2D(g_crashTileSmlSampler, input.texcoord0 * g_crashUVTiling.xy);
+    float sum2 = 1.3325 - crashTileMapSample.y * 1.33;
+    float3 sum3 = (diffuseMapSample.xyz * 0.5 + dot(diffuseMapSample.xyz, float3(0.15, 0.295, 0.055)))
+        * crashTileMapSample.xyz + saturate(sum2 * metallicMapSample.x - 0.1);
+    float blended = lerp(metallicMapSample.x, 0.05, sum2);
+    float blended1 = lerp(tex2D(glossSmlSampler, input.texcoord0).x, 0.1, sum2);
+    float value1 = max(aoMapSample.x, 0.5);
+    float value2 = input10 ? 1.0 : -1.0;
+    float sum14 = (dynamicObject ? 5.0 : 4.0) + (g_isAlive ? 24.0 : 0.0);
+
+    output.sv_target0.zw = float2(0.0, (applyOverlay ? sum14 + 128.0 : sum14) * 0.003921569);
+    output.sv_target3 = float4(g_writeGBufferVelocityBranch ? input.sv_position0.xy * g_TAAParams.zw
+        - input.texcoord5.xy / input.texcoord5.z : 0.0, 0.0, 0.0);
+
+    if (AlphaTestEnable)
+    {
+        float alphaTestMapX;
+
+        if (!g_alphaFromAlbedo)
+        {
+            alphaTestMapX = tex2D(alphaTestMapSampler, input.texcoord0).x;
+        }
+        else
+        {
+            alphaTestMapX = diffuseMapSample.w;
+        }
+
+        if (alphaTestMapX - float(alphaReference) * 0.003921569 < 0.0)
+        {
+            discard;
+        }
+    }
+
+    float value6;
+    float3 blended4;
+
+    if (EnableDirt)
+    {
+        float2 product = input.texcoord0 * g_detailUVTiling.xy * 0.5;
+        float4 staticDirtNormalMapSample = tex2D(g_globalDirtNormalSmlSampler,
+            float2(dot(product, float2(0.866, -0.5)), dot(product, float2(0.5, 0.866))));
+        float sum5 = 1.1 - value1;
+        float sum6 = sum5 * 2.0;
+        float product4 = sum6 * sum6;
+        float factor3 = saturate(product4 * product4 * 10.0 * g_envDirtColor.w * g_dirtWetParams.y
+            + staticDirtNormalMapSample.w);
+        float blended2 = lerp(saturate(g_dirtWetParams.w * 2.0), saturate(g_dirtWetParams.w * 2.0 - 1.0),
+            input.texcoord4.w);
+        float value3 = g_isChassis ? 0.2 : input.texcoord4.w;
+        float2 value4 = min(g_dirtWetParams.xy, float2(1.0, 0.3));
+        float value5 = g_isChassis ? value4.y : g_dirtWetParams.y;
+        float2 sum7 = float2(0.8, 1.0) - blended1;
+        float product5 = (0.4 - blended) * 7.0;
+        float factor4 = saturate(sum7.x * 4.0);
+        float factor5 = saturate(1.0 - lerp(1.0 - value3, 1.0, value5) * (sum5 * 20.0) * value5);
+        float product6 = saturate(product5) * (factor4 * saturate((factor3 - factor5) / (1.0 - factor5)));
+        float factor6 = saturate(blended * 20.0 - 2.0);
+        float sum8 = 1.0 - saturate((value3 - g_dirtWetParams.x) / value4.x);
+
+        value6 = g_isChassis ? product6 * factor6 : max(product6 * factor6 - sum8, 0.0) / max(1.0 - sum8, 0.6);
+
+        float sum9 = sum6 * (value6 + sum7.y) + 0.1;
+        float blended3 = lerp(saturate(blended2 * sum9 * 10.0), 1.0,
+            saturate(1.0 - (input.texcoord4.y - g_waterLevelWS) * 5.0));
+        float product7 = saturate(2.366 - blended * 5.917) * (blended3 * blended3);
+        float sum10 = 1.0 - abs(dot(normalize(g_cameraPos.xyz - input.texcoord4.xyz), input.texcoord1));
+        float product8 = sum10 * sum10;
+        float sum11 = 1.0 - sum10 * (product8 * product8);
+        float2 sum12 = staticDirtNormalMapSample.xy * 2.0 - 1.0;
+        float value7 = max(1.0 - dot(sum12, sum12), 0.0);
+
+        blended4 = lerp(float3(sum, sum1, value),
+            normalize(float3(sum12.x + sum, sum12.y + sum1, sqrt(value7) * value)), min(value6, 1.0));
+        sum3 = (product7 * (sum11 * (saturate(sum7.y * 4.0 - 1.8) * 0.19999999 + 0.7) - 1.0) + 1.0)
+            * lerp(sum3, g_envDirtColor.xyz, value6);
+        blended1 = lerp(lerp(blended1, 0.114, value6), (1.0 - value6 * 0.5) * 0.8, product7 * product7);
+        blended = lerp(lerp(blended, 0.23137255, value6), 0.1689, product7);
+    }
+
+    float product3, product11, factor9;
+    float2 blended6, blended8;
+    float3 factor2, blended5, blended7;
+    float4 projectionDecalMap3Sample;
+
+    if (EnabledProjectionDecalsCount != 0)
+    {
+        float sum4 = 1.0 - aoMapSample.x;
+        float3 factor = saturate(input.texcoord6.xyw);
+        bool3 condition = 0.0 < input.texcoord6.xyz;
+        bool3 condition1 = input.texcoord6.xyz < 1.0;
+        float product1 = (condition1.z && condition.z && condition1.y && condition.y && condition.x && condition1.x
+            ? 1.0 : 0.0) * factor.z;
+        float4 projectionDecalMap1Sample = tex2D(g_projectionDecalMap1Sampler, factor.xy);
+        float sum13 = (blended1 < 0.742 ? 0.33 : 0.0)
+            + (g_usePaintMap ? g_paintMap.Sample(SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared, input.texcoord0).x : 1.0);
+        float product9 = sum4 * (saturate(sum13 * g_projectionDecal1Tint.w) * projectionDecalMap1Sample.w);
+
+        blended5 = lerp(sum3, projectionDecalMap1Sample.xyz * g_projectionDecal1Tint.xyz, product1 * product9);
+
+        float factor7 = saturate((product9 * product1 - 0.4) * 4.9999995);
+
+        blended6 = lerp(float2(blended1, blended), tex2D(g_projectionDecalGMMap1Sampler, factor.xy).xy, factor7
+            * factor7 * (3.0 - factor7 * 2.0));
+
+        if (EnabledProjectionDecalsCount >= 2)
+        {
+            float3 factor1 = saturate(input.texcoord7.xyw);
+            bool3 condition2 = 0.0 < input.texcoord7.xyz;
+            bool3 condition3 = input.texcoord7.xyz < 1.0;
+            float product2 = (condition3.z && condition2.z && condition3.y && condition2.y && condition2.x
+                && condition3.x ? 1.0 : 0.0) * factor1.z;
+            float4 projectionDecalMap2Sample = tex2D(g_projectionDecalMap2Sampler, factor1.xy);
+            float product10 = sum4 * (saturate(sum13 * g_projectionDecal2Tint.w) * projectionDecalMap2Sample.w);
+
+            blended7 = lerp(blended5, projectionDecalMap2Sample.xyz * g_projectionDecal2Tint.xyz, product2 * product10);
+
+            float factor8 = saturate((product10 * product2 - 0.4) * 4.9999995);
+
+            blended8 = lerp(blended6, tex2D(g_projectionDecalGMMap2Sampler, factor1.xy).xy, factor8 * factor8
+                * (3.0 - factor8 * 2.0));
+
+            if (EnabledProjectionDecalsCount == 3)
+            {
+                factor2 = saturate(input.texcoord10.xyw);
+
+                bool3 condition4 = 0.0 < input.texcoord10.xyz;
+                bool3 condition5 = input.texcoord10.xyz < 1.0;
+
+                product3 = (condition5.z && condition4.z && condition5.y && condition4.y && condition4.x
+                    && condition5.x ? 1.0 : 0.0) * factor2.z;
+                projectionDecalMap3Sample = tex2D(g_projectionDecalMap3Sampler, factor2.xy);
+                product11 = sum4 * (saturate(sum13 * g_projectionDecal3Tint.w) * projectionDecalMap3Sample.w);
+                factor9 = saturate((product11 * product3 - 0.4) * 4.9999995);
+            }
+        }
+    }
+
+    if (EnableDirt)
+    {
+        sum = blended4.x;
+        sum1 = blended4.y;
+        value = blended4.z;
+    }
+
+    if (EnabledProjectionDecalsCount == 0)
+    {
+        output.sv_target0.xy = float2(blended, blended1);
+    }
+    else if (EnabledProjectionDecalsCount == 1)
+    {
+        output.sv_target0.xy = blended6.yx;
+    }
+    else if (EnabledProjectionDecalsCount == 2)
+    {
+        output.sv_target0.xy = blended8.yx;
+    }
+    else
+    {
+        output.sv_target0.xy = lerp(blended8.yx, tex2D(g_projectionDecalGMMap3Sampler, factor2.xy).yx, factor9
+            * factor9 * (3.0 - factor9 * 2.0));
+    }
+
+    output.sv_target1 = float4(normalize(value * (value2 * input.texcoord1)
+        + (sum * input.texcoord2 + sum1 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value1);
+
+    if (EnabledProjectionDecalsCount == 0)
+    {
+        output.sv_target2.xyz = sum3;
+    }
+    else if (EnabledProjectionDecalsCount == 1)
+    {
+        output.sv_target2.xyz = blended5;
+    }
+    else if (EnabledProjectionDecalsCount == 2)
+    {
+        output.sv_target2.xyz = blended7;
+    }
+    else
+    {
+        output.sv_target2.xyz = lerp(blended7, projectionDecalMap3Sample.xyz * g_projectionDecal3Tint.xyz, product3
+            * product11);
+    }
+
+    if (EnableDirt)
+    {
+        output.sv_target2.w = value6;
+    }
+    else
+    {
+        output.sv_target2.w = 0.0;
+    }
+
+    return output;
+}
+
+VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
+{
+    VS_OUTPUT output;
+    int value = int(input.sv_instanceid0) * g_instancingParams.x;
+    int value1 = value + g_instancingParams.y;
+    int3 value2 = value1 + int3(1, 2, 3);
+    float4 instancingStreamSample = g_instancingStream.Load(value1);
+    float4 instancingStreamSample1 = g_instancingStream.Load(value2.z);
+    float4 instancingStreamSample2 = g_instancingStream.Load(value2.x);
+    float4 instancingStreamSample3 = g_instancingStream.Load(value2.y);
+    float dotProduct = dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample.y, instancingStreamSample2.y, instancingStreamSample3.y,
+        instancingStreamSample1.y));
+    float dotProduct1 = dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample.x, instancingStreamSample2.x, instancingStreamSample3.x,
+        instancingStreamSample1.x));
+    float dotProduct2 = dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample.z, instancingStreamSample2.z, instancingStreamSample3.z,
+        instancingStreamSample1.z));
+    float4 transformed = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_jitteredViewProjMat);
+    float sum = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float sum1 = float(input.normal0 & 255u) * 0.007874016 - 1.0;
+    float sum2 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum3 = float(input.tangent0 & 255u) * 0.007874016 - 1.0;
+    float sum4 = float(input.tangent0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum5 = float(input.tangent0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float sum6 = float(input.tangent0 >> 24u) * 0.007874016 - 1.0;
+    float sum7 = sum2 * sum5 - sum * sum4;
+    float sum8 = sum * sum3 - sum1 * sum5;
+    float sum9 = sum1 * sum4 - sum2 * sum3;
+    int value3 = value + ((g_instancingParams.z << 2) + g_instancingParams.y);
+    float4 instancingStreamSample4 = g_instancingStream.Load(value3);
+    int3 value4 = value3 + int3(1, 2, 3);
+    float4 instancingStreamSample5 = g_instancingStream.Load(value4.x);
+    float4 instancingStreamSample6 = g_instancingStream.Load(value4.y);
+    float4 instancingStreamSample7 = g_instancingStream.Load(value4.z);
+
+    output.sv_position0 = transformed;
+    output.texcoord0 = input.texcoord0;
+    output.texcoord1 = normalize(sum * instancingStreamSample3.xyz
+        + (sum1 * instancingStreamSample.xyz + instancingStreamSample2.xyz * sum2));
+    output.texcoord2 = normalize(sum5 * instancingStreamSample3.xyz
+        + (sum3 * instancingStreamSample.xyz + instancingStreamSample2.xyz * sum4));
+    output.texcoord3 = normalize(sum6 * sum9 * instancingStreamSample3.xyz
+        + (sum6 * sum7 * instancingStreamSample.xyz + instancingStreamSample2.xyz * (sum6 * sum8)));
+    output.texcoord4 = float4(dotProduct1, dotProduct, dotProduct2, transformed.w);
+    output.texcoord5 = g_writeGBufferVelocityBranch
+        ? mul(float4(float3(dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample4.x, instancingStreamSample5.x, instancingStreamSample6.x,
+        instancingStreamSample7.x)),
+        dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample4.y, instancingStreamSample5.y, instancingStreamSample6.y,
+        instancingStreamSample7.y)),
+        dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample4.z, instancingStreamSample5.z, instancingStreamSample6.z,
+        instancingStreamSample7.z))), 1.0), g_reprojectionMat).xyw : 0.0;
+    output.texcoord6 = 0.0;
+    output.texcoord7 = 0.0;
+    output.texcoord10 = 0.0;
+
+    return output;
+}
+
+VS_OUTPUT_1 fxo_entry3(VS_INPUT_2 input, uniform int ShadowAlgo)
+{
+    VS_OUTPUT_1 output;
+    float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
+    float4 transformed1 = mul(float4(transformed, 1.0), g_viewProjMat);
+
+    if (ShadowAlgo == 0)
+    {
+        output.sv_position0.z = g_shadowAlgoParams.x * transformed1.w + transformed1.z;
+    }
+    else
+    {
+        output.sv_position0.z = transformed1.z;
+    }
+
+    output.sv_position0.xyw = transformed1.xyw;
+    output.texcoord0 = input.texcoord0;
+
+    if (ShadowAlgo != 4)
+    {
+        output.texcoord1.xyz = 0.0;
+    }
+    else
+    {
+        output.texcoord1.xyz = mul(float4(transformed, 1.0), g_asmIndexTexMat).xyz;
+    }
+
+    output.texcoord1.w = transformed1.z;
+
+    return output;
+}
+
+PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
+{
+    PS_OUTPUT_1 output;
+
+    if (ShadowAlgo <= 1)
+    {
+        output.sv_target0 = input.texcoord1.w;
+    }
+    else if (ShadowAlgo == 2)
+    {
+        output.sv_target0 = 1.0;
+    }
+    else
+    {
+        output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
+    }
+
+    if (AlphaTestEnable)
+    {
+        if (tex2D(alphaTestMapSampler, input.texcoord0).x - float(alphaReference) * 0.003921569 < 0.0)
+        {
+            discard;
+        }
+    }
+
+    if (ShadowAlgo == 4)
+    {
+        float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
+        float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
+            + asmIndexTextureSample.xy;
+        float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
+        if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
+            && 0.0 < asmIndexTextureSample.w)
+        {
+            discard;
+        }
+    }
+
+    return output;
+}
+
+VS_OUTPUT_1 fxo_entry5(VS_INPUT_3 input, uniform int ShadowAlgo)
+{
+    VS_OUTPUT_1 output;
+    int value = int(input.sv_instanceid0) * g_instancingParams.x + g_instancingParams.y;
+    float4 instancingStreamSample = g_instancingStream.Load(value);
+    int3 value1 = value + int3(1, 2, 3);
+    float4 instancingStreamSample1 = g_instancingStream.Load(value1.x);
+    float4 instancingStreamSample2 = g_instancingStream.Load(value1.y);
+    float4 instancingStreamSample3 = g_instancingStream.Load(value1.z);
+    float dotProduct = dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample.y, instancingStreamSample1.y, instancingStreamSample2.y,
+        instancingStreamSample3.y));
+    float dotProduct1 = dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample.z, instancingStreamSample1.z, instancingStreamSample2.z,
+        instancingStreamSample3.z));
+    float dotProduct2 = dot(float4(input.position0.xyz, 1.0),
+        float4(instancingStreamSample.x, instancingStreamSample1.x, instancingStreamSample2.x,
+        instancingStreamSample3.x));
+    float4 transformed = mul(float4(float3(dotProduct2, dotProduct, dotProduct1), 1.0), g_viewProjMat);
+
+    if (ShadowAlgo == 0)
+    {
+        output.sv_position0.z = g_shadowAlgoParams.x * transformed.w + transformed.z;
+    }
+    else
+    {
+        output.sv_position0.z = transformed.z;
+    }
+
+    output.sv_position0.xyw = transformed.xyw;
+    output.texcoord0 = input.texcoord0;
+
+    if (ShadowAlgo != 4)
+    {
+        output.texcoord1.xyz = 0.0;
+    }
+    else
+    {
+        output.texcoord1.xyz = mul(float4(float3(dotProduct2, dotProduct, dotProduct1), 1.0), g_asmIndexTexMat).xyz;
+    }
+
+    output.texcoord1.w = transformed.z;
+
+    return output;
+}
+
+technique Color < int renderType = 0; int channelType = 0; bool skinned = false; bool instanced = false; bool dualUV = false; >
+{
+    pass Main
+    {
+        RenderState = RenderState
+        {
+            BlendEnable = false;
+            SrcBlend = ONE;
+            DestBlend = ONE;
+            BlendOp = ADD;
+            SrcBlendAlpha = ONE;
+            DestBlendAlpha = ONE;
+            BlendOpAlpha = ADD;
+            DepthAccess = READ_WRITE;
+            DepthBias = 0.0;
+            SlopeScaledDepthBias = 0.0;
+            DepthFunc = GEQUAL;
+            CullMode = (doubleSided) ? NONE : CCW;
+            FillMode = SOLID;
+            StencilFunc = ALWAYS;
+            StencilFail = KEEP;
+            StencilDepthFail = KEEP;
+            StencilPass = REPLACE;
+            StencilRef = 128;
+            StencilMask = 240;
+            StencilWriteMask = 240;
+            ColorWriteMask0 = ALL;
+            ColorWriteMask1 = ALL;
+            ColorWriteMask2 = ALL;
+            ColorWriteMask3 = (g_writeGBufferVelocity) ? ALL : NONE;
+            ColorWriteMask4 = NONE;
+            MultisampleEnable = false;
+            AlphaToCoverage = false;
+        };
+        VertexShader = compile vs_4_0 fxo_entry0(g_enableDirt, g_enabledProjectionDecalsCount);
+        PixelShader = compile ps_5 fxo_entry1(alphaTestEnable, g_enableDirt, g_enabledProjectionDecalsCount, g_useDetailMetallic, g_useOldCamoDetail, g_useRepaint);
+    }
+}
+
+technique ColorInstanced < int renderType = 0; int channelType = 0; bool skinned = false; bool instanced = true; bool dualUV = false; >
+{
+    pass Main
+    {
+        RenderState = RenderState
+        {
+            BlendEnable = false;
+            SrcBlend = ONE;
+            DestBlend = ONE;
+            BlendOp = ADD;
+            SrcBlendAlpha = ONE;
+            DestBlendAlpha = ONE;
+            BlendOpAlpha = ADD;
+            DepthAccess = READ_WRITE;
+            DepthBias = 0.0;
+            SlopeScaledDepthBias = 0.0;
+            DepthFunc = GEQUAL;
+            CullMode = (doubleSided) ? NONE : CCW;
+            FillMode = SOLID;
+            StencilFunc = ALWAYS;
+            StencilFail = KEEP;
+            StencilDepthFail = KEEP;
+            StencilPass = REPLACE;
+            StencilRef = 128;
+            StencilMask = 240;
+            StencilWriteMask = 240;
+            ColorWriteMask0 = ALL;
+            ColorWriteMask1 = ALL;
+            ColorWriteMask2 = ALL;
+            ColorWriteMask3 = (g_writeGBufferVelocity) ? ALL : NONE;
+            ColorWriteMask4 = NONE;
+            MultisampleEnable = false;
+            AlphaToCoverage = false;
+        };
+        VertexShader = compile vs_4_0 fxo_entry2();
+        PixelShader = compile ps_5 fxo_entry1(alphaTestEnable, g_enableDirt, g_enabledProjectionDecalsCount, g_useDetailMetallic, g_useOldCamoDetail, g_useRepaint);
+    }
+}
+
+technique Shadow < int renderType = 1; int channelType = 0; bool skinned = false; bool instanced = false; bool dualUV = false; >
+{
+    pass Main
+    {
+        RenderState = RenderState
+        {
+            BlendEnable = false;
+            SrcBlend = ONE;
+            DestBlend = ONE;
+            BlendOp = ADD;
+            SrcBlendAlpha = ONE;
+            DestBlendAlpha = ONE;
+            BlendOpAlpha = ADD;
+            DepthAccess = READ_WRITE;
+            DepthBias = 0.0;
+            SlopeScaledDepthBias = (g_useSlopeScaledDepthBias) ? 1.0 : 0.0;
+            DepthFunc = LEQUAL;
+            CullMode = (doubleSided) ? NONE : CCW;
+            FillMode = SOLID;
+            StencilFunc = ALWAYS;
+            StencilFail = KEEP;
+            StencilDepthFail = KEEP;
+            StencilPass = REPLACE;
+            StencilRef = 128;
+            StencilMask = 240;
+            StencilWriteMask = 240;
+            ColorWriteMask0 = g_shadowColorWriteMask;
+            ColorWriteMask1 = NONE;
+            ColorWriteMask2 = NONE;
+            ColorWriteMask3 = NONE;
+            ColorWriteMask4 = NONE;
+            MultisampleEnable = false;
+            AlphaToCoverage = false;
+        };
+        VertexShader = compile vs_4_0 fxo_entry3(g_shadowAlgo);
+        PixelShader = compile ps_4_0 fxo_entry4(alphaTestEnable, g_shadowAlgo);
+    }
+}
+
+technique ShadowInstanced < int renderType = 1; int channelType = 0; bool skinned = false; bool instanced = true; bool dualUV = false; >
+{
+    pass Main
+    {
+        RenderState = RenderState
+        {
+            BlendEnable = false;
+            SrcBlend = ONE;
+            DestBlend = ONE;
+            BlendOp = ADD;
+            SrcBlendAlpha = ONE;
+            DestBlendAlpha = ONE;
+            BlendOpAlpha = ADD;
+            DepthAccess = READ_WRITE;
+            DepthBias = 0.0;
+            SlopeScaledDepthBias = (g_useSlopeScaledDepthBias) ? 1.0 : 0.0;
+            DepthFunc = LEQUAL;
+            CullMode = (doubleSided) ? NONE : CCW;
+            FillMode = SOLID;
+            StencilFunc = ALWAYS;
+            StencilFail = KEEP;
+            StencilDepthFail = KEEP;
+            StencilPass = REPLACE;
+            StencilRef = 128;
+            StencilMask = 240;
+            StencilWriteMask = 240;
+            ColorWriteMask0 = g_shadowColorWriteMask;
+            ColorWriteMask1 = NONE;
+            ColorWriteMask2 = NONE;
+            ColorWriteMask3 = NONE;
+            ColorWriteMask4 = NONE;
+            MultisampleEnable = false;
+            AlphaToCoverage = false;
+        };
+        VertexShader = compile vs_4_0 fxo_entry5(g_shadowAlgo);
+        PixelShader = compile ps_4_0 fxo_entry4(alphaTestEnable, g_shadowAlgo);
+    }
+}
+
