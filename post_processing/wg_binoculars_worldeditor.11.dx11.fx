@@ -299,9 +299,11 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float product = ratio * (input.texcoord0.y * 2.0 - 1.0);
     float sum = holeRadius + delta;
     float sum1 = sum * 2.0;
+
     output.sv_position0 = input.position0.xyww;
     output.texcoord0 = float2((input.texcoord0.x * 2.0 - 1.0 - (centerX - sum)) / sum1,
         (product - (centerY * ratio - sum)) / sum1);
+
     return output;
 }
 
@@ -309,7 +311,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
 {
     PS_OUTPUT output;
     float4 backgroundTextureSample = tex2D(backgroundSampler, input.texcoord0);
+
     output.sv_target0 = backgroundTextureSample;
+
     if (AlphaTestEnable)
     {
         if (backgroundTextureSample.w - float(alphaReference) * 0.003921569 < 0.0)
@@ -317,6 +321,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
             discard;
         }
     }
+
     return output;
 }
 
@@ -324,8 +329,10 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT output;
     float2 sum = input.texcoord0 * 2.0 - 1.0;
+
     output.sv_position0 = input.position0.xyww;
     output.texcoord0 = float2(sum.x - centerX, g_screen.y / g_screen.x * (sum.y - centerY));
+
     return output;
 }
 
@@ -333,7 +340,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float ratio = (min(holeRadius + delta, max(length(input.texcoord0), holeRadius)) - holeRadius) / delta;
+
     output.sv_target0 = float4(0.0, 0.0, 0.0, ratio * ratio);
+
     return output;
 }
 

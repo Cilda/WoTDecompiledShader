@@ -404,12 +404,15 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool IsMirrored)
     float sum5 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = sum.w * g_viewProjMat[3] + mul(sum2, (float3x4)g_viewProjMat);
     output.texcoord1 = direction;
     output.texcoord2 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum5 * g_localFogForwardParams.w : sum5);
     output.texcoord3 = sum2;
+
     float2 sum3;
+
     if (IsMirrored)
     {
         sum3 = input.texcoord0 * float2(-1.0, 1.0) + float2(1.0, 0.0);
@@ -418,7 +421,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool IsMirrored)
     {
         sum3 = input.texcoord0;
     }
+
     output.texcoord0.xy = sum3 * g_uv.xy + g_uv.zw;
+
     if (IsMirrored)
     {
         output.texcoord0.zw = sum3;
@@ -427,6 +432,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool IsMirrored)
     {
         output.texcoord0.zw = input.texcoord0;
     }
+
     return output;
 }
 
@@ -435,18 +441,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TankClanEmblem)
     PS_OUTPUT output;
     float4 atlasMap0Sample = tex2D(g_atlasMap0SmlSampler, input.texcoord0.xy);
     float atlasMap0W;
+
     if (TankClanEmblem)
     {
         float factor = saturate((atlasMap0Sample.w - 0.1) * 1.1111112);
+
         atlasMap0W = factor * factor * (3.0 - factor * 2.0);
     }
     else
     {
         atlasMap0W = atlasMap0Sample.w;
     }
+
     output.sv_target0 = float4((saturate(dot(-g_sunLight.m_dir, normalize(input.texcoord1))) * g_sunLight.m_color.xyz
         + g_sunLight.m_ambient.xyz) * atlasMap0Sample.xyz * input.texcoord2.w + input.texcoord2.xyz, atlasMap0W
         * alpha);
+
     return output;
 }
 
@@ -455,41 +465,50 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     PS_OUTPUT output;
     float ratio, value4, product, product1;
     float2 product2, product3;
+
     if (LettersCount != 0)
     {
         bool condition = g_lettersYBounds.x < input.texcoord0.y;
         bool condition1 = input.texcoord0.y < g_lettersYBounds.y;
         float value = condition1 && condition && input.texcoord0.x < g_lettersBounds12.y
             && g_lettersBounds12.x < input.texcoord0.x ? 1.0 : 0.0;
+
         ratio = (input.texcoord0.y - g_lettersYBounds.x) / (g_lettersYBounds.y - g_lettersYBounds.x);
         product = value * lerp(g_letter0.x, g_letter0.z, (input.texcoord0.x - g_lettersBounds12.x)
             / (g_lettersBounds12.y - g_lettersBounds12.x));
         product1 = value * lerp(g_letter0.y, g_letter0.w, ratio);
         product2 = value * (g_letter0.zw - g_letter0.xy);
+
         if (LettersCount >= 2)
         {
             float value1 = condition1 && condition && input.texcoord0.x < g_lettersBounds12.w
                 && g_lettersBounds12.z < input.texcoord0.x ? 1.0 : 0.0;
+
             product += value1 * lerp(g_letter1.x, g_letter1.z, (input.texcoord0.x - g_lettersBounds12.z)
                 / (g_lettersBounds12.w - g_lettersBounds12.z));
             product1 += value1 * lerp(g_letter1.y, g_letter1.w, ratio);
             product2 += value1 * (g_letter1.zw - g_letter1.xy);
+
             if (LettersCount >= 3)
             {
                 float value2 = condition1 && condition && input.texcoord0.x < g_lettersBounds34.y
                     && g_lettersBounds34.x < input.texcoord0.x ? 1.0 : 0.0;
+
                 product += lerp(g_letter2.x, g_letter2.z, (input.texcoord0.x - g_lettersBounds34.x)
                     / (g_lettersBounds34.y - g_lettersBounds34.x)) * value2;
                 product1 += lerp(g_letter2.y, g_letter2.w, ratio) * value2;
                 product2 += (g_letter2.zw - g_letter2.xy) * value2;
+
                 if (LettersCount >= 4)
                 {
                     float value3 = condition1 && condition && g_lettersBounds34.z < input.texcoord0.x
                         && input.texcoord0.x < g_lettersBounds34.w ? 1.0 : 0.0;
+
                     product += lerp(g_letter3.x, g_letter3.z, (input.texcoord0.x - g_lettersBounds34.z)
                         / (g_lettersBounds34.w - g_lettersBounds34.z)) * value3;
                     product1 += lerp(g_letter3.y, g_letter3.w, ratio) * value3;
                     product2 += (g_letter3.zw - g_letter3.xy) * value3;
+
                     if (LettersCount == 5)
                     {
                         value4 = condition1 && condition && input.texcoord0.x < g_lettersBounds5.y
@@ -499,12 +518,14 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
                 }
             }
         }
+
         product3 = product2 * ddx(input.texcoord0.xy);
     }
     else
     {
         product = 0.0;
     }
+
     if (LettersCount == 5)
     {
         product += lerp(g_letter4.x, g_letter4.z, (input.texcoord0.x - g_lettersBounds5.x)
@@ -514,7 +535,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         product1 = 0.0;
     }
+
     float2 value5;
+
     if (LettersCount == 5)
     {
         product1 += lerp(g_letter4.y, g_letter4.w, ratio) * value4;
@@ -523,7 +546,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         value5 = 0.0;
     }
+
     float value6;
+
     if (LettersCount != 0)
     {
         value5 = product2 * ddy(input.texcoord0.xy);
@@ -532,7 +557,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         value6 = 0.0;
     }
+
     float value7;
+
     if (LettersCount != 0)
     {
         value6 = product3.y;
@@ -541,16 +568,20 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         value7 = 0.0;
     }
+
     if (LettersCount != 0)
     {
         value7 = product3.x * g_lettersYBounds.z;
     }
+
     float4 fontMapSample = tex2Dgrad(g_fontMapSmlSampler, float2(product, product1), float2(value7, value6), value5);
     float product4 = fontMapSample.w * alpha;
     float value8 = input.texcoord0.x < g_shadedLettersBounds.y && g_shadedLettersBounds.x < input.texcoord0.x
         ? product4 * 0.2580645 : product4;
+
     output.sv_target0.xyz = (saturate(dot(-g_sunLight.m_dir, normalize(input.texcoord1))) * g_sunLight.m_color.xyz
         + g_sunLight.m_ambient.xyz) * fontMapSample.xyz * input.texcoord2.w + input.texcoord2.xyz;
+
     if (MaskEnabled)
     {
         output.sv_target0.w = value8 * tex2D(g_fontMaskSmlSampler, input.texcoord0.xy).x;
@@ -559,6 +590,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         output.sv_target0.w = value8;
     }
+
     return output;
 }
 
@@ -568,8 +600,10 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
     float3 sum = saturate(dot(-g_sunLight.m_dir, normalize(input.texcoord1))) * g_sunLight.m_color.xyz
         + g_sunLight.m_ambient.xyz;
     float4 atlasMap0Sample = tex2D(g_atlasMap0SmlSampler, input.texcoord0.xy);
+
     output.sv_target0 = float4(sum * saturate(saturate(atlasMap0Sample.y - 0.2) + atlasMap0Sample.xyz)
         * input.texcoord2.w + input.texcoord2.xyz, atlasMap0Sample.w * alpha);
+
     return output;
 }
 
@@ -577,8 +611,10 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 emissionTextureSample = tex2D(g_emissionTextureSampler, input.texcoord0.zw);
+
     output.sv_target0 = float4(emissionTextureSample.xyz * (emissionTextureSample.w * g_emissionParams.y),
         emissionTextureSample.w);
+
     return output;
 }
 
@@ -588,41 +624,50 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     float dotProduct = dot(-g_sunLight.m_dir, normalize(input.texcoord1));
     float ratio, value4, product, product1;
     float2 product2, product3;
+
     if (LettersCount != 0)
     {
         bool condition = g_lettersYBounds.x < input.texcoord0.y;
         bool condition1 = input.texcoord0.y < g_lettersYBounds.y;
         float value = condition1 && condition && input.texcoord0.x < g_lettersBounds12.y
             && g_lettersBounds12.x < input.texcoord0.x ? 1.0 : 0.0;
+
         ratio = (input.texcoord0.y - g_lettersYBounds.x) / (g_lettersYBounds.y - g_lettersYBounds.x);
         product = value * lerp(g_letter0.x, g_letter0.z, (input.texcoord0.x - g_lettersBounds12.x)
             / (g_lettersBounds12.y - g_lettersBounds12.x));
         product1 = value * lerp(g_letter0.y, g_letter0.w, ratio);
         product2 = value * (g_letter0.zw - g_letter0.xy);
+
         if (LettersCount >= 2)
         {
             float value1 = condition1 && condition && input.texcoord0.x < g_lettersBounds12.w
                 && g_lettersBounds12.z < input.texcoord0.x ? 1.0 : 0.0;
+
             product += value1 * lerp(g_letter1.x, g_letter1.z, (input.texcoord0.x - g_lettersBounds12.z)
                 / (g_lettersBounds12.w - g_lettersBounds12.z));
             product1 += value1 * lerp(g_letter1.y, g_letter1.w, ratio);
             product2 += value1 * (g_letter1.zw - g_letter1.xy);
+
             if (LettersCount >= 3)
             {
                 float value2 = condition1 && condition && input.texcoord0.x < g_lettersBounds34.y
                     && g_lettersBounds34.x < input.texcoord0.x ? 1.0 : 0.0;
+
                 product += lerp(g_letter2.x, g_letter2.z, (input.texcoord0.x - g_lettersBounds34.x)
                     / (g_lettersBounds34.y - g_lettersBounds34.x)) * value2;
                 product1 += lerp(g_letter2.y, g_letter2.w, ratio) * value2;
                 product2 += (g_letter2.zw - g_letter2.xy) * value2;
+
                 if (LettersCount >= 4)
                 {
                     float value3 = condition1 && condition && g_lettersBounds34.z < input.texcoord0.x
                         && input.texcoord0.x < g_lettersBounds34.w ? 1.0 : 0.0;
+
                     product += lerp(g_letter3.x, g_letter3.z, (input.texcoord0.x - g_lettersBounds34.z)
                         / (g_lettersBounds34.w - g_lettersBounds34.z)) * value3;
                     product1 += lerp(g_letter3.y, g_letter3.w, ratio) * value3;
                     product2 += (g_letter3.zw - g_letter3.xy) * value3;
+
                     if (LettersCount == 5)
                     {
                         value4 = condition1 && condition && input.texcoord0.x < g_lettersBounds5.y
@@ -632,12 +677,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
                 }
             }
         }
+
         product3 = product2 * ddx(input.texcoord0.xy);
     }
     else
     {
         product = 0.0;
     }
+
     if (LettersCount == 5)
     {
         product += lerp(g_letter4.x, g_letter4.z, (input.texcoord0.x - g_lettersBounds5.x)
@@ -647,7 +694,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         product1 = 0.0;
     }
+
     float2 value5;
+
     if (LettersCount == 5)
     {
         product1 += lerp(g_letter4.y, g_letter4.w, ratio) * value4;
@@ -656,7 +705,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         value5 = 0.0;
     }
+
     float value6;
+
     if (LettersCount != 0)
     {
         value5 = product2 * ddy(input.texcoord0.xy);
@@ -665,7 +716,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         value6 = 0.0;
     }
+
     float value7;
+
     if (LettersCount != 0)
     {
         value6 = product3.y;
@@ -674,17 +727,21 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         value7 = 0.0;
     }
+
     if (LettersCount != 0)
     {
         value7 = product3.x * g_lettersYBounds.z;
     }
+
     float4 fontMapSample = tex2Dgrad(g_fontMapSmlSampler, float2(product, product1), float2(value7, value6), value5);
     float product4 = fontMapSample.w * alpha;
     float value8 = input.texcoord0.x < g_shadedLettersBounds.y && g_shadedLettersBounds.x < input.texcoord0.x
         ? product4 * 0.2580645 : product4;
+
     output.sv_target0.xyz = (saturate(dotProduct) * g_sunLight.m_color.xyz + g_sunLight.m_ambient.xyz)
         * fontMapSample.xyz * g_stickerColor.xyz * (g_stickerLuminance.y + 1.0) * input.texcoord2.w
         + input.texcoord2.xyz;
+
     if (MaskEnabled)
     {
         output.sv_target0.w = value8 * tex2D(g_fontMaskSmlSampler, input.texcoord0.xy).x;
@@ -693,6 +750,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int LettersCount, uniform bool Mas
     {
         output.sv_target0.w = value8;
     }
+
     return output;
 }
 

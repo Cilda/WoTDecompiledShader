@@ -418,6 +418,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 value1 = condition11 ? transformed1 : condition14
         ? mul(float4(sum1.xyz, 1.0), g_afCascade3[1].textureMatrix).xy : transformed1;
     int value2 = condition11 ? (!condition11 ? -1 : 0) : condition14 ? 1 : !condition11 ? -1 : 0;
+
     if (!(condition11 || condition14))
     {
         float3 transformed3 = mul(float4(sum1.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
@@ -425,11 +426,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         bool2 condition15 = ratio2 >= -1.0;
         bool2 condition16 = 1.0 >= ratio2;
         bool condition17 = condition16.y && condition16.x && condition15.y && condition15.x;
+
         value1 = condition17 ? mul(float4(sum1.xyz, 1.0), g_afCascade3[2].textureMatrix).xy : value1;
         value2 = condition17 ? 2 : value2;
     }
+
     bool condition18 = value2 >= 0;
     float afAtlasTexture3X;
+
     if (condition18)
     {
         afAtlasTexture3X = tex2Dlod(g_afAtlasSampler3Sampler, float4(value1, 0.0, 0.0)).x;
@@ -438,6 +442,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         afAtlasTexture3X = 0.0;
     }
+
     float value3 = condition18 ? afAtlasTexture3X : 0.0;
     float3 sum2 = sum1.xyz + float3(-1.0, 0.0, 1.0);
     float3 transformed4 = mul(float4(sum2, 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -454,6 +459,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 value4 = condition21 ? transformed5 : condition24 ? mul(float4(sum2, 1.0), g_afCascade3[1].textureMatrix).xy
         : transformed5;
     int value5 = condition21 ? (!condition21 ? -1 : 0) : condition24 ? 1 : !condition21 ? -1 : 0;
+
     if (!(condition21 || condition24))
     {
         float3 transformed7 = mul(float4(sum2, 1.0), g_afCascade3[2].cullMatrix).xyw;
@@ -461,11 +467,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         bool2 condition25 = ratio5 >= -1.0;
         bool2 condition26 = 1.0 >= ratio5;
         bool condition27 = condition26.y && condition26.x && condition25.y && condition25.x;
+
         value4 = condition27 ? mul(float4(sum2, 1.0), g_afCascade3[2].textureMatrix).xy : value4;
         value5 = condition27 ? 2 : value5;
     }
+
     bool condition28 = value5 >= 0;
     float afAtlasTexture3X1;
+
     if (condition28)
     {
         afAtlasTexture3X1 = tex2Dlod(g_afAtlasSampler3Sampler, float4(value4, 0.0, 0.0)).x;
@@ -474,6 +483,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         afAtlasTexture3X1 = 0.0;
     }
+
     float value6 = condition28 ? afAtlasTexture3X1 : 0.0;
     float2 sum3 = sum1.xz + float2(1.0, -1.0);
     float3 transformed8 = mul(float4(float3(sum3.x, sum2.y, sum3.y), 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -490,6 +500,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 value7 = condition31 ? transformed9 : condition34
         ? mul(float4(float3(sum3.x, sum2.y, sum3.y), 1.0), g_afCascade3[1].textureMatrix).xy : transformed9;
     int value8 = condition31 ? (!condition31 ? -1 : 0) : condition34 ? 1 : !condition31 ? -1 : 0;
+
     if (!(condition31 || condition34))
     {
         float3 transformed11 = mul(float4(float3(sum3.x, sum2.y, sum3.y), 1.0), g_afCascade3[2].cullMatrix).xyw;
@@ -497,12 +508,15 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         bool2 condition35 = ratio8 >= -1.0;
         bool2 condition36 = 1.0 >= ratio8;
         bool condition37 = condition35.y && condition35.x && condition36.y && condition36.x;
+
         value7 = condition37 ? mul(float4(float3(sum3.x, sum2.y, sum3.y), 1.0), g_afCascade3[2].textureMatrix).xy
             : value7;
         value8 = condition37 ? 2 : value8;
     }
+
     bool condition38 = value8 >= 0;
     float afAtlasTexture3X2;
+
     if (condition38)
     {
         afAtlasTexture3X2 = tex2Dlod(g_afAtlasSampler3Sampler, float4(value7, 0.0, 0.0)).x;
@@ -511,6 +525,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         afAtlasTexture3X2 = 0.0;
     }
+
     float value9 = condition38 ? afAtlasTexture3X2 : 0.0;
     float value10 = min(min(value3, value6), value9);
     float3 transformed12 = mul(float4(float3(sum3.x, sum2.yz), 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -527,6 +542,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 value11 = condition41 ? transformed13 : condition44
         ? mul(float4(float3(sum3.x, sum2.yz), 1.0), g_afCascade3[1].textureMatrix).xy : transformed13;
     int value12 = condition41 ? (!condition41 ? -1 : 0) : condition44 ? 1 : !condition41 ? -1 : 0;
+
     if (!(condition41 || condition44))
     {
         float3 transformed15 = mul(float4(float3(sum3.x, sum2.yz), 1.0), g_afCascade3[2].cullMatrix).xyw;
@@ -534,11 +550,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         bool2 condition45 = ratio11 >= -1.0;
         bool2 condition46 = 1.0 >= ratio11;
         bool condition47 = condition45.y && condition45.x && condition46.y && condition46.x;
+
         value11 = condition47 ? mul(float4(float3(sum3.x, sum2.yz), 1.0), g_afCascade3[2].textureMatrix).xy : value11;
         value12 = condition47 ? 2 : value12;
     }
+
     bool condition48 = value12 >= 0;
     float afAtlasTexture3X3;
+
     if (condition48)
     {
         afAtlasTexture3X3 = tex2Dlod(g_afAtlasSampler3Sampler, float4(value11, 0.0, 0.0)).x;
@@ -547,6 +566,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         afAtlasTexture3X3 = 0.0;
     }
+
     float value13 = condition48 ? afAtlasTexture3X3 : 0.0;
     float value14 = max(max(max(value3, value6), value9), value13);
     float3 transformed16 = mul(float4(float3(sum2.xy, sum3.y), 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -563,6 +583,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 value15 = condition51 ? transformed17 : condition54
         ? mul(float4(float3(sum2.xy, sum3.y), 1.0), g_afCascade3[1].textureMatrix).xy : transformed17;
     int value16 = condition51 ? (!condition51 ? -1 : 0) : condition54 ? 1 : !condition51 ? -1 : 0;
+
     if (!(condition51 || condition54))
     {
         float3 transformed19 = mul(float4(float3(sum2.xy, sum3.y), 1.0), g_afCascade3[2].cullMatrix).xyw;
@@ -570,11 +591,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         bool2 condition55 = ratio14 >= -1.0;
         bool2 condition56 = 1.0 >= ratio14;
         bool condition57 = condition55.y && condition55.x && condition56.y && condition56.x;
+
         value15 = condition57 ? mul(float4(float3(sum2.xy, sum3.y), 1.0), g_afCascade3[2].textureMatrix).xy : value15;
         value16 = condition57 ? 2 : value16;
     }
+
     bool condition58 = value16 >= 0;
     float afAtlasTexture3X4;
+
     if (condition58)
     {
         afAtlasTexture3X4 = tex2Dlod(g_afAtlasSampler3Sampler, float4(value15, 0.0, 0.0)).x;
@@ -583,18 +607,23 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         afAtlasTexture3X4 = 0.0;
     }
+
     float value17 = condition58 ? afAtlasTexture3X4 : 0.0;
+
     output.texcoord0 = sum1;
     output.texcoord1 = float4(0.0, 0.0, abs(max(value14, value17) - min(min(value10, value13), value17)),
         exp2(value * 2.0) * input.texcoord7.x);
     output.sv_position0 = mul(float4(sum1.xyz, 1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = g_color;
+
     return output;
 }
 

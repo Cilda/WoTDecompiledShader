@@ -208,6 +208,132 @@ selection int texAddressMode < bool exposed = true; string name = "Texture Addre
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
 
+struct DecalCommand
+{
+    uint decalIdx;
+    uint mask;
+};
+
+struct GpuDecalsAnimationParams
+{
+    uint2 grid;
+    float duration;
+    uint count;
+};
+
+struct AnimationCommand
+{
+    DecalCommand fxo_super;
+    GpuDecalsAnimationParams animation;
+};
+
+struct GpuDecalsAtlasParams
+{
+    float4 albedoTC;
+    float4 normalTC;
+    float4 glossMetallicTC;
+    float4 emissiveTC;
+    float4 temperatureTC;
+};
+
+struct AtlasCommand
+{
+    DecalCommand fxo_super;
+    GpuDecalsAtlasParams atlas;
+};
+
+struct ReceiverCommand
+{
+    uint blockIdx;
+};
+
+struct ClearCommand
+{
+    ReceiverCommand fxo_super;
+};
+
+struct GpuDecalsEmissionParams
+{
+    float power;
+    float attenuationFactor;
+    uint gradientIdx;
+};
+
+struct EmissionCommand
+{
+    DecalCommand fxo_super;
+    GpuDecalsEmissionParams emission;
+};
+
+struct GpuDecalsTransformParams
+{
+    float4 position;
+    float4 rotation;
+    float4 scale;
+};
+
+struct EnableCommand
+{
+    ReceiverCommand fxo_super;
+    bool enable;
+    GpuDecalsTransformParams transform;
+};
+
+struct GpuDecalsGeneralParams
+{
+    uint mask;
+    uint sortOrder;
+    float cutoff;
+    uint tintColor;
+    float lifetime;
+};
+
+struct GeneralCommand
+{
+    DecalCommand fxo_super;
+    GpuDecalsGeneralParams general;
+};
+
+struct GpuDecalsParallaxParams
+{
+    float amplitude;
+    float offset;
+};
+
+struct ParallaxCommand
+{
+    DecalCommand fxo_super;
+    GpuDecalsParallaxParams parallax;
+};
+
+struct ReceiverTransformCommand
+{
+    ReceiverCommand fxo_super;
+    GpuDecalsTransformParams transform;
+};
+
+struct RemoveCommand
+{
+    DecalCommand fxo_super;
+};
+
+struct SpawnCommand
+{
+    DecalCommand fxo_super;
+    GpuDecalsAtlasParams atlas;
+    GpuDecalsGeneralParams general;
+    GpuDecalsParallaxParams parallax;
+    GpuDecalsTransformParams transform;
+    GpuDecalsEmissionParams emission;
+    GpuDecalsAnimationParams animation;
+};
+
+struct TransformCommand
+{
+    DecalCommand fxo_super;
+    GpuDecalsTransformParams transform;
+};
+
 shared Texture2D g_GBufferChannel0 : GBufferChannel0;
 shared Texture2D g_GBufferChannel1 : GBufferChannel1;
 shared Texture2D g_GBufferChannel2 : GBufferChannel2;
@@ -254,33 +380,28 @@ shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
 shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
 shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
 shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
-StructuredBuffer<uint> g_clearCommands;
+StructuredBuffer<ClearCommand> g_clearCommands;
+StructuredBuffer<EnableCommand> g_enableCommands;
+StructuredBuffer<ReceiverTransformCommand> g_receiverTransformCommands;
+StructuredBuffer<SpawnCommand> g_spawnCommands;
+StructuredBuffer<RemoveCommand> g_removeCommands;
+StructuredBuffer<AtlasCommand> g_atlasCommands;
+StructuredBuffer<GeneralCommand> g_generalCommands;
+StructuredBuffer<ParallaxCommand> g_parallaxCommands;
+StructuredBuffer<EmissionCommand> g_emissionCommands;
+StructuredBuffer<AnimationCommand> g_animationCommands;
+StructuredBuffer<TransformCommand> g_transformCommands;
 struct fxo_structured_element_56 { uint words[14]; };
-StructuredBuffer<fxo_structured_element_56> g_enableCommands;
-struct fxo_structured_element_52 { uint words[13]; };
-StructuredBuffer<fxo_structured_element_52> g_receiverTransformCommands;
-struct fxo_structured_element_192 { uint words[48]; };
-StructuredBuffer<fxo_structured_element_192> g_spawnCommands;
-struct fxo_structured_element_8 { uint words[2]; };
-StructuredBuffer<fxo_structured_element_8> g_removeCommands;
-struct fxo_structured_element_88 { uint words[22]; };
-StructuredBuffer<fxo_structured_element_88> g_atlasCommands;
-struct fxo_structured_element_28 { uint words[7]; };
-StructuredBuffer<fxo_structured_element_28> g_generalCommands;
-struct fxo_structured_element_16 { uint words[4]; };
-StructuredBuffer<fxo_structured_element_16> g_parallaxCommands;
-struct fxo_structured_element_20 { uint words[5]; };
-StructuredBuffer<fxo_structured_element_20> g_emissionCommands;
-struct fxo_structured_element_24 { uint words[6]; };
-StructuredBuffer<fxo_structured_element_24> g_animationCommands;
-StructuredBuffer<fxo_structured_element_56> g_transformCommands;
 RWStructuredBuffer<fxo_structured_element_56> g_gpuDecalsReceivers;
 struct fxo_structured_element_80 { uint words[20]; };
 RWStructuredBuffer<fxo_structured_element_80> g_gpuDecalsAtlasBuffer;
+struct fxo_structured_element_20 { uint words[5]; };
 RWStructuredBuffer<fxo_structured_element_20> g_gpuDecalsGeneralBuffer;
+struct fxo_structured_element_8 { uint words[2]; };
 RWStructuredBuffer<fxo_structured_element_8> g_gpuDecalsParallaxBuffer;
 struct fxo_structured_element_12 { uint words[3]; };
 RWStructuredBuffer<fxo_structured_element_12> g_gpuDecalsEmissionBuffer;
+struct fxo_structured_element_16 { uint words[4]; };
 RWStructuredBuffer<fxo_structured_element_16> g_gpuDecalsAnimationBuffer;
 struct fxo_structured_element_48 { uint words[12]; };
 RWStructuredBuffer<fxo_structured_element_48> g_gpuDecalsTransformBuffer;
@@ -289,609 +410,473 @@ RWStructuredBuffer<fxo_structured_element_48> g_gpuDecalsLocalTransformBuffer;
 [numthreads(64, 1, 1)]
 void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_animationCommands[dispatchThreadID.x].fxo_super.decalIdx;
+        uint2 grid = g_animationCommands[dispatchThreadID.x].animation.grid;
+        uint gpuDecalsGeneralBufferValue = g_gpuDecalsGeneralBuffer[decalIdx].words[0];
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.xyzw = asuint((asfloat(uint4(g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r1.xy = asuint((asfloat(uint4(g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_animationCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u])))).xy;
-        r2.x = asuint((asfloat(uint4(g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).x;
-        r2.x = ((r2.xxxx & (4262461439u).xxxx)).x;
-        r0.y = ((r0.yyyy & (32505856u).xxxx)).y;
-        r0.y = (asint((r0.yyyy + r2.xxxx))).y;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r0.yyyy).x;
-        r1.zw = r0.zzzw.zw;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r1.zwxy).x;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r1.zwxy).y;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r1.zwxy).z;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r1.zwxy).w;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[0] = (g_animationCommands[dispatchThreadID.x].fxo_super.mask
+            & 0x1f00000u) + (gpuDecalsGeneralBufferValue & 0xfe0fffffu);
+        g_gpuDecalsAnimationBuffer[decalIdx].words[0] = grid.x;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[1] = grid.y;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[2] = asuint(g_animationCommands[dispatchThreadID.x].animation.duration);
+        g_gpuDecalsAnimationBuffer[decalIdx].words[3] = g_animationCommands[dispatchThreadID.x].animation.count;
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry1(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_atlasCommands[dispatchThreadID.x].fxo_super.decalIdx;
+        float4 albedoTC = g_atlasCommands[dispatchThreadID.x].atlas.albedoTC;
+        float4 normalTC = g_atlasCommands[dispatchThreadID.x].atlas.normalTC;
+        float4 glossMetallicTC = g_atlasCommands[dispatchThreadID.x].atlas.glossMetallicTC;
+        float4 emissiveTC = g_atlasCommands[dispatchThreadID.x].atlas.emissiveTC;
+        float4 temperatureTC = g_atlasCommands[dispatchThreadID.x].atlas.temperatureTC;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.x = asuint((asfloat(uint4(g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).x;
-        r1.xyzw = asuint((asfloat(uint4(g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r2.xyzw = asuint((asfloat(uint4(g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 1u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 2u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r3.xyzw = asuint((asfloat(uint4(g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 1u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 2u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r4.xyzw = asuint((asfloat(uint4(g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 1u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 2u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r5.xyzw = asuint((asfloat(uint4(g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 0u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 1u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 2u], g_atlasCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 3u])))).xyzw;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r1.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r2.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(r2.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(r2.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(r2.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(r3.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(r3.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(r3.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(r3.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 0u] = asuint(r4.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 1u] = asuint(r4.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 2u] = asuint(r4.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 3u] = asuint(r4.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 0u] = asuint(r5.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 1u] = asuint(r5.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 2u] = asuint(r5.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 3u] = asuint(r5.xyzw).w;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[0] = asuint(albedoTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[1] = asuint(albedoTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[2] = asuint(albedoTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[3] = asuint(albedoTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[4] = asuint(normalTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[5] = asuint(normalTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[6] = asuint(normalTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[7] = asuint(normalTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[8] = asuint(glossMetallicTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[9] = asuint(glossMetallicTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[10] = asuint(glossMetallicTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[11] = asuint(glossMetallicTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[12] = asuint(emissiveTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[13] = asuint(emissiveTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[14] = asuint(emissiveTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[15] = asuint(emissiveTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[16] = asuint(temperatureTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[17] = asuint(temperatureTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[18] = asuint(temperatureTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[19] = asuint(temperatureTC.w);
     }
-    return;
 }
 
 [numthreads(64, 16, 1)]
 void fxo_entry2(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint blockIdx = g_clearCommands[dispatchThreadID.x].fxo_super.blockIdx;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.x = asuint((asfloat(g_clearCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x]).xxxx.xxxx)).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint((0u).xxxx).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        r0.y = uint4(dispatchThreadID, 0u).yyyy.y;
-        while (true) {
-            r0.z = asuint((asfloat(((asuint(r0.yyyy) >= asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).wwww)))) ? 0xffffffffu : 0u))).z;
-            if (asuint((r0.zzzz).x) != 0u) {
-                break;
-            }
-            r0.z = (((r0.xxxx * asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).wwww)) + r0.yyyy)).z;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((48u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((48u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((48u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((48u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((64u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((64u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((64u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsAtlasBuffer[asuint(r0.zzzz).x].words[(asuint((64u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsGeneralBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsGeneralBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsGeneralBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsGeneralBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsGeneralBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint((0u).xxxx).x;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsLocalTransformBuffer[asuint(r0.zzzz).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            g_gpuDecalsEmissionBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsEmissionBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsEmissionBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsAnimationBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-            g_gpuDecalsAnimationBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-            g_gpuDecalsAnimationBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-            g_gpuDecalsAnimationBuffer[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-            r0.y = (asint((r0.yyyy + (16u).xxxx))).y;
+        g_gpuDecalsReceivers[blockIdx].words[0] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[2] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[3] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[4] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[5] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[6] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[7] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[8] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[9] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[10] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[11] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[12] = 0u;
+        g_gpuDecalsReceivers[blockIdx].words[13] = 0u;
+
+        [loop]
+        for (uint index = dispatchThreadID.y; index < g_gpuDecalsBlockCapacity; index += 16u)
+        {
+            uint value = blockIdx * g_gpuDecalsBlockCapacity + index;
+
+            g_gpuDecalsAtlasBuffer[value].words[0] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[1] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[2] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[3] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[4] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[5] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[6] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[7] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[8] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[9] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[10] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[11] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[12] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[13] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[14] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[15] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[16] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[17] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[18] = 0u;
+            g_gpuDecalsAtlasBuffer[value].words[19] = 0u;
+            g_gpuDecalsGeneralBuffer[value].words[0] = 0u;
+            g_gpuDecalsGeneralBuffer[value].words[1] = 0u;
+            g_gpuDecalsGeneralBuffer[value].words[2] = 0u;
+            g_gpuDecalsGeneralBuffer[value].words[3] = 0u;
+            g_gpuDecalsGeneralBuffer[value].words[4] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[0] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[1] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[2] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[3] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[4] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[5] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[6] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[7] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[8] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[9] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[10] = 0u;
+            g_gpuDecalsTransformBuffer[value].words[11] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[0] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[1] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[2] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[3] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[4] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[5] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[6] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[7] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[8] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[9] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[10] = 0u;
+            g_gpuDecalsLocalTransformBuffer[value].words[11] = 0u;
+            g_gpuDecalsEmissionBuffer[value].words[0] = 0u;
+            g_gpuDecalsEmissionBuffer[value].words[1] = 0u;
+            g_gpuDecalsEmissionBuffer[value].words[2] = 0u;
+            g_gpuDecalsAnimationBuffer[value].words[0] = 0u;
+            g_gpuDecalsAnimationBuffer[value].words[1] = 0u;
+            g_gpuDecalsAnimationBuffer[value].words[2] = 0u;
+            g_gpuDecalsAnimationBuffer[value].words[3] = 0u;
         }
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry3(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_emissionCommands[dispatchThreadID.x].fxo_super.decalIdx;
+        uint gpuDecalsGeneralBufferValue = g_gpuDecalsGeneralBuffer[decalIdx].words[0];
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.xyzw = asuint((asfloat(uint4(g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r1.z = asuint((asfloat(uint4(g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_emissionCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u])))).z;
-        r1.w = asuint((asfloat(uint4(g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).w;
-        r1.w = ((r1.wwww & (4294180863u).xxxx)).w;
-        r0.y = ((r0.yyyy & (786432u).xxxx)).y;
-        r0.y = (asint((r0.yyyy + r1.wwww))).y;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r0.yyyy).x;
-        r1.xy = r0.zwzz.xy;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzx).x;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzx).y;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzx).z;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[0] = (g_emissionCommands[dispatchThreadID.x].fxo_super.mask
+            & 0xc0000u) + (gpuDecalsGeneralBufferValue & 0xfff3ffffu);
+        g_gpuDecalsEmissionBuffer[decalIdx].words[0] = asuint(g_emissionCommands[dispatchThreadID.x].emission.power);
+        g_gpuDecalsEmissionBuffer[decalIdx].words[1] = asuint(g_emissionCommands[dispatchThreadID.x].emission.attenuationFactor);
+        g_gpuDecalsEmissionBuffer[decalIdx].words[2] = g_emissionCommands[dispatchThreadID.x].emission.gradientIdx;
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry4(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint blockIdx = g_enableCommands[dispatchThreadID.x].fxo_super.blockIdx;
+        float2 position = g_enableCommands[dispatchThreadID.x].transform.position.xy;
+        float2 rotation = g_enableCommands[dispatchThreadID.x].transform.rotation.xy;
+        float2 position1 = g_enableCommands[dispatchThreadID.x].transform.position.zw;
+        float2 scale = g_enableCommands[dispatchThreadID.x].transform.scale.xy;
+        float2 rotation1 = g_enableCommands[dispatchThreadID.x].transform.rotation.zw;
+        float2 scale1 = g_enableCommands[dispatchThreadID.x].transform.scale.zw;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.xyzw = asuint((asfloat(uint4(g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r1.xyzw = asuint((asfloat(uint4(g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u])))).xyzw;
-        r2.xyzw = asuint((asfloat(uint4(g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 3u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u])))).xyzw;
-        r3.xy = asuint((asfloat(uint4(g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 1u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_enableCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u])))).xy;
-        r4.xyz = r0.yzwy.xyz;
-        r4.w = r1.wwww.w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 0u] = asuint(r4.xyzw).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 1u] = asuint(r4.xyzw).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 2u] = asuint(r4.xyzw).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 3u] = asuint(r4.xyzw).w;
-        r1.w = r2.wwww.w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((20u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzw).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((20u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzw).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((20u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzw).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((20u).xxxx).x >> 2u) + 3u] = asuint(r1.xyzw).w;
-        r2.w = r3.xxxx.w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((36u).xxxx).x >> 2u) + 0u] = asuint(r2.xyzw).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((36u).xxxx).x >> 2u) + 1u] = asuint(r2.xyzw).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((36u).xxxx).x >> 2u) + 2u] = asuint(r2.xyzw).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((36u).xxxx).x >> 2u) + 3u] = asuint(r2.xyzw).w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((52u).xxxx).x >> 2u) + 0u] = asuint(r3.yyyy).x;
+        g_gpuDecalsReceivers[blockIdx].words[1] = g_enableCommands[dispatchThreadID.x].enable ? 1u : 0u;
+        g_gpuDecalsReceivers[blockIdx].words[2] = asuint(position.x);
+        g_gpuDecalsReceivers[blockIdx].words[3] = asuint(position.y);
+        g_gpuDecalsReceivers[blockIdx].words[4] = asuint(position1.x);
+        g_gpuDecalsReceivers[blockIdx].words[5] = asuint(position1.y);
+        g_gpuDecalsReceivers[blockIdx].words[6] = asuint(rotation.x);
+        g_gpuDecalsReceivers[blockIdx].words[7] = asuint(rotation.y);
+        g_gpuDecalsReceivers[blockIdx].words[8] = asuint(rotation1.x);
+        g_gpuDecalsReceivers[blockIdx].words[9] = asuint(rotation1.y);
+        g_gpuDecalsReceivers[blockIdx].words[10] = asuint(scale.x);
+        g_gpuDecalsReceivers[blockIdx].words[11] = asuint(scale.y);
+        g_gpuDecalsReceivers[blockIdx].words[12] = asuint(scale1.x);
+        g_gpuDecalsReceivers[blockIdx].words[13] = asuint(scale1.y);
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry5(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_generalCommands[dispatchThreadID.x].fxo_super.decalIdx;
+        uint gpuDecalsGeneralBufferValue = g_gpuDecalsGeneralBuffer[decalIdx].words[0];
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.xy = asuint((asfloat(uint4(g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).xy;
-        r1.xyzw = asuint((asfloat(uint4(g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((12u).xxxx).x >> 2u) + 0u], g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((12u).xxxx).x >> 2u) + 1u], g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((12u).xxxx).x >> 2u) + 2u], g_generalCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((12u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r0.z = asuint((asfloat(uint4(g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).z;
-        r0.z = ((r0.zzzz & (4261347327u).xxxx)).z;
-        r0.y = ((r0.yyyy & (33619968u).xxxx)).y;
-        r0.y = (asint((r0.yyyy + r0.zzzz))).y;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzw).x;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzw).y;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzw).z;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((4u).xxxx).x >> 2u) + 3u] = asuint(r1.xyzw).w;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r0.yyyy).x;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[1] = g_generalCommands[dispatchThreadID.x].general.sortOrder;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[2] = asuint(g_generalCommands[dispatchThreadID.x].general.cutoff);
+        g_gpuDecalsGeneralBuffer[decalIdx].words[3] = g_generalCommands[dispatchThreadID.x].general.tintColor;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[4] = asuint(g_generalCommands[dispatchThreadID.x].general.lifetime);
+        g_gpuDecalsGeneralBuffer[decalIdx].words[0] = (g_generalCommands[dispatchThreadID.x].fxo_super.mask
+            & 0x2010000u) + (gpuDecalsGeneralBufferValue & 0xfdfeffffu);
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry6(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_parallaxCommands[dispatchThreadID.x].fxo_super.decalIdx;
+        uint gpuDecalsGeneralBufferValue = g_gpuDecalsGeneralBuffer[decalIdx].words[0];
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.xyzw = asuint((asfloat(uint4(g_parallaxCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_parallaxCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_parallaxCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_parallaxCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r1.x = asuint((asfloat(uint4(g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).x;
-        r1.x = ((r1.xxxx & (4294836223u).xxxx)).x;
-        r0.y = ((r0.yyyy & (131072u).xxxx)).y;
-        r0.y = (asint((r0.yyyy + r1.xxxx))).y;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r0.yyyy).x;
-        g_gpuDecalsParallaxBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r0.zwzz).x;
-        g_gpuDecalsParallaxBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r0.zwzz).y;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[0] = (g_parallaxCommands[dispatchThreadID.x].fxo_super.mask
+            & 0x20000u) + (gpuDecalsGeneralBufferValue & 0xfffdffffu);
+        g_gpuDecalsParallaxBuffer[decalIdx].words[0] = asuint(g_parallaxCommands[dispatchThreadID.x].parallax.amplitude);
+        g_gpuDecalsParallaxBuffer[decalIdx].words[1] = asuint(g_parallaxCommands[dispatchThreadID.x].parallax.offset);
     }
-    return;
 }
 
 [numthreads(64, 16, 1)]
 void fxo_entry7(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint blockIdx = g_receiverTransformCommands[dispatchThreadID.x].fxo_super.blockIdx;
+        float3 position = g_receiverTransformCommands[dispatchThreadID.x].transform.position.xyz;
+        float3 rotation = g_receiverTransformCommands[dispatchThreadID.x].transform.rotation.xyz;
+        float3 scale = g_receiverTransformCommands[dispatchThreadID.x].transform.scale.xyz;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.xyzw = asuint((asfloat(uint4(g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r1.xyzw = asuint((asfloat(uint4(g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u])))).xyzw;
-        r2.xyzw = asuint((asfloat(uint4(g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r3.w = asuint((asfloat(uint4(g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_receiverTransformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u])))).w;
-        r4.xyz = r0.yzwy.xyz;
-        r4.w = r1.wwww.w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 0u] = asuint(r4.xyzw).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 1u] = asuint(r4.xyzw).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 2u] = asuint(r4.xyzw).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((8u).xxxx).x >> 2u) + 3u] = asuint(r4.xyzw).w;
-        r1.w = r2.xxxx.w;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzw).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzw).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzw).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((24u).xxxx).x >> 2u) + 3u] = asuint(r1.xyzw).w;
-        r3.xyz = r2.yzwy.xyz;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 0u] = asuint(r3.xyzw).x;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 1u] = asuint(r3.xyzw).y;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 2u] = asuint(r3.xyzw).z;
-        g_gpuDecalsReceivers[asuint(r0.xxxx).x].words[(asuint((40u).xxxx).x >> 2u) + 3u] = asuint(r3.xyzw).w;
+        g_gpuDecalsReceivers[blockIdx].words[2] = asuint(position.x);
+        g_gpuDecalsReceivers[blockIdx].words[3] = asuint(position.y);
+        g_gpuDecalsReceivers[blockIdx].words[4] = asuint(position.z);
+        g_gpuDecalsReceivers[blockIdx].words[5] = asuint(g_receiverTransformCommands[dispatchThreadID.x].transform.position.w);
+        g_gpuDecalsReceivers[blockIdx].words[6] = asuint(rotation.x);
+        g_gpuDecalsReceivers[blockIdx].words[7] = asuint(rotation.y);
+        g_gpuDecalsReceivers[blockIdx].words[8] = asuint(rotation.z);
+        g_gpuDecalsReceivers[blockIdx].words[9] = asuint(g_receiverTransformCommands[dispatchThreadID.x].transform.rotation.w);
+        g_gpuDecalsReceivers[blockIdx].words[10] = asuint(scale.x);
+        g_gpuDecalsReceivers[blockIdx].words[11] = asuint(scale.y);
+        g_gpuDecalsReceivers[blockIdx].words[12] = asuint(scale.z);
+        g_gpuDecalsReceivers[blockIdx].words[13] = asuint(g_receiverTransformCommands[dispatchThreadID.x].transform.scale.w);
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry8(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_removeCommands[dispatchThreadID.x].fxo_super.decalIdx;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.x = asuint((asfloat(uint4(g_removeCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_removeCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_removeCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_removeCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).x;
-        const uint4 fxo_dividend_67 = asuint(asfloat(r0.xxxx));
-        const uint4 fxo_divisor_67 = asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).wwww);
-        const uint4 fxo_safe_divisor_67 = max(fxo_divisor_67, 1u);
-        r1.x = (fxo_divisor_67 == 0u ? 0xffffffffu : fxo_dividend_67 / fxo_safe_divisor_67).x;
-        r1.y = asuint(((0.0f).xxxx)).y;
-        InterlockedAdd(g_gpuDecalsReceivers[asuint(r1.xyxx).x].words[asuint(r1.xyxx).y >> 2u], asuint((4294967295u).xxxx).x);
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint((0u).xxxx).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
+        InterlockedAdd(g_gpuDecalsReceivers[decalIdx / g_gpuDecalsBlockCapacity].words[0], 0xffffffffu);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[0] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[1] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[2] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[3] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[4] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[5] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[6] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[7] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[8] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[9] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[10] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[11] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[12] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[13] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[14] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[15] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[16] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[17] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[18] = 0u;
+        g_gpuDecalsAtlasBuffer[decalIdx].words[19] = 0u;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[0] = 0u;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[1] = 0u;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[2] = 0u;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[3] = 0u;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[4] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[0] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[1] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[2] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[3] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[4] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[5] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[6] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[7] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[8] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[9] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[10] = 0u;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[11] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[0] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[1] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[2] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[3] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[4] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[5] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[6] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[7] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[8] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[9] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[10] = 0u;
+        g_gpuDecalsTransformBuffer[decalIdx].words[11] = 0u;
+        g_gpuDecalsEmissionBuffer[decalIdx].words[0] = 0u;
+        g_gpuDecalsEmissionBuffer[decalIdx].words[1] = 0u;
+        g_gpuDecalsEmissionBuffer[decalIdx].words[2] = 0u;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[0] = 0u;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[1] = 0u;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[2] = 0u;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[3] = 0u;
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry9(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    uint4 r10 = 0u;
-    uint4 r11 = 0u;
-    uint4 r12 = 0u;
-    uint4 r13 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_spawnCommands[dispatchThreadID.x].fxo_super.decalIdx;
+        float4 albedoTC = g_spawnCommands[dispatchThreadID.x].atlas.albedoTC;
+        float4 normalTC = g_spawnCommands[dispatchThreadID.x].atlas.normalTC;
+        float4 glossMetallicTC = g_spawnCommands[dispatchThreadID.x].atlas.glossMetallicTC;
+        float4 emissiveTC = g_spawnCommands[dispatchThreadID.x].atlas.emissiveTC;
+        float4 temperatureTC = g_spawnCommands[dispatchThreadID.x].atlas.temperatureTC;
+        float3 position = g_spawnCommands[dispatchThreadID.x].transform.position.yzw;
+        float3 rotation = g_spawnCommands[dispatchThreadID.x].transform.rotation.yzw;
+        float3 scale = g_spawnCommands[dispatchThreadID.x].transform.scale.yzw;
+        uint2 grid = g_spawnCommands[dispatchThreadID.x].animation.grid;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.x = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).x;
-        r1.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r2.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 2u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r3.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 2u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r4.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 2u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((56u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r5.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 2u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((72u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r6.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((88u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((88u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((88u).xxxx).x >> 2u) + 2u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((88u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r7.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((104u).xxxx).x >> 2u) + 3u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((104u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((104u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((104u).xxxx).x >> 2u) + 2u])))).xyzw;
-        r8.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((120u).xxxx).x >> 2u) + 3u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((120u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((120u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((120u).xxxx).x >> 2u) + 2u])))).xyzw;
-        r9.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((136u).xxxx).x >> 2u) + 3u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((136u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((136u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((136u).xxxx).x >> 2u) + 2u])))).xyzw;
-        r10.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((152u).xxxx).x >> 2u) + 3u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((152u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((152u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((152u).xxxx).x >> 2u) + 2u])))).xyzw;
-        r11.xyzw = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((168u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((168u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((168u).xxxx).x >> 2u) + 2u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((168u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r12.xy = asuint((asfloat(uint4(g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((184u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((184u).xxxx).x >> 2u) + 1u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((184u).xxxx).x >> 2u) + 0u], g_spawnCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((184u).xxxx).x >> 2u) + 0u])))).xy;
-        const uint4 fxo_dividend_187 = asuint(asfloat(r0.xxxx));
-        const uint4 fxo_divisor_187 = asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).wwww);
-        const uint4 fxo_safe_divisor_187 = max(fxo_divisor_187, 1u);
-        r13.x = (fxo_divisor_187 == 0u ? 0xffffffffu : fxo_dividend_187 / fxo_safe_divisor_187).x;
-        r13.y = asuint(((0.0f).xxxx)).y;
-        InterlockedAdd(g_gpuDecalsReceivers[asuint(r13.xyxx).x].words[asuint(r13.xyxx).y >> 2u], asuint((1u).xxxx).x);
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r1.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r2.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(r2.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(r2.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(r2.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(r3.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(r3.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(r3.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(r3.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 0u] = asuint(r4.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 1u] = asuint(r4.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 2u] = asuint(r4.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 3u] = asuint(r4.xyzw).w;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 0u] = asuint(r5.xyzw).x;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 1u] = asuint(r5.xyzw).y;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 2u] = asuint(r5.xyzw).z;
-        g_gpuDecalsAtlasBuffer[asuint(r0.xxxx).x].words[(asuint((64u).xxxx).x >> 2u) + 3u] = asuint(r5.xyzw).w;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r6.xyzw).x;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r6.xyzw).y;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r6.xyzw).z;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r6.xyzw).w;
-        g_gpuDecalsGeneralBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r7.yyyy).x;
-        g_gpuDecalsParallaxBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r7.zwzz).x;
-        g_gpuDecalsParallaxBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r7.zwzz).y;
-        r7.yzw = r8.yyzw.yzw;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r7.xyzw).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r7.xyzw).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r7.xyzw).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r7.xyzw).w;
-        r8.yzw = r9.yyzw.yzw;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r8.xyzw).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(r8.xyzw).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(r8.xyzw).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(r8.xyzw).w;
-        r9.yzw = r10.yyzw.yzw;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(r9.xyzw).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(r9.xyzw).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(r9.xyzw).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(r9.xyzw).w;
-        r10.yz = r11.xxyx.yz;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r10.xyzx).x;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r10.xyzx).y;
-        g_gpuDecalsEmissionBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r10.xyzx).z;
-        r12.zw = r11.zzzw.zw;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r12.zwxy).x;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r12.zwxy).y;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r12.zwxy).z;
-        g_gpuDecalsAnimationBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r12.zwxy).w;
+        InterlockedAdd(g_gpuDecalsReceivers[decalIdx / g_gpuDecalsBlockCapacity].words[0], 1u);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[0] = asuint(albedoTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[1] = asuint(albedoTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[2] = asuint(albedoTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[3] = asuint(albedoTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[4] = asuint(normalTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[5] = asuint(normalTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[6] = asuint(normalTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[7] = asuint(normalTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[8] = asuint(glossMetallicTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[9] = asuint(glossMetallicTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[10] = asuint(glossMetallicTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[11] = asuint(glossMetallicTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[12] = asuint(emissiveTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[13] = asuint(emissiveTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[14] = asuint(emissiveTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[15] = asuint(emissiveTC.w);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[16] = asuint(temperatureTC.x);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[17] = asuint(temperatureTC.y);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[18] = asuint(temperatureTC.z);
+        g_gpuDecalsAtlasBuffer[decalIdx].words[19] = asuint(temperatureTC.w);
+        g_gpuDecalsGeneralBuffer[decalIdx].words[0] = g_spawnCommands[dispatchThreadID.x].general.mask;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[1] = g_spawnCommands[dispatchThreadID.x].general.sortOrder;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[2] = asuint(g_spawnCommands[dispatchThreadID.x].general.cutoff);
+        g_gpuDecalsGeneralBuffer[decalIdx].words[3] = g_spawnCommands[dispatchThreadID.x].general.tintColor;
+        g_gpuDecalsGeneralBuffer[decalIdx].words[4] = asuint(g_spawnCommands[dispatchThreadID.x].general.lifetime);
+        g_gpuDecalsParallaxBuffer[decalIdx].words[0] = asuint(g_spawnCommands[dispatchThreadID.x].parallax.amplitude);
+        g_gpuDecalsParallaxBuffer[decalIdx].words[1] = asuint(g_spawnCommands[dispatchThreadID.x].parallax.offset);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[0] = asuint(g_spawnCommands[dispatchThreadID.x].transform.position.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[1] = asuint(position.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[2] = asuint(position.y);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[3] = asuint(position.z);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[4] = asuint(g_spawnCommands[dispatchThreadID.x].transform.rotation.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[5] = asuint(rotation.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[6] = asuint(rotation.y);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[7] = asuint(rotation.z);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[8] = asuint(g_spawnCommands[dispatchThreadID.x].transform.scale.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[9] = asuint(scale.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[10] = asuint(scale.y);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[11] = asuint(scale.z);
+        g_gpuDecalsEmissionBuffer[decalIdx].words[0] = asuint(g_spawnCommands[dispatchThreadID.x].emission.power);
+        g_gpuDecalsEmissionBuffer[decalIdx].words[1] = asuint(g_spawnCommands[dispatchThreadID.x].emission.attenuationFactor);
+        g_gpuDecalsEmissionBuffer[decalIdx].words[2] = g_spawnCommands[dispatchThreadID.x].emission.gradientIdx;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[0] = grid.x;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[1] = grid.y;
+        g_gpuDecalsAnimationBuffer[decalIdx].words[2] = asuint(g_spawnCommands[dispatchThreadID.x].animation.duration);
+        g_gpuDecalsAnimationBuffer[decalIdx].words[3] = g_spawnCommands[dispatchThreadID.x].animation.count;
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry10(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
+    if (g_gpuDecalsReceivers[groupID.x].words[0] != 0u)
+    {
+        uint words = g_gpuDecalsReceivers[groupID.x].words[2];
+        uint words1 = g_gpuDecalsReceivers[groupID.x].words[3];
+        uint words2 = g_gpuDecalsReceivers[groupID.x].words[4];
+        uint words3 = g_gpuDecalsReceivers[groupID.x].words[5];
+        uint words4 = g_gpuDecalsReceivers[groupID.x].words[6];
+        uint words5 = g_gpuDecalsReceivers[groupID.x].words[7];
+        uint words6 = g_gpuDecalsReceivers[groupID.x].words[8];
+        uint words7 = g_gpuDecalsReceivers[groupID.x].words[9];
+        uint words8 = g_gpuDecalsReceivers[groupID.x].words[10];
+        uint words9 = g_gpuDecalsReceivers[groupID.x].words[11];
+        uint words10 = g_gpuDecalsReceivers[groupID.x].words[12];
+        uint words11 = g_gpuDecalsReceivers[groupID.x].words[13];
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(uint4(g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) == 0u) {
-        return;
-    }
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(uint4(g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 3u]))));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(uint4(g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 1u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 2u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 3u]))));
-    uint4 fxo_tmp_ssa_s4 = asuint((asfloat(uint4(g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 1u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 2u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 3u]))));
-    uint4 fxo_tmp_ssa_s5 = asuint(((1.0f).xxxx));
-    uint4 fxo_tmp_ssa_s6 = uint4(groupThreadID, 0u).xxxx;
-    r0.xyzw = fxo_tmp_ssa_s2.xyzw;
-    r1.xyzw = fxo_tmp_ssa_s3.xyzw;
-    r2.xyzw = fxo_tmp_ssa_s4.xyzw;
-    r3.w = fxo_tmp_ssa_s5.w;
-    r4.x = fxo_tmp_ssa_s6.x;
-    while (true) {
-        r4.y = asuint((asfloat(((asuint(r4.xxxx) >= asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).wwww)))) ? 0xffffffffu : 0u))).y;
-        if (asuint((r4.yyyy).x) != 0u) {
-            break;
+        [loop]
+        for (uint index = groupThreadID.x; index < g_gpuDecalsBlockCapacity; index += 64u)
+        {
+            uint value = groupID.x * g_gpuDecalsBlockCapacity + index;
+            uint gpuDecalsGeneralBufferValue = g_gpuDecalsGeneralBuffer[value].words[0];
+
+            if (gpuDecalsGeneralBufferValue != 0u)
+            {
+                uint gpuDecalsGeneralBufferValue1 = g_gpuDecalsGeneralBuffer[value].words[4];
+
+                g_gpuDecalsGeneralBuffer[value].words[4] = asuint(asfloat(gpuDecalsGeneralBufferValue1) + g_time.w);
+
+                uint words12 = g_gpuDecalsLocalTransformBuffer[value].words[4];
+                uint words13 = g_gpuDecalsLocalTransformBuffer[value].words[5];
+                uint words14 = g_gpuDecalsLocalTransformBuffer[value].words[6];
+                uint words15 = g_gpuDecalsLocalTransformBuffer[value].words[7];
+                float product = asfloat(words8) * asfloat(g_gpuDecalsLocalTransformBuffer[value].words[0]);
+                float product1 = asfloat(words9) * asfloat(g_gpuDecalsLocalTransformBuffer[value].words[1]);
+                float product2 = asfloat(words10) * asfloat(g_gpuDecalsLocalTransformBuffer[value].words[2]);
+                float sum = asfloat(words7) * product1 + (-asfloat(words6) * product - -asfloat(words4) * product2);
+                float sum1 = asfloat(words7) * product2 + (-asfloat(words4) * product1 - -asfloat(words5) * product);
+                float sum2 = asfloat(words7) * product + (-asfloat(words5) * product2 - -asfloat(words6) * product1);
+
+                g_gpuDecalsTransformBuffer[value].words[0] = asuint(asfloat(words)
+                    + ((-asfloat(words5) * sum1 - -asfloat(words6) * sum) * 2.0 + product));
+                g_gpuDecalsTransformBuffer[value].words[1] = asuint(asfloat(words1)
+                    + ((-asfloat(words6) * sum2 - -asfloat(words4) * sum1) * 2.0 + product1));
+                g_gpuDecalsTransformBuffer[value].words[2] = asuint(asfloat(words2)
+                    + ((-asfloat(words4) * sum - -asfloat(words5) * sum2) * 2.0 + product2));
+                g_gpuDecalsTransformBuffer[value].words[3] = asuint(asfloat(words3) + 1.0);
+                g_gpuDecalsTransformBuffer[value].words[4] = asuint(asfloat(words4) * asfloat(words15)
+                    + (asfloat(words12) * asfloat(words7)
+                    + (asfloat(words6) * asfloat(words13) - asfloat(words14) * asfloat(words5))));
+                g_gpuDecalsTransformBuffer[value].words[5] = asuint(asfloat(words5) * asfloat(words15)
+                    + (asfloat(words13) * asfloat(words7)
+                    + (asfloat(words4) * asfloat(words14) - asfloat(words12) * asfloat(words6))));
+                g_gpuDecalsTransformBuffer[value].words[6] = asuint(asfloat(words6) * asfloat(words15)
+                    + (asfloat(words14) * asfloat(words7)
+                    + (asfloat(words5) * asfloat(words12) - asfloat(words13) * asfloat(words4))));
+                g_gpuDecalsTransformBuffer[value].words[7] = asuint(asfloat(words15) * asfloat(words7)
+                    - dot(float3(asfloat(words12), asfloat(words13), asfloat(words14)),
+                    float3(asfloat(words4), asfloat(words5), asfloat(words6))));
+                g_gpuDecalsTransformBuffer[value].words[8] = asuint(asfloat(words8)
+                    * asfloat(g_gpuDecalsLocalTransformBuffer[value].words[8]));
+                g_gpuDecalsTransformBuffer[value].words[9] = asuint(asfloat(words9)
+                    * asfloat(g_gpuDecalsLocalTransformBuffer[value].words[9]));
+                g_gpuDecalsTransformBuffer[value].words[10] = asuint(asfloat(words10)
+                    * asfloat(g_gpuDecalsLocalTransformBuffer[value].words[10]));
+                g_gpuDecalsTransformBuffer[value].words[11] = asuint(asfloat(words11)
+                    * asfloat(g_gpuDecalsLocalTransformBuffer[value].words[11]));
+            }
         }
-        r4.y = (((uint4(groupID, 0u).xxxx * asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).wwww)) + r4.xxxx)).y;
-        r4.z = asuint((asfloat(uint4(g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).z;
-        if (asuint((r4.zzzz).x) != 0u) {
-            r4.z = asuint((asfloat(uint4(g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u])))).z;
-            precise float4 fxo_tmp_precise_s7 = (asfloat(r4.zzzz) + float4(g_time.x, g_time.y, g_time.z, g_time.w).wwww);
-            uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-            r4.z = fxo_tmp_ssa_s8.z;
-            g_gpuDecalsGeneralBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r4.zzzz).x;
-            r5.xyz = asuint((asfloat(uint4(g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).xyz;
-            r6.xyzw = asuint((asfloat(uint4(g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 3u])))).xyzw;
-            r7.xyzw = asuint((asfloat(uint4(g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_gpuDecalsLocalTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 3u])))).xyzw;
-            precise float4 fxo_tmp_precise_s9 = (asfloat(r2) * asfloat(r7));
-            r7.xyzw = asuint((fxo_tmp_precise_s9)).xyzw;
-            precise float4 fxo_tmp_precise_s10 = (asfloat(r2.xyzx) * asfloat(r5.xyzx));
-            uint4 fxo_tmp_ssa_s11 = asuint((fxo_tmp_precise_s10));
-            r5.xyz = fxo_tmp_ssa_s11.xyz;
-            precise float4 fxo_tmp_precise_s12 = ((-asfloat(r1.xyzx)) * asfloat(r5.zxyz));
-            uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-            r8.xyz = fxo_tmp_ssa_s13.xyz;
-            precise float4 fxo_tmp_precise_s14 = mad((-asfloat(r1.zxyz)), asfloat(r5.xyzx), (-asfloat(r8.xyzx)));
-            uint4 fxo_tmp_ssa_s15 = asuint((fxo_tmp_precise_s14));
-            r8.xyz = fxo_tmp_ssa_s15.xyz;
-            precise float4 fxo_tmp_precise_s16 = mad(asfloat(r1.wwww), asfloat(r5.yzxy), asfloat(r8.xyzx));
-            uint4 fxo_tmp_ssa_s17 = asuint((fxo_tmp_precise_s16));
-            r8.xyz = fxo_tmp_ssa_s17.xyz;
-            precise float4 fxo_tmp_precise_s18 = ((-asfloat(r1.zxyz)) * asfloat(r8.xyzx));
-            uint4 fxo_tmp_ssa_s19 = asuint((fxo_tmp_precise_s18));
-            r9.xyz = fxo_tmp_ssa_s19.xyz;
-            precise float4 fxo_tmp_precise_s20 = mad((-asfloat(r1.yzxy)), asfloat(r8.yzxy), (-asfloat(r9.xyzx)));
-            uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-            r8.xyz = fxo_tmp_ssa_s21.xyz;
-            precise float4 fxo_tmp_precise_s22 = mad(asfloat(r8.xyzx), float4(2.0f, 2.0f, 2.0f, 0.0f), asfloat(r5.xyzx));
-            uint4 fxo_tmp_ssa_s23 = asuint((fxo_tmp_precise_s22));
-            r3.xyz = fxo_tmp_ssa_s23.xyz;
-            precise float4 fxo_tmp_precise_s24 = (asfloat(r0) + asfloat(r3));
-            r5.xyzw = asuint((fxo_tmp_precise_s24)).xyzw;
-            precise float4 fxo_tmp_precise_s25 = (asfloat(r1.zxyz) * asfloat(r6.yzxy));
-            uint4 fxo_tmp_ssa_s26 = asuint((fxo_tmp_precise_s25));
-            r3.xyz = fxo_tmp_ssa_s26.xyz;
-            precise float4 fxo_tmp_precise_s27 = mad((-asfloat(r6.zxyz)), asfloat(r1.yzxy), asfloat(r3.xyzx));
-            uint4 fxo_tmp_ssa_s28 = asuint((fxo_tmp_precise_s27));
-            r3.xyz = fxo_tmp_ssa_s28.xyz;
-            precise float4 fxo_tmp_precise_s29 = mad(asfloat(r6.xyzx), asfloat(r1.wwww), asfloat(r3.xyzx));
-            uint4 fxo_tmp_ssa_s30 = asuint((fxo_tmp_precise_s29));
-            r3.xyz = fxo_tmp_ssa_s30.xyz;
-            precise float4 fxo_tmp_precise_s31 = mad(asfloat(r1.xyzx), asfloat(r6.wwww), asfloat(r3.xyzx));
-            uint4 fxo_tmp_ssa_s32 = asuint((fxo_tmp_precise_s31));
-            r8.xyz = fxo_tmp_ssa_s32.xyz;
-            r3.x = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r1.xyzx).xyz).xxxx)).x;
-            precise float4 fxo_tmp_precise_s33 = mad(asfloat(r6.wwww), asfloat(r1.wwww), (-asfloat(r3.xxxx)));
-            uint4 fxo_tmp_ssa_s34 = asuint((fxo_tmp_precise_s33));
-            r8.w = fxo_tmp_ssa_s34.w;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r5.xyzw).x;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r5.xyzw).y;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r5.xyzw).z;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r5.xyzw).w;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r8.xyzw).x;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(r8.xyzw).y;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(r8.xyzw).z;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(r8.xyzw).w;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(r7.xyzw).x;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(r7.xyzw).y;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(r7.xyzw).z;
-            g_gpuDecalsTransformBuffer[asuint(r4.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(r7.xyzw).w;
-        }
-        r4.x = (asint((r4.xxxx + (64u).xxxx))).x;
     }
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry11(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
+    if (dispatchThreadID.x < g_commandsCount)
+    {
+        uint decalIdx = g_transformCommands[dispatchThreadID.x].fxo_super.decalIdx;
+        float4 position = g_transformCommands[dispatchThreadID.x].transform.position;
+        float4 rotation = g_transformCommands[dispatchThreadID.x].transform.rotation;
+        float4 scale = g_transformCommands[dispatchThreadID.x].transform.scale;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_commandsCount), asfloat(g_gpuDecalsBlockCapacity)).zzzz)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.x = asuint((asfloat(uint4(g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).x;
-        r1.xyzw = asuint((asfloat(uint4(g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((8u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r2.xyzw = asuint((asfloat(uint4(g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 1u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 2u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((24u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r3.xyzw = asuint((asfloat(uint4(g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 0u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 1u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 2u], g_transformCommands[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x].words[(asuint((40u).xxxx).x >> 2u) + 3u])))).xyzw;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzw).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzw).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzw).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r1.xyzw).w;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r2.xyzw).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(r2.xyzw).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(r2.xyzw).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(r2.xyzw).w;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(r3.xyzw).x;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(r3.xyzw).y;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(r3.xyzw).z;
-        g_gpuDecalsLocalTransformBuffer[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(r3.xyzw).w;
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[0] = asuint(position.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[1] = asuint(position.y);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[2] = asuint(position.z);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[3] = asuint(position.w);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[4] = asuint(rotation.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[5] = asuint(rotation.y);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[6] = asuint(rotation.z);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[7] = asuint(rotation.w);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[8] = asuint(scale.x);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[9] = asuint(scale.y);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[10] = asuint(scale.z);
+        g_gpuDecalsLocalTransformBuffer[decalIdx].words[11] = asuint(scale.w);
     }
-    return;
 }
 
 technique Animation

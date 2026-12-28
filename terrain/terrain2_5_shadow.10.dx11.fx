@@ -414,6 +414,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ShadowAlgo)
     float2 sum2 = product1.xz + sum1.xz;
     float4 transformed = mul(float4(float3(sum2.x, sum3, sum2.y), 1.0), g_viewMat);
     float4 sum4 = transformed.w * g_projMat[3] + mul(transformed.xyz, (float3x4)g_projMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = g_shadowAlgoParams.x * sum4.w + sum4.z;
@@ -422,7 +423,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = sum4.z;
     }
+
     output.sv_position0.xyw = sum4.xyw;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord0.xyz = 0.0;
@@ -431,13 +434,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.texcoord0.xyz = mul(float4(float3(sum2.x, sum3, sum2.y), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord0.w = sum4.z;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ShadowAlgo)
 {
     PS_OUTPUT output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord0.w;
@@ -445,12 +451,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ShadowAlgo)
     else
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord0.w)), abs(ddx(input.texcoord0.w))), 1.0);
+
         if (ShadowAlgo == 3)
         {
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord0.xy, 0.0, 2.0));
             float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord0.xy
                 + asmIndexTextureSample.xy;
             float sum1 = asmIndexTextureSample.z + input.texcoord0.z;
+
             if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
                 && 0.0 < asmIndexTextureSample.w)
             {
@@ -458,6 +466,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ShadowAlgo)
             }
         }
     }
+
     return output;
 }
 
@@ -488,6 +497,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     float2 sum7 = product4.xz + sum4;
     float4 transformed = mul(float4(float3(sum7.x, sum8, sum7.y), 1.0), g_viewMat);
     float4 sum9 = transformed.w * g_projMat[3] + mul(transformed.xyz, (float3x4)g_projMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = g_shadowAlgoParams.x * sum9.w + sum9.z;
@@ -496,7 +506,9 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = sum9.z;
     }
+
     output.sv_position0.xyw = sum9.xyw;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord0.xyz = 0.0;
@@ -505,7 +517,9 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord0.xyz = mul(float4(float3(sum7.x, sum8, sum7.y), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord0.w = sum9.z;
+
     return output;
 }
 

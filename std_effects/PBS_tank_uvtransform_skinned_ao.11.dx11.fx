@@ -498,6 +498,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     bool condition = 0.0 != g_localFogForwardEnable.x;
     bool3 condition1 = int3(0, 1, 2) < g_enabledProjectionDecalsCount;
     float value8, value6, value9, value7;
+
     if (condition1.x)
     {
         float3 product2 = g_projectionDecal1RotationQuaternion.xyz * g_projectionDecal1RotationQuaternion.xyz;
@@ -518,6 +519,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float ratio2 = 2.0 / -g_projectionDecal1ScaleMaxAngleCos.z;
         float ratio3 = 1.0 / g_projectionDecal1ScaleMaxAngleCos.y;
         float dotProduct1 = dot(-normalize(float3(sum29, sum31.y, sum30.y)), normalize(float3(sum4, sum5, sum6)));
+
         value8 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio3 * sum29, ratio3 * sum31.y, ratio3 * sum30.y,
             dot(float2(-dot(float3(sum29, sum31.y, sum30.y), float3(g_projectionDecal1PosDoubleSided.xy, product6)),
@@ -540,7 +542,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value9 = 0.0;
         value7 = 0.0;
     }
+
     float value12, value10, value13, value11;
+
     if (condition1.y)
     {
         float3 product7 = g_projectionDecal2RotationQuaternion.xyz * g_projectionDecal2RotationQuaternion.xyz;
@@ -561,6 +565,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float ratio5 = 2.0 / -g_projectionDecal2ScaleMaxAngleCos.z;
         float ratio6 = 1.0 / g_projectionDecal2ScaleMaxAngleCos.y;
         float dotProduct2 = dot(-normalize(float3(sum38, sum40.y, sum39.y)), normalize(float3(sum4, sum5, sum6)));
+
         value12 = dot(float4(input.position0.xyz, 1.0),
             float4(sum38 * ratio6, sum40.y * ratio6, sum39.y * ratio6,
             dot(float2(-dot(float3(sum38, sum40.y, sum39.y), float3(g_projectionDecal2PosDoubleSided.xy, product11)),
@@ -583,7 +588,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value13 = 0.0;
         value11 = 0.0;
     }
+
     float value16, value14, value17, value15;
+
     if (condition1.z)
     {
         float4 product12 = g_projectionDecal3RotationQuaternion.wzwz * -g_projectionDecal3RotationQuaternion.xyyx;
@@ -603,6 +610,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float ratio8 = 2.0 / -g_projectionDecal3ScaleMaxAngleCos.z;
         float ratio9 = 1.0 / g_projectionDecal3ScaleMaxAngleCos.y;
         float dotProduct3 = dot(-normalize(float3(sum47, sum49.y, sum48.y)), normalize(float3(sum4, sum5, sum6)));
+
         value16 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio9 * sum47, ratio9 * sum49.y, ratio9 * sum48.y,
             dot(float2(-dot(float3(sum47, sum49.y, sum48.y), float3(g_projectionDecal3PosDoubleSided.xy, product15)),
@@ -625,6 +633,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value17 = 0.0;
         value15 = 0.0;
     }
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = float4(dot(float4(input.texcoord0, 1.0, 1.0),
         float4(uTransform_diffuse.xy, g_time.x * uTransform_diffuse.z, uTransform_diffuse.w)),
@@ -645,6 +654,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord6 = float4(value6, value7, value8, value9);
     output.texcoord7 = float4(value10, value11, value12, value13);
     output.texcoord9 = float4(value14, value15, value16, value17);
+
     return output;
 }
 
@@ -666,6 +676,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float sum2 = (metallicGlossMapSample.x < 0.742 ? 0.33 : 0.0) + metallicGlossMapSample.z;
     bool3 condition = int3(0, 1, 2) < g_enabledProjectionDecalsCount;
     float3 value2;
+
     if (condition.x)
     {
         float3 factor = saturate(input.texcoord6.xyw);
@@ -678,6 +689,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             * (sum2 * g_projectionDecal1Tint.w * (1.0 - diffuseMapSample.w) * projectionDecalMap1Sample.w) * value);
         float4 value1 = g_projectionDecal1EmissionParams.z < 0.0001 ? float4(0.0, 0.0, 0.0, factor1)
             : g_projectionDecal1EmissionMap.Sample(SS_FILTER_LINEAR_ADDRESS_AUTO_shared, input.texcoord6.xy);
+
         blended = lerp(blended, projectionDecalMap1Sample.xyz * g_projectionDecal1Tint.xyz, factor1);
         value2 = value1.xyz * g_projectionDecal1EmissionParams.y * (value * value1.w);
     }
@@ -685,6 +697,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         value2 = 0.0;
     }
+
     if (condition.y)
     {
         float3 factor2 = saturate(input.texcoord7.xyw);
@@ -697,9 +710,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             * (sum2 * g_projectionDecal2Tint.w * (1.0 - diffuseMapSample.w) * projectionDecalMap2Sample.w) * value3);
         float4 value4 = g_projectionDecal2EmissionParams.z < 0.0001 ? float4(0.0, 0.0, 0.0, factor3)
             : g_projectionDecal2EmissionMap.Sample(SS_FILTER_LINEAR_ADDRESS_AUTO_shared, input.texcoord7.xy);
+
         blended = lerp(blended, projectionDecalMap2Sample.xyz * g_projectionDecal2Tint.xyz, factor3);
         value2 = lerp(value2, value4.xyz * g_projectionDecal2EmissionParams.y, value3 * value4.w);
     }
+
     if (condition.z)
     {
         float3 factor4 = saturate(input.texcoord9.xyw);
@@ -713,18 +728,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             * projectionDecalMap3Sample.w)));
         float4 value6 = g_projectionDecal3EmissionParams.z < 0.0001 ? float4(0.0, 0.0, 0.0, factor5)
             : g_projectionDecal3EmissionMap.Sample(SS_FILTER_LINEAR_ADDRESS_AUTO_shared, input.texcoord9.xy);
+
         blended = lerp(blended, projectionDecalMap3Sample.xyz * g_projectionDecal3Tint.xyz, factor5);
         value2 = lerp(value2, value6.xyz * g_projectionDecal3EmissionParams.y, value5 * value6.w);
     }
+
     float dotProduct1 = dot(direction.zxy, normalize(normalize(g_cameraPos.xyz - input.texcoord4) - g_sunLight.m_dir));
     float product1 = max(dot(g_sh9[2], float4(1.0, direction)), 0.0001) * blended.z;
     float3 product2 = (product * pow(saturate(dotProduct1), g_specularParams.y) * 4.0 + blended)
         * (saturate(dot(-g_sunLight.m_dir.yzx, direction)) * g_sunLight.m_color.xyz);
     float sum3 = product2.x + max(dot(g_sh9[0], float4(1.0, direction)), 0.0001) * blended.x;
     float sum4 = product2.y + max(dot(g_sh9[1], float4(1.0, direction)), 0.0001) * blended.y;
+
     output.sv_target0 = float4((sum3 * input.texcoord0.z + value2.x) * input.texcoord5.w + input.texcoord5.x,
         (sum4 * input.texcoord0.z + value2.y) * input.texcoord5.w + input.texcoord5.y,
         ((product2.z + product1) * input.texcoord0.z + value2.z) * input.texcoord5.w + input.texcoord5.z, 0.0);
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
@@ -732,6 +751,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             discard;
         }
     }
+
     return output;
 }
 
@@ -748,6 +768,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_viewProjMat);
@@ -755,13 +776,16 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
         float4(uTransform_diffuse.xy, g_time.x * uTransform_diffuse.z, uTransform_diffuse.w)),
         dot(float4(input.texcoord0, 1.0, 1.0),
         float4(vTransform_diffuse.xy, g_time.x * vTransform_diffuse.z, vTransform_diffuse.w)));
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(PS_INPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

@@ -442,6 +442,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum24 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
@@ -455,6 +456,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(sum1, sum2, sum3);
     output.texcoord5 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum24 * g_localFogForwardParams.w : sum24);
+
     return output;
 }
 
@@ -479,8 +481,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     float3 product2 = saturate(dot(-g_sunLight.m_dir.yzx, direction)) * blended * g_sunLight.m_color.xyz;
     float sum3 = product2.x + max(dot(g_sh9[0], float4(1.0, direction)), 0.0001) * blended.x;
     float sum4 = product2.y + max(dot(g_sh9[1], float4(1.0, direction)), 0.0001) * blended.y;
+
     output.sv_target0 = float4(value1 * sum3 * input.texcoord5.w + input.texcoord5.x, value1 * sum4 * input.texcoord5.w
         + input.texcoord5.y, value1 * (product2.z + product1) * input.texcoord5.w + input.texcoord5.z, 0.0);
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
@@ -488,6 +492,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
             discard;
         }
     }
+
     return output;
 }
 

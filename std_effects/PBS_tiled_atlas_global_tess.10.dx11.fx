@@ -610,6 +610,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float value11 = float(input.tangent0 >> 16u & 255u);
     float value12 = float(input.binormal0 >> 8u & 255u);
     float value13 = float(input.binormal0 >> 16u & 255u);
+
     output.sv_position0 = float4(transformed, mul(float4(transformed, 1.0), g_jitteredViewProjMat).w);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = float4(product.x, product1.x, value6.y * ratio.x, value7.y * ratio.y);
@@ -620,6 +621,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         - 1.0, value11 * 0.007874016 - 1.0), (float3x3)g_world));
     output.texcoord5 = normalize(mul(float3(float(input.binormal0 & 255u) * 0.007874016 - 1.0, value12 * 0.007874016
         - 1.0, value13 * 0.007874016 - 1.0), (float3x3)g_world));
+
     return output;
 }
 
@@ -682,6 +684,7 @@ PS_OUTPUT fxo_entry1(PS_INPUT input, uniform bool AlphaTestEnable, uniform bool 
     float3 direction = normalize(float3(sum7.yx + sum8.yx, sqrt((1.0 - min(dotProduct1, 1.0)) * (1.0 - value6))));
     float dotProduct2 = dot(float3(product13, product14, product15), float3(1.0, 1.0, 1.0));
     float ratio1 = product13 / dotProduct2;
+
     output.sv_target0 = float4(atlasMetallicAOSample.x,
         lerp(atlasNormalGlossSpecSample.x, g_dirtParams.x * atlasNormalGlossSpecSample.x, product16),
         0.0 < g_fakeShadowsParams.z ? saturate((atlasAlbedoHeightSample.w - value5) / g_fakeShadowsParams.y) : 0.0,
@@ -692,6 +695,7 @@ PS_OUTPUT fxo_entry1(PS_INPUT input, uniform bool AlphaTestEnable, uniform bool 
     output.sv_target2 = float4(sum9
         * lerp(product4.xyz * (product15 / dotProduct2)
         + (product5.xyz * ratio1 + product14 / dotProduct2 * product6.xyz), dirtMapSample.xyz, product16), 0.0);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord7.xy / input.texcoord7.z;
@@ -700,8 +704,10 @@ PS_OUTPUT fxo_entry1(PS_INPUT input, uniform bool AlphaTestEnable, uniform bool 
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (AlphaTestEnable)
     {
         if (1.0 - float(alphaReference) * 0.003921569 < 0.0)
@@ -709,141 +715,39 @@ PS_OUTPUT fxo_entry1(PS_INPUT input, uniform bool AlphaTestEnable, uniform bool 
             discard;
         }
     }
+
     return output;
 }
 
-
 [domain("tri")]
-fxo_tess_output_2 fxo_entry2(fxo_tess_patch_2 patchConstants, float3 domainLocation : SV_DomainLocation, const OutputPatch<fxo_tess_input_2, 3> vertices)
+fxo_tess_output_2 fxo_entry2(fxo_tess_patch_2 patchConstants, float3 domainLocation : SV_DomainLocation,
+    const OutputPatch<fxo_tess_input_2, 3> vertices)
 {
-    float4 v0[3];
-    float4 v1[3];
-    float4 v2[3];
-    float4 v3[3];
-    float4 v4[3];
-    float4 v5[3];
-    float4 v6[3];
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    float4 o6 = 0;
-    float4 o7 = 0;
-    float4 o8 = 0;
-    fxo_tess_output_2 stageVertex;
-    float4 patch0 = 0;
-    float4 patch1 = 0;
-    float4 patch2 = 0;
-    float4 patch3 = 0;
-    float4 domainPoint = float4(domainLocation, 0.0f);
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
+    fxo_tess_output_2 output;
+    float3 sum = domainLocation.z * vertices[2].field4
+        + (domainLocation.x * vertices[0].field4 + domainLocation.y * vertices[1].field4);
+    float4 sum1 = domainLocation.z * vertices[2].field1
+        + (domainLocation.x * vertices[0].field1 + domainLocation.y * vertices[1].field1);
+    float4 sum2 = domainLocation.z * vertices[2].field0
+        + (domainLocation.x * vertices[0].field0 + domainLocation.y * vertices[1].field0);
+    float3 sum3 = (tex2Dlod(g_globalTexSmlSampler, float4(sum1.zw, 0.0, 0.0)).x - 0.5) * normalize(sum)
+        * g_displacement + sum2.xyz;
 
-    v0[0].xyzw = vertices[0].field0;
-    v0[1].xyzw = vertices[1].field0;
-    v0[2].xyzw = vertices[2].field0;
-    v1[0].xyzw = vertices[0].field1;
-    v1[1].xyzw = vertices[1].field1;
-    v1[2].xyzw = vertices[2].field1;
-    v2[0].xyzw = vertices[0].field2;
-    v2[1].xyzw = vertices[1].field2;
-    v2[2].xyzw = vertices[2].field2;
-    v3[0].xyzw = vertices[0].field3;
-    v3[1].xyzw = vertices[1].field3;
-    v3[2].xyzw = vertices[2].field3;
-    v4[0].xyz = vertices[0].field4;
-    v4[1].xyz = vertices[1].field4;
-    v4[2].xyz = vertices[2].field4;
-    v5[0].xyz = vertices[0].field5;
-    v5[1].xyz = vertices[1].field5;
-    v5[2].xyz = vertices[2].field5;
-    v6[0].xyz = vertices[0].field6;
-    v6[1].xyz = vertices[1].field6;
-    v6[2].xyz = vertices[2].field6;
-    patch0.x = patchConstants.SV_TessFactor[0];
-    patch1.x = patchConstants.SV_TessFactor[1];
-    patch2.x = patchConstants.SV_TessFactor[2];
-    patch3.x = patchConstants.SV_InsideTessFactor[0];
+    output.field0 = mul(float4(sum3, 1.0), g_viewProjMat);
+    output.field1 = sum1;
+    output.field2 = domainLocation.z * vertices[2].field2
+        + (domainLocation.x * vertices[0].field2 + domainLocation.y * vertices[1].field2);
+    output.field3 = domainLocation.z * vertices[2].field3
+        + (domainLocation.x * vertices[0].field3 + domainLocation.y * vertices[1].field3);
+    output.field4 = sum;
+    output.field5 = domainLocation.z * vertices[2].field5
+        + (domainLocation.x * vertices[0].field5 + domainLocation.y * vertices[1].field5);
+    output.field6 = domainLocation.z * vertices[2].field6
+        + (domainLocation.x * vertices[0].field6 + domainLocation.y * vertices[1].field6);
+    output.field7 = float4(sum3, sum2.w);
+    output.field8 = 0.0;
 
-    precise float4 fxo_tmp_precise_s1 = (domainPoint.yyyy * v4[1].xyzx);
-    uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-    precise float4 fxo_tmp_precise_s3 = mad(domainPoint.xxxx, v4[0].xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s2).x, asuint(fxo_tmp_ssa_s2).y, asuint(fxo_tmp_ssa_s2).z, asuint(fxo_tmp_ssa_s2).x)));
-    uint4 fxo_tmp_ssa_s4 = asuint((fxo_tmp_precise_s3));
-    precise float4 fxo_tmp_precise_s5 = mad(domainPoint.zzzz, v4[2].xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s4).x, asuint(fxo_tmp_ssa_s4).y, asuint(fxo_tmp_ssa_s4).z, asuint(fxo_tmp_ssa_s4).x)));
-    uint4 fxo_tmp_ssa_s6 = asuint((fxo_tmp_precise_s5));
-    uint4 fxo_tmp_expr_s7 = asuint(fxo_tmp_ssa_s6);
-    uint4 fxo_tmp_expr_s8 = uint4(fxo_tmp_expr_s7.x, fxo_tmp_expr_s7.y, fxo_tmp_expr_s7.z, fxo_tmp_expr_s7.x);
-    float4 fxo_tmp_expr_s9 = asfloat(fxo_tmp_expr_s8);
-    float4 fxo_tmp_expr_s10 = dot(fxo_tmp_expr_s9.xyz, fxo_tmp_expr_s9.xyz).xxxx;
-    uint4 fxo_tmp_ssa_s11 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s10).w, asuint(fxo_tmp_expr_s10).w, asuint(fxo_tmp_expr_s10).w, asuint(fxo_tmp_expr_s10).w)))));
-    precise float4 fxo_tmp_precise_s12 = (asfloat(uint4(fxo_tmp_ssa_s11.w, fxo_tmp_ssa_s11.w, fxo_tmp_ssa_s11.w, fxo_tmp_ssa_s11.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s6).x, asuint(fxo_tmp_ssa_s6).y, asuint(fxo_tmp_ssa_s6).z, asuint(fxo_tmp_ssa_s6).x)));
-    uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-    r0.xyz = asuint(fxo_tmp_ssa_s6).xyz;
-    r0.w = fxo_tmp_ssa_s11.w;
-    r1.xyz = asuint(fxo_tmp_ssa_s13).xyz;
-    o4.xyz = (asfloat(r0.xyzx)).xyz;
-    precise float4 fxo_tmp_precise_s14 = (domainPoint.yyyy * v1[1]);
-    precise float4 fxo_tmp_precise_s15 = mad(domainPoint.xxxx, v1[0], fxo_tmp_precise_s14);
-    precise float4 fxo_tmp_precise_s16 = mad(domainPoint.zzzz, v1[2], fxo_tmp_precise_s15);
-    uint4 fxo_tmp_ssa_s17 = asuint((tex2Dlod(g_globalTexSmlSampler, float4(asfloat(asuint(fxo_tmp_precise_s16).xyzw.zwzz).xy, 0.0f, (0.0f).xxxx.x)).yzwx));
-    r0.xyzw = asuint(fxo_tmp_precise_s16).xyzw;
-    r1.w = fxo_tmp_ssa_s17.w;
-    o1.xyzw = (asfloat(r0)).xyzw;
-    precise float4 fxo_tmp_precise_s18 = (asfloat(r1.wwww) + (-0.5f).xxxx);
-    uint4 fxo_tmp_ssa_s19 = asuint((fxo_tmp_precise_s18));
-    uint fxo_tmp_expr_s20 = asuint(fxo_tmp_ssa_s19).x;
-    precise float4 fxo_tmp_precise_s21 = (asfloat(uint4(fxo_tmp_expr_s20, fxo_tmp_expr_s20, fxo_tmp_expr_s20, fxo_tmp_expr_s20)) * asfloat(r1.xyzx));
-    uint4 fxo_tmp_ssa_s22 = asuint((fxo_tmp_precise_s21));
-    precise float4 fxo_tmp_precise_s23 = (domainPoint.yyyy * v0[1]);
-    precise float4 fxo_tmp_precise_s24 = mad(domainPoint.xxxx, v0[0], fxo_tmp_precise_s23);
-    precise float4 fxo_tmp_precise_s25 = mad(domainPoint.zzzz, v0[2], fxo_tmp_precise_s24);
-    precise float4 fxo_tmp_precise_s26 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s22).x, asuint(fxo_tmp_ssa_s22).y, asuint(fxo_tmp_ssa_s22).z, asuint(fxo_tmp_ssa_s22).x)), float4(g_edgeDrawerData, asfloat(alphaReference), g_displacement, 0.0f).zzzz, fxo_tmp_precise_s25.xyzx);
-    uint4 fxo_tmp_ssa_s27 = asuint((fxo_tmp_precise_s26));
-    r0.xyz = asuint(fxo_tmp_ssa_s27).xyz;
-    r1.xyzw = asuint(fxo_tmp_precise_s25).xyzw;
-    o7.w = (asfloat(r1.wwww)).w;
-    precise float4 fxo_tmp_precise_s28 = (asfloat(r0.yyyy) * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]));
-    precise float4 fxo_tmp_precise_s29 = mad(asfloat(r0.xxxx), float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]), fxo_tmp_precise_s28);
-    precise float4 fxo_tmp_precise_s30 = mad(asfloat(r0.zzzz), float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]), fxo_tmp_precise_s29);
-    r1.xyzw = asuint(fxo_tmp_precise_s30).xyzw;
-    o7.xyz = (asfloat(r0.xyzx)).xyz;
-    precise float4 fxo_tmp_precise_s31 = (asfloat(r1) + float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]));
-    o0.xyzw = (fxo_tmp_precise_s31).xyzw;
-    precise float4 fxo_tmp_precise_s32 = (domainPoint.yyyy * v2[1]);
-    precise float4 fxo_tmp_precise_s33 = mad(domainPoint.xxxx, v2[0], fxo_tmp_precise_s32);
-    precise float4 fxo_tmp_precise_s34 = mad(domainPoint.zzzz, v2[2], fxo_tmp_precise_s33);
-    o2.xyzw = (fxo_tmp_precise_s34).xyzw;
-    precise float4 fxo_tmp_precise_s35 = (domainPoint.yyyy * v3[1]);
-    precise float4 fxo_tmp_precise_s36 = mad(domainPoint.xxxx, v3[0], fxo_tmp_precise_s35);
-    precise float4 fxo_tmp_precise_s37 = mad(domainPoint.zzzz, v3[2], fxo_tmp_precise_s36);
-    o3.xyzw = (fxo_tmp_precise_s37).xyzw;
-    precise float4 fxo_tmp_precise_s38 = (domainPoint.yyyy * v5[1].xyzx);
-    uint4 fxo_tmp_ssa_s39 = asuint((fxo_tmp_precise_s38));
-    precise float4 fxo_tmp_precise_s40 = mad(domainPoint.xxxx, v5[0].xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s39).x, asuint(fxo_tmp_ssa_s39).y, asuint(fxo_tmp_ssa_s39).z, asuint(fxo_tmp_ssa_s39).x)));
-    uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-    precise float4 fxo_tmp_precise_s42 = mad(domainPoint.zzzz, v5[2].xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s41).x, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).z, asuint(fxo_tmp_ssa_s41).x)));
-    o5.xyz = (fxo_tmp_precise_s42).xyz;
-    precise float4 fxo_tmp_precise_s43 = (domainPoint.yyyy * v6[1].xyzx);
-    uint4 fxo_tmp_ssa_s44 = asuint((fxo_tmp_precise_s43));
-    precise float4 fxo_tmp_precise_s45 = mad(domainPoint.xxxx, v6[0].xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s44).x, asuint(fxo_tmp_ssa_s44).y, asuint(fxo_tmp_ssa_s44).z, asuint(fxo_tmp_ssa_s44).x)));
-    uint4 fxo_tmp_ssa_s46 = asuint((fxo_tmp_precise_s45));
-    precise float4 fxo_tmp_precise_s47 = mad(domainPoint.zzzz, v6[2].xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s46).x, asuint(fxo_tmp_ssa_s46).y, asuint(fxo_tmp_ssa_s46).z, asuint(fxo_tmp_ssa_s46).x)));
-    o6.xyz = (fxo_tmp_precise_s47).xyz;
-    o8.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-    r0.xyz = asuint(fxo_tmp_ssa_s46).xyz;
-    r0.w = asuint(fxo_tmp_precise_s36).w;
-    stageVertex.field0 = o0.xyzw;
-    stageVertex.field1 = o1.xyzw;
-    stageVertex.field2 = o2.xyzw;
-    stageVertex.field3 = o3.xyzw;
-    stageVertex.field4 = o4.xyz;
-    stageVertex.field5 = o5.xyz;
-    stageVertex.field6 = o6.xyz;
-    stageVertex.field7 = o7.xyzw;
-    stageVertex.field8 = o8.xyzw;
-    return stageVertex;
+    return output;
 }
 
 
@@ -856,6 +760,7 @@ fxo_tess_output_2 fxo_entry2(fxo_tess_patch_2 patchConstants, float3 domainLocat
 fxo_tess_output_1 fxo_entry3(InputPatch<fxo_tess_input_1, 3> vertices, uint controlPointID : SV_OutputControlPointID)
 {
     fxo_tess_output_1 stageVertex;
+
     stageVertex.field0 = vertices[controlPointID].field0;
     stageVertex.field1 = vertices[controlPointID].field1;
     stageVertex.field2 = vertices[controlPointID].field2;
@@ -863,6 +768,7 @@ fxo_tess_output_1 fxo_entry3(InputPatch<fxo_tess_input_1, 3> vertices, uint cont
     stageVertex.field4 = vertices[controlPointID].field4;
     stageVertex.field5 = vertices[controlPointID].field5;
     stageVertex.field6 = vertices[controlPointID].field6;
+
     return stageVertex;
 }
 
@@ -897,6 +803,7 @@ VS_OUTPUT fxo_entry4(VS_INPUT_1 input)
     float sum6 = float(input.binormal0 & 255u) * 0.007874016 - 1.0;
     float sum7 = float(input.binormal0 >> 8u & 255u) * 0.007874016 - 1.0;
     float sum8 = float(input.binormal0 >> 16u & 255u) * 0.007874016 - 1.0;
+
     output.sv_position0 = float4(dotProduct1, dotProduct, dotProduct2,
         mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_jitteredViewProjMat).w);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
@@ -908,20 +815,25 @@ VS_OUTPUT fxo_entry4(VS_INPUT_1 input)
         dot(instancingStream.xyz, float3(sum3, sum4, sum5)), dot(instancingStream2.xyz, float3(sum3, sum4, sum5))));
     output.texcoord5 = normalize(float3(dot(instancingStream1.xyz, float3(sum6, sum7, sum8)),
         dot(instancingStream.xyz, float3(sum6, sum7, sum8)), dot(instancingStream2.xyz, float3(sum6, sum7, sum8))));
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry5(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry6(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 
@@ -930,6 +842,7 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_2 input, uniform int ShadowAlgo)
     VS_OUTPUT_2 output;
     float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
     float4 transformed1 = mul(float4(transformed, 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed1.w + transformed1.z;
@@ -938,8 +851,10 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed1.z;
     }
+
     output.sv_position0.xyw = transformed1.xyw;
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -948,13 +863,16 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(transformed, 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed1.z;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry8(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_2 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -962,12 +880,14 @@ PS_OUTPUT_2 fxo_entry8(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
     else
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
+
         if (ShadowAlgo == 3)
         {
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
             float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
                 + asmIndexTextureSample.xy;
             float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
             if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
                 && 0.0 < asmIndexTextureSample.w)
             {
@@ -975,6 +895,7 @@ PS_OUTPUT_2 fxo_entry8(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
             }
         }
     }
+
     return output;
 }
 
@@ -986,6 +907,7 @@ VS_OUTPUT_2 fxo_entry9(VS_INPUT_3 input, uniform int ShadowAlgo)
     float dotProduct1 = dot(g_instancingStream[value][0], float4(input.position0.xyz, 1.0));
     float dotProduct2 = dot(g_instancingStream[value][2], float4(input.position0.xyz, 1.0));
     float4 transformed = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -994,8 +916,10 @@ VS_OUTPUT_2 fxo_entry9(VS_INPUT_3 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -1004,7 +928,9 @@ VS_OUTPUT_2 fxo_entry9(VS_INPUT_3 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 

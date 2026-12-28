@@ -388,9 +388,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -432,15 +434,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool DofQuality)
     float4 value1 = 0.0;
     float value2 = 0.0;
     int index = 0;
+
     [loop]
     while (true)
     {
         float value3 = float(index);
+
         if (value3 >= (DofQuality ? 25.0 : 49.0))
         {
             break;
         }
+
         float2 value4;
+
         if (!DofQuality)
         {
             value4 = fxo_table1_0[index];
@@ -449,15 +455,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool DofQuality)
         {
             value4 = fxo_table1_1[uint(min(value3, 24.0))];
         }
+
         float sum1 = product1 * value4.x + input.texcoord1.x;
         float4 inputTextureSample = tex2Dlod(inputTextureLINEARSampler,
             float4(float2(min(sum.x, sum1) * g_inputTextureDRRParams.x,
             min(sum.y, product2 * value4.y + input.texcoord1.y) * g_inputTextureDRRParams.y), 0.0, 0.0));
+
         value1 += inputTextureSample * inputTextureSample.w;
         value2 += inputTextureSample.w;
         index += 1;
     }
+
     output.sv_target0 = max(value1 / value2, 0.0);
+
     return output;
 }
 
@@ -493,6 +503,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool DofQuality, uniform bool Us
     float2 product = min(sum, input.texcoord1) * g_cocTextureDRRParams.xy;
     float4 cocTextureSample = tex2Dlod(cocTextureLINEARSampler, float4(product, 0.0, 0.0));
     float cocTextureW;
+
     if (!UseTileNearCoc)
     {
         cocTextureW = cocTextureSample.w;
@@ -501,6 +512,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool DofQuality, uniform bool Us
     {
         cocTextureW = tex2Dlod(cocTextureLINEARSampler, float4(product, 0.0, 3.0)).w;
     }
+
     float value = max(cocTextureSample.x, cocTextureW);
     float product1 = value * value;
     float product2 = g_maxBlurRadius * product1;
@@ -510,15 +522,19 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool DofQuality, uniform bool Us
     float value2 = 0.0;
     float4 value3 = 0.0;
     int index = 0;
+
     [loop]
     while (true)
     {
         float value4 = float(index);
+
         if (value4 >= (DofQuality ? 25.0 : 49.0))
         {
             break;
         }
+
         float2 value5;
+
         if (!DofQuality)
         {
             value5 = fxo_table2_0[index];
@@ -527,11 +543,13 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool DofQuality, uniform bool Us
         {
             value5 = fxo_table2_1[uint(min(value4, 24.0))];
         }
+
         float sum2 = product2 * value5.x + input.texcoord1.x;
         float sum3 = product3 * value5.y + input.texcoord1.y;
         float4 inputTextureSample = tex2Dlod(inputTextureLINEARSampler,
             float4(float2(min(sum1.x, sum2) * g_inputTextureDRRParams.x, min(sum1.y, sum3)
             * g_inputTextureDRRParams.y), 0.0, 0.0));
+
         value1 += inputTextureSample.w;
         value2 += tex2Dlod(cocTextureLINEARSampler,
             float4(float2(min(sum.x, sum2) * g_cocTextureDRRParams.x, min(sum.y, sum3) * g_cocTextureDRRParams.y), 0.0,
@@ -539,8 +557,10 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool DofQuality, uniform bool Us
         value3 += inputTextureSample * inputTextureSample.w;
         index += 1;
     }
+
     output.sv_target0 = max(value3 / value1, 0.0);
     output.sv_target1 = saturate(value2 * (DofQuality ? 0.08 : 0.040816326));
+
     return output;
 }
 
@@ -556,7 +576,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
         float4(float2(product.x, product1), 0.0, g_downsampleParams.x)).xw,
         tex2Dlod(inputTexturePOINTSampler, float4(float2(product.z, product1), 0.0, g_downsampleParams.x)).xw),
         max(inputTextureSample1.xw, inputTextureSample.xw));
+
     output.sv_target0 = float4(value.x, 0.0, 0.0, value.y);
+
     return output;
 }
 
@@ -566,6 +588,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform bool UseLDR)
     float4 inputTextureSample = tex2Dlod(inputTextureLINEARSampler,
         float4(min(1.0 - g_inputTextureDRRParams.zw, input.texcoord1) * g_inputTextureDRRParams.xy, 0.0, 0.0));
     float3 inputTextureXyz;
+
     if (!UseLDR)
     {
         inputTextureXyz = inputTextureSample.xyz;
@@ -575,10 +598,13 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform bool UseLDR)
         inputTextureXyz = pow(inputTextureSample.xyz
             / (1.01 - dot(inputTextureSample.xyz, float3(0.2125, 0.7154, 0.0721))), 0.71428573);
     }
+
     float4 cocTextureSample = tex2Dlod(cocTextureLINEARSampler,
         float4(min(1.0 - g_cocTextureDRRParams.zw, input.texcoord1) * g_cocTextureDRRParams.xy, 0.0, 0.0));
     float value = max(cocTextureSample.w, cocTextureSample.x);
+
     output.sv_target0 = float4(value * inputTextureXyz, value);
+
     return output;
 }
 
@@ -590,17 +616,22 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform bool UseLDR, uniform bool UseNearD
     float3 ratio = inputTextureSample.xyz / max(inputTextureSample.w, 0.01);
     float2 product = min(1.0 - g_cocTextureDRRParams.zw, input.texcoord1) * g_cocTextureDRRParams.xy;
     float ratio1 = 1.0 / rsqrt(tex2Dlod(cocTextureLINEARSampler, float4(product, 0.0, 0.0)).x);
+
     if (UseLDR)
     {
         float3 power = pow(ratio, 1.4);
+
         ratio = power / (dot(power, float3(0.2125, 0.7154, 0.0721)) + 1.0);
     }
+
     if (UseNearDOF)
     {
         ratio1 = max(ratio1, pow(tex2Dlod(cocTextureNearLINEARSampler, float4(product, 0.0, 0.0)).w, 1.2));
     }
+
     output.sv_target0.xyz = ratio1 * ratio;
     output.sv_target0.w = ratio1;
+
     return output;
 }
 
@@ -618,6 +649,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT input)
     float sum1 = product * 2.0;
     float2 sum2 = 1.0 - g_inputTextureDRRParams.zw;
     float4 value = 0.0;
+
     [loop]
     for (int index = 0; index < 9; index++)
     {
@@ -626,9 +658,12 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT input)
         float4 inputTextureSample = tex2Dlod(inputTextureLINEARSampler,
             float4(float2(min(sum2.x, sum3) * g_inputTextureDRRParams.x,
             min(sum2.y, sum1 * tableValue.y + input.texcoord1.y) * g_inputTextureDRRParams.y), 0.0, 0.0));
+
         value = 0.0 < inputTextureSample.w ? max(value, inputTextureSample) : value;
     }
+
     output.sv_target0 = value;
+
     return output;
 }
 
@@ -636,10 +671,12 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float value = g_farPlane.x;
+
     [loop]
     for (int index = -2; 2 >= index; index++)
     {
         float value1 = float(index);
+
         [loop]
         for (int index1 = -2; 2 >= index1; index1++)
         {
@@ -647,7 +684,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input)
                 float4(float2(value1 * 0.001 + 0.5, float(index1) * 0.001 + 0.5), 0.0, 0.0)).x) * g_farPlane.x);
         }
     }
+
     output.sv_target0 = lerp(tex2Dlod(inputTexturePOINTSampler, float4(float2(0.5, 0.5), 0.0, 0.0)).x, value, 0.05);
+
     return output;
 }
 
@@ -658,6 +697,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform bool UseAutoFocus)
         float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0)).x) * g_farPlane.x;
     float value;
     float2 product1;
+
     if (UseAutoFocus)
     {
         product1 = tex2Dlod(focusTexturePOINTSampler, float4(float2(0.5, 0.5), 0.0, 0.0)).x * float2(0.5, 1.5);
@@ -666,7 +706,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform bool UseAutoFocus)
     {
         value = g_dofParams.w;
     }
+
     float value1;
+
     if (UseAutoFocus)
     {
         value = product1.y;
@@ -675,7 +717,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform bool UseAutoFocus)
     {
         value1 = g_dofParams.z;
     }
+
     float value2;
+
     if (UseAutoFocus)
     {
         value1 = product1.y;
@@ -684,12 +728,15 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform bool UseAutoFocus)
     {
         value2 = g_dofParams.y;
     }
+
     if (UseAutoFocus)
     {
         value2 = max(g_dofParams.x + g_dofParams.y, product1.x) - g_dofParams.x;
     }
+
     output.sv_target0 = float4(saturate((product - value1) / value), 0.0, 0.0, 1.0
         - saturate((product - g_dofParams.x) / value2));
+
     return output;
 }
 
@@ -697,10 +744,12 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float value = 0.0;
+
     [loop]
     for (int index = -1; 1 >= index; index++)
     {
         float value1 = float(index);
+
         [loop]
         for (int index1 = -1; 1 >= index1; index1++)
         {
@@ -709,7 +758,9 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT input)
                 + input.texcoord1.y), 0.0, g_downsampleParams.x)).w);
         }
     }
+
     output.sv_target0 = value;
+
     return output;
 }
 

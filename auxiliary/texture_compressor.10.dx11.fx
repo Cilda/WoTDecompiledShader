@@ -300,7 +300,9 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.5, 1.0);
+
     return output;
 }
 
@@ -495,8 +497,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float value71 = 0.0 < value70 ? 8.0 - value70 : 0.0;
     float sum36 = (value71 < 2.0 ? 1.0 - value71 : value71) * 8192.0
         + ((condition36 ? 1.0 - value67 : value67) * 1024.0 + sum33);
+
     output.sv_target0 = float4(-(sum7 + 0.5), -(sum21 + 0.5), -(sum30 + 0.5),
         -(sum36 - floor(sum36 * 0.000015258789) * 65536.0 + 0.5));
+
     return output;
 }
 
@@ -692,7 +696,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
         + ((condition36 ? 1.0 - value67 : value67) * 1024.0 + sum32);
     float sum36 = sum35 - floor(sum35 * 0.000015258789) * 65536.0;
     float sum37 = floor(value5 * 255.0) * 256.0 + floor(value2 * 255.0) + 0.5;
+
     output.sv_target0 = uint4(uint(abs(sum37)), uint(abs(sum20 + 0.5)), uint(abs(sum29 + 0.5)), uint(abs(sum36 + 0.5)));
+
     return output;
 }
 
@@ -888,8 +894,10 @@ PS_OUTPUT_2 fxo_entry3(VS_OUTPUT input)
     float2 sum35 = sum17 - value30 * 65536.0 + 0.5;
     float2 sum36 = sum25 - value51 * 65536.0 + 0.5;
     float2 sum37 = sum33 - floor(sum33 * 0.000015258789) * 65536.0 + 0.5;
+
     output.sv_target0 = float4(-sum34.x, -sum35.x, -sum36.x, -sum37.x);
     output.sv_target1 = float4(-sum34.y, -sum35.y, -sum36.y, -sum37.y);
+
     return output;
 }
 
@@ -1085,7 +1093,9 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input)
     float2 sum35 = floor(value5 * 255.0) * 256.0 + floor(value2 * 255.0);
     uint2 value72 = uint2(abs(sum17 - value30 * 65536.0 + 0.5)) << 16u | uint2(abs(sum35 + 0.5));
     uint2 value73 = uint2(abs(sum34 + 0.5)) << 16u | uint2(abs(sum25 - value51 * 65536.0 + 0.5));
+
     output.sv_target0 = uint4(value72.x, value73.x, value72.y, value73.y);
+
     return output;
 }
 
@@ -1281,10 +1291,12 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
     float value56 = dotProduct36 < product3 ? (dotProduct36 < product1 ? value32.x : value32.y)
         : dotProduct36 < product2 ? value32.z : value32.w;
     bool condition46 = dotProduct18 != dotProduct19;
+
     output.sv_target0 = float4(-max(dotProduct18, dotProduct19), -min(dotProduct18, dotProduct19),
         -(condition46 ? sum7 : 0.0),
         -(condition46 ? dot(float4(value54, value55, value56, condition45 ? value53 : value52),
         float4(256.0, 1024.0, 4096.0, 16384.0)) + dotProduct33 : 0.0));
+
     return output;
 }
 
@@ -1486,8 +1498,10 @@ PS_OUTPUT_1 fxo_entry6(VS_OUTPUT input)
     float value60 = condition49
         ? dot(float4(condition34 ? value43 : value39, condition35 ? value44 : value40, condition36 ? value45 : value41,
         condition37 ? value46 : value42), float4(256.0, 1024.0, 4096.0, 16384.0)) + dotProduct24 : 0.0;
+
     output.sv_target0 = uint4(uint(abs(max(dotProduct18, dotProduct19))), uint(abs(min(dotProduct18, dotProduct19))),
         uint(abs(value60)), uint(abs(condition49 ? sum7 : 0.0)));
+
     return output;
 }
 
@@ -1849,12 +1863,14 @@ PS_OUTPUT_2 fxo_entry7(VS_OUTPUT input)
     float value128 = 0.0 < value127 ? 8.0 - value127 : 0.0;
     float sum38 = (value128 < 2.0 ? 1.0 - value128 : value128) * 8192.0
         + ((condition83 ? 1.0 - value124 : value124) * 1024.0 + sum35);
+
     output.sv_target0 = float4(-max(dotProduct19, dotProduct18), -min(dotProduct19, dotProduct18),
         -(condition46 ? sum7 : 0.0),
         -(condition46 ? dot(float4(value54, value55, value56, condition45 ? value53 : value52),
         float4(256.0, 1024.0, 4096.0, 16384.0)) + dotProduct33 : 0.0));
     output.sv_target1 = float4(-(sum9 + 0.5), -(sum23 + 0.5), -(sum32 + 0.5),
         -(sum38 - floor(sum38 * 0.000015258789) * 65536.0 + 0.5));
+
     return output;
 }
 
@@ -2222,8 +2238,10 @@ PS_OUTPUT_1 fxo_entry8(VS_OUTPUT input)
         ? dot(float4(value133, condition81 ? value130 : value127, condition82 ? value131 : value128, condition83
         ? value132 : value129), float4(256.0, 1024.0, 4096.0, 16384.0)) + dotProduct33 : 0.0));
     uint value138 = uint(abs(sum17 - value30 * 65536.0 + 0.5)) << 16u;
+
     output.sv_target0 = uint4(value72 | value138, value73 | value74 << 16u, value134 | value135 << 16u, value136
         | value137 << 16u);
+
     return output;
 }
 

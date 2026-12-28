@@ -547,6 +547,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum24 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
@@ -560,6 +561,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(sum1, sum2, sum3);
     output.texcoord5 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum24 * g_localFogForwardParams.w : sum24);
+
     return output;
 }
 
@@ -586,8 +588,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
     float sum2 = product4.x + max(dot(g_sh9[0], float4(1.0, direction)), 0.0001) * product2.x;
     float sum3 = product4.y + max(dot(g_sh9[1], float4(1.0, direction)), 0.0001) * product2.y;
     float value = max(excludeMaskAndAOMap.Sample(SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared, input.texcoord0).y, 0.5);
+
     output.sv_target0 = float4(value * sum2 * input.texcoord5.w + input.texcoord5.x, value * sum3 * input.texcoord5.w
         + input.texcoord5.y, value * (product4.z + product3) * input.texcoord5.w + input.texcoord5.z, 0.0);
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
@@ -595,6 +599,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     return output;
 }
 

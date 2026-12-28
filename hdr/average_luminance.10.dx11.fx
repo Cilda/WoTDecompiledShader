@@ -340,11 +340,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -367,17 +369,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float3(0.2125, 0.7154, 0.0721));
     float value = 0.0;
     float value1 = 0.0;
+
     [loop]
     for (int index = 0; index < 4; index++)
     {
         float dotProduct4 = dot(float4(dotProduct, dotProduct1, dotProduct2, dotProduct3), fxo_table1_0[index]);
+
         if (0.0001 < dotProduct4)
         {
             value += log2(dotProduct4) * 0.6931472;
             value1 += 1.0;
         }
     }
+
     float4 value2;
+
     if (value1 < 0.0001)
     {
         value2 = -11.512925;
@@ -386,7 +392,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     {
         value2 = value / value1;
     }
+
     output.sv_target0 = value2;
+
     return output;
 }
 
@@ -401,9 +409,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float sum1 = -g_previousMipMapSize.w * -0.5 + input.texcoord1.y;
     float4 previousMipMapSample = tex2Dlod(g_previousMipMapPOINTSampler, float4(float2(sum.x, sum1), 0.0, 0.0));
     float4 previousMipMapSample1 = tex2Dlod(g_previousMipMapPOINTSampler, float4(float2(sum.z, sum1), 0.0, 0.0));
+
     output.sv_target0 = dot(float4(max(dotProduct1, 0.0), max(dotProduct, 0.0),
         max(dot(previousMipMapSample.xyz, float3(0.2125, 0.7154, 0.0721)), 0.0),
         max(dot(previousMipMapSample1.xyz, float3(0.2125, 0.7154, 0.0721)), 0.0)), float4(0.25, 0.25, 0.25, 0.25));
+
     return output;
 }
 
@@ -412,15 +422,19 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
     PS_OUTPUT output;
     bool2 condition = input.texcoord1 < 0.5;
     bool2 condition1 = 0.5 < input.texcoord1;
+
     output.sv_target0 = condition1.y && condition1.x || condition.y && condition.x ? 1.0 : 0.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry4(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_previousMipMapLINEARSampler,
         float4(min(1.0 - g_previousMipMapDRRParams.zw, input.texcoord1) * g_previousMipMapDRRParams.xy, 0.0, 0.0));
+
     return output;
 }
 
@@ -439,18 +453,22 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
     float4 previousMipMapSample3 = tex2Dlod(g_previousMipMapPOINTSampler, float4(float2(sum.z, sum1), 0.0, 0.0));
     float value = 0.0;
     float value1 = 0.0;
+
     [loop]
     for (int index = 0; index < 4; index++)
     {
         float dotProduct = dot(float4(previousMipMapSample.x, previousMipMapSample1.x, previousMipMapSample2.x,
             previousMipMapSample3.x), fxo_table5_0[index]);
+
         if (-9.2103405 < dotProduct)
         {
             value += dotProduct;
             value1 += 1.0;
         }
     }
+
     float4 value2;
+
     if (value1 < 0.0001)
     {
         value2 = -11.512925;
@@ -459,7 +477,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
     {
         value2 = value / value1;
     }
+
     output.sv_target0 = value2;
+
     return output;
 }
 
@@ -468,8 +488,10 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT input)
     PS_OUTPUT output;
     float value = max(exp2(tex2Dlod(g_avgLumMap2Sampler, float4(float2(0.0, 0.0), 0.0, 0.0)).x * 1.442695)
         / g_params.z, g_params.y);
+
     output.sv_target0 = lerp(tex2Dlod(g_avgLumMap1Sampler, float4(float2(0.0, 0.0), 0.0, 0.0)).x,
         min(value, g_params.x), 1.0 - exp2(g_params.w * -0.029146317));
+
     return output;
 }
 
@@ -479,8 +501,10 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input)
     float sum = 1.0 - exp2(g_params.w * -0.029146317);
     float4 avgLumMap2Sample = tex2Dlod(g_avgLumMap2Sampler, float4(float2(0.0, 0.0), 0.0, 0.0));
     float4 avgLumMap1Sample = tex2Dlod(g_avgLumMap1Sampler, float4(float2(0.0, 0.0), 0.0, 0.0));
+
     output.sv_target0 = min(max(lerp(min(max(avgLumMap1Sample.x, g_params.x), g_params.y),
         min(max(avgLumMap2Sample.x, g_params.x), g_params.y), sum), 0.00001), 20.0);
+
     return output;
 }
 

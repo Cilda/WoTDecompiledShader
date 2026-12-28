@@ -365,8 +365,10 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -376,12 +378,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint DestructibleOverlayMode, unif
     float4 finalMapSample = tex2Dlod(g_finalMapSampler, float4(saturate(input.texcoord0) * g_DRRParams.xy, 0.0, 0.0));
     float4 product = finalMapSample.x * g_edgeColor;
     float2 sum, overlayTextureXy;
+
     if (DestructibleOverlayMode == 2 || OverlayMode == 2)
     {
         sum = g_screen.xy - g_targetSSCenter.xy + input.sv_position0.xy;
+
         if (OverlayMode == 2)
         {
             float2 ratio = sum / g_overlayTextureSize.xy / g_DRRParams.xy;
+
             if (DestructibleOverlayMode != 2)
             {
                 overlayTextureXy = tex2D(g_overlayTextureSampler, ratio).xy;
@@ -392,7 +397,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint DestructibleOverlayMode, unif
             }
         }
     }
+
     float4 value1;
+
     if (OverlayMode == 1 || DestructibleOverlayMode != 0 && OverlayMode != 2)
     {
         value1 = g_overlayColor1;
@@ -401,11 +408,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint DestructibleOverlayMode, unif
     {
         value1 = (g_overlayColor1 * overlayTextureXy.x + overlayTextureXy.y * g_overlayColor2) * g_overlayTint;
     }
+
     float2 destructibleOverlayTextureXy;
     float4 value;
+
     if (DestructibleOverlayMode == 2)
     {
         float2 ratio1 = sum / g_overlayTextureSize.zw / g_DRRParams.xy;
+
         if (OverlayMode != 2)
         {
             destructibleOverlayTextureXy = tex2D(g_destructibleOverlayTextureSampler, ratio1).xy;
@@ -420,23 +430,29 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint DestructibleOverlayMode, unif
     {
         value = g_destructibleOverlayColor1;
     }
+
     if (DestructibleOverlayMode == 2)
     {
         value = (g_destructibleOverlayColor1 * destructibleOverlayTextureXy.x + destructibleOverlayTextureXy.y
             * g_destructibleOverlayColor2) * g_destructibleOverlayTint;
     }
+
     if (DestructibleOverlayMode != 0 || OverlayMode != 0)
     {
         product = value * finalMapSample.z + (product + finalMapSample.y * value1);
     }
+
     output.sv_target0 = g_fadeColor * product + finalMapSample.w * g_selfColor;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_finalMapSampler, float4(saturate(input.texcoord0) * g_DRRParams.xy, 0.0, 0.0));
+
     return output;
 }
 
@@ -446,7 +462,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform uint DestructibleOverlayMode, unif
     int2 value = int2(input.sv_position0.xy);
     float4 value1 = (uint(g_maskMap.Load(int3(value, 0)).x * 255.0 + 0.5) & uint4(64u, 64u, 128u, 128u)) != 0u
         ? float4(1.0, 0.0, 0.0, 1.0) : 0.0;
+
     output.sv_target0 = value1.zwzw + value1.xyyx;
+
     return output;
 }
 
@@ -457,7 +475,9 @@ VS_OUTPUT_1 fxo_entry4(VS_INPUT_1 input)
     float4 sum = input.position0.z * g_edgesInstancingStream[value][2]
         + (input.position0.x * g_edgesInstancingStream[value][0] + input.position0.y
         * g_edgesInstancingStream[value][1]) + g_edgesInstancingStream[value][3];
+
     output.sv_position0 = sum.w * g_viewProjMat[3] + mul(sum.xyz, (float3x4)g_viewProjMat);
+
     return output;
 }
 
@@ -500,6 +520,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     bool condition9 = value16 != 0u;
     float value21;
     float3 value20, value22;
+
     if (DestructibleOverlayMode != 0 || OverlayMode != 0)
     {
         value20 = (value16 & 64u) != 0u ? float3(0.0, 0.0, 1.0) : float3(0.0, 1.0, 0.0);
@@ -509,7 +530,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     {
         value21 = 0.0;
     }
+
     float2 value23;
+
     if (DestructibleOverlayMode != 0 || OverlayMode != 0)
     {
         value21 = value20.x;
@@ -518,11 +541,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     {
         value23 = value19.xy;
     }
+
     if (DestructibleOverlayMode != 0 || OverlayMode != 0)
     {
         value23 = value22.xz;
     }
+
     float3 value24 = condition9 ? (condition8 ? float3(value23, condition7 ? value18.z : value21) : value19) : value15;
+
     if (DestructibleOverlayMode == 0 && OverlayMode == 0)
     {
         output.sv_target0.y = value24.y;
@@ -531,7 +557,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     {
         output.sv_target0.y = condition9 ? (condition8 ? value22.y : value19.y) : value15.y;
     }
+
     output.sv_target0.xzw = value24;
+
     return output;
 }
 
@@ -567,14 +595,17 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     bool condition8 = value16 != 0u;
     float4 value18, value19, product1;
     uint2 value17;
+
     if (DestructibleOverlayMode != 2 && OverlayMode != 2)
     {
         bool condition4 = value10 == 1u;
         bool condition5 = value12 == 1u;
         bool condition6 = value4 == 1u;
+
         value17 = value16 & uint2(63u, 128u);
         value18 = condition5 || condition4 || condition6 || value6 == 1u || value17.x == 1u ? g_selfColor : product;
         value19 = condition7 ? value18 : float4(0.0, 0.0, 0.0, value15.w);
+
         if (DestructibleOverlayMode == 1)
         {
             product1 = g_destructibleOverlayColor1 * g_fadeColor;
@@ -584,9 +615,11 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     {
         float2 sum2 = g_screen.xy - g_targetSSCenter.xy + input.sv_position0.xy;
         float2 overlayTextureXy;
+
         if (OverlayMode == 2)
         {
             float2 ratio = sum2 / g_overlayTextureSize.xy / g_DRRParams.xy;
+
             if (DestructibleOverlayMode != 2)
             {
                 overlayTextureXy = tex2D(g_overlayTextureSampler, ratio).xy;
@@ -596,14 +629,18 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
                 overlayTextureXy = g_overlayTexture.Sample(SS_FILTER_LINEAR_ADDRESS_WRAP_shared, ratio).xy;
             }
         }
+
         float2 destructibleOverlayTextureXy;
         float4 destructibleOverlayTextureSample;
+
         if (DestructibleOverlayMode == 2)
         {
             float2 ratio1 = sum2 / g_overlayTextureSize.zw / g_DRRParams.xy;
+
             if (OverlayMode != 2)
             {
                 destructibleOverlayTextureSample = tex2D(g_destructibleOverlayTextureSampler, ratio1);
+
                 if (OverlayMode == 1)
                 {
                     destructibleOverlayTextureXy = destructibleOverlayTextureSample.xy;
@@ -614,12 +651,14 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
                 destructibleOverlayTextureXy = g_destructibleOverlayTexture.Sample(SS_FILTER_LINEAR_ADDRESS_WRAP_shared, ratio1).xy;
             }
         }
+
         if (condition8)
         {
             bool condition9 = value6 == 1u;
             bool condition10 = value4 == 1u;
             uint2 value24 = value16 & uint2(63u, 128u);
             bool condition11 = value12 == 1u || value10 == 1u || condition10 || condition9 || value24.x == 1u;
+
             if (value24.y != 0u)
             {
                 if (condition7)
@@ -664,14 +703,17 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
             }
         }
     }
+
     float3 value21;
     float4 value20;
+
     if (OverlayMode == 1)
     {
         if (DestructibleOverlayMode == 0)
         {
             product1 = value15;
         }
+
         if (DestructibleOverlayMode != 2)
         {
             value20 = (value16 & 64u) != 0u ? product1 : g_overlayColor1 * g_fadeColor;
@@ -681,7 +723,9 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     {
         value21 = product1.xyz;
     }
+
     float value22;
+
     if (DestructibleOverlayMode != 2 && OverlayMode == 1)
     {
         value21 = value20.xyz;
@@ -697,7 +741,9 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
             value22 = product1.w;
         }
     }
+
     float3 value23;
+
     if (DestructibleOverlayMode != 2 && OverlayMode == 1)
     {
         value22 = value20.w;
@@ -706,10 +752,12 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     {
         value23 = value19.xyz;
     }
+
     if (DestructibleOverlayMode == 0 && OverlayMode == 1 || DestructibleOverlayMode == 1 && OverlayMode != 2)
     {
         value23 = condition7 ? value18.xyz : value21;
     }
+
     if (DestructibleOverlayMode != 2 && OverlayMode != 2)
     {
         output.sv_target0 = condition8
@@ -719,6 +767,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform uint DestructibleOverlayMode, un
     {
         output.sv_target0 = value15;
     }
+
     return output;
 }
 
@@ -748,6 +797,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
     uint value15 = condition ? value13 : condition1 && ((value8 | value10) & 63u) != 0u
         ? (condition1 ? value14 : value13) : 0u;
     float4 value16;
+
     if (value1 != 0u)
     {
         if ((value1 & 128u) != 0u)
@@ -770,7 +820,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
     {
         value16 = g_edgeColors[value15];
     }
+
     output.sv_target0 = value16;
+
     return output;
 }
 
@@ -800,6 +852,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input)
     uint value15 = condition ? value13 : condition1 && ((value8 | value10) & 63u) != 0u
         ? (condition1 ? value14 : value13) : 0u;
     float4 value16;
+
     if (value1 != 0u)
     {
         if ((value1 & 128u) != 0u)
@@ -822,7 +875,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input)
     {
         value16 = g_edgeColors[value15];
     }
+
     output.sv_target0 = value16;
+
     return output;
 }
 

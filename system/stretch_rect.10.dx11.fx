@@ -296,22 +296,28 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_inputSampler, float4(input.texcoord0, 0.0, float(g_inputLOD)));
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_depth0 = tex2Dlod(g_inputSampler, float4(input.texcoord0, 0.0, float(g_inputLOD))).x;
+
     return output;
 }
 

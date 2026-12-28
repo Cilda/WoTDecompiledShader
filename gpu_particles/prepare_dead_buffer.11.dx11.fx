@@ -302,55 +302,31 @@ RWStructuredBuffer<uint> g_targetFloatBuffer;
 [numthreads(8, 1, 1)]
 void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-
-    r0.x = (uint4(dispatchThreadID, 0u).xxxx << ((4u).xxxx & 31u)).x;
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 0u, asuint(uint4(0u, 0u, 0u, 0u)).x);
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 4u, asuint(uint4(0u, 0u, 0u, 0u)).y);
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 8u, asuint(uint4(0u, 0u, 0u, 0u)).z);
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 12u, asuint(uint4(0u, 0u, 0u, 0u)).w);
-    return;
+    g_targetBuffer.Store4(dispatchThreadID.x << 4u, uint4(0u, 0u, 0u, 0u));
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry1(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-
-    g_targetFloatBuffer[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x] = asuint(asuint(float4(asfloat(g_structuredUintValue), g_structuredFloatValue, 0.0f, 0.0f).yyyy)).x;
-    return;
+    g_targetFloatBuffer[dispatchThreadID.x] = asuint(g_structuredFloatValue);
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry2(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-
-    g_targetUintBuffer[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x] = asuint(asuint(float4(asfloat(g_structuredUintValue), g_structuredFloatValue, 0.0f, 0.0f).xxxx)).x;
-    return;
+    g_targetUintBuffer[dispatchThreadID.x] = g_structuredUintValue;
 }
 
 [numthreads(8, 1, 1)]
 void fxo_entry3(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-
-    r0.x = (uint4(dispatchThreadID, 0u).xxxx << ((4u).xxxx & 31u)).x;
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 0u, asuint(asuint(float4(g_fillValue.x, g_fillValue.y, g_fillValue.z, g_fillValue.w).xyzw)).x);
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 4u, asuint(asuint(float4(g_fillValue.x, g_fillValue.y, g_fillValue.z, g_fillValue.w).xyzw)).y);
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 8u, asuint(asuint(float4(g_fillValue.x, g_fillValue.y, g_fillValue.z, g_fillValue.w).xyzw)).z);
-    g_targetBuffer.Store(asuint(r0.xxxx).x + 12u, asuint(asuint(float4(g_fillValue.x, g_fillValue.y, g_fillValue.z, g_fillValue.w).xyzw)).w);
-    return;
+    g_targetBuffer.Store4(dispatchThreadID.x << 4u, asuint(g_fillValue));
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry4(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-
-    uint4 fxo_tmp_ssa_s1 = (asint(((0u - asuint(asfloat(uint4(dispatchThreadID, 0u)).xxxx)) + asuint(float4(asfloat(g_maxParticles), 0.0f, 0.0f, 0.0f).xxxx))));
-    r0.x = fxo_tmp_ssa_s1.x;
-    r0.x = (asint((r0.xxxx + (4294967295u).xxxx))).x;
-    g_deadList[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x] = asuint(r0.xxxx).x;
-    return;
+    g_deadList[dispatchThreadID.x] = uint(int(g_maxParticles) - int(dispatchThreadID.x) - 1);
 }
 
 technique Clear

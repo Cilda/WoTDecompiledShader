@@ -282,6 +282,7 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = 0.0;
     output.texcoord0 = 0.0;
     output.texcoord1 = 0.0;
@@ -289,13 +290,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord3 = 0.0;
     output.texcoord4 = 0.0;
     output.texcoord5 = 0.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 

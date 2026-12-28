@@ -406,9 +406,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -417,18 +419,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     PS_OUTPUT output;
     bool2 condition = input.texcoord1 < g_collisionPos.xy - g_invTextureSize * 0.5;
     bool2 condition1 = g_invTextureSize * 0.5 + g_collisionPos.xy < input.texcoord1;
+
     if (condition1.y || condition.y || condition1.x || condition.x)
     {
         discard;
     }
+
     output.sv_target0 = float4(1.0, 0.0, 0.0, 0.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_tesHeightMapSampler, float4(input.texcoord1, 0.0, 0.0)).x * 4.0;
+
     return output;
 }
 
@@ -436,11 +443,14 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     bool2 condition = 0.5 < input.texcoord1;
+
     if (condition.y || condition.x)
     {
         discard;
     }
+
     output.sv_target0 = tex2Dlod(g_tesHeightMapSampler, float4(input.texcoord1 * 2.0, 0.0, 0.0));
+
     return output;
 }
 
@@ -453,6 +463,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     float2 sum2 = transformed.xy - floor(transformed.xy);
     bool2 condition = transformed.zw == saturate(transformed.zw);
     float4 vtHeightMapFrustum0IndirectionTextureXyzw;
+
     if (condition.y && condition.x)
     {
         vtHeightMapFrustum0IndirectionTextureXyzw = tex2Dlod(g_vtHeightMapIndirectionTexture0Sampler,
@@ -462,11 +473,14 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     {
         vtHeightMapFrustum0IndirectionTextureXyzw = 0.0;
     }
+
     float value;
+
     if (vtHeightMapFrustum0IndirectionTextureXyzw.w != 0.0)
     {
         float factor = saturate(frac((g_vtParams.x + 65536.0 - vtHeightMapFrustum0IndirectionTextureXyzw.z)
             * 0.000015259022) * g_vtParams.z * 300000.0);
+
         value = factor * (tex2Dlod(g_vtHeightMapAtlas0TextureSmlOrigSampler,
             float4(floor(abs(vtHeightMapFrustum0IndirectionTextureXyzw.w)) * g_vtHeightMapAtlas0Params.xy * sum2
             + vtHeightMapFrustum0IndirectionTextureXyzw.xy, 0.0, 0.0)).w - 0.5) + 0.5;
@@ -475,6 +489,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     {
         value = 0.5;
     }
+
     float sum3 = value * 2.0 - 1.0;
     float3 transformed1 = mul(float4(sum1, 1.0), g_afCascade1[0].cullMatrix).xyw;
     float2 ratio = transformed1.xy / transformed1.z;
@@ -489,15 +504,20 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     bool condition6 = condition5.y && condition5.x && condition4.y && condition4.x;
     float value1;
     float2 value2;
+
     if (condition6)
     {
         float2 factor1 = saturate((abs(ratio) - 0.4) * 1.6666666);
+
         value1 = max(factor1.y, factor1.x);
+
         float3 transformed4 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade1[0].cullMatrix).xyw;
+
         if (0.0 < dot(normalize(transformed4.xy / transformed4.z), normalize(ratio)))
         {
             value1 = 0.0;
         }
+
         value2 = mul(float4(sum1, 1.0), g_afCascade1[1].textureMatrix).xy;
     }
     else
@@ -505,20 +525,26 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
         value1 = 0.0;
         value2 = transformed2;
     }
+
     float2 value3 = condition3 ? transformed2 : 0.0;
     float2 value4 = condition3 ? value2 : 0.0;
     float value5 = condition3 ? value1 : 0.0;
+
     if (!condition3)
     {
         float2 transformed5 = mul(float4(sum1, 1.0), g_afCascade1[1].textureMatrix).xy;
+
         value3 = condition6 ? transformed5 : value3;
         condition3 = condition6 ? true : false;
         value4 = condition6 ? transformed5 : value4;
     }
+
     float afAtlasTexture1X;
+
     if (condition3)
     {
         float4 afAtlasTexture1Sample = tex2Dlod(g_afAtlasSampler1Sampler, float4(value3, 0.0, 0.0));
+
         if (0.001 < value5)
         {
             afAtlasTexture1X = lerp(afAtlasTexture1Sample.x,
@@ -533,8 +559,10 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     {
         afAtlasTexture1X = 0.0;
     }
+
     output.sv_target0 = float4(0.0 != (condition3 ? 1.0 : 0.0) * g_afElementsMask[7]
         ? (1.0 - (condition3 ? afAtlasTexture1X : 0.0)) * sum3 : sum3, 0.0, 0.0, 0.0);
+
     return output;
 }
 

@@ -270,15 +270,11 @@ RWStructuredBuffer g_targetFloatBuffer;
 [numthreads(64, 1, 1)]
 void fxo_entry0()
 {
-
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry1()
 {
-
-    return;
 }
 
 technique FilterEvents

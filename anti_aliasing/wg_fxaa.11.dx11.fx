@@ -290,9 +290,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -313,10 +315,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         max(bbCopyMapSample4.w, bbCopyMapSample3.w));
     float sum3 = value1 - min(min(min(bbCopyMapSample.w, bbCopyMapSample1.w), bbCopyMapSample2.w),
         min(bbCopyMapSample4.w, bbCopyMapSample3.w));
+
     if (sum3 < max(value1 * 0.06, 0.06))
     {
         discard;
     }
+
     float2 product1 = value * g_DRRParams.xy;
     float4 bbCopyMapSample5 = tex2Dlod(g_bbCopyMapSampler, float4(product1 - g_screen.zw, 0.0, 0.0));
     float4 bbCopyMapSample6 = tex2Dlod(g_bbCopyMapSampler, float4(product1 + g_screen.zw, 0.0, 0.0));
@@ -362,56 +366,71 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float value10 = condition3 ? sum17 : sum17 - value6 * 1.5;
     float value11 = condition4 ? sum18 : value4.x * 1.5 + sum18;
     float value12 = condition4 ? sum19 : value6 * 1.5 + sum19;
+
     if (!condition4 || !condition3)
     {
         if (!condition3)
         {
             bbCopyMapW = tex2Dlod(g_bbCopyMapSampler, float4(float2(value9, value10), 0.0, 0.0)).w;
         }
+
         if (!condition4)
         {
             bbCopyMapW1 = tex2Dlod(g_bbCopyMapSampler, float4(float2(value11, value12), 0.0, 0.0)).w;
         }
+
         bbCopyMapW = condition3 ? bbCopyMapW : product4 + bbCopyMapW;
         bbCopyMapW1 = condition4 ? bbCopyMapW1 : product4 + bbCopyMapW1;
+
         bool condition5 = abs(bbCopyMapW) >= product3;
         bool condition6 = abs(bbCopyMapW1) >= product3;
+
         value9 = condition5 ? value9 : value9 - value4.x * 2.0;
         value10 = condition5 ? value10 : value10 - value6 * 2.0;
         value11 = condition6 ? value11 : value4.x * 2.0 + value11;
         value12 = condition6 ? value12 : value6 * 2.0 + value12;
+
         if (!condition6 || !condition5)
         {
             if (!condition5)
             {
                 bbCopyMapW = tex2Dlod(g_bbCopyMapSampler, float4(float2(value9, value10), 0.0, 0.0)).w;
             }
+
             if (!condition6)
             {
                 bbCopyMapW1 = tex2Dlod(g_bbCopyMapSampler, float4(float2(value11, value12), 0.0, 0.0)).w;
             }
+
             bbCopyMapW = condition5 ? bbCopyMapW : product4 + bbCopyMapW;
             bbCopyMapW1 = condition6 ? bbCopyMapW1 : product4 + bbCopyMapW1;
+
             bool condition7 = abs(bbCopyMapW) >= product3;
             bool condition8 = abs(bbCopyMapW1) >= product3;
+
             value9 = condition7 ? value9 : value9 - value4.x * 4.0;
             value10 = condition7 ? value10 : value10 - value6 * 4.0;
             value11 = condition8 ? value11 : value4.x * 4.0 + value11;
             value12 = condition8 ? value12 : value6 * 4.0 + value12;
+
             if (!condition8 || !condition7)
             {
                 if (!condition7)
                 {
                     bbCopyMapW = tex2Dlod(g_bbCopyMapSampler, float4(float2(value9, value10), 0.0, 0.0)).w;
                 }
+
                 if (!condition8)
                 {
                     bbCopyMapW1 = tex2Dlod(g_bbCopyMapSampler, float4(float2(value11, value12), 0.0, 0.0)).w;
                 }
+
                 bbCopyMapW = condition7 ? bbCopyMapW : product4 + bbCopyMapW;
                 bbCopyMapW1 = condition8 ? bbCopyMapW1 : product4 + bbCopyMapW1;
+
                 bool condition9 = abs(bbCopyMapW) >= product3;
                 bool condition10 = abs(bbCopyMapW1) >= product3;
+
                 value9 = condition9 ? value9 : value9 - value4.x * 12.0;
                 value10 = condition9 ? value10 : value10 - value6 * 12.0;
                 value11 = condition10 ? value11 : value4.x * 12.0 + value11;
@@ -419,6 +438,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
             }
         }
     }
+
     float value13 = condition ? product1.x - value9 : product1.y - value10;
     float2 product6 = -value * g_DRRParams.xy;
     float value14 = condition ? product6.x + value11 : product6.y + value12;
@@ -429,8 +449,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float value15 = min(value14, value13);
     float2 sum20 = max(product5 * product5 * 0.25, (condition13 ? condition11 : condition12) ? 0.5 - value15 * ratio
         : 0.0) * value5 + product;
+
     output.sv_target0 = float4(tex2Dlod(g_bbCopyMapSampler,
         float4(float2(condition ? product.x : sum20.x, condition ? sum20.y : product.y), 0.0, 0.0)).xyz, 1.0);
+
     return output;
 }
 

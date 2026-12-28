@@ -431,6 +431,8 @@ RWTexture3D g_windInputXRW;
 RWTexture3D g_windInputYRW;
 RWTexture3D g_windInputZRW;
 
+#define FXO_MIPLODBIAS(x0, x1) (x0 == 0) ? (x1 == 0) ? 0.0 : (x1 == 1) ? -0.1 : -1.0 : (x1 == 0) ? -0.5 : (x1 == 1) ? -0.6 : -1.5
+
 sampler g_EnvBRDFLutSampler = sampler_state
 {
     Texture = g_EnvBRDFLut;
@@ -519,7 +521,7 @@ sampler diffuseSamplerLeavesSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
         MaxAnisotropy = (g_maxAnisotropy == 16) ? 8 : (g_maxAnisotropy == 8) ? 4 : (g_maxAnisotropy == 4) ? 2 : 1;
-        MipLODBias = (g_sptMipLodBias == 0) ? (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0 : (g_mipMapLodBias == 0) ? -0.5 : (g_mipMapLodBias == 1) ? -0.6 : -1.5;
+        MipLODBias = FXO_MIPLODBIAS(g_sptMipLodBias, g_mipMapLodBias);
     };
 };
 
@@ -579,7 +581,7 @@ sampler normalSamplerLeavesSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
         MaxAnisotropy = (g_maxAnisotropy == 16) ? 8 : (g_maxAnisotropy == 8) ? 4 : (g_maxAnisotropy == 4) ? 2 : 1;
-        MipLODBias = (g_sptMipLodBias == 0) ? (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0 : (g_mipMapLodBias == 0) ? -0.5 : (g_mipMapLodBias == 1) ? -0.6 : -1.5;
+        MipLODBias = FXO_MIPLODBIAS(g_sptMipLodBias, g_mipMapLodBias);
     };
 };
 
@@ -594,7 +596,7 @@ sampler specularSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
         MaxAnisotropy = (g_maxAnisotropy == 16) ? 8 : (g_maxAnisotropy == 8) ? 4 : (g_maxAnisotropy == 4) ? 2 : 1;
-        MipLODBias = (g_sptMipLodBias == 0) ? (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0 : (g_mipMapLodBias == 0) ? -0.5 : (g_mipMapLodBias == 1) ? -0.6 : -1.5;
+        MipLODBias = FXO_MIPLODBIAS(g_sptMipLodBias, g_mipMapLodBias);
     };
 };
 
@@ -749,10 +751,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float dotProduct = dot(g_viewMat[0].xy, sum1);
     float dotProduct1 = dot(g_viewMat[1].xy, sum1);
     float dotProduct2 = dot(g_viewMat[2].xy, sum1);
+
     output.sv_position0 = mul(float4(float3((sum.x + dotProduct) * g_instances[0].scale_ndist.y + g_instances[0].pos.x,
         (sum.y + dotProduct1) * g_instances[0].scale_ndist.y + g_instances[0].pos.y, (sum.z + dotProduct2)
         * g_instances[0].scale_ndist.y + g_instances[0].pos.z), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0.xy;
+
     return output;
 }
 
@@ -760,11 +764,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0);
+
     if (diffuseMapSample.w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = float4(diffuseMapSample.xyz, 1.0);
+
     return output;
 }
 
@@ -830,6 +837,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
         - product8.y, product9.y - product8.x));
     float2 product10 = sum4 * direction1.zy;
     float2 product11 = direction1.xz * sum4;
+
     output.sv_position0 = float4(transformed.xy, 0.0 < (0.0 < g_grassDegenDisplThreshold ? 1.0 : 0.0) + value15
         - 0.9375 ? -10000.0 : transformed.z, transformed.w);
     output.texcoord0 = float4(input.texcoord0.xy,
@@ -838,6 +846,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
     output.texcoord1 = float3(sum9, sum10, sum11);
     output.texcoord2 = normalize(float3(product11.y - value14 * direction1.x, product11.x - product10.y, direction1.y
         * value14 - product10.x));
+
     return output;
 }
 
@@ -847,6 +856,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
     float sum = 1.0 - input.texcoord0.z;
     float4 noiseMapSample = tex2D(noiseMapSampler, input.sv_position0.xy * 0.0078125);
     float value;
+
     if (sum < 0.9375)
     {
         value = floor(sum + noiseMapSample.y);
@@ -855,11 +865,14 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
     {
         value = 1.0;
     }
+
     if (tex2D(depthSampler, input.texcoord0.xy).w * value - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -926,6 +939,7 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform bool WriteGBufferVelocity)
     float2 product10 = sum4 * direction1.yx;
     float2 product11 = direction1.yz * sum4.yx;
     float2 value16 = g_normalMapEnabled ? sum4 : 0.0;
+
     output.sv_position0 = float4(transformed.xy, 0.0 < value15 + (0.0 < g_grassDegenDisplThreshold ? 1.0 : 0.0)
         - 0.9375 ? -10000.0 : transformed.z, transformed.w);
     output.color0 = float4(g_tintMapEnabled ? sum : 1.0, g_tintMapEnabled ? input.texcoord3.y : 1.0, g_tintMapEnabled
@@ -937,6 +951,7 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform bool WriteGBufferVelocity)
     output.texcoord2 = float4(sum9, sum10, sum11, input.normal0.w);
     output.texcoord3 = g_normalMapEnabled ? direction1 : 0.0;
     output.texcoord4 = float3(value16.x, g_normalMapEnabled ? value14 : 0.0, value16.y);
+
     if (WriteGBufferVelocity)
     {
         output.texcoord5 = mul(float4(float3(sum9, sum10, sum11), 1.0), g_reprojectionMat).xyw;
@@ -945,7 +960,9 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform bool WriteGBufferVelocity)
     {
         output.texcoord5 = 0.0;
     }
+
     output.texcoord7 = float3(sum4.x, value14, sum4.y);
+
     return output;
 }
 
@@ -955,6 +972,7 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_2 input, uniform bool GrassBlendToTerrain, unif
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
     float value;
     float2 sum;
+
     if (g_normalMapEnabled)
     {
         sum = tex2D(normalSamplerLeavesSampler, input.texcoord0.xy).yw * 2.0 - 1.0;
@@ -965,15 +983,18 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_2 input, uniform bool GrassBlendToTerrain, unif
         value = 0.0;
         sum = 0.0;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
     float3 product = specularMapSample.yzw * g_materialUsage.xxw;
     float3 value1;
+
     if (g_tintMapEnabled)
     {
         float product1 = (1.0 - saturate(input.color1.x)) * g_tintParams.x;
         float2 sum1 = input.color0.xz * g_tintProj + 0.5;
         float3 product2 = diffuseMapSample.xyz * (tex2D(tintSampler, float2(sum1.x, 1.0 - sum1.y)).xyz + 0.5);
         float2 sum2 = input.color0.xz - g_spaceBound.xy;
+
         value1 = lerp(diffuseMapSample.xyz, g_tintMapType != 0
             ? tex2D(tintSampler, float2(sum2.x * g_tintProj.x, 1.0 - sum2.y * g_tintProj.y)).xyz : product2, product1);
     }
@@ -981,11 +1002,14 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_2 input, uniform bool GrassBlendToTerrain, unif
     {
         value1 = diffuseMapSample.xyz * input.color0.xyz;
     }
+
     float3 value2 = g_normalMapEnabled ? value * input.texcoord1.xyz
         + (sum.y * input.texcoord3 + sum.x * input.texcoord4) : input.texcoord1.xyz;
     float sum3 = 1.0 - input.texcoord2.w * specularMapSample.x;
+
     output.sv_target0.w = 0.007843138;
     output.sv_target2 = float4(value1, g_materialUsage.w * g_materialUsage.y);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -994,15 +1018,19 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_2 input, uniform bool GrassBlendToTerrain, unif
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     float value4;
+
     if (GrassBlendToTerrain)
     {
         float factor = saturate(g_terrainBlendMaterial.y * 3.0 - 2.0);
         float sum4 = length(g_lodCameraPos.xyz - input.texcoord2.xyz) - g_terrainBlendParams.x;
         float value3 = frac(frac(dot(input.sv_position0.xy, float2(0.06711056, 0.00583715))) * 52.982918);
         float factor1 = saturate((sum4 - g_terrainBlendParams.z) / g_terrainBlendParams.y);
+
         value4 = value3 + saturate(sum4 / g_terrainBlendParams.y) >= 1.0 ? 1.0 : 0.0;
         value2 = lerp(value2, input.texcoord7, value4);
         output.sv_target0.xyz = float3(lerp(product.y, factor * 0.23, value4), value4
@@ -1013,7 +1041,9 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_2 input, uniform bool GrassBlendToTerrain, unif
     {
         output.sv_target0.xyz = product.yxz;
     }
+
     output.sv_target1.xyz = value2 * 0.5 + 0.5;
+
     if (GrassBlendToTerrain)
     {
         output.sv_target1.w = lerp(sum3, 1.0 - g_terrainBlendMaterial.y, value4);
@@ -1022,6 +1052,7 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_2 input, uniform bool GrassBlendToTerrain, unif
     {
         output.sv_target1.w = sum3;
     }
+
     return output;
 }
 
@@ -1037,9 +1068,11 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_2 input)
         * input.position1.xyxy * g_billboardCameraRotation;
     float2 sum3 = product1.yw + product1.xz;
     float3 sum4 = g_cameraDir * input.position1.z + sum1.yzx;
+
     if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
     {
         float3 value12;
+
         if (g_windQuality >= 2 || input.texcoord4.w >= 2.0)
         {
             float product2 = max(sum4.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -1055,6 +1088,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_2 input)
                 * ((condition ? power : product2)
                 * (g_windAnimationParams.global.y * (sum9 * sum9 + sum7 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum4.xz;
+
             value12 = float3(sum10.x, sum4.y, sum10.y);
         }
         else if (g_windQuality == 0)
@@ -1164,6 +1198,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_2 input)
                 * ((condition2 ? power1 : product20)
                 * (g_windAnimationParams.global.y * (sum57 * sum57 + sum55 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended2.xz;
+
             value12 = length(blended2) * normalize(float3(sum58.x, blended2.y, sum58.y));
             sum2 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum2.yzx),
                 dot(float3(dotProduct, dotProduct1, dotProduct2), sum2.yzx),
@@ -1210,18 +1245,23 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_2 input)
                 * ((condition4 ? power2 : product23)
                 * (g_windAnimationParams.global.y * (sum77 * sum77 + sum75 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.xz;
+
             value12 = length(blended3) * normalize(float3(sum78.x, blended3.y, sum78.y));
         }
+
         sum4 = lerp(sum4, value12, input.texcoord5.y * input.texcoord5.y);
     }
+
     float sum79 = (dot(g_viewMat[0].xy, sum3) + sum4.x) * input.texcoord6.y + input.texcoord3.x;
     float sum80 = (dot(g_viewMat[1].xy, sum3) + sum4.y) * input.texcoord6.y + input.texcoord3.y;
     float sum81 = (dot(g_viewMat[2].xy, sum3) + sum4.z) * input.texcoord6.y + input.texcoord3.z;
     float4 transformed = mul(float4(float3(sum79, sum80, sum81), 1.0), g_jitteredViewProjMat);
+
     output.sv_position0 = transformed;
     output.texcoord0 = float4(input.texcoord0.xy, saturate(input.texcoord4.w - 2.0), transformed.w);
     output.texcoord1 = float3(sum79, sum80, sum81);
     output.texcoord2 = sum2.yzx;
+
     return output;
 }
 
@@ -1242,9 +1282,11 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
     float2 sum5 = product2.yw + product2.xz;
     float3 sum6 = product1 + sum4.yzx;
     bool condition = g_windQuality >= 3 || 0.0 >= g_windVector.w;
+
     if (!condition)
     {
         float3 value12;
+
         if (g_windQuality >= 2 || input.texcoord4.w >= 2.0)
         {
             float product3 = max(sum6.y - 1.0 / g_prevWindAnimationParams.global.z * 0.25, 0.0)
@@ -1260,6 +1302,7 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
                 * ((condition1 ? power : product3)
                 * (g_prevWindAnimationParams.global.y * (sum11 * sum11 + sum9 * 2.0)
                 + g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z)) + sum6.xz;
+
             value12 = float3(sum12.x, sum6.y, sum12.y);
         }
         else if (g_windQuality == 0)
@@ -1372,6 +1415,7 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
                 * ((condition3 ? power1 : product21)
                 * (g_prevWindAnimationParams.global.y * (sum60 * sum60 + sum58 * 2.0)
                 + g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z)) + blended2.xz;
+
             value12 = length(blended2) * normalize(float3(sum61.x, blended2.y, sum61.y));
         }
         else
@@ -1415,16 +1459,21 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
                 * ((condition5 ? power2 : product24)
                 * (g_prevWindAnimationParams.global.y * (sum80 * sum80 + sum78 * 2.0)
                 + g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z)) + blended3.xz;
+
             value12 = length(blended3) * normalize(float3(sum81.x, blended3.y, sum81.y));
         }
+
         sum6 = lerp(sum6, value12, input.texcoord9.y * input.texcoord9.y);
     }
+
     float dotProduct7 = dot(g_viewMat[0].xy, sum5);
     float dotProduct8 = dot(g_viewMat[1].xy, sum5);
     float dotProduct9 = dot(g_viewMat[2].xy, sum5);
+
     if (!condition)
     {
         float3 value25;
+
         if (g_windQuality >= 2 || input.texcoord4.w >= 2.0)
         {
             float product25 = max(sum2.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -1440,6 +1489,7 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
                 * ((condition6 ? power3 : product25)
                 * (g_windAnimationParams.global.y * (sum86 * sum86 + sum84 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum2.xz;
+
             value25 = float3(sum87.x, sum2.y, sum87.y);
         }
         else if (g_windQuality == 0)
@@ -1551,6 +1601,7 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
                 * ((condition8 ? power4 : product43)
                 * (g_windAnimationParams.global.y * (sum134 * sum134 + sum132 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended6.xz;
+
             sum1 = float3(dot(float3(dotProduct16, dotProduct17, dotProduct18), sum1.yzx),
                 dot(float3(dotProduct10, dotProduct11, dotProduct12), sum1.yzx),
                 dot(float3(dotProduct13, dotProduct14, dotProduct15), sum1.yzx));
@@ -1597,15 +1648,19 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
                 * ((condition10 ? power5 : product46)
                 * (g_windAnimationParams.global.y * (sum154 * sum154 + sum152 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended7.xz;
+
             value25 = length(blended7) * normalize(float3(sum155.x, blended7.y, sum155.y));
         }
+
         sum2 = lerp(sum2, value25, input.texcoord5.y * input.texcoord5.y);
     }
+
     float sum156 = (dotProduct7 + sum2.x) * input.texcoord6.y + input.texcoord3.x;
     float sum157 = (dotProduct8 + sum2.y) * input.texcoord6.y + input.texcoord3.y;
     float sum158 = (dotProduct9 + sum2.z) * input.texcoord6.y + input.texcoord3.z;
     float3 sum159 = input.tangent0.z * sum
         + (input.tangent0.x * input.texcoord4.zxy + input.tangent0.y * input.texcoord5.zxy);
+
     output.sv_position0 = mul(float4(float3(sum156, sum157, sum158), 1.0), g_jitteredViewProjMat);
     output.color0 = float4(g_tintMapEnabled ? input.texcoord3.xyz : input.texcoord7.xyz, input.texcoord5.w);
     output.texcoord0 = float3(input.texcoord0.xy, saturate(input.texcoord4.w - 2.0));
@@ -1618,6 +1673,7 @@ VS_OUTPUT_2 fxo_entry7(VS_INPUT_3 input)
         (dotProduct8 + sum6.y) * input.texcoord6.y + input.texcoord3.y, (dotProduct9 + sum6.z) * input.texcoord6.y
         + input.texcoord3.z), 1.0), g_reprojectionMat).xyw;
     output.texcoord7 = input.texcoord5.xyz;
+
     return output;
 }
 
@@ -1627,6 +1683,7 @@ PS_OUTPUT_1 fxo_entry8(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
     float value;
     float2 sum;
+
     if (g_normalMapEnabled)
     {
         sum = tex2D(normalSamplerLeavesSampler, input.texcoord0.xy).yw * 2.0 - 1.0;
@@ -1637,9 +1694,11 @@ PS_OUTPUT_1 fxo_entry8(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
         value = 0.0;
         sum = 0.0;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
     float3 product = specularMapSample.yzw * g_materialUsage.xxw;
     float product1 = specularMapSample.x * input.texcoord2.w;
+
     output.sv_target0 = float4(product.yxz, 0.011764707);
     output.sv_target1 = float4((g_normalMapEnabled ? value * input.texcoord1.xyz
         + (sum.y * input.texcoord3 + sum.x * input.texcoord4) : input.texcoord1.xyz) * 0.5 + 0.5, 1.0
@@ -1647,6 +1706,7 @@ PS_OUTPUT_1 fxo_entry8(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
     output.sv_target2 = float4(lerp(diffuseMapSample.xyz, diffuseMapSample.xyz * input.color0.xyz * 2.0,
         lerp(product1 * product1 * product.z, specularMapSample.w * g_materialUsage.w, input.color1.x)
         * input.color1.y), g_materialUsage.w * g_materialUsage.y);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -1655,8 +1715,10 @@ PS_OUTPUT_1 fxo_entry8(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -1674,9 +1736,11 @@ VS_OUTPUT_1 fxo_entry9(VS_INPUT input)
         + 1.0) * input.position1.xyxy * g_billboardCameraRotation;
     float2 sum3 = product1.yw + product1.xz;
     float3 sum4 = g_cameraDir * input.position1.z + sum1.yzx;
+
     if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
     {
         float3 value12;
+
         if (g_windQuality >= 2 || g_instances[0].right_lod.w >= 2.0)
         {
             float product2 = max(sum4.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -1692,6 +1756,7 @@ VS_OUTPUT_1 fxo_entry9(VS_INPUT input)
                 * ((condition ? power : product2)
                 * (g_windAnimationParams.global.y * (sum9 * sum9 + sum7 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum4.xz;
+
             value12 = float3(sum10.x, sum4.y, sum10.y);
         }
         else if (g_windQuality == 0)
@@ -1801,6 +1866,7 @@ VS_OUTPUT_1 fxo_entry9(VS_INPUT input)
                 * ((condition2 ? power1 : product20)
                 * (g_windAnimationParams.global.y * (sum57 * sum57 + sum55 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended2.xz;
+
             value12 = length(blended2) * normalize(float3(sum58.x, blended2.y, sum58.y));
             sum2 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum2.yzx),
                 dot(float3(dotProduct, dotProduct1, dotProduct2), sum2.yzx),
@@ -1847,25 +1913,32 @@ VS_OUTPUT_1 fxo_entry9(VS_INPUT input)
                 * ((condition4 ? power2 : product23)
                 * (g_windAnimationParams.global.y * (sum77 * sum77 + sum75 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.xz;
+
             value12 = length(blended3) * normalize(float3(sum78.x, blended3.y, sum78.y));
         }
+
         sum4 = lerp(sum4, value12, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
     }
+
     float sum79 = (dot(g_viewMat[0].xy, sum3) + sum4.x) * g_instances[0].scale_ndist.y + g_instances[0].pos.x;
     float sum80 = (dot(g_viewMat[1].xy, sum3) + sum4.y) * g_instances[0].scale_ndist.y + g_instances[0].pos.y;
     float sum81 = (dot(g_viewMat[2].xy, sum3) + sum4.z) * g_instances[0].scale_ndist.y + g_instances[0].pos.z;
     float4 transformed = mul(float4(float3(sum79, sum80, sum81), 1.0), g_jitteredViewProjMat);
+
     output.sv_position0 = transformed;
     output.texcoord0 = float4(input.texcoord0.xy, saturate(g_instances[0].right_lod.w - 2.0), transformed.w);
     output.texcoord1 = float3(sum79, sum80, sum81);
     output.texcoord2 = sum2.yzx;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry10(VS_OUTPUT_1 input, uniform bool GbufferDepthClip)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     if (GbufferDepthClip)
     {
         if (abs(tex2Dlod(g_hierarchicalZMapSampler, float4(input.sv_position0.xy * g_screen.zw, 0.0, 1.0)).x)
@@ -1874,10 +1947,12 @@ PS_OUTPUT fxo_entry10(VS_OUTPUT_1 input, uniform bool GbufferDepthClip)
             discard;
         }
     }
+
     if (tex2D(depthSampler, input.texcoord0.xy).w * (1.0 - input.texcoord0.z) - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     return output;
 }
 
@@ -1895,9 +1970,11 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT input)
         + 1.0) * input.position1.xyxy * g_billboardCameraRotation;
     float2 sum3 = product1.yw + product1.xz;
     float3 sum4 = g_cameraDir * input.position1.z + sum1.yzx;
+
     if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
     {
         float3 value12;
+
         if (g_windQuality >= 2 || g_instances[0].right_lod.w >= 2.0)
         {
             float product2 = max(sum4.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -1913,6 +1990,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT input)
                 * ((condition ? power : product2)
                 * (g_windAnimationParams.global.y * (sum9 * sum9 + sum7 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum4.xz;
+
             value12 = float3(sum10.x, sum4.y, sum10.y);
         }
         else if (g_windQuality == 0)
@@ -2022,6 +2100,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT input)
                 * ((condition2 ? power1 : product20)
                 * (g_windAnimationParams.global.y * (sum57 * sum57 + sum55 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended2.xz;
+
             sum2 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum2.yzx),
                 dot(float3(dotProduct, dotProduct1, dotProduct2), sum2.yzx),
                 dot(float3(dotProduct3, dotProduct4, dotProduct5), sum2.yzx));
@@ -2068,10 +2147,13 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT input)
                 * ((condition4 ? power2 : product23)
                 * (g_windAnimationParams.global.y * (sum77 * sum77 + sum75 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.xz;
+
             value12 = length(blended3) * normalize(float3(sum78.x, blended3.y, sum78.y));
         }
+
         sum4 = lerp(sum4, value12, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
     }
+
     float sum79 = (dot(g_viewMat[0].xy, sum3) + sum4.x) * g_instances[0].scale_ndist.y + g_instances[0].pos.x;
     float sum80 = (dot(g_viewMat[1].xy, sum3) + sum4.y) * g_instances[0].scale_ndist.y + g_instances[0].pos.y;
     float sum81 = (dot(g_viewMat[2].xy, sum3) + sum4.z) * g_instances[0].scale_ndist.y + g_instances[0].pos.z;
@@ -2080,12 +2162,14 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT input)
     float3 sum82 = input.tangent0.z * sum
         + (input.tangent0.x * g_instances[0].right_lod.zxy + input.tangent0.y * g_instances[0].up_opacity.zxy);
     float value14;
+
     if (g_asmParams.x != 0.0)
     {
         float3 transformed = mul(float4(float3(sum79, sum80, sum81), 1.0), g_asmDistantIndexTexMat).xyz;
         float4 asmDistantIndexTextureSample = tex2Dlod(g_asmDistantIndexSampler, float4(transformed.xy, 0.0, 0.0));
         bool condition5 = asmDistantIndexTextureSample.w != 0.0;
         float2 product24 = floor(abs(asmDistantIndexTextureSample.w)) * g_asmParams.xy;
+
         value14 = condition5 ? (transformed.z
             + asmDistantIndexTextureSample.z < tex2Dlod(g_asmDepthAtlasSamplerPointSampler,
             float4(product24 * transformed.xy + asmDistantIndexTextureSample.xy, 0.0, 0.0)).x ? 1.0 : 0.0) : 1.0;
@@ -2094,6 +2178,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT input)
     {
         value14 = 1.0;
     }
+
     output.sv_position0 = mul(float4(float3(sum79, sum80, sum81), 1.0), g_jitteredViewProjMat);
     output.color0 = float4(value13.xyz, g_instances[0].up_opacity.w);
     output.texcoord0 = float3(input.texcoord0.xy, saturate(g_instances[0].right_lod.w - 2.0));
@@ -2104,6 +2189,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT input)
     output.texcoord4 = g_normalMapEnabled ? sum2.zxy * sum82 - sum82.zxy * sum2 : 0.0;
     output.texcoord5 = 0.0;
     output.texcoord7 = g_instances[0].up_opacity.xyz;
+
     return output;
 }
 
@@ -2161,8 +2247,10 @@ PS_OUTPUT fxo_entry12(VS_OUTPUT_2 input)
     float3 product15 = g_HDRParams.y * g_sunLight.m_color.xyz;
     float2 product16 = (product14.yz + (product13 + product6 * product9 * factor2 * 0.47746485) * product11)
         * product15.yz * input.texcoord1.w;
+
     output.sv_target0 = float4((product14.x + (product13 + product12) * product10) * product15.x * input.texcoord1.w
         + sum7, product16.x + sum8, product16.y + sum9, input.color0.w);
+
     return output;
 }
 
@@ -2182,9 +2270,11 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
     float2 sum4 = product1.yw + product1.xz;
     bool condition = g_windQuality >= 3 || 0.0 >= g_windVector.w;
     float3 value22;
+
     if (!condition)
     {
         float3 value21;
+
         if (g_windQuality >= 2 || g_instances[0].right_lod.w >= 2.0)
         {
             float product2 = max(sum3.y - 1.0
@@ -2200,6 +2290,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
             float sum8 = abs(sum6) * abs(sum6) * (3.0 - abs(sum6) * 2.0) - 0.5;
             float sum9 = sum8 * 2.0;
             float value;
+
             if (WriteGBufferVelocity)
             {
                 value = g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z;
@@ -2208,11 +2299,13 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
             {
                 value = g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z;
             }
+
             float2 sum10 = g_windVector.xz
                 * ((condition1 ? pow(abs(product2), WriteGBufferVelocity ? g_prevWindAnimationParams.global.w
                 : g_windAnimationParams.global.w) : product2)
                 * ((WriteGBufferVelocity ? g_prevWindAnimationParams.global.y : g_windAnimationParams.global.y)
                 * (sum9 * sum9 + sum7 * 2.0) + value)) + sum3.xz;
+
             value21 = float3(sum10.x, sum3.y, sum10.y);
         }
         else if (g_windQuality == 0)
@@ -2312,6 +2405,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
             float sum62 = sum60 * 2.0;
             float sum63 = sum61 * 2.0;
             float sum52, product18, value7, value12, value8, sum53;
+
             if (WriteGBufferVelocity)
             {
                 value12 = g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z;
@@ -2319,18 +2413,24 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
             else
             {
                 value12 = g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z;
+
                 float sum42 = frac(sum39 * g_windAnimationParams.branchTwitch.y + input.texcoord1.y + 0.5) * 2.0 - 1.0;
                 float sum43 = frac(sum40 * g_windAnimationParams.branchTwitch.y * 0.5 + 0.5) * 2.0 - 1.0;
                 float sum47 = abs(sum42) * abs(sum42) * (3.0 - abs(sum42) * 2.0) - 0.5;
                 float sum48 = abs(sum43) * abs(sum43) * (3.0 - abs(sum43) * 2.0) - 0.5;
+
                 sum52 = sum47 * 2.0;
                 sum53 = sum48 * 2.0;
                 product18 = sum53 * sum52;
+
                 bool condition2 = product18 < 0.0;
+
                 value7 = condition2 ? -1.0 : 1.0;
                 value8 = condition2 ? -product18 : product18;
             }
+
             float value11;
+
             if (WriteGBufferVelocity)
             {
                 float sum44 = frac(sum39 * g_prevWindAnimationParams.branchTwitch.y + input.texcoord1.y + 0.5) * 2.0
@@ -2344,6 +2444,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 bool condition3 = product19 < 0.0;
                 float value9 = condition3 ? -1.0 : 1.0;
                 float value10 = condition3 ? -product19 : product19;
+
                 value11 = lerp(value10 * (value9 - sum54 * sum55) + product19, value9, value10)
                     * g_prevWindAnimationParams.branchTwitch.x;
             }
@@ -2352,6 +2453,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 value11 = lerp(value8 * (value7 - sum52 * sum53) + product18, value7, value8)
                     * g_windAnimationParams.branchTwitch.x;
             }
+
             float value13 = g_windBranchOscComplex ? value11 * (1.0 - g_windVector.w)
                 + (1.0 - (WriteGBufferVelocity ? g_prevWindAnimationParams.branchTwitch.x
                 : g_windAnimationParams.branchTwitch.x)) * sum51 : sum57 * 2.0 * sum51 + sum51;
@@ -2370,12 +2472,14 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 : g_windAnimationParams.global.w) : product20)
                 * ((WriteGBufferVelocity ? g_prevWindAnimationParams.global.y : g_windAnimationParams.global.y)
                 * (sum63 * sum63 + sum62) + value12)) + blended2.xz;
+
             if (!WriteGBufferVelocity)
             {
                 sum2 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum2.yzx),
                     dot(float3(dotProduct, dotProduct1, dotProduct2), sum2.yzx),
                     dot(float3(dotProduct3, dotProduct4, dotProduct5), sum2.yzx));
             }
+
             value21 = length(blended2) * normalize(float3(sum65.x, blended2.y, sum65.y));
         }
         else
@@ -2398,6 +2502,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
             float sum89 = sum87 * 2.0;
             float sum90 = sum88 * 2.0;
             float sum79, product21, value14, value19, value15, sum80;
+
             if (WriteGBufferVelocity)
             {
                 value19 = g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z;
@@ -2405,18 +2510,24 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
             else
             {
                 value19 = g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z;
+
                 float sum69 = frac(sum66 * g_windAnimationParams.branchTwitch.y + input.texcoord1.y + 0.5) * 2.0 - 1.0;
                 float sum70 = frac(sum67 * g_windAnimationParams.branchTwitch.y * 0.5 + 0.5) * 2.0 - 1.0;
                 float sum74 = abs(sum69) * abs(sum69) * (3.0 - abs(sum69) * 2.0) - 0.5;
                 float sum75 = abs(sum70) * abs(sum70) * (3.0 - abs(sum70) * 2.0) - 0.5;
+
                 sum79 = sum74 * 2.0;
                 sum80 = sum75 * 2.0;
                 product21 = sum80 * sum79;
+
                 bool condition4 = product21 < 0.0;
+
                 value14 = condition4 ? -1.0 : 1.0;
                 value15 = condition4 ? -product21 : product21;
             }
+
             float value18;
+
             if (WriteGBufferVelocity)
             {
                 float sum71 = frac(sum66 * g_prevWindAnimationParams.branchTwitch.y + input.texcoord1.y + 0.5) * 2.0
@@ -2430,6 +2541,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 bool condition5 = product22 < 0.0;
                 float value16 = condition5 ? -1.0 : 1.0;
                 float value17 = condition5 ? -product22 : product22;
+
                 value18 = lerp(value17 * (value16 - sum81 * sum82) + product22, value16, value17)
                     * g_prevWindAnimationParams.branchTwitch.x;
             }
@@ -2438,6 +2550,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 value18 = lerp(value15 * (value14 - sum79 * sum80) + product21, value14, value15)
                     * g_windAnimationParams.branchTwitch.x;
             }
+
             float value20 = g_windBranchOscComplex ? value18 * (1.0 - g_windVector.w)
                 + (1.0 - (WriteGBufferVelocity ? g_prevWindAnimationParams.branchTwitch.x
                 : g_windAnimationParams.branchTwitch.x)) * sum78 : sum84 * 2.0 * sum78 + sum78;
@@ -2456,14 +2569,17 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 : g_windAnimationParams.global.w) : product23)
                 * ((WriteGBufferVelocity ? g_prevWindAnimationParams.global.y : g_windAnimationParams.global.y)
                 * (sum90 * sum90 + sum89) + value19)) + blended3.xz;
+
             value21 = length(blended3) * normalize(float3(sum92.x, blended3.y, sum92.y));
         }
+
         value22 = lerp(sum3, value21, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
     }
     else
     {
         value22 = sum3;
     }
+
     float dotProduct9 = dot(g_viewMat[0].xy, sum4);
     float dotProduct10 = dot(g_viewMat[1].xy, sum4);
     float dotProduct11 = dot(g_viewMat[2].xy, sum4);
@@ -2474,12 +2590,14 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
         : g_instances[0].tint;
     float3 sum170 = input.tangent0.z * sum
         + (input.tangent0.x * g_instances[0].right_lod.zxy + input.tangent0.y * g_instances[0].up_opacity.zxy);
+
     output.color0 = float4(value36.xyz, g_instances[0].up_opacity.w);
     output.texcoord0 = float3(input.texcoord0.xy, saturate(g_instances[0].right_lod.w - 2.0));
     output.texcoord1.w = 1.0;
     output.color1 = float2(value36.w, 0.0);
     output.texcoord2.w = input.normal0.w;
     output.texcoord3 = g_normalMapEnabled ? sum170.yzx : 0.0;
+
     if (WriteGBufferVelocity)
     {
         output.texcoord5 = mul(float4(float3(sum93, sum94, sum95), 1.0), g_reprojectionMat).xyw;
@@ -2488,12 +2606,15 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
     {
         output.texcoord5 = 0.0;
     }
+
     output.texcoord7 = g_instances[0].up_opacity.xyz;
+
     if (WriteGBufferVelocity)
     {
         if (!condition)
         {
             float3 value35;
+
             if (g_windQuality >= 2 || g_instances[0].right_lod.w >= 2.0)
             {
                 float product24 = max(sum3.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -2509,6 +2630,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                     * ((condition6 ? power : product24)
                     * (g_windAnimationParams.global.y * (sum100 * sum100 + sum98 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum3.xz;
+
                 value35 = float3(sum101.x, sum3.y, sum101.y);
             }
             else if (g_windQuality == 0)
@@ -2622,6 +2744,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                     * ((condition8 ? power1 : product42)
                     * (g_windAnimationParams.global.y * (sum148 * sum148 + sum146 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended6.xz;
+
                 sum2 = float3(dot(float3(dotProduct18, dotProduct19, dotProduct20), sum2.yzx),
                     dot(float3(dotProduct12, dotProduct13, dotProduct14), sum2.yzx),
                     dot(float3(dotProduct15, dotProduct16, dotProduct17), sum2.yzx));
@@ -2669,18 +2792,23 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT input, uniform bool WriteGBufferVelocity)
                     * ((condition10 ? power2 : product45)
                     * (g_windAnimationParams.global.y * (sum168 * sum168 + sum166 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended7.xz;
+
                 value35 = length(blended7) * normalize(float3(sum169.x, blended7.y, sum169.y));
             }
+
             sum3 = lerp(sum3, value35, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
         }
+
         sum93 = (dotProduct9 + sum3.x) * g_instances[0].scale_ndist.y + g_instances[0].pos.x;
         sum94 = (dotProduct10 + sum3.y) * g_instances[0].scale_ndist.y + g_instances[0].pos.y;
         sum95 = (dotProduct11 + sum3.z) * g_instances[0].scale_ndist.y + g_instances[0].pos.z;
     }
+
     output.sv_position0 = mul(float4(float3(sum93, sum94, sum95), 1.0), g_jitteredViewProjMat);
     output.texcoord1.xyz = sum2.yzx;
     output.texcoord2.xyz = float3(sum93, sum94, sum95);
     output.texcoord4 = g_normalMapEnabled ? sum2.zxy * sum170 - sum170.zxy * sum2 : 0.0;
+
     return output;
 }
 
@@ -2690,6 +2818,7 @@ PS_OUTPUT_1 fxo_entry14(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
     float value;
     float2 sum;
+
     if (g_normalMapEnabled)
     {
         sum = tex2D(normalSamplerLeavesSampler, input.texcoord0.xy).yw * 2.0 - 1.0;
@@ -2700,11 +2829,13 @@ PS_OUTPUT_1 fxo_entry14(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
         sum = 0.0;
         value = 0.0;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
     float3 product = specularMapSample.yzw * g_materialUsage.xxw;
     float sum1 = 1.0 - input.texcoord0.z;
     float4 noiseMapSample = tex2D(noiseMapSampler, input.sv_position0.xy * 0.0078125);
     float value1;
+
     if (sum1 < 0.9375)
     {
         value1 = floor(sum1 + noiseMapSample.y);
@@ -2713,11 +2844,14 @@ PS_OUTPUT_1 fxo_entry14(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
     {
         value1 = 1.0;
     }
+
     if (diffuseMapSample.w * value1 - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     float product1 = specularMapSample.x * input.texcoord2.w;
+
     output.sv_target0 = float4(product.yxz, 0.011764707);
     output.sv_target1 = float4((g_normalMapEnabled ? value * input.texcoord1.xyz
         + (sum.y * input.texcoord3 + sum.x * input.texcoord4) : input.texcoord1.xyz) * 0.5 + 0.5, 1.0
@@ -2725,6 +2859,7 @@ PS_OUTPUT_1 fxo_entry14(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
     output.sv_target2 = float4(lerp(diffuseMapSample.xyz, diffuseMapSample.xyz * input.color0.xyz * 2.0,
         lerp(product1 * product1 * product.z, specularMapSample.w * g_materialUsage.w, input.color1.x)
         * input.color1.y), g_materialUsage.w * g_materialUsage.y);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -2733,8 +2868,10 @@ PS_OUTPUT_1 fxo_entry14(VS_OUTPUT_2 input, uniform bool WriteGBufferVelocity)
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -2750,9 +2887,11 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT_2 input)
         * input.position1.xyxy * g_billboardCameraRotation;
     float2 sum3 = product1.yw + product1.xz;
     float3 sum4 = g_cameraDir * input.position1.z + sum1.yzx;
+
     if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
     {
         float3 value12;
+
         if (g_windQuality >= 2 || input.texcoord4.w >= 2.0)
         {
             float product2 = max(sum4.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -2768,6 +2907,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT_2 input)
                 * ((condition ? power : product2)
                 * (g_windAnimationParams.global.y * (sum9 * sum9 + sum7 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum4.xz;
+
             value12 = float3(sum10.x, sum4.y, sum10.y);
         }
         else if (g_windQuality == 0)
@@ -2877,6 +3017,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT_2 input)
                 * ((condition2 ? power1 : product20)
                 * (g_windAnimationParams.global.y * (sum57 * sum57 + sum55 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended2.xz;
+
             sum2 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum2.yzx),
                 dot(float3(dotProduct, dotProduct1, dotProduct2), sum2.yzx),
                 dot(float3(dotProduct3, dotProduct4, dotProduct5), sum2.yzx));
@@ -2923,15 +3064,19 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT_2 input)
                 * ((condition4 ? power2 : product23)
                 * (g_windAnimationParams.global.y * (sum77 * sum77 + sum75 * 2.0)
                 + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.xz;
+
             value12 = length(blended3) * normalize(float3(sum78.x, blended3.y, sum78.y));
         }
+
         sum4 = lerp(sum4, value12, input.texcoord5.y * input.texcoord5.y);
     }
+
     float sum79 = (dot(g_viewMat[0].xy, sum3) + sum4.x) * input.texcoord6.y + input.texcoord3.x;
     float sum80 = (dot(g_viewMat[1].xy, sum3) + sum4.y) * input.texcoord6.y + input.texcoord3.y;
     float sum81 = (dot(g_viewMat[2].xy, sum3) + sum4.z) * input.texcoord6.y + input.texcoord3.z;
     float3 sum82 = input.tangent0.z * sum
         + (input.tangent0.x * input.texcoord4.zxy + input.tangent0.y * input.texcoord5.zxy);
+
     output.sv_position0 = mul(float4(float3(sum79, sum80, sum81), 1.0), g_jitteredViewProjMat);
     output.color0 = float4(g_tintMapEnabled ? input.texcoord3.xyz : input.texcoord7.xyz, input.texcoord5.w);
     output.texcoord0 = float3(input.texcoord0.xy, saturate(input.texcoord4.w - 2.0));
@@ -2942,6 +3087,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT_2 input)
     output.texcoord4 = g_normalMapEnabled ? sum2.zxy * sum82 - sum82.zxy * sum2 : 0.0;
     output.texcoord5 = 0.0;
     output.texcoord7 = input.texcoord5.xyz;
+
     return output;
 }
 
@@ -2964,6 +3110,7 @@ VS_OUTPUT_3 fxo_entry16(VS_INPUT input)
         + (input.normal0.x * g_instances[0].right_lod.zxy + input.normal0.y * g_instances[0].up_opacity.zxy);
     float3 sum4 = input.tangent0.z * sum
         + (input.tangent0.x * g_instances[0].right_lod.zxy + input.tangent0.y * g_instances[0].up_opacity.zxy);
+
     output.sv_position0 = mul(float4(float3((sum1.x + dotProduct) * g_instances[0].scale_ndist.y
         + g_instances[0].pos.x, (sum1.y + dotProduct1) * g_instances[0].scale_ndist.y + g_instances[0].pos.y,
         (sum1.z + dotProduct2) * g_instances[0].scale_ndist.y + g_instances[0].pos.z), 1.0), g_viewProjMat);
@@ -2971,20 +3118,25 @@ VS_OUTPUT_3 fxo_entry16(VS_INPUT input)
     output.texcoord1 = float4(sum3.yzx, 0.0);
     output.texcoord2 = sum4.yzx;
     output.texcoord3 = sum3.zxy * sum4 - sum3 * sum4.zxy;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry17(VS_OUTPUT_3 input)
 {
     PS_OUTPUT output;
+
     if (tex2D(diffuseSamplerLeavesSampler, input.texcoord0).w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     float3 sum = tex2D(normalSamplerLeavesSampler, input.texcoord0).xyz * 2.0 - 1.0;
     float3 transformed = mul(sum.z * input.texcoord1.xyz + (sum.x * input.texcoord2 + sum.y * input.texcoord3),
         (float3x3)g_viewMat);
+
     output.sv_target0 = float4((transformed.xy + 1.0) * 0.5, (1.0 - transformed.z) * 0.5, input.texcoord1.w);
+
     return output;
 }
 
@@ -3045,6 +3197,7 @@ VS_OUTPUT_4 fxo_entry18(VS_INPUT_1 input, uniform int ShadowAlgo)
     float4 transformed = mul(float4(float3(sum9, sum10, sum11), 1.0), g_viewProjMat);
     float value15 = g_grassCrossFade ? value8 * value8 : saturate(value8 - 2.0);
     float value16 = 0.0 < (0.0 < g_grassDegenDisplThreshold ? 1.0 : 0.0) + value15 - 0.9375 ? -10000.0 : transformed.z;
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0025) * transformed.w + value16;
@@ -3053,8 +3206,10 @@ VS_OUTPUT_4 fxo_entry18(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = value16;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = float3(input.texcoord0.xy, value15);
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -3063,13 +3218,16 @@ VS_OUTPUT_4 fxo_entry18(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum9, sum10, sum11), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = value16;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry19(VS_OUTPUT_4 input, uniform int ShadowAlgo)
 {
     PS_OUTPUT output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -3078,6 +3236,7 @@ PS_OUTPUT fxo_entry19(VS_OUTPUT_4 input, uniform int ShadowAlgo)
     {
         output.sv_target0 = 0.0;
     }
+
     if (ShadowAlgo <= 1)
     {
         if (tex2D(depthSampler, input.texcoord0.xy).w - g_alphaThreshold < 0.0)
@@ -3091,12 +3250,14 @@ PS_OUTPUT fxo_entry19(VS_OUTPUT_4 input, uniform int ShadowAlgo)
         {
             discard;
         }
+
         if (ShadowAlgo == 3)
         {
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
             float2 sum = g_asmParams.xy * 0.5
                 + (floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
                 + asmIndexTextureSample.xy);
+
             if (asmIndexTextureSample.z + input.texcoord1.z < tex2Dlod(g_asmDemSampler, float4(sum, 0.0, 0.0)).x
                 + 0.004 && 0.0 < asmIndexTextureSample.w)
             {
@@ -3104,6 +3265,7 @@ PS_OUTPUT fxo_entry19(VS_OUTPUT_4 input, uniform int ShadowAlgo)
             }
         }
     }
+
     return output;
 }
 
@@ -3121,23 +3283,29 @@ VS_OUTPUT_5 fxo_entry20(VS_INPUT input)
     float dotProduct = dot(g_viewMat[0].xy, sum1);
     float dotProduct1 = dot(g_viewMat[1].xy, sum1);
     float dotProduct2 = dot(g_viewMat[2].xy, sum1);
+
     output.sv_position0 = mul(float4(float3((sum.x + dotProduct) * g_instances[0].scale_ndist.y + g_instances[0].pos.x,
         (sum.y + dotProduct1) * g_instances[0].scale_ndist.y + g_instances[0].pos.y, (sum.z + dotProduct2)
         * g_instances[0].scale_ndist.y + g_instances[0].pos.z), 1.0), g_viewProjMat);
     output.texcoord0 = float3(input.texcoord0.xy, input.normal0.w);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry21(VS_OUTPUT_5 input)
 {
     PS_OUTPUT output;
+
     if (tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy).w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
+
     output.sv_target0 = float4(min(specularMapSample.x, input.texcoord0.z), specularMapSample.yzw
         * g_materialUsage.xxw);
+
     return output;
 }
 
@@ -3153,12 +3321,15 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT input, uniform int ShadowAlgo)
         + 1.0) * input.position1.xyxy * g_billboardCameraRotation;
     float2 sum2 = product1.yw + product1.xz;
     float3 sum3 = g_cameraDir * (input.position1.z + input.texcoord0.w) + sum1.yzx;
+
     output.texcoord0 = float3(input.texcoord0.xy, saturate(g_instances[0].right_lod.w - 2.0));
+
     if (ShadowAlgo <= 1)
     {
         if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
         {
             float3 value12;
+
             if (g_windQuality >= 2 || g_instances[0].right_lod.w >= 2.0)
             {
                 float product2 = max(sum3.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -3174,6 +3345,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT input, uniform int ShadowAlgo)
                     * ((condition ? power : product2)
                     * (g_windAnimationParams.global.y * (sum8 * sum8 + sum6 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum3.xz;
+
                 value12 = float3(sum9.x, sum3.y, sum9.y);
             }
             else if (g_windQuality == 0)
@@ -3289,6 +3461,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT input, uniform int ShadowAlgo)
                     * ((condition2 ? power1 : product20)
                     * (g_windAnimationParams.global.y * (sum57 * sum57 + sum55 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended2.xz;
+
                 value12 = length(blended2) * normalize(float3(sum58.x, blended2.y, sum58.y));
             }
             else
@@ -3332,15 +3505,19 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT input, uniform int ShadowAlgo)
                     * ((condition4 ? power2 : product23)
                     * (g_windAnimationParams.global.y * (sum77 * sum77 + sum75 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.xz;
+
                 value12 = length(blended3) * normalize(float3(sum78.x, blended3.y, sum78.y));
             }
+
             sum3 = lerp(sum3, value12, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
         }
     }
+
     float sum79 = (dot(g_viewMat[0].xy, sum2) + sum3.x) * g_instances[0].scale_ndist.y + g_instances[0].pos.x;
     float sum80 = (dot(g_viewMat[1].xy, sum2) + sum3.y) * g_instances[0].scale_ndist.y + g_instances[0].pos.y;
     float sum81 = (dot(g_viewMat[2].xy, sum2) + sum3.z) * g_instances[0].scale_ndist.y + g_instances[0].pos.z;
     float4 transformed = mul(float4(float3(sum79, sum80, sum81), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0025) * transformed.w + transformed.z;
@@ -3349,7 +3526,9 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -3358,7 +3537,9 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum79, sum80, sum81), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 
@@ -3372,12 +3553,15 @@ VS_OUTPUT_4 fxo_entry23(VS_INPUT_2 input, uniform int ShadowAlgo)
         * input.position1.xyxy * g_billboardCameraRotation;
     float2 sum2 = product1.yw + product1.xz;
     float3 sum3 = g_cameraDir * (input.position1.z + input.texcoord0.w) + sum1.yzx;
+
     output.texcoord0 = float3(input.texcoord0.xy, saturate(input.texcoord4.w - 2.0));
+
     if (ShadowAlgo <= 1)
     {
         if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
         {
             float3 value12;
+
             if (g_windQuality >= 2 || input.texcoord4.w >= 2.0)
             {
                 float product2 = max(sum3.y - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -3393,6 +3577,7 @@ VS_OUTPUT_4 fxo_entry23(VS_INPUT_2 input, uniform int ShadowAlgo)
                     * ((condition ? power : product2)
                     * (g_windAnimationParams.global.y * (sum8 * sum8 + sum6 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + sum3.xz;
+
                 value12 = float3(sum9.x, sum3.y, sum9.y);
             }
             else if (g_windQuality == 0)
@@ -3507,6 +3692,7 @@ VS_OUTPUT_4 fxo_entry23(VS_INPUT_2 input, uniform int ShadowAlgo)
                     * ((condition2 ? power1 : product20)
                     * (g_windAnimationParams.global.y * (sum57 * sum57 + sum55 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended2.xz;
+
                 value12 = length(blended2) * normalize(float3(sum58.x, blended2.y, sum58.y));
             }
             else
@@ -3550,15 +3736,19 @@ VS_OUTPUT_4 fxo_entry23(VS_INPUT_2 input, uniform int ShadowAlgo)
                     * ((condition4 ? power2 : product23)
                     * (g_windAnimationParams.global.y * (sum77 * sum77 + sum75 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.xz;
+
                 value12 = length(blended3) * normalize(float3(sum78.x, blended3.y, sum78.y));
             }
+
             sum3 = lerp(sum3, value12, input.texcoord5.y * input.texcoord5.y);
         }
     }
+
     float sum79 = (dot(g_viewMat[0].xy, sum2) + sum3.x) * input.texcoord6.y + input.texcoord3.x;
     float sum80 = (dot(g_viewMat[1].xy, sum2) + sum3.y) * input.texcoord6.y + input.texcoord3.y;
     float sum81 = (dot(g_viewMat[2].xy, sum2) + sum3.z) * input.texcoord6.y + input.texcoord3.z;
     float4 transformed = mul(float4(float3(sum79, sum80, sum81), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0025) * transformed.w + transformed.z;
@@ -3567,7 +3757,9 @@ VS_OUTPUT_4 fxo_entry23(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -3576,7 +3768,9 @@ VS_OUTPUT_4 fxo_entry23(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum79, sum80, sum81), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 

@@ -255,6 +255,9 @@ shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
 shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 Texture2D g_diffuseMap < bool exposed = true; string name = "Diffuse Map"; >;
 
+#define FXO_BLEND(x0) (x0 < 6) ? (x0 < 3) ? (x0 < 2) ? ZERO : ONE : (x0 < 4) ? SRC_COLOR : (x0 < 5) ? INV_SRC_COLOR : SRC_ALPHA : (x0 < 9) ? (x0 < 7) ? INV_SRC_ALPHA : (x0 < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (x0 < 10) ? DEST_COLOR : (x0 < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT
+#define FXO_BLENDALPHA(x0) (x0 < 6) ? (x0 < 3) ? (x0 < 2) ? ZERO : ONE : (x0 < 4) ? SRC_ALPHA : (x0 < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (x0 < 9) ? (x0 < 7) ? INV_SRC_ALPHA : (x0 < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (x0 < 10) ? DEST_ALPHA : (x0 < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT
+
 sampler g_diffuseMapSampler = sampler_state
 {
     Texture = g_diffuseMap;
@@ -291,15 +294,19 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float4 transformed = mul(float4(input.position0.xyz, 1.0), g_world);
+
     output.sv_position0 = transformed.w * g_viewProjMat[3] + mul(transformed.xyz, (float3x4)g_viewProjMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2D(g_diffuseMapSampler, input.texcoord0);
+
     return output;
 }
 
@@ -310,11 +317,11 @@ technique EndFrame < int renderType = 4; int channelType = 1; bool skinned = fal
         RenderState = RenderState
         {
             BlendEnable = true;
-            SrcBlend = (srcBlend < 6) ? (srcBlend < 3) ? (srcBlend < 2) ? ZERO : ONE : (srcBlend < 4) ? SRC_COLOR : (srcBlend < 5) ? INV_SRC_COLOR : SRC_ALPHA : (srcBlend < 9) ? (srcBlend < 7) ? INV_SRC_ALPHA : (srcBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (srcBlend < 10) ? DEST_COLOR : (srcBlend < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT;
-            DestBlend = (destBlend < 6) ? (destBlend < 3) ? (destBlend < 2) ? ZERO : ONE : (destBlend < 4) ? SRC_COLOR : (destBlend < 5) ? INV_SRC_COLOR : SRC_ALPHA : (destBlend < 9) ? (destBlend < 7) ? INV_SRC_ALPHA : (destBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (destBlend < 10) ? DEST_COLOR : (destBlend < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT;
+            SrcBlend = FXO_BLEND(srcBlend);
+            DestBlend = FXO_BLEND(destBlend);
             BlendOp = ADD;
-            SrcBlendAlpha = (srcBlend < 6) ? (srcBlend < 3) ? (srcBlend < 2) ? ZERO : ONE : (srcBlend < 4) ? SRC_ALPHA : (srcBlend < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (srcBlend < 9) ? (srcBlend < 7) ? INV_SRC_ALPHA : (srcBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (srcBlend < 10) ? DEST_ALPHA : (srcBlend < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT;
-            DestBlendAlpha = (destBlend < 6) ? (destBlend < 3) ? (destBlend < 2) ? ZERO : ONE : (destBlend < 4) ? SRC_ALPHA : (destBlend < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (destBlend < 9) ? (destBlend < 7) ? INV_SRC_ALPHA : (destBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (destBlend < 10) ? DEST_ALPHA : (destBlend < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT;
+            SrcBlendAlpha = FXO_BLENDALPHA(srcBlend);
+            DestBlendAlpha = FXO_BLENDALPHA(destBlend);
             BlendOpAlpha = ADD;
             DepthAccess = READ;
             DepthBias = 0.0;

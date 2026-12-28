@@ -616,6 +616,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 product = input.texcoord0.xy * g_terrainScale;
     float3 sum = product.x * g_blockDataVS.worldMatrix[0].xyz + product.y * g_blockDataVS.worldMatrix[2].xyz
         + g_blockDataVS.worldMatrix[3].xyz;
+
     output.sv_position0 = mul(float4(sum, 1.0), g_viewProjMat);
     output.texcoord0 = sum;
     output.texcoord1 = g_blockDataVS.normalBlendBorderSize.yyww * input.texcoord0.xyxy
@@ -625,17 +626,21 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         * float2(1.0, -1.0) + float2(0.0, 1.0));
     output.texcoord3 = 0.0;
     output.texcoord4 = input.texcoord0.xy;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     if (0.0001 >= tex2D(g_holesMapSampler, input.texcoord4).x)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -688,7 +693,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         (g_terrainDataPS.atlasBorderSize.w * frac(product17) + g_terrainDataPS.atlasBorderSize.y)
         * g_terrainDataPS.atlasParams.y + g_blockDataPS[0].tileOffset01.w), 0.0, g_vtTileParams.y));
     float2 sum29 = tex2Dlod(g_normalMapSampler, float4(input.texcoord1.xy, 0.0, 0.0)).yw * 2.0 - 1.0;
+
     output.sv_target0.w = 1.0;
+
     if (BakeShadow)
     {
         output.sv_target1.z = tex2D(g_shadowMapSampler, input.texcoord2.xy).y;
@@ -697,21 +704,26 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
     {
         output.sv_target1.z = 1.0;
     }
+
     output.sv_target1.xyw = float3(normalize(float3(sum29.y, sqrt(1.0 - min(dot(sum29.yx, sum29.yx), 1.0)),
         sum29.x)).xz * 0.5 + 0.5, 1.0);
+
     float blended, value15, value20, product31, blended1, value16, value17, value18, product14, product15, product32,
         product33, product30;
     float2 ratio3, ratio2;
     float4 albedoHeightAtlasSample2, albedoHeightAtlasSample3, albedoHeightMacroAtlasSample,
         albedoHeightMacroAtlasSample1, albedoHeightAtlasSample4, albedoHeightAtlasSample5,
         albedoHeightMacroAtlasSample2, albedoHeightMacroAtlasSample3;
+
     if (BlockLayersCount == 2)
     {
         float2 product2 = tex2D(g_blendMapSampler2Sampler, input.texcoord1.zw).yw * g_blockDataPS[1].layerMask.yx;
         float2 product3 = tex2D(g_blendMapSampler3Sampler, input.texcoord1.zw).yw * g_blockDataPS[1].layerMask.wz;
+
         dotProduct += dot(float4(product2.yx, product3.yx), float4(1.0, 1.0, 1.0, 1.0));
         ratio2 = product2 / dotProduct;
         ratio3 = product3 / dotProduct;
+
         float sum6 = dot(g_blockDataPS[1].layerUProjection[0].xyz, input.texcoord0) + 0.5;
         float sum7 = 0.5 - dot(g_blockDataPS[1].layerVProjection[0].xyz, input.texcoord0) * 1.0;
         float sum8 = dot(g_blockDataPS[1].layerUProjection[1].xyz, input.texcoord0) + 0.5;
@@ -720,6 +732,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         float product9 = sum9 * 0.125;
         float value9 = frac(sum6 * 0.125);
         float value10 = frac(sum8 * 0.125);
+
         albedoHeightMacroAtlasSample = tex2Dlod(g_albedoHeightMacroAtlasSamplerBilinearSampler,
             float4(float2((g_terrainDataPS.atlasBorderSize.z * value9 + g_terrainDataPS.atlasBorderSize.x)
             * g_terrainDataPS.atlasParams.x + g_blockDataPS[1].tileOffset01.x,
@@ -730,6 +743,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
             * g_terrainDataPS.atlasParams.x + g_blockDataPS[1].tileOffset01.z,
             (g_terrainDataPS.atlasBorderSize.w * frac(product9) + g_terrainDataPS.atlasBorderSize.y)
             * g_terrainDataPS.atlasParams.y + g_blockDataPS[1].tileOffset01.w), 0.0, g_vtTileParams.y));
+
         float sum10 = dot(g_blockDataPS[1].layerUProjection[2].xyz, input.texcoord0) + 0.5;
         float sum11 = 0.5 - dot(g_blockDataPS[1].layerVProjection[2].xyz, input.texcoord0) * 1.0;
         float sum12 = dot(g_blockDataPS[1].layerUProjection[3].xyz, input.texcoord0) + 0.5;
@@ -738,6 +752,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         float product11 = sum13 * 0.125;
         float value13 = frac(sum10 * 0.125);
         float value14 = frac(sum12 * 0.125);
+
         albedoHeightMacroAtlasSample2 = tex2Dlod(g_albedoHeightMacroAtlasSamplerBilinearSampler,
             float4(float2((g_terrainDataPS.atlasBorderSize.z * value13 + g_terrainDataPS.atlasBorderSize.x)
             * g_terrainDataPS.atlasParams.x + g_blockDataPS[1].tileOffset23.x,
@@ -752,10 +767,12 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         product31 = max(albedoHeightMacroAtlasSample1.w, 0.003921569) * ratio2.x;
         product32 = max(albedoHeightMacroAtlasSample2.w, 0.003921569) * ratio3.y;
         product33 = max(albedoHeightMacroAtlasSample3.w, 0.003921569) * ratio3.x;
+
         if (ReadDetail)
         {
             float value7 = frac(sum6);
             float value8 = frac(sum8);
+
             albedoHeightAtlasSample2 = tex2Dlod(g_albedoHeightAtlasSamplerBilinearSampler,
                 float4(float2((g_terrainDataPS.atlasBorderSize.z * value7 + g_terrainDataPS.atlasBorderSize.x)
                 * g_terrainDataPS.atlasParams.x + g_blockDataPS[1].tileOffset01.x,
@@ -766,8 +783,10 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 * g_terrainDataPS.atlasParams.x + g_blockDataPS[1].tileOffset01.z,
                 (g_terrainDataPS.atlasBorderSize.w * frac(sum9) + g_terrainDataPS.atlasBorderSize.y)
                 * g_terrainDataPS.atlasParams.y + g_blockDataPS[1].tileOffset01.w), 0.0, g_vtTileParams.x));
+
             float value11 = frac(sum10);
             float value12 = frac(sum12);
+
             albedoHeightAtlasSample4 = tex2Dlod(g_albedoHeightAtlasSamplerBilinearSampler,
                 float4(float2((g_terrainDataPS.atlasBorderSize.z * value11 + g_terrainDataPS.atlasBorderSize.x)
                 * g_terrainDataPS.atlasParams.x + g_blockDataPS[1].tileOffset23.x,
@@ -785,6 +804,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
             product14 = value17 * ratio3.y;
             product15 = value18 * ratio3.x;
             value20 = max(value16 * ratio2.x, value15 * ratio2.y);
+
             if (BlendMode == 0)
             {
                 blended = lerp(albedoHeightAtlasSample2.w, albedoHeightMacroAtlasSample.w, g_vtTileParams.w);
@@ -792,17 +812,21 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
             }
         }
     }
+
     float sum1, value25, blended6, product34, sum19, sum28, value27, value4, value6, blended7, blended8, blended9;
     float3 blended2, blended3, factor, blended4, blended5, factor1, sum20, sum21, sum22, factor2, sum23, sum24, sum25,
         factor3;
     float4 albedoHeightAtlasSample, albedoHeightAtlasSample1, albedoHeightAtlasSample6, albedoHeightAtlasSample7;
+
     if (BlendMode == 0 || ReadDetail)
     {
         sum1 = 1.0 - g_vtTileParams.z;
+
         if (ReadDetail)
         {
             float value = frac(sum2);
             float value1 = frac(sum4);
+
             albedoHeightAtlasSample = tex2Dlod(g_albedoHeightAtlasSamplerBilinearSampler,
                 float4(float2((g_terrainDataPS.atlasBorderSize.z * value + g_terrainDataPS.atlasBorderSize.x)
                 * g_terrainDataPS.atlasParams.x + g_blockDataPS[0].tileOffset23.x,
@@ -815,8 +839,10 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 * g_terrainDataPS.atlasParams.y + g_blockDataPS[0].tileOffset23.w), 0.0, g_vtTileParams.x));
             value4 = max(albedoHeightAtlasSample.w, 0.003921569);
             value6 = max(albedoHeightAtlasSample1.w, 0.003921569);
+
             float value21 = frac(sum14);
             float value22 = frac(sum16);
+
             albedoHeightAtlasSample6 = tex2Dlod(g_albedoHeightAtlasSamplerBilinearSampler,
                 float4(float2((g_terrainDataPS.atlasBorderSize.z * value21 + g_terrainDataPS.atlasBorderSize.x)
                 * g_terrainDataPS.atlasParams.x + g_blockDataPS[0].tileOffset01.x,
@@ -829,8 +855,11 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 (g_terrainDataPS.atlasBorderSize.w * frac(sum17) + g_terrainDataPS.atlasBorderSize.y)
                 * g_terrainDataPS.atlasParams.y + g_blockDataPS[0].tileOffset01.w), 0.0, g_vtTileParams.x));
             value27 = max(albedoHeightAtlasSample7.w, 0.003921569);
+
             float sum18 = 1.0 - g_vtTileParams.w;
+
             product34 = sum1 * sum18;
+
             if (BlendMode == 0)
             {
                 blended6 = lerp(albedoHeightAtlasSample6.w, albedoHeightMacroAtlasSample6.w, g_vtTileParams.w);
@@ -848,6 +877,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                     * (saturate(albedoHeightMacroAtlasSample5.xyz - g_blockDataPS[0].tileColor[2].xyz * product34)
                     - albedoHeightMacroAtlasSample5.xyz * sum19) + sum19 * albedoHeightMacroAtlasSample5.xyz;
                 factor2 = saturate(albedoHeightMacroAtlasSample4.xyz - g_blockDataPS[0].tileColor[3].xyz * product34);
+
                 if (BlockLayersCount == 2)
                 {
                     sum23 = g_blockDataPS[1].blendMacroInfluence[0].x
@@ -864,9 +894,11 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 }
             }
         }
+
         if (BlendMode == 0)
         {
             sum28 = g_vtTileParams.w + g_vtTileParams.z;
+
             if (!ReadDetail)
             {
                 if (BlockLayersCount == 2)
@@ -877,6 +909,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                         g_blockDataPS[1].blendMacroInfluence[2].x);
                     factor = saturate(albedoHeightMacroAtlasSample1.xyz);
                 }
+
                 blended4 = lerp(albedoHeightMacroAtlasSample4.xyz, saturate(albedoHeightMacroAtlasSample4.xyz),
                     g_blockDataPS[0].blendMacroInfluence[3].x);
                 blended5 = lerp(albedoHeightMacroAtlasSample5.xyz, saturate(albedoHeightMacroAtlasSample5.xyz),
@@ -885,6 +918,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
             }
         }
     }
+
     float2 ratio = product / dotProduct;
     float2 ratio1 = product1 / dotProduct;
     float product26 = ratio.y * max(albedoHeightMacroAtlasSample6.w, 0.003921569);
@@ -893,11 +927,13 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
     float product29 = ratio1.x * max(albedoHeightMacroAtlasSample4.w, 0.003921569);
     float dotProduct1 = dot(float4(product26, product27, product28, product29), float4(1.0, 1.0, 1.0, 1.0));
     float3 sum30;
+
     if (BlendMode == 0)
     {
         float3 sum = g_blockDataPS[0].tileMacroColor[3].xyz * ratio1.x
             + (g_blockDataPS[0].tileMacroColor[2].xyz * ratio1.y
             + (g_blockDataPS[0].tileMacroColor[0].xyz * ratio.y + ratio.x * g_blockDataPS[0].tileMacroColor[1].xyz));
+
         if (BlockLayersCount == 2)
         {
             sum = g_blockDataPS[1].tileMacroColor[3].xyz * ratio3.x
@@ -905,14 +941,18 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 + (g_blockDataPS[1].tileMacroColor[1].xyz * ratio2.x
                 + (g_blockDataPS[1].tileMacroColor[0].xyz * ratio2.y + sum)));
         }
+
         sum30 = globalAlbedoMapSample.xyz - sum * sum1;
     }
+
     float product24, product35, dotProduct3, product23, product38, product25, product22, product36, product37;
+
     if (ReadDetail)
     {
         float product6 = value4 * ratio1.y;
         float product7 = value4 * ratio1.y;
         float value5;
+
         if (BlockLayersCount == 1)
         {
             value5 = product7;
@@ -921,9 +961,11 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         {
             value5 = product6;
         }
+
         float product12 = value6 * ratio1.x;
         float product13 = value6 * ratio1.x;
         float value19;
+
         if (BlockLayersCount == 1)
         {
             value19 = product13;
@@ -932,9 +974,11 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         {
             value19 = product12;
         }
+
         float product18 = value25 * ratio.y;
         float product19 = value25 * ratio.y;
         float value26;
+
         if (BlockLayersCount == 1)
         {
             value26 = product19;
@@ -943,9 +987,11 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         {
             value26 = product18;
         }
+
         float product20 = value27 * ratio.x;
         float product21 = value27 * ratio.x;
         float value29, value28;
+
         if (BlockLayersCount == 1)
         {
             value28 = product21;
@@ -960,22 +1006,27 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
             product24 = max(value17 * ratio3.y - value29 + 0.05, 0.0) * ratio3.y;
             product25 = max(value18 * ratio3.x - value29 + 0.05, 0.0) * ratio3.x;
         }
+
         if (BlockLayersCount == 1)
         {
             value29 = max(max(max(product12, product6), max(product20, product18)), 0.0);
         }
+
         product35 = max(value26 + 0.05 - value29, 0.0) * ratio.y;
         product36 = max(value28 + 0.05 - value29, 0.0) * ratio.x;
         product37 = max(value5 + 0.05 - value29, 0.0) * ratio1.y;
         product38 = max(value19 + 0.05 - value29, 0.0) * ratio1.x;
         dotProduct3 = dot(float4(product35, product36, product37, product38), float4(1.0, 1.0, 1.0, 1.0));
+
         if (BlockLayersCount == 2)
         {
             dotProduct3 += dot(float4(product22, product23, product24, product25), float4(1.0, 1.0, 1.0, 1.0));
         }
     }
+
     float ratio9, ratio10, ratio11, ratio8;
     uint value31;
+
     if (BlockLayersCount == 2)
     {
         dotProduct1 += dot(float4(product30, product31, product32, product33), float4(1.0, 1.0, 1.0, 1.0));
@@ -983,16 +1034,19 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         ratio9 = product31 / dotProduct1;
         ratio10 = product32 / dotProduct1;
         ratio11 = product33 / dotProduct1;
+
         if (BlendMode == 0 && !ReadDetail)
         {
             bool condition = ratio9 < ratio8;
             bool condition1 = ratio10 < ratio9;
             bool condition2 = ratio10 < ratio8;
             uint value30 = ratio11 < ratio10 ? 2u : 3u;
+
             value31 = condition ? (condition2 ? (ratio11 < ratio8 ? 0u : 3u) : value30) : condition1
                 ? (ratio11 < ratio9 ? 1u : 3u) : value30;
         }
     }
+
     float ratio4 = product26 / dotProduct1;
     float ratio5 = product27 / dotProduct1;
     float ratio6 = product28 / dotProduct1;
@@ -1001,6 +1055,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
     float blended11, blended17, product39, blended12, blended13, blended10, blended16, blended14, blended15;
     float3 sum27, sum31, sum32, sum26;
     uint value35, value43, value39;
+
     if (!ReadDetail)
     {
         if (BlendMode == 1)
@@ -1016,6 +1071,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 g_blockDataPS[0].blendMacroInfluence[0].x) * ratio4 + ratio5
                 * lerp(albedoHeightMacroAtlasSample7.xyz, saturate(albedoHeightMacroAtlasSample7.xyz),
                 g_blockDataPS[0].blendMacroInfluence[1].x)));
+
             bool condition3 = ratio6 < ratio5;
             uint value32 = ratio7 < ratio5 ? 1u : 3u;
             uint value33 = ratio7 < ratio6 ? 2u : 3u;
@@ -1023,7 +1079,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 ? value32 : value33;
             float dotProduct2 = dot(float4(ratio4, ratio5, ratio6, ratio7), fxo_table2_0[value34]);
             bool condition4 = 0.0 < dotProduct2;
+
             value35 = condition4 ? value34 : 0u;
+
             if (BlockLayersCount == 2)
             {
                 condition5 = (condition4 ? dotProduct2 : 0.0) < dot(float4(ratio8, ratio9, ratio10, ratio11),
@@ -1038,37 +1096,44 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         blended15 = lerp(product36 / dotProduct3, ratio5, g_vtTileParams.w);
         blended16 = lerp(product37 / dotProduct3, ratio6, g_vtTileParams.w);
         blended17 = lerp(product38 / dotProduct3, ratio7, g_vtTileParams.w);
+
         bool condition7 = blended16 < blended15;
         uint value36 = blended17 < blended15 ? 1u : 3u;
         uint value37 = blended17 < blended16 ? 2u : 3u;
         uint value38 = blended15 < blended14 ? (blended16 < blended14 ? (blended17 < blended14 ? 0u : 3u) : value37)
             : condition7 ? value36 : value37;
         float dotProduct4 = dot(float4(blended14, blended15, blended16, blended17), fxo_table2_0[value38]);
+
         condition8 = 0.0 < dotProduct4;
         value39 = condition8 ? value38 : 0u;
         sum31 = albedoHeightAtlasSample1.xyz * blended17
             + (albedoHeightAtlasSample.xyz * blended16
             + (albedoHeightAtlasSample6.xyz * blended14 + albedoHeightAtlasSample7.xyz * blended15));
+
         bool condition11;
         float albedoHeightAtlasW;
+
         if (BlockLayersCount == 2)
         {
             blended10 = lerp(product22 / dotProduct3, ratio8, g_vtTileParams.w);
             blended11 = lerp(product23 / dotProduct3, ratio9, g_vtTileParams.w);
             blended12 = lerp(product24 / dotProduct3, ratio10, g_vtTileParams.w);
             blended13 = lerp(product25 / dotProduct3, ratio11, g_vtTileParams.w);
+
             bool condition9 = blended12 < blended11;
             uint value40 = blended13 < blended11 ? 1u : 3u;
             uint value41 = blended13 < blended12 ? 2u : 3u;
             uint value42 = blended11 < blended10
                 ? (blended12 < blended10 ? (blended13 < blended10 ? 0u : 3u) : value41) : condition9 ? value40
                 : value41;
+
             condition10 = (condition8 ? dotProduct4 : 0.0) < dot(float4(blended10, blended11, blended12, blended13),
                 fxo_table2_0[value42]);
             value43 = condition10 ? value42 : value39;
             sum31 = albedoHeightAtlasSample5.xyz * blended13
                 + (albedoHeightAtlasSample4.xyz * blended12
                 + (albedoHeightAtlasSample3.xyz * blended11 + (albedoHeightAtlasSample2.xyz * blended10 + sum31)));
+
             if (BlendMode == 1)
             {
                 value39 = value43 + (condition10 ? 4u : 0u);
@@ -1079,6 +1144,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
         {
             albedoHeightAtlasW = albedoHeightAtlasSample1.w;
         }
+
         if (BlendMode == 1)
         {
             if (BlockLayersCount == 2)
@@ -1087,19 +1153,24 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                     ? albedoHeightAtlasSample2.w : value39 == 5u ? albedoHeightAtlasSample3.w : condition11
                     ? albedoHeightAtlasSample4.w : albedoHeightAtlasSample5.w;
             }
+
             float value44 = value39 == 2u ? albedoHeightAtlasSample.w : albedoHeightAtlasW;
+
             product39 = saturate((value39 == 0u ? albedoHeightAtlasSample6.w : value39 == 1u
                 ? albedoHeightAtlasSample7.w : value44) * 3.0) * product34;
             sum32 = albedoHeightMacroAtlasSample4.xyz * blended17
                 + (albedoHeightMacroAtlasSample5.xyz * blended16
                 + (albedoHeightMacroAtlasSample6.xyz * blended14 + albedoHeightMacroAtlasSample7.xyz * blended15));
+
             if (BlockLayersCount == 1)
             {
                 sum26 = lerp(sum32, sum31, product39);
             }
         }
     }
+
     float3 sum33;
+
     if (BlendMode == 1)
     {
         if (BlockLayersCount == 2)
@@ -1123,11 +1194,13 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
     else
     {
         bool condition12;
+
         if (ReadDetail)
         {
             sum27 = (g_blockDataPS[0].blendMacroInfluence[3].x * (factor2 - albedoHeightMacroAtlasSample4.xyz * sum19)
                 + sum19 * albedoHeightMacroAtlasSample4.xyz) * blended17
                 + (sum22 * blended16 + (sum21 * blended14 + blended15 * sum20));
+
             if (BlockLayersCount == 2)
             {
                 condition12 = (condition10 ? 1 : false && condition8 ? -1 : 0) == 0;
@@ -1141,7 +1214,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 + (lerp(albedoHeightMacroAtlasSample.xyz, saturate(albedoHeightMacroAtlasSample.xyz),
                 g_blockDataPS[1].blendMacroInfluence[0].x) * ratio8 + sum27)));
         }
+
         float value45;
+
         if (BlockLayersCount == 2 && ReadDetail)
         {
             sum27 = (g_blockDataPS[1].blendMacroInfluence[3].x * (factor3 - albedoHeightMacroAtlasSample3.xyz * sum19)
@@ -1168,6 +1243,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 ? albedoHeightMacroAtlasSample4.w : albedoHeightMacroAtlasSample3.w),
                 fxo_table2_0[condition5 ? value31 : value35]);
         }
+
         if (BlockLayersCount == 2 && ReadDetail)
         {
             value45 = dot(float4(condition12 ? blended6 : blended, condition12 ? blended7 : blended1, condition12
@@ -1175,13 +1251,16 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
                 condition12 ? blended9 : lerp(albedoHeightAtlasSample5.w, albedoHeightMacroAtlasSample3.w,
                 g_vtTileParams.w)), fxo_table2_0[value43]);
         }
+
         sum33 = sum30 * saturate(saturate((g_blendGlobalThreshold - value45) / g_blendGlobalThreshold) + sum28) + sum1
             * sum27;
+
         if (!ReadDetail)
         {
             output.sv_target0.xyz = sum33;
         }
     }
+
     if (BlendMode == 1)
     {
         output.sv_target0.xyz = lerp(sum26, globalAlbedoMapSample.xyz, g_vtTileParams.z);
@@ -1190,14 +1269,17 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool BakeShadow, uniform int Ble
     {
         output.sv_target0.xyz = sum31 * product34 + sum33;
     }
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = float4(tex2Dlod(g_globalAlbedoMapSampler, float4(input.texcoord2.zw, 0.0, 0.0)).xyz, 1.0);
     output.sv_target1 = float4(0.5, 0.5, 1.0, 1.0);
+
     return output;
 }
 

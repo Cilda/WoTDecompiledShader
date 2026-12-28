@@ -334,11 +334,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -348,8 +350,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
     PS_OUTPUT output;
     float2 sum1 = 1.0 - g_backBufferDRRParams.zw;
     float4 backBufferSample1 = tex2D(g_backBufferLINEARSampler, min(sum1, input.texcoord1) * g_backBufferDRRParams.xy);
+
     output.sv_target0.w = backBufferSample1.w;
+
     float3 backBufferXyz;
+
     if (UseTAA)
     {
         float2 product = tex2Dlod(g_GBufferChannel3Sampler,
@@ -365,6 +370,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
         float4 product2 = min(sum1.xyxy, input.texcoord1.xyxy + g_neighborhoodSampleOffsets[1])
             * g_backBufferDRRParams.xyxy;
         float4 backBufferSample2 = tex2D(g_backBufferLINEARSampler, product2.xy);
+
         backBufferXyz = saturate(sum
             * (sum2 - backBufferSample.xyz * 0.25 - backBufferSample2.xyz * 0.25
             - tex2D(g_backBufferLINEARSampler, product2.zw).xyz * 0.25) + backBufferSample1.xyz);
@@ -373,8 +379,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
     {
         backBufferXyz = saturate(backBufferSample1.xyz);
     }
+
     float value, product3, sum4;
     float3 sum3;
+
     if (UseColorGrading)
     {
         sum3 = backBufferXyz * 0.9375 + float3(0.03125, 0.03125, 0.0);
@@ -382,22 +390,28 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
         product3 = (sum3.z * 16.0 - value + sum3.x) * 0.0625;
         sum4 = product3 + 0.0625;
     }
+
     if (!UseTAA && (UseBCS != 0 || UseColorGrading))
     {
         backBufferXyz = backBufferSample1.xyz;
     }
+
     float3 blended;
+
     if (UseColorGrading)
     {
         blended = lerp(backBufferXyz,
             lerp(tex2Dlod(g_rgbCubeMapSampler, float4(float2(product3, sum3.y), 0.0, 0.0)).xyz,
             tex2Dlod(g_rgbCubeMapSampler, float4(float2(sum4, sum3.y + 0.0), 0.0, 0.0)).xyz, value), g_strength);
     }
+
     float3 blended3;
+
     if (UseBCS == 1 && !UseColorGrading || UseBCS == 2)
     {
         float dotProduct1 = dot(backBufferXyz, float3(0.299, 0.587, 0.114));
         float value3;
+
         if (FullSaturation)
         {
             value3 = g_paramsBCS.z;
@@ -406,12 +420,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
         {
             value3 = g_paramsBCS.z * 0.35 + 0.65;
         }
+
         float3 blended2 = lerp(dotProduct1, backBufferXyz, value3);
         float3 ratio1 = blended2 / max(1.0 - blended2, 0.0001);
         float sum8 = g_paramsBCS.x + 0.5;
         float3 product6 = sum8 * ratio1;
         float3 product7 = ratio1 * sum8;
         float3 value4;
+
         if (FullSaturation && UseTAA || !FullSaturation && !UseTAA)
         {
             value4 = product6 / (product7 + 1.0);
@@ -420,14 +436,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
         {
             value4 = product7 / (product6 + 1.0);
         }
+
         float3 sum9 = value4 - 0.5;
         float sum10 = g_paramsBCS.y * 0.5 + 0.25;
+
         blended3 = lerp(sum10 * 2.0 * sum9 + 0.5, value4, abs(sum9 * 2.0));
+
         if (UseBCS == 2)
         {
             if (!UseColorGrading)
             {
                 float value1;
+
                 if (FullSaturation)
                 {
                     value1 = g_oldParamsBCS.z;
@@ -436,12 +456,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
                 {
                     value1 = g_oldParamsBCS.z * 0.35 + 0.65;
                 }
+
                 float3 blended1 = lerp(dotProduct1, backBufferXyz, value1);
                 float3 ratio = blended1 / max(1.0 - blended1, 0.0001);
                 float sum5 = g_oldParamsBCS.x + 0.5;
                 float3 product4 = sum5 * ratio;
                 float3 product5 = ratio * sum5;
                 float3 value2;
+
                 if (UseTAA)
                 {
                     value2 = product4 / (product5 + 1.0);
@@ -450,10 +472,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
                 {
                     value2 = product5 / (product4 + 1.0);
                 }
+
                 float3 sum6 = value2 - 0.5;
                 float sum7 = g_oldParamsBCS.y * 0.5 + 0.25;
+
                 blended = lerp(sum7 * 2.0 * sum6 + 0.5, value2, abs(sum6 * 2.0));
             }
+
             output.sv_target0.xyz = input.texcoord1.x < g_setupBCSDivider ? blended3 : blended;
         }
     }
@@ -465,6 +490,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
     {
         output.sv_target0.xyz = backBufferXyz;
     }
+
     if (!UseColorGrading)
     {
         if (UseBCS == 1)
@@ -476,6 +502,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
             output.sv_target0.xyz = backBufferSample1.xyz;
         }
     }
+
     return output;
 }
 

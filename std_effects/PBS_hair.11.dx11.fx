@@ -377,6 +377,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
@@ -388,6 +389,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = transformed;
     output.texcoord5 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -406,9 +408,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
     float product1 = max(dot(g_sh9[1], float4(1.0, direction1)), 0.0001) * blended1.y;
     float3 product2 = saturate(dot(-g_sunLight.m_dir.yzx, direction1)) * tex2D(aoSmlSampler, input.texcoord0.zw).y
         * blended1 * g_sunLight.m_color.xyz;
+
     output.sv_target0 = float4((product2.x + product) * input.texcoord5.w + input.texcoord5.x, (product2.y + product1)
         * input.texcoord5.w + input.texcoord5.y, (product2.z + value * blended1.z) * input.texcoord5.w
         + input.texcoord5.z, 0.0);
+
     if (AlphaTestEnable)
     {
         if (diffuseMapSample.w - float(alphaReference) * 0.003921569 - 1e-08 < 0.0)
@@ -416,6 +420,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     return output;
 }
 
@@ -456,6 +461,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     float sum12 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_viewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = normalize(float3(dot(instancingStream1.xyz, float3(sum, sum1, sum2)),
@@ -467,20 +473,25 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     output.texcoord4 = float3(dotProduct1, dotProduct, dotProduct2);
     output.texcoord5 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum12 * g_localFogForwardParams.w : sum12);
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

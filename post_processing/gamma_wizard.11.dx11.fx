@@ -308,9 +308,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -323,9 +325,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float4 testImageLogoSample = tex2Dlod(g_testImageLogoSampler,
         float4((input.texcoord1 - g_wizardOffsetSize.xy * g_screen.zw) / (g_wizardOffsetSize.z * g_screen.zw), 0.0,
         0.0));
+
     output.sv_target0 = float4(lerp(condition1.y || condition.y || condition1.x || condition.x ? 0.0
         : tex2Dlod(g_testImagePatternSampler, float4(product, 0.0, 0.0)).xyz, testImageLogoSample.xyz,
         testImageLogoSample.w), 1.0);
+
     return output;
 }
 

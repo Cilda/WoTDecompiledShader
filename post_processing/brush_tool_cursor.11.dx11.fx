@@ -306,9 +306,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -321,11 +323,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float2 sum = mul(float4(transformed.xyz / transformed.w, 1.0), g_cursorTransform).xz + 0.5;
     bool2 condition = 1.0 < sum;
     bool2 condition1 = sum < 0.0;
+
     if (condition1.y || condition.y || condition.x || condition1.x)
     {
         discard;
     }
+
     output.sv_target0 = tex2Dgrad(g_cursorSampler, sum, float2(0.0, 0.0), float2(0.0, 0.0));
+
     return output;
 }
 

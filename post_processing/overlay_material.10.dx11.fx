@@ -430,11 +430,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 1.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -442,10 +444,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float2 product = saturate(input.texcoord1) * g_DRRParams.xy;
+
     output.sv_target0 = g_renderTarget0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
     output.sv_target1 = g_renderTarget1.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
     output.sv_target2 = g_renderTarget2.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -453,8 +457,10 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
     float2 product = saturate(input.texcoord1) * g_DRRParams.xy;
+
     output.sv_target0 = g_renderTarget0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
     output.sv_target1 = g_renderTarget2.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
+
     return output;
 }
 
@@ -466,10 +472,12 @@ PS_OUTPUT_2 fxo_entry3(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
     float4 product1 = renderTarget0Sample * float4(5.0, 5.0, 5.0, 255.0);
     float value = ceil(product1.w);
     bool condition = value >= 128.0;
+
     if (!condition)
     {
         discard;
     }
+
     float value1 = condition ? value - 128.0 : value;
     bool condition1 = value1 >= 64.0;
     float value2 = condition1 ? value1 - 64.0 : value1;
@@ -506,31 +514,43 @@ PS_OUTPUT_2 fxo_entry3(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
     float3 sum6 = product3 * (mul(float3(sum5.y, (product3 * (value10 * value9 - 1.0) + 1.0) * transformed1.y, sum5.x),
         (float3x3)g_projectionNorm[0]) - sum1 * value6) + direction;
     float3 direction1 = normalize(sum6);
+
     output.sv_target0.zw = float2(renderTarget0Sample.z, (condition2 ? value5 + 32.0 : value5) * 0.003921569);
     output.sv_target3 = float4(renderTarget2Sample.xy, 0.0, 0.0);
     output.sv_target4 = float4(min(pow(product1.xyz, g_gammaCorrection.x), 5.0) * 0.2, 0.0);
+
     float product5, sum11;
     float3 power2;
     float4 normalMap2Sample;
+
     if (NumLayers == 3)
     {
         float dotProduct1 = dot(g_projectionNorm[2][1].xyz, direction);
         float value7 = g_twoSided[2] ? abs(dotProduct1) : dotProduct1;
         float sum3 = 1.0 - dot(g_projection[2][2].xyz, ratio);
         float dotProduct5 = dot(g_projection[2][0].xyz, ratio);
+
         normalMap2Sample = tex2D(g_normalMapSampler2Sampler, float2(dotProduct5, sum3));
+
         float4 albedoMap2Sample = tex2D(g_albedoMapSampler2Sampler, float2(dotProduct5, sum3));
+
         power2 = pow(albedoMap2Sample.xyz, g_gammaCorrection.x);
+
         float2 factor2 = saturate((ratio.y - g_altitude[2].xz) * g_altitude[2].yw);
+
         product5 = factor2.y * (factor2.x
             * (albedoMap2Sample.w * g_weight[2] * saturate((value7 - g_slope[2].x) * g_slope[2].w)));
+
         float value14 = dotProduct1 * (g_twoSided[2] ? 1.0 : 0.0) < 0.0 ? -1.0 : 1.0;
         float2 sum10 = normalMap2Sample.yw * 2.0 - 1.0;
+
         sum11 = product5 * (value14 * sqrt(1.0 - min(dot(sum10.yx, sum10.yx), 1.0)) - 1.0) + 1.0;
     }
+
     float product4;
     float2 blended1;
     float3 power1;
+
     if (NumLayers != 1)
     {
         float dotProduct2 = dot(g_projectionNorm[1][1].xyz, direction);
@@ -539,11 +559,15 @@ PS_OUTPUT_2 fxo_entry3(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
         float dotProduct4 = dot(g_projection[1][0].xyz, ratio);
         float4 normalMap1Sample = tex2D(g_normalMapSampler1Sampler, float2(dotProduct4, sum2));
         float4 albedoMap1Sample = tex2D(g_albedoMapSampler1Sampler, float2(dotProduct4, sum2));
+
         power1 = pow(albedoMap1Sample.xyz, g_gammaCorrection.x);
+
         float2 factor1 = saturate((ratio.y - g_altitude[1].xz) * g_altitude[1].yw);
+
         product4 = factor1.y * (factor1.x
             * (albedoMap1Sample.w * g_weight[1] * saturate((value8 - g_slope[1].x) * g_slope[1].w)));
         blended1 = lerp(blended, normalMap1Sample.xz, saturate(product4 * 2.0));
+
         float value11 = rsqrt(dot(sum6, sum6));
         float value12 = dotProduct2 * (g_twoSided[1] ? 1.0 : 0.0) < 0.0 ? -1.0 : 1.0;
         float2 sum7 = normalMap1Sample.yw * 2.0 - 1.0;
@@ -552,11 +576,14 @@ PS_OUTPUT_2 fxo_entry3(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
         float2 sum8 = product4 * (normalMap1Sample.yw * 2.0 - 1.0) + 0.0 + transformed2.zx;
         float3 sum9 = product4 * (mul(float3(sum8.y, (product4 * (value12 * value13 - 1.0) + 1.0) * transformed2.y,
             sum8.x), (float3x3)g_projectionNorm[1]) - sum6 * value11) + direction1;
+
         direction1 = normalize(sum9);
+
         if (NumLayers == 3)
         {
             float3 transformed3 = mul(direction1, (float3x3)g_projectionNormInv[2]);
             float2 sum12 = product5 * (normalMap2Sample.yw * 2.0 - 1.0) + 0.0 + transformed3.zx;
+
             direction1 = normalize(product5
                 * (mul(float3(sum12.y, sum11 * transformed3.y, sum12.x), (float3x3)g_projectionNorm[2]) - sum9
                 * rsqrt(dot(sum9, sum9))) + direction1);
@@ -567,36 +594,48 @@ PS_OUTPUT_2 fxo_entry3(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
     {
         output.sv_target0.xy = blended;
     }
+
     if (NumLayers == 2)
     {
         output.sv_target0.xy = blended1;
     }
+
     output.sv_target1 = float4(direction1 * 0.5 + 0.5, renderTarget1Sample.w);
+
     float4 colorTintMapSample;
+
     if (UseColorTintTexture)
     {
         float2 ratio1 = (ratio.xz - g_worldXZBounds.xy) / (g_worldXZBounds.zw - g_worldXZBounds.xy);
+
         colorTintMapSample = tex2Dlod(g_colorTintSampler, float4(float2(ratio1.x, 1.0 - ratio1.y), 0.0, 0.0));
         power *= colorTintMapSample.xyz;
     }
+
     float3 blended2 = lerp(pow(renderTarget2Sample.xyz, g_gammaCorrection.x), power, product3);
+
     if (NumLayers != 1 && UseColorTintTexture)
     {
         power1 *= colorTintMapSample.xyz;
     }
+
     if (NumLayers != 1)
     {
         blended2 = lerp(blended2, power1, product4);
+
         if (NumLayers == 3)
         {
             if (UseColorTintTexture)
             {
                 power2 *= colorTintMapSample.xyz;
             }
+
             blended2 = lerp(blended2, power2, product5);
         }
     }
+
     output.sv_target2 = float4(pow(blended2, g_gammaCorrection.y), renderTarget2Sample.w);
+
     return output;
 }
 
@@ -607,10 +646,12 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
     float4 renderTarget0Sample = g_renderTarget0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
     float value = ceil(renderTarget0Sample.w * 255.0);
     bool condition = value >= 128.0;
+
     if (!condition)
     {
         discard;
     }
+
     float3 direction = normalize(g_GBufferChannel1.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).xyz
         * 2.0 - 1.0);
     float dotProduct = dot(g_projectionNorm[0][1].xyz, direction);
@@ -636,10 +677,13 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
     float value6 = condition2 ? value5 - 32.0 : value5;
     float value7 = condition ? value6 + 128.0 : value6;
     float value8 = condition1 ? value7 + 64.0 : value7;
+
     output.sv_target0.zw = float2(renderTarget0Sample.z, (condition2 ? value8 + 32.0 : value8) * 0.003921569);
+
     float product2, sum2, dotProduct5, product3;
     float2 blended1;
     float3 power1, power2;
+
     if (NumLayers != 1)
     {
         float dotProduct1 = dot(g_projectionNorm[1][1].xyz, direction);
@@ -647,33 +691,47 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
         float sum1 = 1.0 - dot(g_projection[1][2].xyz, ratio);
         float dotProduct4 = dot(g_projection[1][0].xyz, ratio);
         float4 albedoMap1Sample = tex2D(g_albedoMapSampler1Sampler, float2(dotProduct4, sum1));
+
         power1 = pow(albedoMap1Sample.xyz, g_gammaCorrection.x);
+
         float2 factor1 = saturate((ratio.y - g_altitude[1].xz) * g_altitude[1].yw);
+
         product2 = factor1.y * (saturate((value2 - g_slope[1].x) * g_slope[1].w) * (albedoMap1Sample.w * g_weight[1])
             * factor1.x);
         blended1 = lerp(blended, tex2D(g_normalMapSampler1Sampler, float2(dotProduct4, sum1)).xz,
             saturate(product2 * 2.0));
+
         if (NumLayers == 3)
         {
             float dotProduct2 = dot(g_projectionNorm[2][1].xyz, direction);
             float value1 = g_twoSided[2] ? abs(dotProduct2) : dotProduct2;
+
             sum2 = 1.0 - dot(g_projection[2][2].xyz, ratio);
             dotProduct5 = dot(g_projection[2][0].xyz, ratio);
+
             float4 albedoMap2Sample = tex2D(g_albedoMapSampler2Sampler, float2(dotProduct5, sum2));
+
             power2 = pow(albedoMap2Sample.xyz, g_gammaCorrection.x);
+
             float2 factor2 = saturate((ratio.y - g_altitude[2].xz) * g_altitude[2].yw);
+
             product3 = factor2.y * (factor2.x
                 * (saturate((value1 - g_slope[2].x) * g_slope[2].w) * (albedoMap2Sample.w * g_weight[2])));
         }
     }
+
     float4 colorTintMapSample;
+
     if (UseColorTintTexture)
     {
         float2 ratio1 = (ratio.xz - g_worldXZBounds.xy) / (g_worldXZBounds.zw - g_worldXZBounds.xy);
+
         colorTintMapSample = tex2Dlod(g_colorTintSampler, float4(float2(ratio1.x, 1.0 - ratio1.y), 0.0, 0.0));
         power *= colorTintMapSample.xyz;
     }
+
     float3 blended2 = lerp(pow(renderTarget2Sample.xyz, g_gammaCorrection.x), power, product1);
+
     if (NumLayers == 1)
     {
         output.sv_target0.xy = blended;
@@ -689,21 +747,27 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform int NumLayers, uniform bool UseC
             output.sv_target0.xy = lerp(blended1, tex2D(g_normalMapSampler2Sampler, float2(dotProduct5, sum2)).xz,
                 saturate(product3 * 2.0));
         }
+
         if (UseColorTintTexture)
         {
             power1 *= colorTintMapSample.xyz;
         }
+
         blended2 = lerp(blended2, power1, product2);
+
         if (NumLayers == 3)
         {
             if (UseColorTintTexture)
             {
                 power2 *= colorTintMapSample.xyz;
             }
+
             blended2 = lerp(blended2, power2, product3);
         }
     }
+
     output.sv_target1 = float4(pow(blended2, g_gammaCorrection.y), renderTarget2Sample.w);
+
     return output;
 }
 

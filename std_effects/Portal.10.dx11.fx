@@ -320,9 +320,11 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 sum2 = g_clampXYLocalCoords.y * g_world[0].xyz + g_world[1].xyz * g_clampXYLocalCoords.w + g_world[3].xyz;
     float3 value4 = input.color0.x >= g_clampThresholdGlowDepthSettings.x
         ? min(max(sum1, sum2), max(sum, min(sum1, sum2))) : sum;
+
     output.sv_position0 = mul(float4(value4, 1.0), g_viewProjMat);
     output.texcoord1 = value4;
     output.texcoord0 = input.texcoord0 * g_uvParams.xy + g_seqParams.xy;
+
     return output;
 }
 
@@ -333,8 +335,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float product = g_distortionParams.w * g_time.x;
     float4 portalMapSample = tex2D(portalSampler, (cos(input.texcoord1.xy * g_distortionParams.z - product) + value)
         * g_distortionParams.x - input.texcoord0 + 1.0);
+
     output.sv_target0 = float4(pow(portalMapSample.xyz, g_gammaCorrection.x)
         * lerp(g_clampThresholdGlowDepthSettings.y, 1.0, portalMapSample.w), portalMapSample.w * g_seqParams.z);
+
     return output;
 }
 

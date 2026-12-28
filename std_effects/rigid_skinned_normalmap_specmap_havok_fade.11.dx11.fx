@@ -394,6 +394,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum12 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord6 = input.texcoord0 * g_fadeParams.w;
@@ -406,6 +407,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(dotProduct, dotProduct1, dotProduct2);
     output.texcoord5 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum12 * g_localFogForwardParams.w : sum12);
+
     return output;
 }
 
@@ -427,9 +429,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     float product2 = diffuseMapSample.y * max(dot(g_sh9[1], float4(1.0, direction)), 0.0001);
     float3 product3 = (diffuseMapSample.xyz * factor + (condition ? 1.0 : 0.0) * power
         * (tex2D(specularSampler, input.texcoord0).y * g_specularParams.x)) * g_sunLight.m_color.xyz;
+
     output.sv_target0 = float4((product3.x + product1) * input.texcoord5.w + input.texcoord5.x, (product3.y + product2)
         * input.texcoord5.w + input.texcoord5.y, (product3.z + diffuseMapSample.z * value) * input.texcoord5.w
         + input.texcoord5.z, product);
+
     if (AlphaTestEnable)
     {
         if (product - float(alphaReference) * 0.003921569 < 0.0)
@@ -437,6 +441,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
             discard;
         }
     }
+
     return output;
 }
 

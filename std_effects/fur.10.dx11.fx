@@ -371,6 +371,13 @@ sampler normalSmlSampler = sampler_state
     };
 };
 
+uint4 fxo_size_furDisplacementAmplitude_uint(uint level)
+{
+    uint fxo_width, fxo_height, fxo_levels;
+    furDisplacementAmplitude.GetDimensions(level, fxo_width, fxo_height, fxo_levels);
+    return uint4(fxo_width, fxo_height, 0u, fxo_levels);
+}
+
 struct VS_OUTPUT
 {
     float4 sv_position0 : SV_Position0;
@@ -435,506 +442,65 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
 {
     VS_OUTPUT output;
-    if (UseFurAmplitudeTexture == true) {
-        float4 v0 = 0;
-        float4 v1 = 0;
-        float4 v2 = 0;
-        float4 v3 = 0;
-        float4 v4 = 0;
-        float4 v5 = 0;
-        float4 o0 = 0;
-        float4 o1 = 0;
-        float4 o2 = 0;
-        float4 o3 = 0;
-        float4 o4 = 0;
-        float4 o5 = 0;
-        float4 o6 = 0;
-        float4 o7 = 0;
-        uint4 r0 = 0u;
-        uint4 r1 = 0u;
-        uint4 r2 = 0u;
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    float sum = float(input.normal0 & 255u) * 0.007874016 - 1.0;
+    float sum1 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum2 = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float product = sum * g_furParams.x * -0.002;
+    float product1 = sum1 * g_furParams.x * -0.002;
+    float product2 = sum2 * g_furParams.x * -0.002;
+    float value = float(input.tangent0 >> 8u & 255u);
+    float value1 = float(input.tangent0 >> 16u & 255u);
+    float value2 = float(input.binormal0 >> 8u & 255u);
+    float value3 = float(input.binormal0 >> 16u & 255u);
 
-        v0.xyzw = input.position0;
-        v1.x = asfloat(input.normal0);
-        v2.x = asfloat(input.binormal0);
-        v3.x = asfloat(input.tangent0);
-        v4.xy = input.texcoord0;
-        v5.xyzw = input.color0;
+    output.texcoord1 = normalize(mul(float3(sum, sum1, sum2), (float3x3)g_world));
+    output.texcoord2 = normalize(mul(float3(float(input.tangent0 & 255u) * 0.007874016 - 1.0, value * 0.007874016
+        - 1.0, value1 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord3 = normalize(mul(float3(float(input.binormal0 & 255u) * 0.007874016 - 1.0, value2 * 0.007874016
+        - 1.0, value3 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord0 = input.texcoord0;
+    output.texcoord7 = input.color0;
 
-        uint4 fxo_tmp_ssa_s1 = (asuint(v1.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s2 = (asuint(v1.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s3 = fxo_tmp_ssa_s1.y;
-        uint4 fxo_tmp_expr_s4 = uint4(fxo_tmp_expr_s3, fxo_tmp_ssa_s2.z, fxo_tmp_expr_s3, fxo_tmp_expr_s3);
-        uint4 fxo_tmp_expr_s5 = (fxo_tmp_expr_s4 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s6 = asuint((float4(uint4(fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.y, fxo_tmp_expr_s5.x))));
-        uint4 fxo_tmp_expr_s7 = (asuint(v1.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s8 = asuint((float4(uint4(fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w))));
-        precise float4 fxo_tmp_precise_s9 = mad(asfloat(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s8.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-        precise float4 fxo_tmp_precise_s11 = (asfloat(uint4(asuint(fxo_tmp_ssa_s10).x, asuint(fxo_tmp_ssa_s10).y, asuint(fxo_tmp_ssa_s10).z, asuint(fxo_tmp_ssa_s10).x)) * float4(g_furParams.x, g_furParams.y, g_furParams.z, g_furParams.w).xxxx);
-        uint4 fxo_tmp_ssa_s12 = asuint((fxo_tmp_precise_s11));
-        precise float4 fxo_tmp_precise_s13 = (asfloat(uint4(asuint(fxo_tmp_ssa_s12).x, asuint(fxo_tmp_ssa_s12).y, asuint(fxo_tmp_ssa_s12).z, asuint(fxo_tmp_ssa_s12).x)) * float4(-0.002f, -0.002f, -0.002f, 0.0f));
-        uint4 fxo_tmp_ssa_s14 = asuint((fxo_tmp_precise_s13));
-        uint fxo_width_137, fxo_height_137, fxo_depth_137, fxo_elements_137, fxo_levels_137, fxo_samples_137;
-        furDisplacementAmplitude.GetDimensions(asint(((0.0f).xxxx).x), fxo_width_137, fxo_height_137, fxo_levels_137);
-        fxo_depth_137 = 0u;
-        uint4 fxo_ssa_137_0 = ((uint4)(uint4(fxo_width_137, fxo_height_137, fxo_depth_137, fxo_levels_137).xyzw));
-        uint4 fxo_ssa_144_0 = asuint((float4(fxo_ssa_137_0.xyxx)));
-        precise float4 fxo_precise_149 = (asfloat(uint4(fxo_ssa_144_0.x, fxo_ssa_144_0.y, fxo_ssa_144_0.x, fxo_ssa_144_0.x)) * v4.xyxx);
-        uint4 fxo_ssa_149_0 = asuint((fxo_precise_149));
-        uint4 fxo_ssa_156_0 = asuint((asfloat(int4(asfloat(uint4(asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).y, asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).x))))));
-        uint4 fxo_tmp_ssa_s15 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-        uint4 fxo_ssa_169_0 = asuint((furDisplacementAmplitude.Load(asint(uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.y, fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.w)).xyz).xyzw));
-        precise float4 fxo_precise_176 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s14).x, asuint(fxo_tmp_ssa_s14).y, asuint(fxo_tmp_ssa_s14).z, asuint(fxo_tmp_ssa_s14).x)), asfloat(fxo_ssa_169_0.xyzx), v0.xyzx);
-        uint4 fxo_ssa_176_0 = asuint((fxo_precise_176));
-        uint fxo_expr_4 = asuint(fxo_ssa_176_0).y;
-        precise float4 fxo_precise_185 = (asfloat(uint4(fxo_expr_4, fxo_expr_4, fxo_expr_4, fxo_expr_4)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_ssa_185_0 = asuint((fxo_precise_185));
-        uint fxo_expr_5 = asuint(fxo_ssa_176_0).x;
-        precise float4 fxo_precise_193 = mad(asfloat(uint4(fxo_expr_5, fxo_expr_5, fxo_expr_5, fxo_expr_5)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_185_0).x, asuint(fxo_ssa_185_0).y, asuint(fxo_ssa_185_0).z, asuint(fxo_ssa_185_0).x)));
-        uint4 fxo_ssa_193_0 = asuint((fxo_precise_193));
-        uint fxo_expr_6 = asuint(fxo_ssa_176_0).z;
-        precise float4 fxo_precise_203 = mad(asfloat(uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_193_0).x, asuint(fxo_ssa_193_0).y, asuint(fxo_ssa_193_0).z, asuint(fxo_ssa_193_0).x)));
-        uint4 fxo_ssa_203_0 = asuint((fxo_precise_203));
-        precise float4 fxo_precise_213 = (asfloat(uint4(asuint(fxo_ssa_203_0).x, asuint(fxo_ssa_203_0).y, asuint(fxo_ssa_203_0).z, asuint(fxo_ssa_203_0).x)) + float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzx);
-        uint4 fxo_ssa_213_0 = asuint((fxo_precise_213));
-        uint fxo_tmp_expr_s16 = asuint(fxo_tmp_ssa_s10).y;
-        precise float4 fxo_tmp_precise_s17 = (asfloat(uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s18 = asuint((fxo_tmp_precise_s17));
-        uint fxo_tmp_expr_s19 = asuint(fxo_tmp_ssa_s10).x;
-        precise float4 fxo_tmp_precise_s20 = mad(asfloat(uint4(fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).y, asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).z)));
-        uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-        uint fxo_tmp_expr_s22 = asuint(fxo_tmp_ssa_s10).z;
-        precise float4 fxo_tmp_precise_s23 = mad(asfloat(uint4(fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s21).x, asuint(fxo_tmp_ssa_s21).y, asuint(fxo_tmp_ssa_s21).w, asuint(fxo_tmp_ssa_s21).x)));
-        uint4 fxo_tmp_ssa_s24 = asuint((fxo_tmp_precise_s23));
-        uint4 fxo_tmp_expr_s25 = asuint(fxo_tmp_ssa_s24);
-        uint4 fxo_tmp_expr_s26 = uint4(fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.y, fxo_tmp_expr_s25.z, fxo_tmp_expr_s25.x);
-        float4 fxo_tmp_expr_s27 = asfloat(fxo_tmp_expr_s26);
-        float4 fxo_tmp_expr_s28 = dot(fxo_tmp_expr_s27.xyz, fxo_tmp_expr_s27.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s29 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w)))));
-        precise float4 fxo_tmp_precise_s30 = (asfloat(uint4(fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s24).x, asuint(fxo_tmp_ssa_s24).y, asuint(fxo_tmp_ssa_s24).z, asuint(fxo_tmp_ssa_s24).x)));
-        o1.xyz = (fxo_tmp_precise_s30).xyz;
-        precise float4 fxo_precise_268 = (asfloat(uint4(asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        precise float4 fxo_precise_276 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), fxo_precise_268);
-        precise float4 fxo_precise_286 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_precise_276);
-        precise float4 fxo_precise_296 = (fxo_precise_286 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        uint4 fxo_tmp_ssa_s31 = (asuint(v3.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s32 = (asuint(v3.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s33 = fxo_tmp_ssa_s31.y;
-        uint4 fxo_tmp_expr_s34 = uint4(fxo_tmp_expr_s33, fxo_tmp_ssa_s32.z, fxo_tmp_expr_s33, fxo_tmp_expr_s33);
-        uint4 fxo_tmp_expr_s35 = (fxo_tmp_expr_s34 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s36 = asuint((float4(uint4(fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.y, fxo_tmp_expr_s35.x))));
-        uint4 fxo_tmp_expr_s37 = (asuint(v3.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s38 = asuint((float4(uint4(fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w))));
-        precise float4 fxo_tmp_precise_s39 = mad(asfloat(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s36.y, fxo_tmp_ssa_s36.z, fxo_tmp_ssa_s38.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s40 = asuint((fxo_tmp_precise_s39));
-        precise float4 fxo_tmp_precise_s41 = (asfloat(uint4(asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s42 = asuint((fxo_tmp_precise_s41));
-        precise float4 fxo_tmp_precise_s43 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).y, asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).z)));
-        uint4 fxo_tmp_ssa_s44 = asuint((fxo_tmp_precise_s43));
-        precise float4 fxo_tmp_precise_s45 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s44).x, asuint(fxo_tmp_ssa_s44).y, asuint(fxo_tmp_ssa_s44).w, asuint(fxo_tmp_ssa_s44).x)));
-        uint4 fxo_tmp_ssa_s46 = asuint((fxo_tmp_precise_s45));
-        uint4 fxo_tmp_expr_s47 = asuint(fxo_tmp_ssa_s46);
-        uint4 fxo_tmp_expr_s48 = uint4(fxo_tmp_expr_s47.x, fxo_tmp_expr_s47.y, fxo_tmp_expr_s47.z, fxo_tmp_expr_s47.x);
-        float4 fxo_tmp_expr_s49 = asfloat(fxo_tmp_expr_s48);
-        float4 fxo_tmp_expr_s50 = dot(fxo_tmp_expr_s49.xyz, fxo_tmp_expr_s49.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s51 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w)))));
-        precise float4 fxo_tmp_precise_s52 = (asfloat(uint4(fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s46).x, asuint(fxo_tmp_ssa_s46).y, asuint(fxo_tmp_ssa_s46).z, asuint(fxo_tmp_ssa_s46).x)));
-        o2.xyz = (fxo_tmp_precise_s52).xyz;
-        uint4 fxo_tmp_ssa_s53 = (asuint(v2.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s54 = (asuint(v2.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s55 = fxo_tmp_ssa_s53.y;
-        uint4 fxo_tmp_expr_s56 = uint4(fxo_tmp_expr_s55, fxo_tmp_ssa_s54.z, fxo_tmp_expr_s55, fxo_tmp_expr_s55);
-        uint4 fxo_tmp_expr_s57 = (fxo_tmp_expr_s56 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s58 = asuint((float4(uint4(fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.y, fxo_tmp_expr_s57.x))));
-        uint4 fxo_tmp_expr_s59 = (asuint(v2.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s60 = asuint((float4(uint4(fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w))));
-        precise float4 fxo_tmp_precise_s61 = mad(asfloat(uint4(fxo_tmp_ssa_s60.x, fxo_tmp_ssa_s58.y, fxo_tmp_ssa_s58.z, fxo_tmp_ssa_s60.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s62 = asuint((fxo_tmp_precise_s61));
-        precise float4 fxo_tmp_precise_s63 = (asfloat(uint4(asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s64 = asuint((fxo_tmp_precise_s63));
-        precise float4 fxo_tmp_precise_s65 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).y, asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).z)));
-        uint4 fxo_tmp_ssa_s66 = asuint((fxo_tmp_precise_s65));
-        precise float4 fxo_tmp_precise_s67 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s66).x, asuint(fxo_tmp_ssa_s66).y, asuint(fxo_tmp_ssa_s66).w, asuint(fxo_tmp_ssa_s66).x)));
-        uint4 fxo_tmp_ssa_s68 = asuint((fxo_tmp_precise_s67));
-        uint4 fxo_tmp_expr_s69 = asuint(fxo_tmp_ssa_s68);
-        uint4 fxo_tmp_expr_s70 = uint4(fxo_tmp_expr_s69.x, fxo_tmp_expr_s69.y, fxo_tmp_expr_s69.z, fxo_tmp_expr_s69.x);
-        float4 fxo_tmp_expr_s71 = asfloat(fxo_tmp_expr_s70);
-        float4 fxo_tmp_expr_s72 = dot(fxo_tmp_expr_s71.xyz, fxo_tmp_expr_s71.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s73 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w)))));
-        precise float4 fxo_tmp_precise_s74 = (asfloat(uint4(fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s68).x, asuint(fxo_tmp_ssa_s68).y, asuint(fxo_tmp_ssa_s68).z, asuint(fxo_tmp_ssa_s68).x)));
-        o3.xyz = (fxo_tmp_precise_s74).xyz;
-        r0.xyzw = asuint(fxo_precise_296).xyzw;
-        r1.xyz = asuint(fxo_ssa_176_0).xyz;
-        r1.w = fxo_tmp_ssa_s73.w;
-        r2.xyz = asuint(fxo_ssa_213_0).xyz;
-        r2.w = fxo_ssa_169_0.w;
-        r3.xyz = asuint(fxo_tmp_ssa_s68).xyz;
-        r3.w = asuint(fxo_tmp_ssa_s66).w;
-        r4.xyz = asuint(fxo_tmp_ssa_s64).xyz;
-        if (asuint((asuint(float4(g_sunVisibility, asfloat(g_lightingQuality), asfloat((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u), asfloat((g_decalsBufferEnable) ? 0xffffffffu : 0u)).zzzz)).x) != 0u) {
-            precise float4 fxo_tmp_precise_s75 = (asfloat(r1.yyyy) * float4(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2], g_prevWorld[1][3]).xyzx);
-            uint4 fxo_tmp_ssa_s76 = asuint((fxo_tmp_precise_s75));
-            r3.xyz = fxo_tmp_ssa_s76.xyz;
-            precise float4 fxo_tmp_precise_s77 = mad(asfloat(r1.xxxx), float4(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2], g_prevWorld[0][3]).xyxz, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s78 = asuint((fxo_tmp_precise_s77));
-            r1.xyw = fxo_tmp_ssa_s78.xyw;
-            precise float4 fxo_tmp_precise_s79 = mad(asfloat(r1.zzzz), float4(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2], g_prevWorld[2][3]).xyzx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s80 = asuint((fxo_tmp_precise_s79));
-            r1.xyz = fxo_tmp_ssa_s80.xyz;
-            precise float4 fxo_tmp_precise_s81 = (asfloat(r1.xyzx) + float4(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2], g_prevWorld[3][3]).xyzx);
-            uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-            r1.xyz = fxo_tmp_ssa_s82.xyz;
-            precise float4 fxo_tmp_precise_s83 = (asfloat(r1.yyyy) * float4(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][2], g_reprojectionMat[1][3]).xywx);
-            uint4 fxo_tmp_ssa_s84 = asuint((fxo_tmp_precise_s83));
-            r3.xyz = fxo_tmp_ssa_s84.xyz;
-            precise float4 fxo_tmp_precise_s85 = mad(asfloat(r1.xxxx), float4(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][2], g_reprojectionMat[0][3]).xyxw, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-            r1.xyw = fxo_tmp_ssa_s86.xyw;
-            precise float4 fxo_tmp_precise_s87 = mad(asfloat(r1.zzzz), float4(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][2], g_reprojectionMat[2][3]).xywx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s88 = asuint((fxo_tmp_precise_s87));
-            r1.xyz = fxo_tmp_ssa_s88.xyz;
-            precise float4 fxo_tmp_precise_s89 = (asfloat(r1.xyzx) + float4(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][2], g_reprojectionMat[3][3]).xywx);
-            uint4 fxo_tmp_ssa_s90 = asuint((fxo_tmp_precise_s89));
-            r1.xyz = fxo_tmp_ssa_s90.xyz;
-        }
-        else {
-            r1.xyz = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-        }
-        o0.xyzw = (asfloat(r0)).xyzw;
-        o5.w = (asfloat(r0.wwww)).w;
-        o5.xyz = (asfloat(r2.xyzx)).xyz;
-        o6.xyz = (asfloat(r1.xyzx)).xyz;
-        o6.w = ((0.0f).xxxx).w;
-        o7.xyzw = (v5).xyzw;
-        o4.xy = (v4.xyxx).xy;
-        output.sv_position0 = o0.xyzw;
-        output.texcoord1 = o1.xyz;
-        output.texcoord2 = o2.xyz;
-        output.texcoord3 = o3.xyz;
-        output.texcoord0 = o4.xy;
-        output.texcoord4 = o5.xyzw;
-        output.texcoord5 = o6.xyzw;
-        output.texcoord7 = o7.xyzw;
-        return output;
+    float4 furDisplacementAmplitudeSample;
+
+    if (UseFurAmplitudeTexture)
+    {
+        furDisplacementAmplitudeSample = furDisplacementAmplitude.Load(int3(int2(float2(fxo_size_furDisplacementAmplitude_uint(0u).xy) * input.texcoord0), 0));
+        product *= furDisplacementAmplitudeSample.x;
     }
-    else {
-        uint value0;
-        uint value1;
-        uint2 value2;
-        float2 value3;
-        uint value4;
-        float value5;
-        precise float3 preciseValue6;
-        precise float3 preciseValue7;
-        precise float3 preciseValue8;
-        precise float3 preciseValue9;
-        precise float3 preciseValue10;
-        precise float3 preciseValue11;
-        precise float3 preciseValue12;
-        precise float3 preciseValue13;
-        precise float3 preciseValue14;
-        precise float3 preciseValue15;
-        float value16;
-        float value17;
-        precise float3 preciseValue18;
-        precise float4 preciseValue19;
-        precise float4 preciseValue20;
-        precise float4 preciseValue21;
-        precise float4 preciseValue22;
-        uint value23;
-        uint value24;
-        uint2 value25;
-        float2 value26;
-        uint value27;
-        float value28;
-        precise float3 preciseValue29;
-        precise float3 preciseValue30;
-        precise float3 preciseValue31;
-        precise float3 preciseValue32;
-        float value33;
-        float value34;
-        precise float3 preciseValue35;
-        uint value36;
-        uint value37;
-        uint2 value38;
-        float2 value39;
-        uint value40;
-        float value41;
-        precise float3 preciseValue42;
-        precise float3 preciseValue43;
-        precise float3 preciseValue44;
-        precise float3 preciseValue45;
-        float value46;
-        float value47;
-        precise float3 preciseValue48;
-        float dxbcRegister0_0_0;
-        float dxbcRegister0_0_1;
-        float dxbcRegister0_0_2;
-        float dxbcRegister0_0_3;
-        float dxbcRegister0_1_0;
-        float dxbcRegister0_1_1;
-        float dxbcRegister0_1_2;
-        float dxbcRegister0_1_3;
-        float dxbcRegister0_2_0;
-        float dxbcRegister0_2_1;
-        float dxbcRegister0_2_2;
-        float dxbcRegister0_3_0;
-        float dxbcRegister0_3_1;
-        float dxbcRegister0_3_2;
-        float dxbcRegister0_3_3;
-        float dxbcRegister0_4_0;
-        float dxbcRegister0_4_1;
-        float dxbcRegister0_4_2;
-        float dxbcRegister2_1_0;
-        float dxbcRegister2_1_1;
-        float dxbcRegister2_1_2;
-        float dxbcRegister2_2_0;
-        float dxbcRegister2_2_1;
-        float dxbcRegister2_2_2;
-        float dxbcRegister2_3_0;
-        float dxbcRegister2_3_1;
-        float dxbcRegister2_3_2;
-        uint value49;
-        precise float3 preciseValue50;
-        precise float3 preciseValue51;
-        precise float3 preciseValue52;
-        precise float3 preciseValue53;
-        precise float3 preciseValue54;
-        precise float3 preciseValue55;
-        precise float3 preciseValue56;
-        precise float3 preciseValue57;
-        float dxbcMoveSnapshot0;
-        float dxbcMoveSnapshot1;
-        float dxbcMoveSnapshot2;
-        float dxbcMoveSnapshot3;
-        float dxbcMoveSnapshot4;
-        float dxbcMoveSnapshot5;
-        float dxbcMoveSnapshot6;
-        float dxbcRegister2_0_0;
-        float dxbcRegister2_0_1;
-        float dxbcRegister2_0_2;
-        float dxbcRegister2_0_3;
-        float dxbcMoveSnapshot7;
-        float dxbcRegister2_5_3;
-        float dxbcMoveSnapshot8;
-        float dxbcMoveSnapshot9;
-        float dxbcMoveSnapshot10;
-        float dxbcRegister2_5_0;
-        float dxbcRegister2_5_1;
-        float dxbcRegister2_5_2;
-        float dxbcMoveSnapshot11;
-        float dxbcMoveSnapshot12;
-        float dxbcMoveSnapshot13;
-        float dxbcRegister2_6_0;
-        float dxbcRegister2_6_1;
-        float dxbcRegister2_6_2;
-        float dxbcMoveSnapshot14;
-        float dxbcRegister2_6_3;
-        float dxbcMoveSnapshot15;
-        float dxbcMoveSnapshot16;
-        float dxbcMoveSnapshot17;
-        float dxbcMoveSnapshot18;
-        float dxbcRegister2_7_0;
-        float dxbcRegister2_7_1;
-        float dxbcRegister2_7_2;
-        float dxbcRegister2_7_3;
-        float dxbcMoveSnapshot19;
-        float dxbcMoveSnapshot20;
-        float dxbcRegister2_4_0;
-        float dxbcRegister2_4_1;
-        value0 = (input.normal0 >> uint(8u));
-        value1 = (input.normal0 >> uint(16u));
-        value2 = (uint2(value0, value1) & uint2(255u, 255u));
-        value3 = float2(value2);
-        value4 = (input.normal0 & uint(255u));
-        value5 = float(value4);
-        preciseValue6 = mad(float3(value5, value3), float3(0.007874016f, 0.007874016f, 0.007874016f), float3(-1.0f,
-            -1.0f, -1.0f));
-        preciseValue7 = (preciseValue6 * float3(g_furParams.x, g_furParams.x, g_furParams.x));
-        preciseValue8 = mad(preciseValue7, float3(-0.002f, -0.002f, -0.002f), input.position0.xyz);
-        preciseValue9 = (preciseValue8.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue10 = mad(preciseValue8.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]), preciseValue9);
-        preciseValue11 = mad(preciseValue8.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue10);
-        preciseValue12 = (preciseValue11 + float3(g_world[3][0], g_world[3][1], g_world[3][2]));
-        preciseValue13 = (preciseValue6.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue14 = mad(preciseValue6.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue13);
-        preciseValue15 = mad(preciseValue6.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue14);
-        value16 = dot(preciseValue15, preciseValue15);
-        value17 = rsqrt(value16);
-        preciseValue18 = (float3(rsqrt(value16), rsqrt(value16), rsqrt(value16)) * preciseValue15);
-        preciseValue19 = (preciseValue12.yyyy * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1],
-            g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        preciseValue20 = mad(preciseValue12.xxxx, float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1],
-            g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), preciseValue19);
-        preciseValue21 = mad(preciseValue12.zzzz, float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1],
-            g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), preciseValue20);
-        preciseValue22 = (preciseValue21 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1],
-            g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        value23 = (input.tangent0 >> uint(8u));
-        value24 = (input.tangent0 >> uint(16u));
-        value25 = (uint2(value23, value24) & uint2(255u, 255u));
-        value26 = float2(value25);
-        value27 = (input.tangent0 & uint(255u));
-        value28 = float(value27);
-        preciseValue29 = mad(float3(value28, value26), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue30 = (preciseValue29.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue31 = mad(preciseValue29.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue30);
-        preciseValue32 = mad(preciseValue29.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue31);
-        value33 = dot(preciseValue32, preciseValue32);
-        value34 = rsqrt(value33);
-        preciseValue35 = (float3(rsqrt(value33), rsqrt(value33), rsqrt(value33)) * preciseValue32);
-        value36 = (input.binormal0 >> uint(8u));
-        value37 = (input.binormal0 >> uint(16u));
-        value38 = (uint2(value36, value37) & uint2(255u, 255u));
-        value39 = float2(value38);
-        value40 = (input.binormal0 & uint(255u));
-        value41 = float(value40);
-        preciseValue42 = mad(float3(value41, value39), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue43 = (preciseValue42.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue44 = mad(preciseValue42.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue43);
-        preciseValue45 = mad(preciseValue42.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue44);
-        value46 = dot(preciseValue45, preciseValue45);
-        value47 = rsqrt(value46);
-        preciseValue48 = (float3(rsqrt(value46), rsqrt(value46), rsqrt(value46)) * preciseValue45);
-        dxbcRegister0_0_0 = preciseValue22.x;
-        dxbcRegister0_0_1 = preciseValue22.y;
-        dxbcRegister0_0_2 = preciseValue22.z;
-        dxbcRegister0_0_3 = preciseValue22.w;
-        dxbcRegister0_1_0 = preciseValue8.x;
-        dxbcRegister0_1_1 = preciseValue8.y;
-        dxbcRegister0_1_2 = preciseValue8.z;
-        dxbcRegister0_1_3 = value47.x;
-        dxbcRegister0_2_0 = preciseValue12.x;
-        dxbcRegister0_2_1 = preciseValue12.y;
-        dxbcRegister0_2_2 = preciseValue12.z;
-        dxbcRegister0_3_0 = preciseValue45.x;
-        dxbcRegister0_3_1 = preciseValue45.y;
-        dxbcRegister0_3_2 = preciseValue45.z;
-        dxbcRegister0_3_3 = preciseValue44.z;
-        dxbcRegister0_4_0 = preciseValue43.x;
-        dxbcRegister0_4_1 = preciseValue43.y;
-        dxbcRegister0_4_2 = preciseValue43.z;
-        dxbcRegister2_1_0 = preciseValue18.x;
-        dxbcRegister2_1_1 = preciseValue18.y;
-        dxbcRegister2_1_2 = preciseValue18.z;
-        dxbcRegister2_2_0 = preciseValue35.x;
-        dxbcRegister2_2_1 = preciseValue35.y;
-        dxbcRegister2_2_2 = preciseValue35.z;
-        dxbcRegister2_3_0 = preciseValue48.x;
-        dxbcRegister2_3_1 = preciseValue48.y;
-        dxbcRegister2_3_2 = preciseValue48.z;
-        value49 = asuint((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u);
-        if ((value49.x != 0)) {
-            preciseValue50 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2]));
-            dxbcRegister0_3_0 = preciseValue50.x;
-            dxbcRegister0_3_1 = preciseValue50.y;
-            dxbcRegister0_3_2 = preciseValue50.z;
-            preciseValue51 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2]), float3(dxbcRegister0_3_0,
-                dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue51.x;
-            dxbcRegister0_1_1 = preciseValue51.y;
-            dxbcRegister0_1_3 = preciseValue51.z;
-            preciseValue52 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2]), float3(dxbcRegister0_1_0,
-                dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue52.x;
-            dxbcRegister0_1_1 = preciseValue52.y;
-            dxbcRegister0_1_2 = preciseValue52.z;
-            preciseValue53 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2]));
-            dxbcRegister0_1_0 = preciseValue53.x;
-            dxbcRegister0_1_1 = preciseValue53.y;
-            dxbcRegister0_1_2 = preciseValue53.z;
-            preciseValue54 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][3]));
-            dxbcRegister0_3_0 = preciseValue54.x;
-            dxbcRegister0_3_1 = preciseValue54.y;
-            dxbcRegister0_3_2 = preciseValue54.z;
-            preciseValue55 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][3]),
-                float3(dxbcRegister0_3_0, dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue55.x;
-            dxbcRegister0_1_1 = preciseValue55.y;
-            dxbcRegister0_1_3 = preciseValue55.z;
-            preciseValue56 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][3]),
-                float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue56.x;
-            dxbcRegister0_1_1 = preciseValue56.y;
-            dxbcRegister0_1_2 = preciseValue56.z;
-            preciseValue57 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][3]));
-            dxbcRegister0_1_0 = preciseValue57.x;
-            dxbcRegister0_1_1 = preciseValue57.y;
-            dxbcRegister0_1_2 = preciseValue57.z;
-        }
-        else {
-            dxbcMoveSnapshot0 = 0.0f;
-            dxbcMoveSnapshot1 = 0.0f;
-            dxbcMoveSnapshot2 = 0.0f;
-            dxbcRegister0_1_0 = dxbcMoveSnapshot0;
-            dxbcRegister0_1_1 = dxbcMoveSnapshot1;
-            dxbcRegister0_1_2 = dxbcMoveSnapshot2;
-        }
-        dxbcMoveSnapshot3 = dxbcRegister0_0_0;
-        dxbcMoveSnapshot4 = dxbcRegister0_0_1;
-        dxbcMoveSnapshot5 = dxbcRegister0_0_2;
-        dxbcMoveSnapshot6 = dxbcRegister0_0_3;
-        dxbcRegister2_0_0 = dxbcMoveSnapshot3;
-        dxbcRegister2_0_1 = dxbcMoveSnapshot4;
-        dxbcRegister2_0_2 = dxbcMoveSnapshot5;
-        dxbcRegister2_0_3 = dxbcMoveSnapshot6;
-        dxbcMoveSnapshot7 = dxbcRegister0_0_3;
-        dxbcRegister2_5_3 = dxbcMoveSnapshot7;
-        dxbcMoveSnapshot8 = dxbcRegister0_2_0;
-        dxbcMoveSnapshot9 = dxbcRegister0_2_1;
-        dxbcMoveSnapshot10 = dxbcRegister0_2_2;
-        dxbcRegister2_5_0 = dxbcMoveSnapshot8;
-        dxbcRegister2_5_1 = dxbcMoveSnapshot9;
-        dxbcRegister2_5_2 = dxbcMoveSnapshot10;
-        dxbcMoveSnapshot11 = dxbcRegister0_1_0;
-        dxbcMoveSnapshot12 = dxbcRegister0_1_1;
-        dxbcMoveSnapshot13 = dxbcRegister0_1_2;
-        dxbcRegister2_6_0 = dxbcMoveSnapshot11;
-        dxbcRegister2_6_1 = dxbcMoveSnapshot12;
-        dxbcRegister2_6_2 = dxbcMoveSnapshot13;
-        dxbcMoveSnapshot14 = 0.0f;
-        dxbcRegister2_6_3 = dxbcMoveSnapshot14;
-        dxbcMoveSnapshot15 = input.color0.x;
-        dxbcMoveSnapshot16 = input.color0.y;
-        dxbcMoveSnapshot17 = input.color0.z;
-        dxbcMoveSnapshot18 = input.color0.w;
-        dxbcRegister2_7_0 = dxbcMoveSnapshot15;
-        dxbcRegister2_7_1 = dxbcMoveSnapshot16;
-        dxbcRegister2_7_2 = dxbcMoveSnapshot17;
-        dxbcRegister2_7_3 = dxbcMoveSnapshot18;
-        dxbcMoveSnapshot19 = input.texcoord0.x;
-        dxbcMoveSnapshot20 = input.texcoord0.y;
-        dxbcRegister2_4_0 = dxbcMoveSnapshot19;
-        dxbcRegister2_4_1 = dxbcMoveSnapshot20;
-        output.sv_position0 = float4(dxbcRegister2_0_0, dxbcRegister2_0_1, dxbcRegister2_0_2, dxbcRegister2_0_3);
-        output.texcoord1 = float3(dxbcRegister2_1_0, dxbcRegister2_1_1, dxbcRegister2_1_2);
-        output.texcoord2 = float3(dxbcRegister2_2_0, dxbcRegister2_2_1, dxbcRegister2_2_2);
-        output.texcoord3 = float3(dxbcRegister2_3_0, dxbcRegister2_3_1, dxbcRegister2_3_2);
-        output.texcoord0 = float2(dxbcRegister2_4_0, dxbcRegister2_4_1);
-        output.texcoord4 = float4(dxbcRegister2_5_0, dxbcRegister2_5_1, dxbcRegister2_5_2, dxbcRegister2_5_3);
-        output.texcoord5 = float4(dxbcRegister2_6_0, dxbcRegister2_6_1, dxbcRegister2_6_2, dxbcRegister2_6_3);
-        output.texcoord7 = float4(dxbcRegister2_7_0, dxbcRegister2_7_1, dxbcRegister2_7_2, dxbcRegister2_7_3);
+
+    float sum3 = product + input.position0.x;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product1 *= furDisplacementAmplitudeSample.y;
     }
+
+    float sum4 = product1 + input.position0.y;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product2 *= furDisplacementAmplitudeSample.z;
+    }
+
+    float sum5 = product2 + input.position0.z;
+    float3 transformed = mul(float4(float3(sum3, sum4, sum5), 1.0), g_world).xyz;
+    float4 transformed1 = mul(float4(transformed, 1.0), g_jitteredViewProjMat);
+    float3 value4;
+
+    if (g_writeGBufferVelocityBranch)
+    {
+        value4 = mul(float4(mul(float4(float3(sum3, sum4, sum5), 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
+    }
+    else
+    {
+        value4 = 0.0;
+    }
+
+    output.sv_position0 = transformed1;
+    output.texcoord4 = float4(transformed, transformed1.w);
+    output.texcoord5 = float4(value4, 0.0);
+
     return output;
 }
 
@@ -950,11 +516,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float sum1 = 1.0 - normalMapSample.x;
     float3 sum2 = sum.x * input.texcoord2 + sum.y * input.texcoord3;
     float3 product1 = tex2D(albedoSmlSampler, input.texcoord0).xyz * g_rootColor.xyz;
+
     output.sv_target0 = float4(lerp(tex2D(metallicGlossSmlSampler, input.texcoord0).xy, g_furParams2.zy,
         furMapSample.y), normalMapSample.z, (0.0 < input.texcoord5.w ? value20 + 32.0 : value20) * 0.003921569);
     output.sv_target1 = float4(normalize(sqrt(1.0 - min(dot(sum, sum), 1.0)) * input.texcoord1 + sum2) * 0.5 + 0.5,
         sum1);
     output.sv_target2 = float4(product1 * 2.0, 0.011764707);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -963,8 +531,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -1018,11 +588,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         bool condition14 = value2 == 5u;
         float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
             : condition14 ? 0.53846157 : value17;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     return output;
 }
 
@@ -1038,6 +610,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
     float value4 = float(input.binormal0 >> 8u & 255u);
     float value5 = float(input.binormal0 >> 16u & 255u);
     float3 value6;
+
     if (g_writeGBufferVelocityBranch)
     {
         value6 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
@@ -1046,6 +619,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
     {
         value6 = 0.0;
     }
+
     output.sv_position0 = transformed1;
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
         value1 * 0.007874016 - 1.0), (float3x3)g_world));
@@ -1057,6 +631,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
     output.texcoord4 = float4(transformed, transformed1.w);
     output.texcoord5 = float4(value6, 0.0);
     output.texcoord7 = input.color0;
+
     return output;
 }
 
@@ -1077,11 +652,13 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float sum3 = 1.0 - normalMapSample.x;
     float3 sum4 = sum2.x * input.texcoord2 + sum2.y * input.texcoord3;
     float3 product3 = lerp(g_rootColor.xyz, g_tipColor.xyz, 0.16666667) * tex2D(albedoSmlSampler, input.texcoord0).xyz;
+
     output.sv_target0 = float4(lerp(tex2D(metallicGlossSmlSampler, input.texcoord0).xy, g_furParams2.zy,
         furMapSample.y), normalMapSample.z, (0.0 < input.texcoord5.w ? value20 + 32.0 : value20) * 0.003921569);
     output.sv_target1 = float4(normalize(sqrt(1.0 - min(dot(sum2, sum2), 1.0)) * input.texcoord1 + sum4) * 0.5 + 0.5,
         sum3);
     output.sv_target2 = float4(product3 * 2.0, 0.011764707);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -1090,8 +667,10 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -1145,14 +724,17 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         bool condition14 = value2 == 5u;
         float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
             : condition14 ? 0.53846157 : value17;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (WriteGBufferVelocity)
     {
         float product1 = (input.sv_position0.y * 2.0 + input.sv_position0.x + g_TAAParams2.x - 1.5) * 0.2;
+
         if ((frac(product1) * 5.0 + frac(dot(float2(2.4084506, 3.2535212), input.sv_position0.xy))) * 0.16666667
             + factor - 1.0 < 0.0)
         {
@@ -1163,512 +745,72 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         discard;
     }
+
     return output;
 }
 
 VS_OUTPUT fxo_entry4(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
 {
     VS_OUTPUT output;
-    if (UseFurAmplitudeTexture == true) {
-        float4 v0 = 0;
-        float4 v1 = 0;
-        float4 v2 = 0;
-        float4 v3 = 0;
-        float4 v4 = 0;
-        float4 v5 = 0;
-        float4 o0 = 0;
-        float4 o1 = 0;
-        float4 o2 = 0;
-        float4 o3 = 0;
-        float4 o4 = 0;
-        float4 o5 = 0;
-        float4 o6 = 0;
-        float4 o7 = 0;
-        uint4 r0 = 0u;
-        uint4 r1 = 0u;
-        uint4 r2 = 0u;
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    float sum = float(input.normal0 & 255u) * 0.007874016 - 1.0;
+    float sum1 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum2 = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float product = sum * g_furParams.x * 0.002;
+    float product1 = sum1 * g_furParams.x * 0.002;
+    float product2 = sum2 * g_furParams.x * 0.002;
+    float value = float(input.tangent0 >> 8u & 255u);
+    float value1 = float(input.tangent0 >> 16u & 255u);
+    float value2 = float(input.binormal0 >> 8u & 255u);
+    float value3 = float(input.binormal0 >> 16u & 255u);
 
-        v0.xyzw = input.position0;
-        v1.x = asfloat(input.normal0);
-        v2.x = asfloat(input.binormal0);
-        v3.x = asfloat(input.tangent0);
-        v4.xy = input.texcoord0;
-        v5.xyzw = input.color0;
+    output.texcoord1 = normalize(mul(float3(sum, sum1, sum2), (float3x3)g_world));
+    output.texcoord2 = normalize(mul(float3(float(input.tangent0 & 255u) * 0.007874016 - 1.0, value * 0.007874016
+        - 1.0, value1 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord3 = normalize(mul(float3(float(input.binormal0 & 255u) * 0.007874016 - 1.0, value2 * 0.007874016
+        - 1.0, value3 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord0 = input.texcoord0;
+    output.texcoord7 = input.color0;
 
-        uint4 fxo_tmp_ssa_s1 = (asuint(v1.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s2 = (asuint(v1.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s3 = fxo_tmp_ssa_s1.y;
-        uint4 fxo_tmp_expr_s4 = uint4(fxo_tmp_expr_s3, fxo_tmp_ssa_s2.z, fxo_tmp_expr_s3, fxo_tmp_expr_s3);
-        uint4 fxo_tmp_expr_s5 = (fxo_tmp_expr_s4 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s6 = asuint((float4(uint4(fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.y, fxo_tmp_expr_s5.x))));
-        uint4 fxo_tmp_expr_s7 = (asuint(v1.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s8 = asuint((float4(uint4(fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w))));
-        precise float4 fxo_tmp_precise_s9 = mad(asfloat(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s8.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-        precise float4 fxo_tmp_precise_s11 = (asfloat(uint4(asuint(fxo_tmp_ssa_s10).x, asuint(fxo_tmp_ssa_s10).y, asuint(fxo_tmp_ssa_s10).z, asuint(fxo_tmp_ssa_s10).x)) * float4(g_furParams.x, g_furParams.y, g_furParams.z, g_furParams.w).xxxx);
-        uint4 fxo_tmp_ssa_s12 = asuint((fxo_tmp_precise_s11));
-        precise float4 fxo_tmp_precise_s13 = (asfloat(uint4(asuint(fxo_tmp_ssa_s12).x, asuint(fxo_tmp_ssa_s12).y, asuint(fxo_tmp_ssa_s12).z, asuint(fxo_tmp_ssa_s12).x)) * float4(0.002f, 0.002f, 0.002f, 0.0f));
-        uint4 fxo_tmp_ssa_s14 = asuint((fxo_tmp_precise_s13));
-        uint fxo_width_137, fxo_height_137, fxo_depth_137, fxo_elements_137, fxo_levels_137, fxo_samples_137;
-        furDisplacementAmplitude.GetDimensions(asint(((0.0f).xxxx).x), fxo_width_137, fxo_height_137, fxo_levels_137);
-        fxo_depth_137 = 0u;
-        uint4 fxo_ssa_137_0 = ((uint4)(uint4(fxo_width_137, fxo_height_137, fxo_depth_137, fxo_levels_137).xyzw));
-        uint4 fxo_ssa_144_0 = asuint((float4(fxo_ssa_137_0.xyxx)));
-        precise float4 fxo_precise_149 = (asfloat(uint4(fxo_ssa_144_0.x, fxo_ssa_144_0.y, fxo_ssa_144_0.x, fxo_ssa_144_0.x)) * v4.xyxx);
-        uint4 fxo_ssa_149_0 = asuint((fxo_precise_149));
-        uint4 fxo_ssa_156_0 = asuint((asfloat(int4(asfloat(uint4(asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).y, asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).x))))));
-        uint4 fxo_tmp_ssa_s15 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-        uint4 fxo_ssa_169_0 = asuint((furDisplacementAmplitude.Load(asint(uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.y, fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.w)).xyz).xyzw));
-        precise float4 fxo_precise_176 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s14).x, asuint(fxo_tmp_ssa_s14).y, asuint(fxo_tmp_ssa_s14).z, asuint(fxo_tmp_ssa_s14).x)), asfloat(fxo_ssa_169_0.xyzx), v0.xyzx);
-        uint4 fxo_ssa_176_0 = asuint((fxo_precise_176));
-        uint fxo_expr_4 = asuint(fxo_ssa_176_0).y;
-        precise float4 fxo_precise_185 = (asfloat(uint4(fxo_expr_4, fxo_expr_4, fxo_expr_4, fxo_expr_4)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_ssa_185_0 = asuint((fxo_precise_185));
-        uint fxo_expr_5 = asuint(fxo_ssa_176_0).x;
-        precise float4 fxo_precise_193 = mad(asfloat(uint4(fxo_expr_5, fxo_expr_5, fxo_expr_5, fxo_expr_5)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_185_0).x, asuint(fxo_ssa_185_0).y, asuint(fxo_ssa_185_0).z, asuint(fxo_ssa_185_0).x)));
-        uint4 fxo_ssa_193_0 = asuint((fxo_precise_193));
-        uint fxo_expr_6 = asuint(fxo_ssa_176_0).z;
-        precise float4 fxo_precise_203 = mad(asfloat(uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_193_0).x, asuint(fxo_ssa_193_0).y, asuint(fxo_ssa_193_0).z, asuint(fxo_ssa_193_0).x)));
-        uint4 fxo_ssa_203_0 = asuint((fxo_precise_203));
-        precise float4 fxo_precise_213 = (asfloat(uint4(asuint(fxo_ssa_203_0).x, asuint(fxo_ssa_203_0).y, asuint(fxo_ssa_203_0).z, asuint(fxo_ssa_203_0).x)) + float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzx);
-        uint4 fxo_ssa_213_0 = asuint((fxo_precise_213));
-        uint fxo_tmp_expr_s16 = asuint(fxo_tmp_ssa_s10).y;
-        precise float4 fxo_tmp_precise_s17 = (asfloat(uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s18 = asuint((fxo_tmp_precise_s17));
-        uint fxo_tmp_expr_s19 = asuint(fxo_tmp_ssa_s10).x;
-        precise float4 fxo_tmp_precise_s20 = mad(asfloat(uint4(fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).y, asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).z)));
-        uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-        uint fxo_tmp_expr_s22 = asuint(fxo_tmp_ssa_s10).z;
-        precise float4 fxo_tmp_precise_s23 = mad(asfloat(uint4(fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s21).x, asuint(fxo_tmp_ssa_s21).y, asuint(fxo_tmp_ssa_s21).w, asuint(fxo_tmp_ssa_s21).x)));
-        uint4 fxo_tmp_ssa_s24 = asuint((fxo_tmp_precise_s23));
-        uint4 fxo_tmp_expr_s25 = asuint(fxo_tmp_ssa_s24);
-        uint4 fxo_tmp_expr_s26 = uint4(fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.y, fxo_tmp_expr_s25.z, fxo_tmp_expr_s25.x);
-        float4 fxo_tmp_expr_s27 = asfloat(fxo_tmp_expr_s26);
-        float4 fxo_tmp_expr_s28 = dot(fxo_tmp_expr_s27.xyz, fxo_tmp_expr_s27.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s29 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w)))));
-        precise float4 fxo_tmp_precise_s30 = (asfloat(uint4(fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s24).x, asuint(fxo_tmp_ssa_s24).y, asuint(fxo_tmp_ssa_s24).z, asuint(fxo_tmp_ssa_s24).x)));
-        o1.xyz = (fxo_tmp_precise_s30).xyz;
-        precise float4 fxo_precise_268 = (asfloat(uint4(asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        precise float4 fxo_precise_276 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), fxo_precise_268);
-        precise float4 fxo_precise_286 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_precise_276);
-        precise float4 fxo_precise_296 = (fxo_precise_286 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        uint4 fxo_tmp_ssa_s31 = (asuint(v3.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s32 = (asuint(v3.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s33 = fxo_tmp_ssa_s31.y;
-        uint4 fxo_tmp_expr_s34 = uint4(fxo_tmp_expr_s33, fxo_tmp_ssa_s32.z, fxo_tmp_expr_s33, fxo_tmp_expr_s33);
-        uint4 fxo_tmp_expr_s35 = (fxo_tmp_expr_s34 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s36 = asuint((float4(uint4(fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.y, fxo_tmp_expr_s35.x))));
-        uint4 fxo_tmp_expr_s37 = (asuint(v3.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s38 = asuint((float4(uint4(fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w))));
-        precise float4 fxo_tmp_precise_s39 = mad(asfloat(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s36.y, fxo_tmp_ssa_s36.z, fxo_tmp_ssa_s38.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s40 = asuint((fxo_tmp_precise_s39));
-        precise float4 fxo_tmp_precise_s41 = (asfloat(uint4(asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s42 = asuint((fxo_tmp_precise_s41));
-        precise float4 fxo_tmp_precise_s43 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).y, asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).z)));
-        uint4 fxo_tmp_ssa_s44 = asuint((fxo_tmp_precise_s43));
-        precise float4 fxo_tmp_precise_s45 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s44).x, asuint(fxo_tmp_ssa_s44).y, asuint(fxo_tmp_ssa_s44).w, asuint(fxo_tmp_ssa_s44).x)));
-        uint4 fxo_tmp_ssa_s46 = asuint((fxo_tmp_precise_s45));
-        uint4 fxo_tmp_expr_s47 = asuint(fxo_tmp_ssa_s46);
-        uint4 fxo_tmp_expr_s48 = uint4(fxo_tmp_expr_s47.x, fxo_tmp_expr_s47.y, fxo_tmp_expr_s47.z, fxo_tmp_expr_s47.x);
-        float4 fxo_tmp_expr_s49 = asfloat(fxo_tmp_expr_s48);
-        float4 fxo_tmp_expr_s50 = dot(fxo_tmp_expr_s49.xyz, fxo_tmp_expr_s49.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s51 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w)))));
-        precise float4 fxo_tmp_precise_s52 = (asfloat(uint4(fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s46).x, asuint(fxo_tmp_ssa_s46).y, asuint(fxo_tmp_ssa_s46).z, asuint(fxo_tmp_ssa_s46).x)));
-        o2.xyz = (fxo_tmp_precise_s52).xyz;
-        uint4 fxo_tmp_ssa_s53 = (asuint(v2.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s54 = (asuint(v2.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s55 = fxo_tmp_ssa_s53.y;
-        uint4 fxo_tmp_expr_s56 = uint4(fxo_tmp_expr_s55, fxo_tmp_ssa_s54.z, fxo_tmp_expr_s55, fxo_tmp_expr_s55);
-        uint4 fxo_tmp_expr_s57 = (fxo_tmp_expr_s56 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s58 = asuint((float4(uint4(fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.y, fxo_tmp_expr_s57.x))));
-        uint4 fxo_tmp_expr_s59 = (asuint(v2.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s60 = asuint((float4(uint4(fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w))));
-        precise float4 fxo_tmp_precise_s61 = mad(asfloat(uint4(fxo_tmp_ssa_s60.x, fxo_tmp_ssa_s58.y, fxo_tmp_ssa_s58.z, fxo_tmp_ssa_s60.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s62 = asuint((fxo_tmp_precise_s61));
-        precise float4 fxo_tmp_precise_s63 = (asfloat(uint4(asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s64 = asuint((fxo_tmp_precise_s63));
-        precise float4 fxo_tmp_precise_s65 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).y, asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).z)));
-        uint4 fxo_tmp_ssa_s66 = asuint((fxo_tmp_precise_s65));
-        precise float4 fxo_tmp_precise_s67 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s66).x, asuint(fxo_tmp_ssa_s66).y, asuint(fxo_tmp_ssa_s66).w, asuint(fxo_tmp_ssa_s66).x)));
-        uint4 fxo_tmp_ssa_s68 = asuint((fxo_tmp_precise_s67));
-        uint4 fxo_tmp_expr_s69 = asuint(fxo_tmp_ssa_s68);
-        uint4 fxo_tmp_expr_s70 = uint4(fxo_tmp_expr_s69.x, fxo_tmp_expr_s69.y, fxo_tmp_expr_s69.z, fxo_tmp_expr_s69.x);
-        float4 fxo_tmp_expr_s71 = asfloat(fxo_tmp_expr_s70);
-        float4 fxo_tmp_expr_s72 = dot(fxo_tmp_expr_s71.xyz, fxo_tmp_expr_s71.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s73 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w)))));
-        precise float4 fxo_tmp_precise_s74 = (asfloat(uint4(fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s68).x, asuint(fxo_tmp_ssa_s68).y, asuint(fxo_tmp_ssa_s68).z, asuint(fxo_tmp_ssa_s68).x)));
-        o3.xyz = (fxo_tmp_precise_s74).xyz;
-        r0.xyzw = asuint(fxo_precise_296).xyzw;
-        r1.xyz = asuint(fxo_ssa_176_0).xyz;
-        r1.w = fxo_tmp_ssa_s73.w;
-        r2.xyz = asuint(fxo_ssa_213_0).xyz;
-        r2.w = fxo_ssa_169_0.w;
-        r3.xyz = asuint(fxo_tmp_ssa_s68).xyz;
-        r3.w = asuint(fxo_tmp_ssa_s66).w;
-        r4.xyz = asuint(fxo_tmp_ssa_s64).xyz;
-        if (asuint((asuint(float4(g_sunVisibility, asfloat(g_lightingQuality), asfloat((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u), asfloat((g_decalsBufferEnable) ? 0xffffffffu : 0u)).zzzz)).x) != 0u) {
-            precise float4 fxo_tmp_precise_s75 = (asfloat(r1.yyyy) * float4(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2], g_prevWorld[1][3]).xyzx);
-            uint4 fxo_tmp_ssa_s76 = asuint((fxo_tmp_precise_s75));
-            r3.xyz = fxo_tmp_ssa_s76.xyz;
-            precise float4 fxo_tmp_precise_s77 = mad(asfloat(r1.xxxx), float4(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2], g_prevWorld[0][3]).xyxz, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s78 = asuint((fxo_tmp_precise_s77));
-            r1.xyw = fxo_tmp_ssa_s78.xyw;
-            precise float4 fxo_tmp_precise_s79 = mad(asfloat(r1.zzzz), float4(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2], g_prevWorld[2][3]).xyzx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s80 = asuint((fxo_tmp_precise_s79));
-            r1.xyz = fxo_tmp_ssa_s80.xyz;
-            precise float4 fxo_tmp_precise_s81 = (asfloat(r1.xyzx) + float4(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2], g_prevWorld[3][3]).xyzx);
-            uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-            r1.xyz = fxo_tmp_ssa_s82.xyz;
-            precise float4 fxo_tmp_precise_s83 = (asfloat(r1.yyyy) * float4(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][2], g_reprojectionMat[1][3]).xywx);
-            uint4 fxo_tmp_ssa_s84 = asuint((fxo_tmp_precise_s83));
-            r3.xyz = fxo_tmp_ssa_s84.xyz;
-            precise float4 fxo_tmp_precise_s85 = mad(asfloat(r1.xxxx), float4(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][2], g_reprojectionMat[0][3]).xyxw, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-            r1.xyw = fxo_tmp_ssa_s86.xyw;
-            precise float4 fxo_tmp_precise_s87 = mad(asfloat(r1.zzzz), float4(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][2], g_reprojectionMat[2][3]).xywx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s88 = asuint((fxo_tmp_precise_s87));
-            r1.xyz = fxo_tmp_ssa_s88.xyz;
-            precise float4 fxo_tmp_precise_s89 = (asfloat(r1.xyzx) + float4(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][2], g_reprojectionMat[3][3]).xywx);
-            uint4 fxo_tmp_ssa_s90 = asuint((fxo_tmp_precise_s89));
-            r1.xyz = fxo_tmp_ssa_s90.xyz;
-        }
-        else {
-            r1.xyz = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-        }
-        o0.xyzw = (asfloat(r0)).xyzw;
-        o5.w = (asfloat(r0.wwww)).w;
-        o5.xyz = (asfloat(r2.xyzx)).xyz;
-        o6.xyz = (asfloat(r1.xyzx)).xyz;
-        o6.w = ((0.0f).xxxx).w;
-        o7.xyzw = (v5).xyzw;
-        o4.xy = (v4.xyxx).xy;
-        output.sv_position0 = o0.xyzw;
-        output.texcoord1 = o1.xyz;
-        output.texcoord2 = o2.xyz;
-        output.texcoord3 = o3.xyz;
-        output.texcoord0 = o4.xy;
-        output.texcoord4 = o5.xyzw;
-        output.texcoord5 = o6.xyzw;
-        output.texcoord7 = o7.xyzw;
-        return output;
+    float4 furDisplacementAmplitudeSample;
+
+    if (UseFurAmplitudeTexture)
+    {
+        furDisplacementAmplitudeSample = furDisplacementAmplitude.Load(int3(int2(float2(fxo_size_furDisplacementAmplitude_uint(0u).xy) * input.texcoord0), 0));
+        product *= furDisplacementAmplitudeSample.x;
     }
-    else {
-        uint value0;
-        uint value1;
-        uint2 value2;
-        float2 value3;
-        uint value4;
-        float value5;
-        precise float3 preciseValue6;
-        precise float3 preciseValue7;
-        precise float3 preciseValue8;
-        precise float3 preciseValue9;
-        precise float3 preciseValue10;
-        precise float3 preciseValue11;
-        precise float3 preciseValue12;
-        precise float3 preciseValue13;
-        precise float3 preciseValue14;
-        precise float3 preciseValue15;
-        float value16;
-        float value17;
-        precise float3 preciseValue18;
-        precise float4 preciseValue19;
-        precise float4 preciseValue20;
-        precise float4 preciseValue21;
-        precise float4 preciseValue22;
-        uint value23;
-        uint value24;
-        uint2 value25;
-        float2 value26;
-        uint value27;
-        float value28;
-        precise float3 preciseValue29;
-        precise float3 preciseValue30;
-        precise float3 preciseValue31;
-        precise float3 preciseValue32;
-        float value33;
-        float value34;
-        precise float3 preciseValue35;
-        uint value36;
-        uint value37;
-        uint2 value38;
-        float2 value39;
-        uint value40;
-        float value41;
-        precise float3 preciseValue42;
-        precise float3 preciseValue43;
-        precise float3 preciseValue44;
-        precise float3 preciseValue45;
-        float value46;
-        float value47;
-        precise float3 preciseValue48;
-        float dxbcRegister0_0_0;
-        float dxbcRegister0_0_1;
-        float dxbcRegister0_0_2;
-        float dxbcRegister0_0_3;
-        float dxbcRegister0_1_0;
-        float dxbcRegister0_1_1;
-        float dxbcRegister0_1_2;
-        float dxbcRegister0_1_3;
-        float dxbcRegister0_2_0;
-        float dxbcRegister0_2_1;
-        float dxbcRegister0_2_2;
-        float dxbcRegister0_3_0;
-        float dxbcRegister0_3_1;
-        float dxbcRegister0_3_2;
-        float dxbcRegister0_3_3;
-        float dxbcRegister0_4_0;
-        float dxbcRegister0_4_1;
-        float dxbcRegister0_4_2;
-        float dxbcRegister2_1_0;
-        float dxbcRegister2_1_1;
-        float dxbcRegister2_1_2;
-        float dxbcRegister2_2_0;
-        float dxbcRegister2_2_1;
-        float dxbcRegister2_2_2;
-        float dxbcRegister2_3_0;
-        float dxbcRegister2_3_1;
-        float dxbcRegister2_3_2;
-        uint value49;
-        precise float3 preciseValue50;
-        precise float3 preciseValue51;
-        precise float3 preciseValue52;
-        precise float3 preciseValue53;
-        precise float3 preciseValue54;
-        precise float3 preciseValue55;
-        precise float3 preciseValue56;
-        precise float3 preciseValue57;
-        float dxbcMoveSnapshot0;
-        float dxbcMoveSnapshot1;
-        float dxbcMoveSnapshot2;
-        float dxbcMoveSnapshot3;
-        float dxbcMoveSnapshot4;
-        float dxbcMoveSnapshot5;
-        float dxbcMoveSnapshot6;
-        float dxbcRegister2_0_0;
-        float dxbcRegister2_0_1;
-        float dxbcRegister2_0_2;
-        float dxbcRegister2_0_3;
-        float dxbcMoveSnapshot7;
-        float dxbcRegister2_5_3;
-        float dxbcMoveSnapshot8;
-        float dxbcMoveSnapshot9;
-        float dxbcMoveSnapshot10;
-        float dxbcRegister2_5_0;
-        float dxbcRegister2_5_1;
-        float dxbcRegister2_5_2;
-        float dxbcMoveSnapshot11;
-        float dxbcMoveSnapshot12;
-        float dxbcMoveSnapshot13;
-        float dxbcRegister2_6_0;
-        float dxbcRegister2_6_1;
-        float dxbcRegister2_6_2;
-        float dxbcMoveSnapshot14;
-        float dxbcRegister2_6_3;
-        float dxbcMoveSnapshot15;
-        float dxbcMoveSnapshot16;
-        float dxbcMoveSnapshot17;
-        float dxbcMoveSnapshot18;
-        float dxbcRegister2_7_0;
-        float dxbcRegister2_7_1;
-        float dxbcRegister2_7_2;
-        float dxbcRegister2_7_3;
-        float dxbcMoveSnapshot19;
-        float dxbcMoveSnapshot20;
-        float dxbcRegister2_4_0;
-        float dxbcRegister2_4_1;
-        value0 = (input.normal0 >> uint(8u));
-        value1 = (input.normal0 >> uint(16u));
-        value2 = (uint2(value0, value1) & uint2(255u, 255u));
-        value3 = float2(value2);
-        value4 = (input.normal0 & uint(255u));
-        value5 = float(value4);
-        preciseValue6 = mad(float3(value5, value3), float3(0.007874016f, 0.007874016f, 0.007874016f), float3(-1.0f,
-            -1.0f, -1.0f));
-        preciseValue7 = (preciseValue6 * float3(g_furParams.x, g_furParams.x, g_furParams.x));
-        preciseValue8 = mad(preciseValue7, float3(0.002f, 0.002f, 0.002f), input.position0.xyz);
-        preciseValue9 = (preciseValue8.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue10 = mad(preciseValue8.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]), preciseValue9);
-        preciseValue11 = mad(preciseValue8.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue10);
-        preciseValue12 = (preciseValue11 + float3(g_world[3][0], g_world[3][1], g_world[3][2]));
-        preciseValue13 = (preciseValue6.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue14 = mad(preciseValue6.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue13);
-        preciseValue15 = mad(preciseValue6.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue14);
-        value16 = dot(preciseValue15, preciseValue15);
-        value17 = rsqrt(value16);
-        preciseValue18 = (float3(rsqrt(value16), rsqrt(value16), rsqrt(value16)) * preciseValue15);
-        preciseValue19 = (preciseValue12.yyyy * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1],
-            g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        preciseValue20 = mad(preciseValue12.xxxx, float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1],
-            g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), preciseValue19);
-        preciseValue21 = mad(preciseValue12.zzzz, float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1],
-            g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), preciseValue20);
-        preciseValue22 = (preciseValue21 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1],
-            g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        value23 = (input.tangent0 >> uint(8u));
-        value24 = (input.tangent0 >> uint(16u));
-        value25 = (uint2(value23, value24) & uint2(255u, 255u));
-        value26 = float2(value25);
-        value27 = (input.tangent0 & uint(255u));
-        value28 = float(value27);
-        preciseValue29 = mad(float3(value28, value26), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue30 = (preciseValue29.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue31 = mad(preciseValue29.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue30);
-        preciseValue32 = mad(preciseValue29.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue31);
-        value33 = dot(preciseValue32, preciseValue32);
-        value34 = rsqrt(value33);
-        preciseValue35 = (float3(rsqrt(value33), rsqrt(value33), rsqrt(value33)) * preciseValue32);
-        value36 = (input.binormal0 >> uint(8u));
-        value37 = (input.binormal0 >> uint(16u));
-        value38 = (uint2(value36, value37) & uint2(255u, 255u));
-        value39 = float2(value38);
-        value40 = (input.binormal0 & uint(255u));
-        value41 = float(value40);
-        preciseValue42 = mad(float3(value41, value39), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue43 = (preciseValue42.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue44 = mad(preciseValue42.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue43);
-        preciseValue45 = mad(preciseValue42.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue44);
-        value46 = dot(preciseValue45, preciseValue45);
-        value47 = rsqrt(value46);
-        preciseValue48 = (float3(rsqrt(value46), rsqrt(value46), rsqrt(value46)) * preciseValue45);
-        dxbcRegister0_0_0 = preciseValue22.x;
-        dxbcRegister0_0_1 = preciseValue22.y;
-        dxbcRegister0_0_2 = preciseValue22.z;
-        dxbcRegister0_0_3 = preciseValue22.w;
-        dxbcRegister0_1_0 = preciseValue8.x;
-        dxbcRegister0_1_1 = preciseValue8.y;
-        dxbcRegister0_1_2 = preciseValue8.z;
-        dxbcRegister0_1_3 = value47.x;
-        dxbcRegister0_2_0 = preciseValue12.x;
-        dxbcRegister0_2_1 = preciseValue12.y;
-        dxbcRegister0_2_2 = preciseValue12.z;
-        dxbcRegister0_3_0 = preciseValue45.x;
-        dxbcRegister0_3_1 = preciseValue45.y;
-        dxbcRegister0_3_2 = preciseValue45.z;
-        dxbcRegister0_3_3 = preciseValue44.z;
-        dxbcRegister0_4_0 = preciseValue43.x;
-        dxbcRegister0_4_1 = preciseValue43.y;
-        dxbcRegister0_4_2 = preciseValue43.z;
-        dxbcRegister2_1_0 = preciseValue18.x;
-        dxbcRegister2_1_1 = preciseValue18.y;
-        dxbcRegister2_1_2 = preciseValue18.z;
-        dxbcRegister2_2_0 = preciseValue35.x;
-        dxbcRegister2_2_1 = preciseValue35.y;
-        dxbcRegister2_2_2 = preciseValue35.z;
-        dxbcRegister2_3_0 = preciseValue48.x;
-        dxbcRegister2_3_1 = preciseValue48.y;
-        dxbcRegister2_3_2 = preciseValue48.z;
-        value49 = asuint((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u);
-        if ((value49.x != 0)) {
-            preciseValue50 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2]));
-            dxbcRegister0_3_0 = preciseValue50.x;
-            dxbcRegister0_3_1 = preciseValue50.y;
-            dxbcRegister0_3_2 = preciseValue50.z;
-            preciseValue51 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2]), float3(dxbcRegister0_3_0,
-                dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue51.x;
-            dxbcRegister0_1_1 = preciseValue51.y;
-            dxbcRegister0_1_3 = preciseValue51.z;
-            preciseValue52 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2]), float3(dxbcRegister0_1_0,
-                dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue52.x;
-            dxbcRegister0_1_1 = preciseValue52.y;
-            dxbcRegister0_1_2 = preciseValue52.z;
-            preciseValue53 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2]));
-            dxbcRegister0_1_0 = preciseValue53.x;
-            dxbcRegister0_1_1 = preciseValue53.y;
-            dxbcRegister0_1_2 = preciseValue53.z;
-            preciseValue54 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][3]));
-            dxbcRegister0_3_0 = preciseValue54.x;
-            dxbcRegister0_3_1 = preciseValue54.y;
-            dxbcRegister0_3_2 = preciseValue54.z;
-            preciseValue55 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][3]),
-                float3(dxbcRegister0_3_0, dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue55.x;
-            dxbcRegister0_1_1 = preciseValue55.y;
-            dxbcRegister0_1_3 = preciseValue55.z;
-            preciseValue56 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][3]),
-                float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue56.x;
-            dxbcRegister0_1_1 = preciseValue56.y;
-            dxbcRegister0_1_2 = preciseValue56.z;
-            preciseValue57 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][3]));
-            dxbcRegister0_1_0 = preciseValue57.x;
-            dxbcRegister0_1_1 = preciseValue57.y;
-            dxbcRegister0_1_2 = preciseValue57.z;
-        }
-        else {
-            dxbcMoveSnapshot0 = 0.0f;
-            dxbcMoveSnapshot1 = 0.0f;
-            dxbcMoveSnapshot2 = 0.0f;
-            dxbcRegister0_1_0 = dxbcMoveSnapshot0;
-            dxbcRegister0_1_1 = dxbcMoveSnapshot1;
-            dxbcRegister0_1_2 = dxbcMoveSnapshot2;
-        }
-        dxbcMoveSnapshot3 = dxbcRegister0_0_0;
-        dxbcMoveSnapshot4 = dxbcRegister0_0_1;
-        dxbcMoveSnapshot5 = dxbcRegister0_0_2;
-        dxbcMoveSnapshot6 = dxbcRegister0_0_3;
-        dxbcRegister2_0_0 = dxbcMoveSnapshot3;
-        dxbcRegister2_0_1 = dxbcMoveSnapshot4;
-        dxbcRegister2_0_2 = dxbcMoveSnapshot5;
-        dxbcRegister2_0_3 = dxbcMoveSnapshot6;
-        dxbcMoveSnapshot7 = dxbcRegister0_0_3;
-        dxbcRegister2_5_3 = dxbcMoveSnapshot7;
-        dxbcMoveSnapshot8 = dxbcRegister0_2_0;
-        dxbcMoveSnapshot9 = dxbcRegister0_2_1;
-        dxbcMoveSnapshot10 = dxbcRegister0_2_2;
-        dxbcRegister2_5_0 = dxbcMoveSnapshot8;
-        dxbcRegister2_5_1 = dxbcMoveSnapshot9;
-        dxbcRegister2_5_2 = dxbcMoveSnapshot10;
-        dxbcMoveSnapshot11 = dxbcRegister0_1_0;
-        dxbcMoveSnapshot12 = dxbcRegister0_1_1;
-        dxbcMoveSnapshot13 = dxbcRegister0_1_2;
-        dxbcRegister2_6_0 = dxbcMoveSnapshot11;
-        dxbcRegister2_6_1 = dxbcMoveSnapshot12;
-        dxbcRegister2_6_2 = dxbcMoveSnapshot13;
-        dxbcMoveSnapshot14 = 0.0f;
-        dxbcRegister2_6_3 = dxbcMoveSnapshot14;
-        dxbcMoveSnapshot15 = input.color0.x;
-        dxbcMoveSnapshot16 = input.color0.y;
-        dxbcMoveSnapshot17 = input.color0.z;
-        dxbcMoveSnapshot18 = input.color0.w;
-        dxbcRegister2_7_0 = dxbcMoveSnapshot15;
-        dxbcRegister2_7_1 = dxbcMoveSnapshot16;
-        dxbcRegister2_7_2 = dxbcMoveSnapshot17;
-        dxbcRegister2_7_3 = dxbcMoveSnapshot18;
-        dxbcMoveSnapshot19 = input.texcoord0.x;
-        dxbcMoveSnapshot20 = input.texcoord0.y;
-        dxbcRegister2_4_0 = dxbcMoveSnapshot19;
-        dxbcRegister2_4_1 = dxbcMoveSnapshot20;
-        output.sv_position0 = float4(dxbcRegister2_0_0, dxbcRegister2_0_1, dxbcRegister2_0_2, dxbcRegister2_0_3);
-        output.texcoord1 = float3(dxbcRegister2_1_0, dxbcRegister2_1_1, dxbcRegister2_1_2);
-        output.texcoord2 = float3(dxbcRegister2_2_0, dxbcRegister2_2_1, dxbcRegister2_2_2);
-        output.texcoord3 = float3(dxbcRegister2_3_0, dxbcRegister2_3_1, dxbcRegister2_3_2);
-        output.texcoord0 = float2(dxbcRegister2_4_0, dxbcRegister2_4_1);
-        output.texcoord4 = float4(dxbcRegister2_5_0, dxbcRegister2_5_1, dxbcRegister2_5_2, dxbcRegister2_5_3);
-        output.texcoord5 = float4(dxbcRegister2_6_0, dxbcRegister2_6_1, dxbcRegister2_6_2, dxbcRegister2_6_3);
-        output.texcoord7 = float4(dxbcRegister2_7_0, dxbcRegister2_7_1, dxbcRegister2_7_2, dxbcRegister2_7_3);
+
+    float sum3 = product + input.position0.x;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product1 *= furDisplacementAmplitudeSample.y;
     }
+
+    float sum4 = product1 + input.position0.y;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product2 *= furDisplacementAmplitudeSample.z;
+    }
+
+    float sum5 = product2 + input.position0.z;
+    float3 transformed = mul(float4(float3(sum3, sum4, sum5), 1.0), g_world).xyz;
+    float4 transformed1 = mul(float4(transformed, 1.0), g_jitteredViewProjMat);
+    float3 value4;
+
+    if (g_writeGBufferVelocityBranch)
+    {
+        value4 = mul(float4(mul(float4(float3(sum3, sum4, sum5), 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
+    }
+    else
+    {
+        value4 = 0.0;
+    }
+
+    output.sv_position0 = transformed1;
+    output.texcoord4 = float4(transformed, transformed1.w);
+    output.texcoord5 = float4(value4, 0.0);
+
     return output;
 }
 
@@ -1689,11 +831,13 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float sum3 = 1.0 - normalMapSample.x;
     float3 sum4 = sum2.x * input.texcoord2 + sum2.y * input.texcoord3;
     float3 product3 = lerp(g_rootColor.xyz, g_tipColor.xyz, 0.33333334) * tex2D(albedoSmlSampler, input.texcoord0).xyz;
+
     output.sv_target0 = float4(lerp(tex2D(metallicGlossSmlSampler, input.texcoord0).xy, g_furParams2.zy,
         furMapSample.y), normalMapSample.z, (0.0 < input.texcoord5.w ? value20 + 32.0 : value20) * 0.003921569);
     output.sv_target1 = float4(normalize(sqrt(1.0 - min(dot(sum2, sum2), 1.0)) * input.texcoord1 + sum4) * 0.5 + 0.5,
         sum3);
     output.sv_target2 = float4(product3 * 2.0, 0.011764707);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -1702,8 +846,10 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -1757,14 +903,17 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         bool condition14 = value2 == 5u;
         float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
             : condition14 ? 0.53846157 : value17;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (WriteGBufferVelocity)
     {
         float product1 = (input.sv_position0.y * 2.0 + input.sv_position0.x + g_TAAParams2.x - 1.5) * 0.2;
+
         if ((frac(product1) * 5.0 + frac(dot(float2(2.4084506, 3.2535212), input.sv_position0.xy))) * 0.16666667
             + factor - 1.0 < 0.0)
         {
@@ -1775,512 +924,72 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         discard;
     }
+
     return output;
 }
 
 VS_OUTPUT fxo_entry6(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
 {
     VS_OUTPUT output;
-    if (UseFurAmplitudeTexture == true) {
-        float4 v0 = 0;
-        float4 v1 = 0;
-        float4 v2 = 0;
-        float4 v3 = 0;
-        float4 v4 = 0;
-        float4 v5 = 0;
-        float4 o0 = 0;
-        float4 o1 = 0;
-        float4 o2 = 0;
-        float4 o3 = 0;
-        float4 o4 = 0;
-        float4 o5 = 0;
-        float4 o6 = 0;
-        float4 o7 = 0;
-        uint4 r0 = 0u;
-        uint4 r1 = 0u;
-        uint4 r2 = 0u;
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    float sum = float(input.normal0 & 255u) * 0.007874016 - 1.0;
+    float sum1 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum2 = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float product = sum * g_furParams.x * 0.004;
+    float product1 = sum1 * g_furParams.x * 0.004;
+    float product2 = sum2 * g_furParams.x * 0.004;
+    float value = float(input.tangent0 >> 8u & 255u);
+    float value1 = float(input.tangent0 >> 16u & 255u);
+    float value2 = float(input.binormal0 >> 8u & 255u);
+    float value3 = float(input.binormal0 >> 16u & 255u);
 
-        v0.xyzw = input.position0;
-        v1.x = asfloat(input.normal0);
-        v2.x = asfloat(input.binormal0);
-        v3.x = asfloat(input.tangent0);
-        v4.xy = input.texcoord0;
-        v5.xyzw = input.color0;
+    output.texcoord1 = normalize(mul(float3(sum, sum1, sum2), (float3x3)g_world));
+    output.texcoord2 = normalize(mul(float3(float(input.tangent0 & 255u) * 0.007874016 - 1.0, value * 0.007874016
+        - 1.0, value1 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord3 = normalize(mul(float3(float(input.binormal0 & 255u) * 0.007874016 - 1.0, value2 * 0.007874016
+        - 1.0, value3 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord0 = input.texcoord0;
+    output.texcoord7 = input.color0;
 
-        uint4 fxo_tmp_ssa_s1 = (asuint(v1.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s2 = (asuint(v1.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s3 = fxo_tmp_ssa_s1.y;
-        uint4 fxo_tmp_expr_s4 = uint4(fxo_tmp_expr_s3, fxo_tmp_ssa_s2.z, fxo_tmp_expr_s3, fxo_tmp_expr_s3);
-        uint4 fxo_tmp_expr_s5 = (fxo_tmp_expr_s4 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s6 = asuint((float4(uint4(fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.y, fxo_tmp_expr_s5.x))));
-        uint4 fxo_tmp_expr_s7 = (asuint(v1.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s8 = asuint((float4(uint4(fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w))));
-        precise float4 fxo_tmp_precise_s9 = mad(asfloat(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s8.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-        precise float4 fxo_tmp_precise_s11 = (asfloat(uint4(asuint(fxo_tmp_ssa_s10).x, asuint(fxo_tmp_ssa_s10).y, asuint(fxo_tmp_ssa_s10).z, asuint(fxo_tmp_ssa_s10).x)) * float4(g_furParams.x, g_furParams.y, g_furParams.z, g_furParams.w).xxxx);
-        uint4 fxo_tmp_ssa_s12 = asuint((fxo_tmp_precise_s11));
-        precise float4 fxo_tmp_precise_s13 = (asfloat(uint4(asuint(fxo_tmp_ssa_s12).x, asuint(fxo_tmp_ssa_s12).y, asuint(fxo_tmp_ssa_s12).z, asuint(fxo_tmp_ssa_s12).x)) * float4(0.004f, 0.004f, 0.004f, 0.0f));
-        uint4 fxo_tmp_ssa_s14 = asuint((fxo_tmp_precise_s13));
-        uint fxo_width_137, fxo_height_137, fxo_depth_137, fxo_elements_137, fxo_levels_137, fxo_samples_137;
-        furDisplacementAmplitude.GetDimensions(asint(((0.0f).xxxx).x), fxo_width_137, fxo_height_137, fxo_levels_137);
-        fxo_depth_137 = 0u;
-        uint4 fxo_ssa_137_0 = ((uint4)(uint4(fxo_width_137, fxo_height_137, fxo_depth_137, fxo_levels_137).xyzw));
-        uint4 fxo_ssa_144_0 = asuint((float4(fxo_ssa_137_0.xyxx)));
-        precise float4 fxo_precise_149 = (asfloat(uint4(fxo_ssa_144_0.x, fxo_ssa_144_0.y, fxo_ssa_144_0.x, fxo_ssa_144_0.x)) * v4.xyxx);
-        uint4 fxo_ssa_149_0 = asuint((fxo_precise_149));
-        uint4 fxo_ssa_156_0 = asuint((asfloat(int4(asfloat(uint4(asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).y, asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).x))))));
-        uint4 fxo_tmp_ssa_s15 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-        uint4 fxo_ssa_169_0 = asuint((furDisplacementAmplitude.Load(asint(uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.y, fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.w)).xyz).xyzw));
-        precise float4 fxo_precise_176 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s14).x, asuint(fxo_tmp_ssa_s14).y, asuint(fxo_tmp_ssa_s14).z, asuint(fxo_tmp_ssa_s14).x)), asfloat(fxo_ssa_169_0.xyzx), v0.xyzx);
-        uint4 fxo_ssa_176_0 = asuint((fxo_precise_176));
-        uint fxo_expr_4 = asuint(fxo_ssa_176_0).y;
-        precise float4 fxo_precise_185 = (asfloat(uint4(fxo_expr_4, fxo_expr_4, fxo_expr_4, fxo_expr_4)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_ssa_185_0 = asuint((fxo_precise_185));
-        uint fxo_expr_5 = asuint(fxo_ssa_176_0).x;
-        precise float4 fxo_precise_193 = mad(asfloat(uint4(fxo_expr_5, fxo_expr_5, fxo_expr_5, fxo_expr_5)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_185_0).x, asuint(fxo_ssa_185_0).y, asuint(fxo_ssa_185_0).z, asuint(fxo_ssa_185_0).x)));
-        uint4 fxo_ssa_193_0 = asuint((fxo_precise_193));
-        uint fxo_expr_6 = asuint(fxo_ssa_176_0).z;
-        precise float4 fxo_precise_203 = mad(asfloat(uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_193_0).x, asuint(fxo_ssa_193_0).y, asuint(fxo_ssa_193_0).z, asuint(fxo_ssa_193_0).x)));
-        uint4 fxo_ssa_203_0 = asuint((fxo_precise_203));
-        precise float4 fxo_precise_213 = (asfloat(uint4(asuint(fxo_ssa_203_0).x, asuint(fxo_ssa_203_0).y, asuint(fxo_ssa_203_0).z, asuint(fxo_ssa_203_0).x)) + float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzx);
-        uint4 fxo_ssa_213_0 = asuint((fxo_precise_213));
-        uint fxo_tmp_expr_s16 = asuint(fxo_tmp_ssa_s10).y;
-        precise float4 fxo_tmp_precise_s17 = (asfloat(uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s18 = asuint((fxo_tmp_precise_s17));
-        uint fxo_tmp_expr_s19 = asuint(fxo_tmp_ssa_s10).x;
-        precise float4 fxo_tmp_precise_s20 = mad(asfloat(uint4(fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).y, asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).z)));
-        uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-        uint fxo_tmp_expr_s22 = asuint(fxo_tmp_ssa_s10).z;
-        precise float4 fxo_tmp_precise_s23 = mad(asfloat(uint4(fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s21).x, asuint(fxo_tmp_ssa_s21).y, asuint(fxo_tmp_ssa_s21).w, asuint(fxo_tmp_ssa_s21).x)));
-        uint4 fxo_tmp_ssa_s24 = asuint((fxo_tmp_precise_s23));
-        uint4 fxo_tmp_expr_s25 = asuint(fxo_tmp_ssa_s24);
-        uint4 fxo_tmp_expr_s26 = uint4(fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.y, fxo_tmp_expr_s25.z, fxo_tmp_expr_s25.x);
-        float4 fxo_tmp_expr_s27 = asfloat(fxo_tmp_expr_s26);
-        float4 fxo_tmp_expr_s28 = dot(fxo_tmp_expr_s27.xyz, fxo_tmp_expr_s27.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s29 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w)))));
-        precise float4 fxo_tmp_precise_s30 = (asfloat(uint4(fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s24).x, asuint(fxo_tmp_ssa_s24).y, asuint(fxo_tmp_ssa_s24).z, asuint(fxo_tmp_ssa_s24).x)));
-        o1.xyz = (fxo_tmp_precise_s30).xyz;
-        precise float4 fxo_precise_268 = (asfloat(uint4(asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        precise float4 fxo_precise_276 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), fxo_precise_268);
-        precise float4 fxo_precise_286 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_precise_276);
-        precise float4 fxo_precise_296 = (fxo_precise_286 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        uint4 fxo_tmp_ssa_s31 = (asuint(v3.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s32 = (asuint(v3.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s33 = fxo_tmp_ssa_s31.y;
-        uint4 fxo_tmp_expr_s34 = uint4(fxo_tmp_expr_s33, fxo_tmp_ssa_s32.z, fxo_tmp_expr_s33, fxo_tmp_expr_s33);
-        uint4 fxo_tmp_expr_s35 = (fxo_tmp_expr_s34 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s36 = asuint((float4(uint4(fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.y, fxo_tmp_expr_s35.x))));
-        uint4 fxo_tmp_expr_s37 = (asuint(v3.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s38 = asuint((float4(uint4(fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w))));
-        precise float4 fxo_tmp_precise_s39 = mad(asfloat(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s36.y, fxo_tmp_ssa_s36.z, fxo_tmp_ssa_s38.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s40 = asuint((fxo_tmp_precise_s39));
-        precise float4 fxo_tmp_precise_s41 = (asfloat(uint4(asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s42 = asuint((fxo_tmp_precise_s41));
-        precise float4 fxo_tmp_precise_s43 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).y, asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).z)));
-        uint4 fxo_tmp_ssa_s44 = asuint((fxo_tmp_precise_s43));
-        precise float4 fxo_tmp_precise_s45 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s44).x, asuint(fxo_tmp_ssa_s44).y, asuint(fxo_tmp_ssa_s44).w, asuint(fxo_tmp_ssa_s44).x)));
-        uint4 fxo_tmp_ssa_s46 = asuint((fxo_tmp_precise_s45));
-        uint4 fxo_tmp_expr_s47 = asuint(fxo_tmp_ssa_s46);
-        uint4 fxo_tmp_expr_s48 = uint4(fxo_tmp_expr_s47.x, fxo_tmp_expr_s47.y, fxo_tmp_expr_s47.z, fxo_tmp_expr_s47.x);
-        float4 fxo_tmp_expr_s49 = asfloat(fxo_tmp_expr_s48);
-        float4 fxo_tmp_expr_s50 = dot(fxo_tmp_expr_s49.xyz, fxo_tmp_expr_s49.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s51 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w)))));
-        precise float4 fxo_tmp_precise_s52 = (asfloat(uint4(fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s46).x, asuint(fxo_tmp_ssa_s46).y, asuint(fxo_tmp_ssa_s46).z, asuint(fxo_tmp_ssa_s46).x)));
-        o2.xyz = (fxo_tmp_precise_s52).xyz;
-        uint4 fxo_tmp_ssa_s53 = (asuint(v2.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s54 = (asuint(v2.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s55 = fxo_tmp_ssa_s53.y;
-        uint4 fxo_tmp_expr_s56 = uint4(fxo_tmp_expr_s55, fxo_tmp_ssa_s54.z, fxo_tmp_expr_s55, fxo_tmp_expr_s55);
-        uint4 fxo_tmp_expr_s57 = (fxo_tmp_expr_s56 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s58 = asuint((float4(uint4(fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.y, fxo_tmp_expr_s57.x))));
-        uint4 fxo_tmp_expr_s59 = (asuint(v2.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s60 = asuint((float4(uint4(fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w))));
-        precise float4 fxo_tmp_precise_s61 = mad(asfloat(uint4(fxo_tmp_ssa_s60.x, fxo_tmp_ssa_s58.y, fxo_tmp_ssa_s58.z, fxo_tmp_ssa_s60.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s62 = asuint((fxo_tmp_precise_s61));
-        precise float4 fxo_tmp_precise_s63 = (asfloat(uint4(asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s64 = asuint((fxo_tmp_precise_s63));
-        precise float4 fxo_tmp_precise_s65 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).y, asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).z)));
-        uint4 fxo_tmp_ssa_s66 = asuint((fxo_tmp_precise_s65));
-        precise float4 fxo_tmp_precise_s67 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s66).x, asuint(fxo_tmp_ssa_s66).y, asuint(fxo_tmp_ssa_s66).w, asuint(fxo_tmp_ssa_s66).x)));
-        uint4 fxo_tmp_ssa_s68 = asuint((fxo_tmp_precise_s67));
-        uint4 fxo_tmp_expr_s69 = asuint(fxo_tmp_ssa_s68);
-        uint4 fxo_tmp_expr_s70 = uint4(fxo_tmp_expr_s69.x, fxo_tmp_expr_s69.y, fxo_tmp_expr_s69.z, fxo_tmp_expr_s69.x);
-        float4 fxo_tmp_expr_s71 = asfloat(fxo_tmp_expr_s70);
-        float4 fxo_tmp_expr_s72 = dot(fxo_tmp_expr_s71.xyz, fxo_tmp_expr_s71.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s73 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w)))));
-        precise float4 fxo_tmp_precise_s74 = (asfloat(uint4(fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s68).x, asuint(fxo_tmp_ssa_s68).y, asuint(fxo_tmp_ssa_s68).z, asuint(fxo_tmp_ssa_s68).x)));
-        o3.xyz = (fxo_tmp_precise_s74).xyz;
-        r0.xyzw = asuint(fxo_precise_296).xyzw;
-        r1.xyz = asuint(fxo_ssa_176_0).xyz;
-        r1.w = fxo_tmp_ssa_s73.w;
-        r2.xyz = asuint(fxo_ssa_213_0).xyz;
-        r2.w = fxo_ssa_169_0.w;
-        r3.xyz = asuint(fxo_tmp_ssa_s68).xyz;
-        r3.w = asuint(fxo_tmp_ssa_s66).w;
-        r4.xyz = asuint(fxo_tmp_ssa_s64).xyz;
-        if (asuint((asuint(float4(g_sunVisibility, asfloat(g_lightingQuality), asfloat((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u), asfloat((g_decalsBufferEnable) ? 0xffffffffu : 0u)).zzzz)).x) != 0u) {
-            precise float4 fxo_tmp_precise_s75 = (asfloat(r1.yyyy) * float4(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2], g_prevWorld[1][3]).xyzx);
-            uint4 fxo_tmp_ssa_s76 = asuint((fxo_tmp_precise_s75));
-            r3.xyz = fxo_tmp_ssa_s76.xyz;
-            precise float4 fxo_tmp_precise_s77 = mad(asfloat(r1.xxxx), float4(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2], g_prevWorld[0][3]).xyxz, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s78 = asuint((fxo_tmp_precise_s77));
-            r1.xyw = fxo_tmp_ssa_s78.xyw;
-            precise float4 fxo_tmp_precise_s79 = mad(asfloat(r1.zzzz), float4(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2], g_prevWorld[2][3]).xyzx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s80 = asuint((fxo_tmp_precise_s79));
-            r1.xyz = fxo_tmp_ssa_s80.xyz;
-            precise float4 fxo_tmp_precise_s81 = (asfloat(r1.xyzx) + float4(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2], g_prevWorld[3][3]).xyzx);
-            uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-            r1.xyz = fxo_tmp_ssa_s82.xyz;
-            precise float4 fxo_tmp_precise_s83 = (asfloat(r1.yyyy) * float4(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][2], g_reprojectionMat[1][3]).xywx);
-            uint4 fxo_tmp_ssa_s84 = asuint((fxo_tmp_precise_s83));
-            r3.xyz = fxo_tmp_ssa_s84.xyz;
-            precise float4 fxo_tmp_precise_s85 = mad(asfloat(r1.xxxx), float4(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][2], g_reprojectionMat[0][3]).xyxw, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-            r1.xyw = fxo_tmp_ssa_s86.xyw;
-            precise float4 fxo_tmp_precise_s87 = mad(asfloat(r1.zzzz), float4(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][2], g_reprojectionMat[2][3]).xywx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s88 = asuint((fxo_tmp_precise_s87));
-            r1.xyz = fxo_tmp_ssa_s88.xyz;
-            precise float4 fxo_tmp_precise_s89 = (asfloat(r1.xyzx) + float4(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][2], g_reprojectionMat[3][3]).xywx);
-            uint4 fxo_tmp_ssa_s90 = asuint((fxo_tmp_precise_s89));
-            r1.xyz = fxo_tmp_ssa_s90.xyz;
-        }
-        else {
-            r1.xyz = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-        }
-        o0.xyzw = (asfloat(r0)).xyzw;
-        o5.w = (asfloat(r0.wwww)).w;
-        o5.xyz = (asfloat(r2.xyzx)).xyz;
-        o6.xyz = (asfloat(r1.xyzx)).xyz;
-        o6.w = ((0.0f).xxxx).w;
-        o7.xyzw = (v5).xyzw;
-        o4.xy = (v4.xyxx).xy;
-        output.sv_position0 = o0.xyzw;
-        output.texcoord1 = o1.xyz;
-        output.texcoord2 = o2.xyz;
-        output.texcoord3 = o3.xyz;
-        output.texcoord0 = o4.xy;
-        output.texcoord4 = o5.xyzw;
-        output.texcoord5 = o6.xyzw;
-        output.texcoord7 = o7.xyzw;
-        return output;
+    float4 furDisplacementAmplitudeSample;
+
+    if (UseFurAmplitudeTexture)
+    {
+        furDisplacementAmplitudeSample = furDisplacementAmplitude.Load(int3(int2(float2(fxo_size_furDisplacementAmplitude_uint(0u).xy) * input.texcoord0), 0));
+        product *= furDisplacementAmplitudeSample.x;
     }
-    else {
-        uint value0;
-        uint value1;
-        uint2 value2;
-        float2 value3;
-        uint value4;
-        float value5;
-        precise float3 preciseValue6;
-        precise float3 preciseValue7;
-        precise float3 preciseValue8;
-        precise float3 preciseValue9;
-        precise float3 preciseValue10;
-        precise float3 preciseValue11;
-        precise float3 preciseValue12;
-        precise float3 preciseValue13;
-        precise float3 preciseValue14;
-        precise float3 preciseValue15;
-        float value16;
-        float value17;
-        precise float3 preciseValue18;
-        precise float4 preciseValue19;
-        precise float4 preciseValue20;
-        precise float4 preciseValue21;
-        precise float4 preciseValue22;
-        uint value23;
-        uint value24;
-        uint2 value25;
-        float2 value26;
-        uint value27;
-        float value28;
-        precise float3 preciseValue29;
-        precise float3 preciseValue30;
-        precise float3 preciseValue31;
-        precise float3 preciseValue32;
-        float value33;
-        float value34;
-        precise float3 preciseValue35;
-        uint value36;
-        uint value37;
-        uint2 value38;
-        float2 value39;
-        uint value40;
-        float value41;
-        precise float3 preciseValue42;
-        precise float3 preciseValue43;
-        precise float3 preciseValue44;
-        precise float3 preciseValue45;
-        float value46;
-        float value47;
-        precise float3 preciseValue48;
-        float dxbcRegister0_0_0;
-        float dxbcRegister0_0_1;
-        float dxbcRegister0_0_2;
-        float dxbcRegister0_0_3;
-        float dxbcRegister0_1_0;
-        float dxbcRegister0_1_1;
-        float dxbcRegister0_1_2;
-        float dxbcRegister0_1_3;
-        float dxbcRegister0_2_0;
-        float dxbcRegister0_2_1;
-        float dxbcRegister0_2_2;
-        float dxbcRegister0_3_0;
-        float dxbcRegister0_3_1;
-        float dxbcRegister0_3_2;
-        float dxbcRegister0_3_3;
-        float dxbcRegister0_4_0;
-        float dxbcRegister0_4_1;
-        float dxbcRegister0_4_2;
-        float dxbcRegister2_1_0;
-        float dxbcRegister2_1_1;
-        float dxbcRegister2_1_2;
-        float dxbcRegister2_2_0;
-        float dxbcRegister2_2_1;
-        float dxbcRegister2_2_2;
-        float dxbcRegister2_3_0;
-        float dxbcRegister2_3_1;
-        float dxbcRegister2_3_2;
-        uint value49;
-        precise float3 preciseValue50;
-        precise float3 preciseValue51;
-        precise float3 preciseValue52;
-        precise float3 preciseValue53;
-        precise float3 preciseValue54;
-        precise float3 preciseValue55;
-        precise float3 preciseValue56;
-        precise float3 preciseValue57;
-        float dxbcMoveSnapshot0;
-        float dxbcMoveSnapshot1;
-        float dxbcMoveSnapshot2;
-        float dxbcMoveSnapshot3;
-        float dxbcMoveSnapshot4;
-        float dxbcMoveSnapshot5;
-        float dxbcMoveSnapshot6;
-        float dxbcRegister2_0_0;
-        float dxbcRegister2_0_1;
-        float dxbcRegister2_0_2;
-        float dxbcRegister2_0_3;
-        float dxbcMoveSnapshot7;
-        float dxbcRegister2_5_3;
-        float dxbcMoveSnapshot8;
-        float dxbcMoveSnapshot9;
-        float dxbcMoveSnapshot10;
-        float dxbcRegister2_5_0;
-        float dxbcRegister2_5_1;
-        float dxbcRegister2_5_2;
-        float dxbcMoveSnapshot11;
-        float dxbcMoveSnapshot12;
-        float dxbcMoveSnapshot13;
-        float dxbcRegister2_6_0;
-        float dxbcRegister2_6_1;
-        float dxbcRegister2_6_2;
-        float dxbcMoveSnapshot14;
-        float dxbcRegister2_6_3;
-        float dxbcMoveSnapshot15;
-        float dxbcMoveSnapshot16;
-        float dxbcMoveSnapshot17;
-        float dxbcMoveSnapshot18;
-        float dxbcRegister2_7_0;
-        float dxbcRegister2_7_1;
-        float dxbcRegister2_7_2;
-        float dxbcRegister2_7_3;
-        float dxbcMoveSnapshot19;
-        float dxbcMoveSnapshot20;
-        float dxbcRegister2_4_0;
-        float dxbcRegister2_4_1;
-        value0 = (input.normal0 >> uint(8u));
-        value1 = (input.normal0 >> uint(16u));
-        value2 = (uint2(value0, value1) & uint2(255u, 255u));
-        value3 = float2(value2);
-        value4 = (input.normal0 & uint(255u));
-        value5 = float(value4);
-        preciseValue6 = mad(float3(value5, value3), float3(0.007874016f, 0.007874016f, 0.007874016f), float3(-1.0f,
-            -1.0f, -1.0f));
-        preciseValue7 = (preciseValue6 * float3(g_furParams.x, g_furParams.x, g_furParams.x));
-        preciseValue8 = mad(preciseValue7, float3(0.004f, 0.004f, 0.004f), input.position0.xyz);
-        preciseValue9 = (preciseValue8.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue10 = mad(preciseValue8.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]), preciseValue9);
-        preciseValue11 = mad(preciseValue8.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue10);
-        preciseValue12 = (preciseValue11 + float3(g_world[3][0], g_world[3][1], g_world[3][2]));
-        preciseValue13 = (preciseValue6.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue14 = mad(preciseValue6.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue13);
-        preciseValue15 = mad(preciseValue6.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue14);
-        value16 = dot(preciseValue15, preciseValue15);
-        value17 = rsqrt(value16);
-        preciseValue18 = (float3(rsqrt(value16), rsqrt(value16), rsqrt(value16)) * preciseValue15);
-        preciseValue19 = (preciseValue12.yyyy * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1],
-            g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        preciseValue20 = mad(preciseValue12.xxxx, float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1],
-            g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), preciseValue19);
-        preciseValue21 = mad(preciseValue12.zzzz, float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1],
-            g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), preciseValue20);
-        preciseValue22 = (preciseValue21 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1],
-            g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        value23 = (input.tangent0 >> uint(8u));
-        value24 = (input.tangent0 >> uint(16u));
-        value25 = (uint2(value23, value24) & uint2(255u, 255u));
-        value26 = float2(value25);
-        value27 = (input.tangent0 & uint(255u));
-        value28 = float(value27);
-        preciseValue29 = mad(float3(value28, value26), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue30 = (preciseValue29.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue31 = mad(preciseValue29.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue30);
-        preciseValue32 = mad(preciseValue29.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue31);
-        value33 = dot(preciseValue32, preciseValue32);
-        value34 = rsqrt(value33);
-        preciseValue35 = (float3(rsqrt(value33), rsqrt(value33), rsqrt(value33)) * preciseValue32);
-        value36 = (input.binormal0 >> uint(8u));
-        value37 = (input.binormal0 >> uint(16u));
-        value38 = (uint2(value36, value37) & uint2(255u, 255u));
-        value39 = float2(value38);
-        value40 = (input.binormal0 & uint(255u));
-        value41 = float(value40);
-        preciseValue42 = mad(float3(value41, value39), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue43 = (preciseValue42.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue44 = mad(preciseValue42.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue43);
-        preciseValue45 = mad(preciseValue42.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue44);
-        value46 = dot(preciseValue45, preciseValue45);
-        value47 = rsqrt(value46);
-        preciseValue48 = (float3(rsqrt(value46), rsqrt(value46), rsqrt(value46)) * preciseValue45);
-        dxbcRegister0_0_0 = preciseValue22.x;
-        dxbcRegister0_0_1 = preciseValue22.y;
-        dxbcRegister0_0_2 = preciseValue22.z;
-        dxbcRegister0_0_3 = preciseValue22.w;
-        dxbcRegister0_1_0 = preciseValue8.x;
-        dxbcRegister0_1_1 = preciseValue8.y;
-        dxbcRegister0_1_2 = preciseValue8.z;
-        dxbcRegister0_1_3 = value47.x;
-        dxbcRegister0_2_0 = preciseValue12.x;
-        dxbcRegister0_2_1 = preciseValue12.y;
-        dxbcRegister0_2_2 = preciseValue12.z;
-        dxbcRegister0_3_0 = preciseValue45.x;
-        dxbcRegister0_3_1 = preciseValue45.y;
-        dxbcRegister0_3_2 = preciseValue45.z;
-        dxbcRegister0_3_3 = preciseValue44.z;
-        dxbcRegister0_4_0 = preciseValue43.x;
-        dxbcRegister0_4_1 = preciseValue43.y;
-        dxbcRegister0_4_2 = preciseValue43.z;
-        dxbcRegister2_1_0 = preciseValue18.x;
-        dxbcRegister2_1_1 = preciseValue18.y;
-        dxbcRegister2_1_2 = preciseValue18.z;
-        dxbcRegister2_2_0 = preciseValue35.x;
-        dxbcRegister2_2_1 = preciseValue35.y;
-        dxbcRegister2_2_2 = preciseValue35.z;
-        dxbcRegister2_3_0 = preciseValue48.x;
-        dxbcRegister2_3_1 = preciseValue48.y;
-        dxbcRegister2_3_2 = preciseValue48.z;
-        value49 = asuint((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u);
-        if ((value49.x != 0)) {
-            preciseValue50 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2]));
-            dxbcRegister0_3_0 = preciseValue50.x;
-            dxbcRegister0_3_1 = preciseValue50.y;
-            dxbcRegister0_3_2 = preciseValue50.z;
-            preciseValue51 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2]), float3(dxbcRegister0_3_0,
-                dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue51.x;
-            dxbcRegister0_1_1 = preciseValue51.y;
-            dxbcRegister0_1_3 = preciseValue51.z;
-            preciseValue52 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2]), float3(dxbcRegister0_1_0,
-                dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue52.x;
-            dxbcRegister0_1_1 = preciseValue52.y;
-            dxbcRegister0_1_2 = preciseValue52.z;
-            preciseValue53 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2]));
-            dxbcRegister0_1_0 = preciseValue53.x;
-            dxbcRegister0_1_1 = preciseValue53.y;
-            dxbcRegister0_1_2 = preciseValue53.z;
-            preciseValue54 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][3]));
-            dxbcRegister0_3_0 = preciseValue54.x;
-            dxbcRegister0_3_1 = preciseValue54.y;
-            dxbcRegister0_3_2 = preciseValue54.z;
-            preciseValue55 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][3]),
-                float3(dxbcRegister0_3_0, dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue55.x;
-            dxbcRegister0_1_1 = preciseValue55.y;
-            dxbcRegister0_1_3 = preciseValue55.z;
-            preciseValue56 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][3]),
-                float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue56.x;
-            dxbcRegister0_1_1 = preciseValue56.y;
-            dxbcRegister0_1_2 = preciseValue56.z;
-            preciseValue57 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][3]));
-            dxbcRegister0_1_0 = preciseValue57.x;
-            dxbcRegister0_1_1 = preciseValue57.y;
-            dxbcRegister0_1_2 = preciseValue57.z;
-        }
-        else {
-            dxbcMoveSnapshot0 = 0.0f;
-            dxbcMoveSnapshot1 = 0.0f;
-            dxbcMoveSnapshot2 = 0.0f;
-            dxbcRegister0_1_0 = dxbcMoveSnapshot0;
-            dxbcRegister0_1_1 = dxbcMoveSnapshot1;
-            dxbcRegister0_1_2 = dxbcMoveSnapshot2;
-        }
-        dxbcMoveSnapshot3 = dxbcRegister0_0_0;
-        dxbcMoveSnapshot4 = dxbcRegister0_0_1;
-        dxbcMoveSnapshot5 = dxbcRegister0_0_2;
-        dxbcMoveSnapshot6 = dxbcRegister0_0_3;
-        dxbcRegister2_0_0 = dxbcMoveSnapshot3;
-        dxbcRegister2_0_1 = dxbcMoveSnapshot4;
-        dxbcRegister2_0_2 = dxbcMoveSnapshot5;
-        dxbcRegister2_0_3 = dxbcMoveSnapshot6;
-        dxbcMoveSnapshot7 = dxbcRegister0_0_3;
-        dxbcRegister2_5_3 = dxbcMoveSnapshot7;
-        dxbcMoveSnapshot8 = dxbcRegister0_2_0;
-        dxbcMoveSnapshot9 = dxbcRegister0_2_1;
-        dxbcMoveSnapshot10 = dxbcRegister0_2_2;
-        dxbcRegister2_5_0 = dxbcMoveSnapshot8;
-        dxbcRegister2_5_1 = dxbcMoveSnapshot9;
-        dxbcRegister2_5_2 = dxbcMoveSnapshot10;
-        dxbcMoveSnapshot11 = dxbcRegister0_1_0;
-        dxbcMoveSnapshot12 = dxbcRegister0_1_1;
-        dxbcMoveSnapshot13 = dxbcRegister0_1_2;
-        dxbcRegister2_6_0 = dxbcMoveSnapshot11;
-        dxbcRegister2_6_1 = dxbcMoveSnapshot12;
-        dxbcRegister2_6_2 = dxbcMoveSnapshot13;
-        dxbcMoveSnapshot14 = 0.0f;
-        dxbcRegister2_6_3 = dxbcMoveSnapshot14;
-        dxbcMoveSnapshot15 = input.color0.x;
-        dxbcMoveSnapshot16 = input.color0.y;
-        dxbcMoveSnapshot17 = input.color0.z;
-        dxbcMoveSnapshot18 = input.color0.w;
-        dxbcRegister2_7_0 = dxbcMoveSnapshot15;
-        dxbcRegister2_7_1 = dxbcMoveSnapshot16;
-        dxbcRegister2_7_2 = dxbcMoveSnapshot17;
-        dxbcRegister2_7_3 = dxbcMoveSnapshot18;
-        dxbcMoveSnapshot19 = input.texcoord0.x;
-        dxbcMoveSnapshot20 = input.texcoord0.y;
-        dxbcRegister2_4_0 = dxbcMoveSnapshot19;
-        dxbcRegister2_4_1 = dxbcMoveSnapshot20;
-        output.sv_position0 = float4(dxbcRegister2_0_0, dxbcRegister2_0_1, dxbcRegister2_0_2, dxbcRegister2_0_3);
-        output.texcoord1 = float3(dxbcRegister2_1_0, dxbcRegister2_1_1, dxbcRegister2_1_2);
-        output.texcoord2 = float3(dxbcRegister2_2_0, dxbcRegister2_2_1, dxbcRegister2_2_2);
-        output.texcoord3 = float3(dxbcRegister2_3_0, dxbcRegister2_3_1, dxbcRegister2_3_2);
-        output.texcoord0 = float2(dxbcRegister2_4_0, dxbcRegister2_4_1);
-        output.texcoord4 = float4(dxbcRegister2_5_0, dxbcRegister2_5_1, dxbcRegister2_5_2, dxbcRegister2_5_3);
-        output.texcoord5 = float4(dxbcRegister2_6_0, dxbcRegister2_6_1, dxbcRegister2_6_2, dxbcRegister2_6_3);
-        output.texcoord7 = float4(dxbcRegister2_7_0, dxbcRegister2_7_1, dxbcRegister2_7_2, dxbcRegister2_7_3);
+
+    float sum3 = product + input.position0.x;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product1 *= furDisplacementAmplitudeSample.y;
     }
+
+    float sum4 = product1 + input.position0.y;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product2 *= furDisplacementAmplitudeSample.z;
+    }
+
+    float sum5 = product2 + input.position0.z;
+    float3 transformed = mul(float4(float3(sum3, sum4, sum5), 1.0), g_world).xyz;
+    float4 transformed1 = mul(float4(transformed, 1.0), g_jitteredViewProjMat);
+    float3 value4;
+
+    if (g_writeGBufferVelocityBranch)
+    {
+        value4 = mul(float4(mul(float4(float3(sum3, sum4, sum5), 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
+    }
+    else
+    {
+        value4 = 0.0;
+    }
+
+    output.sv_position0 = transformed1;
+    output.texcoord4 = float4(transformed, transformed1.w);
+    output.texcoord5 = float4(value4, 0.0);
+
     return output;
 }
 
@@ -2301,11 +1010,13 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float sum3 = 1.0 - normalMapSample.x;
     float3 sum4 = sum2.x * input.texcoord2 + sum2.y * input.texcoord3;
     float3 product3 = lerp(g_rootColor.xyz, g_tipColor.xyz, 0.5) * tex2D(albedoSmlSampler, input.texcoord0).xyz;
+
     output.sv_target0 = float4(lerp(tex2D(metallicGlossSmlSampler, input.texcoord0).xy, g_furParams2.zy,
         furMapSample.y), normalMapSample.z, (0.0 < input.texcoord5.w ? value20 + 32.0 : value20) * 0.003921569);
     output.sv_target1 = float4(normalize(sqrt(1.0 - min(dot(sum2, sum2), 1.0)) * input.texcoord1 + sum4) * 0.5 + 0.5,
         sum3);
     output.sv_target2 = float4(product3 * 2.0, 0.011764707);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -2314,8 +1025,10 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -2369,14 +1082,17 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         bool condition14 = value2 == 5u;
         float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
             : condition14 ? 0.53846157 : value17;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (WriteGBufferVelocity)
     {
         float product1 = (input.sv_position0.y * 2.0 + input.sv_position0.x + g_TAAParams2.x - 1.5) * 0.2;
+
         if ((frac(product1) * 5.0 + frac(dot(float2(2.4084506, 3.2535212), input.sv_position0.xy))) * 0.16666667
             + factor - 1.0 < 0.0)
         {
@@ -2387,512 +1103,72 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         discard;
     }
+
     return output;
 }
 
 VS_OUTPUT fxo_entry8(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
 {
     VS_OUTPUT output;
-    if (UseFurAmplitudeTexture == true) {
-        float4 v0 = 0;
-        float4 v1 = 0;
-        float4 v2 = 0;
-        float4 v3 = 0;
-        float4 v4 = 0;
-        float4 v5 = 0;
-        float4 o0 = 0;
-        float4 o1 = 0;
-        float4 o2 = 0;
-        float4 o3 = 0;
-        float4 o4 = 0;
-        float4 o5 = 0;
-        float4 o6 = 0;
-        float4 o7 = 0;
-        uint4 r0 = 0u;
-        uint4 r1 = 0u;
-        uint4 r2 = 0u;
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    float sum = float(input.normal0 & 255u) * 0.007874016 - 1.0;
+    float sum1 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum2 = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float product = sum * g_furParams.x * 0.006;
+    float product1 = sum1 * g_furParams.x * 0.006;
+    float product2 = sum2 * g_furParams.x * 0.006;
+    float value = float(input.tangent0 >> 8u & 255u);
+    float value1 = float(input.tangent0 >> 16u & 255u);
+    float value2 = float(input.binormal0 >> 8u & 255u);
+    float value3 = float(input.binormal0 >> 16u & 255u);
 
-        v0.xyzw = input.position0;
-        v1.x = asfloat(input.normal0);
-        v2.x = asfloat(input.binormal0);
-        v3.x = asfloat(input.tangent0);
-        v4.xy = input.texcoord0;
-        v5.xyzw = input.color0;
+    output.texcoord1 = normalize(mul(float3(sum, sum1, sum2), (float3x3)g_world));
+    output.texcoord2 = normalize(mul(float3(float(input.tangent0 & 255u) * 0.007874016 - 1.0, value * 0.007874016
+        - 1.0, value1 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord3 = normalize(mul(float3(float(input.binormal0 & 255u) * 0.007874016 - 1.0, value2 * 0.007874016
+        - 1.0, value3 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord0 = input.texcoord0;
+    output.texcoord7 = input.color0;
 
-        uint4 fxo_tmp_ssa_s1 = (asuint(v1.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s2 = (asuint(v1.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s3 = fxo_tmp_ssa_s1.y;
-        uint4 fxo_tmp_expr_s4 = uint4(fxo_tmp_expr_s3, fxo_tmp_ssa_s2.z, fxo_tmp_expr_s3, fxo_tmp_expr_s3);
-        uint4 fxo_tmp_expr_s5 = (fxo_tmp_expr_s4 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s6 = asuint((float4(uint4(fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.y, fxo_tmp_expr_s5.x))));
-        uint4 fxo_tmp_expr_s7 = (asuint(v1.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s8 = asuint((float4(uint4(fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w))));
-        precise float4 fxo_tmp_precise_s9 = mad(asfloat(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s8.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-        precise float4 fxo_tmp_precise_s11 = (asfloat(uint4(asuint(fxo_tmp_ssa_s10).x, asuint(fxo_tmp_ssa_s10).y, asuint(fxo_tmp_ssa_s10).z, asuint(fxo_tmp_ssa_s10).x)) * float4(g_furParams.x, g_furParams.y, g_furParams.z, g_furParams.w).xxxx);
-        uint4 fxo_tmp_ssa_s12 = asuint((fxo_tmp_precise_s11));
-        precise float4 fxo_tmp_precise_s13 = (asfloat(uint4(asuint(fxo_tmp_ssa_s12).x, asuint(fxo_tmp_ssa_s12).y, asuint(fxo_tmp_ssa_s12).z, asuint(fxo_tmp_ssa_s12).x)) * float4(0.006f, 0.006f, 0.006f, 0.0f));
-        uint4 fxo_tmp_ssa_s14 = asuint((fxo_tmp_precise_s13));
-        uint fxo_width_137, fxo_height_137, fxo_depth_137, fxo_elements_137, fxo_levels_137, fxo_samples_137;
-        furDisplacementAmplitude.GetDimensions(asint(((0.0f).xxxx).x), fxo_width_137, fxo_height_137, fxo_levels_137);
-        fxo_depth_137 = 0u;
-        uint4 fxo_ssa_137_0 = ((uint4)(uint4(fxo_width_137, fxo_height_137, fxo_depth_137, fxo_levels_137).xyzw));
-        uint4 fxo_ssa_144_0 = asuint((float4(fxo_ssa_137_0.xyxx)));
-        precise float4 fxo_precise_149 = (asfloat(uint4(fxo_ssa_144_0.x, fxo_ssa_144_0.y, fxo_ssa_144_0.x, fxo_ssa_144_0.x)) * v4.xyxx);
-        uint4 fxo_ssa_149_0 = asuint((fxo_precise_149));
-        uint4 fxo_ssa_156_0 = asuint((asfloat(int4(asfloat(uint4(asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).y, asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).x))))));
-        uint4 fxo_tmp_ssa_s15 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-        uint4 fxo_ssa_169_0 = asuint((furDisplacementAmplitude.Load(asint(uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.y, fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.w)).xyz).xyzw));
-        precise float4 fxo_precise_176 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s14).x, asuint(fxo_tmp_ssa_s14).y, asuint(fxo_tmp_ssa_s14).z, asuint(fxo_tmp_ssa_s14).x)), asfloat(fxo_ssa_169_0.xyzx), v0.xyzx);
-        uint4 fxo_ssa_176_0 = asuint((fxo_precise_176));
-        uint fxo_expr_4 = asuint(fxo_ssa_176_0).y;
-        precise float4 fxo_precise_185 = (asfloat(uint4(fxo_expr_4, fxo_expr_4, fxo_expr_4, fxo_expr_4)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_ssa_185_0 = asuint((fxo_precise_185));
-        uint fxo_expr_5 = asuint(fxo_ssa_176_0).x;
-        precise float4 fxo_precise_193 = mad(asfloat(uint4(fxo_expr_5, fxo_expr_5, fxo_expr_5, fxo_expr_5)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_185_0).x, asuint(fxo_ssa_185_0).y, asuint(fxo_ssa_185_0).z, asuint(fxo_ssa_185_0).x)));
-        uint4 fxo_ssa_193_0 = asuint((fxo_precise_193));
-        uint fxo_expr_6 = asuint(fxo_ssa_176_0).z;
-        precise float4 fxo_precise_203 = mad(asfloat(uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_193_0).x, asuint(fxo_ssa_193_0).y, asuint(fxo_ssa_193_0).z, asuint(fxo_ssa_193_0).x)));
-        uint4 fxo_ssa_203_0 = asuint((fxo_precise_203));
-        precise float4 fxo_precise_213 = (asfloat(uint4(asuint(fxo_ssa_203_0).x, asuint(fxo_ssa_203_0).y, asuint(fxo_ssa_203_0).z, asuint(fxo_ssa_203_0).x)) + float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzx);
-        uint4 fxo_ssa_213_0 = asuint((fxo_precise_213));
-        uint fxo_tmp_expr_s16 = asuint(fxo_tmp_ssa_s10).y;
-        precise float4 fxo_tmp_precise_s17 = (asfloat(uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s18 = asuint((fxo_tmp_precise_s17));
-        uint fxo_tmp_expr_s19 = asuint(fxo_tmp_ssa_s10).x;
-        precise float4 fxo_tmp_precise_s20 = mad(asfloat(uint4(fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).y, asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).z)));
-        uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-        uint fxo_tmp_expr_s22 = asuint(fxo_tmp_ssa_s10).z;
-        precise float4 fxo_tmp_precise_s23 = mad(asfloat(uint4(fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s21).x, asuint(fxo_tmp_ssa_s21).y, asuint(fxo_tmp_ssa_s21).w, asuint(fxo_tmp_ssa_s21).x)));
-        uint4 fxo_tmp_ssa_s24 = asuint((fxo_tmp_precise_s23));
-        uint4 fxo_tmp_expr_s25 = asuint(fxo_tmp_ssa_s24);
-        uint4 fxo_tmp_expr_s26 = uint4(fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.y, fxo_tmp_expr_s25.z, fxo_tmp_expr_s25.x);
-        float4 fxo_tmp_expr_s27 = asfloat(fxo_tmp_expr_s26);
-        float4 fxo_tmp_expr_s28 = dot(fxo_tmp_expr_s27.xyz, fxo_tmp_expr_s27.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s29 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w)))));
-        precise float4 fxo_tmp_precise_s30 = (asfloat(uint4(fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s24).x, asuint(fxo_tmp_ssa_s24).y, asuint(fxo_tmp_ssa_s24).z, asuint(fxo_tmp_ssa_s24).x)));
-        o1.xyz = (fxo_tmp_precise_s30).xyz;
-        precise float4 fxo_precise_268 = (asfloat(uint4(asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        precise float4 fxo_precise_276 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), fxo_precise_268);
-        precise float4 fxo_precise_286 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_precise_276);
-        precise float4 fxo_precise_296 = (fxo_precise_286 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        uint4 fxo_tmp_ssa_s31 = (asuint(v3.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s32 = (asuint(v3.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s33 = fxo_tmp_ssa_s31.y;
-        uint4 fxo_tmp_expr_s34 = uint4(fxo_tmp_expr_s33, fxo_tmp_ssa_s32.z, fxo_tmp_expr_s33, fxo_tmp_expr_s33);
-        uint4 fxo_tmp_expr_s35 = (fxo_tmp_expr_s34 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s36 = asuint((float4(uint4(fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.y, fxo_tmp_expr_s35.x))));
-        uint4 fxo_tmp_expr_s37 = (asuint(v3.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s38 = asuint((float4(uint4(fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w))));
-        precise float4 fxo_tmp_precise_s39 = mad(asfloat(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s36.y, fxo_tmp_ssa_s36.z, fxo_tmp_ssa_s38.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s40 = asuint((fxo_tmp_precise_s39));
-        precise float4 fxo_tmp_precise_s41 = (asfloat(uint4(asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s42 = asuint((fxo_tmp_precise_s41));
-        precise float4 fxo_tmp_precise_s43 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).y, asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).z)));
-        uint4 fxo_tmp_ssa_s44 = asuint((fxo_tmp_precise_s43));
-        precise float4 fxo_tmp_precise_s45 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s44).x, asuint(fxo_tmp_ssa_s44).y, asuint(fxo_tmp_ssa_s44).w, asuint(fxo_tmp_ssa_s44).x)));
-        uint4 fxo_tmp_ssa_s46 = asuint((fxo_tmp_precise_s45));
-        uint4 fxo_tmp_expr_s47 = asuint(fxo_tmp_ssa_s46);
-        uint4 fxo_tmp_expr_s48 = uint4(fxo_tmp_expr_s47.x, fxo_tmp_expr_s47.y, fxo_tmp_expr_s47.z, fxo_tmp_expr_s47.x);
-        float4 fxo_tmp_expr_s49 = asfloat(fxo_tmp_expr_s48);
-        float4 fxo_tmp_expr_s50 = dot(fxo_tmp_expr_s49.xyz, fxo_tmp_expr_s49.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s51 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w)))));
-        precise float4 fxo_tmp_precise_s52 = (asfloat(uint4(fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s46).x, asuint(fxo_tmp_ssa_s46).y, asuint(fxo_tmp_ssa_s46).z, asuint(fxo_tmp_ssa_s46).x)));
-        o2.xyz = (fxo_tmp_precise_s52).xyz;
-        uint4 fxo_tmp_ssa_s53 = (asuint(v2.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s54 = (asuint(v2.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s55 = fxo_tmp_ssa_s53.y;
-        uint4 fxo_tmp_expr_s56 = uint4(fxo_tmp_expr_s55, fxo_tmp_ssa_s54.z, fxo_tmp_expr_s55, fxo_tmp_expr_s55);
-        uint4 fxo_tmp_expr_s57 = (fxo_tmp_expr_s56 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s58 = asuint((float4(uint4(fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.y, fxo_tmp_expr_s57.x))));
-        uint4 fxo_tmp_expr_s59 = (asuint(v2.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s60 = asuint((float4(uint4(fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w))));
-        precise float4 fxo_tmp_precise_s61 = mad(asfloat(uint4(fxo_tmp_ssa_s60.x, fxo_tmp_ssa_s58.y, fxo_tmp_ssa_s58.z, fxo_tmp_ssa_s60.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s62 = asuint((fxo_tmp_precise_s61));
-        precise float4 fxo_tmp_precise_s63 = (asfloat(uint4(asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s64 = asuint((fxo_tmp_precise_s63));
-        precise float4 fxo_tmp_precise_s65 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).y, asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).z)));
-        uint4 fxo_tmp_ssa_s66 = asuint((fxo_tmp_precise_s65));
-        precise float4 fxo_tmp_precise_s67 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s66).x, asuint(fxo_tmp_ssa_s66).y, asuint(fxo_tmp_ssa_s66).w, asuint(fxo_tmp_ssa_s66).x)));
-        uint4 fxo_tmp_ssa_s68 = asuint((fxo_tmp_precise_s67));
-        uint4 fxo_tmp_expr_s69 = asuint(fxo_tmp_ssa_s68);
-        uint4 fxo_tmp_expr_s70 = uint4(fxo_tmp_expr_s69.x, fxo_tmp_expr_s69.y, fxo_tmp_expr_s69.z, fxo_tmp_expr_s69.x);
-        float4 fxo_tmp_expr_s71 = asfloat(fxo_tmp_expr_s70);
-        float4 fxo_tmp_expr_s72 = dot(fxo_tmp_expr_s71.xyz, fxo_tmp_expr_s71.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s73 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w)))));
-        precise float4 fxo_tmp_precise_s74 = (asfloat(uint4(fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s68).x, asuint(fxo_tmp_ssa_s68).y, asuint(fxo_tmp_ssa_s68).z, asuint(fxo_tmp_ssa_s68).x)));
-        o3.xyz = (fxo_tmp_precise_s74).xyz;
-        r0.xyzw = asuint(fxo_precise_296).xyzw;
-        r1.xyz = asuint(fxo_ssa_176_0).xyz;
-        r1.w = fxo_tmp_ssa_s73.w;
-        r2.xyz = asuint(fxo_ssa_213_0).xyz;
-        r2.w = fxo_ssa_169_0.w;
-        r3.xyz = asuint(fxo_tmp_ssa_s68).xyz;
-        r3.w = asuint(fxo_tmp_ssa_s66).w;
-        r4.xyz = asuint(fxo_tmp_ssa_s64).xyz;
-        if (asuint((asuint(float4(g_sunVisibility, asfloat(g_lightingQuality), asfloat((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u), asfloat((g_decalsBufferEnable) ? 0xffffffffu : 0u)).zzzz)).x) != 0u) {
-            precise float4 fxo_tmp_precise_s75 = (asfloat(r1.yyyy) * float4(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2], g_prevWorld[1][3]).xyzx);
-            uint4 fxo_tmp_ssa_s76 = asuint((fxo_tmp_precise_s75));
-            r3.xyz = fxo_tmp_ssa_s76.xyz;
-            precise float4 fxo_tmp_precise_s77 = mad(asfloat(r1.xxxx), float4(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2], g_prevWorld[0][3]).xyxz, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s78 = asuint((fxo_tmp_precise_s77));
-            r1.xyw = fxo_tmp_ssa_s78.xyw;
-            precise float4 fxo_tmp_precise_s79 = mad(asfloat(r1.zzzz), float4(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2], g_prevWorld[2][3]).xyzx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s80 = asuint((fxo_tmp_precise_s79));
-            r1.xyz = fxo_tmp_ssa_s80.xyz;
-            precise float4 fxo_tmp_precise_s81 = (asfloat(r1.xyzx) + float4(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2], g_prevWorld[3][3]).xyzx);
-            uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-            r1.xyz = fxo_tmp_ssa_s82.xyz;
-            precise float4 fxo_tmp_precise_s83 = (asfloat(r1.yyyy) * float4(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][2], g_reprojectionMat[1][3]).xywx);
-            uint4 fxo_tmp_ssa_s84 = asuint((fxo_tmp_precise_s83));
-            r3.xyz = fxo_tmp_ssa_s84.xyz;
-            precise float4 fxo_tmp_precise_s85 = mad(asfloat(r1.xxxx), float4(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][2], g_reprojectionMat[0][3]).xyxw, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-            r1.xyw = fxo_tmp_ssa_s86.xyw;
-            precise float4 fxo_tmp_precise_s87 = mad(asfloat(r1.zzzz), float4(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][2], g_reprojectionMat[2][3]).xywx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s88 = asuint((fxo_tmp_precise_s87));
-            r1.xyz = fxo_tmp_ssa_s88.xyz;
-            precise float4 fxo_tmp_precise_s89 = (asfloat(r1.xyzx) + float4(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][2], g_reprojectionMat[3][3]).xywx);
-            uint4 fxo_tmp_ssa_s90 = asuint((fxo_tmp_precise_s89));
-            r1.xyz = fxo_tmp_ssa_s90.xyz;
-        }
-        else {
-            r1.xyz = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-        }
-        o0.xyzw = (asfloat(r0)).xyzw;
-        o5.w = (asfloat(r0.wwww)).w;
-        o5.xyz = (asfloat(r2.xyzx)).xyz;
-        o6.xyz = (asfloat(r1.xyzx)).xyz;
-        o6.w = ((0.0f).xxxx).w;
-        o7.xyzw = (v5).xyzw;
-        o4.xy = (v4.xyxx).xy;
-        output.sv_position0 = o0.xyzw;
-        output.texcoord1 = o1.xyz;
-        output.texcoord2 = o2.xyz;
-        output.texcoord3 = o3.xyz;
-        output.texcoord0 = o4.xy;
-        output.texcoord4 = o5.xyzw;
-        output.texcoord5 = o6.xyzw;
-        output.texcoord7 = o7.xyzw;
-        return output;
+    float4 furDisplacementAmplitudeSample;
+
+    if (UseFurAmplitudeTexture)
+    {
+        furDisplacementAmplitudeSample = furDisplacementAmplitude.Load(int3(int2(float2(fxo_size_furDisplacementAmplitude_uint(0u).xy) * input.texcoord0), 0));
+        product *= furDisplacementAmplitudeSample.x;
     }
-    else {
-        uint value0;
-        uint value1;
-        uint2 value2;
-        float2 value3;
-        uint value4;
-        float value5;
-        precise float3 preciseValue6;
-        precise float3 preciseValue7;
-        precise float3 preciseValue8;
-        precise float3 preciseValue9;
-        precise float3 preciseValue10;
-        precise float3 preciseValue11;
-        precise float3 preciseValue12;
-        precise float3 preciseValue13;
-        precise float3 preciseValue14;
-        precise float3 preciseValue15;
-        float value16;
-        float value17;
-        precise float3 preciseValue18;
-        precise float4 preciseValue19;
-        precise float4 preciseValue20;
-        precise float4 preciseValue21;
-        precise float4 preciseValue22;
-        uint value23;
-        uint value24;
-        uint2 value25;
-        float2 value26;
-        uint value27;
-        float value28;
-        precise float3 preciseValue29;
-        precise float3 preciseValue30;
-        precise float3 preciseValue31;
-        precise float3 preciseValue32;
-        float value33;
-        float value34;
-        precise float3 preciseValue35;
-        uint value36;
-        uint value37;
-        uint2 value38;
-        float2 value39;
-        uint value40;
-        float value41;
-        precise float3 preciseValue42;
-        precise float3 preciseValue43;
-        precise float3 preciseValue44;
-        precise float3 preciseValue45;
-        float value46;
-        float value47;
-        precise float3 preciseValue48;
-        float dxbcRegister0_0_0;
-        float dxbcRegister0_0_1;
-        float dxbcRegister0_0_2;
-        float dxbcRegister0_0_3;
-        float dxbcRegister0_1_0;
-        float dxbcRegister0_1_1;
-        float dxbcRegister0_1_2;
-        float dxbcRegister0_1_3;
-        float dxbcRegister0_2_0;
-        float dxbcRegister0_2_1;
-        float dxbcRegister0_2_2;
-        float dxbcRegister0_3_0;
-        float dxbcRegister0_3_1;
-        float dxbcRegister0_3_2;
-        float dxbcRegister0_3_3;
-        float dxbcRegister0_4_0;
-        float dxbcRegister0_4_1;
-        float dxbcRegister0_4_2;
-        float dxbcRegister2_1_0;
-        float dxbcRegister2_1_1;
-        float dxbcRegister2_1_2;
-        float dxbcRegister2_2_0;
-        float dxbcRegister2_2_1;
-        float dxbcRegister2_2_2;
-        float dxbcRegister2_3_0;
-        float dxbcRegister2_3_1;
-        float dxbcRegister2_3_2;
-        uint value49;
-        precise float3 preciseValue50;
-        precise float3 preciseValue51;
-        precise float3 preciseValue52;
-        precise float3 preciseValue53;
-        precise float3 preciseValue54;
-        precise float3 preciseValue55;
-        precise float3 preciseValue56;
-        precise float3 preciseValue57;
-        float dxbcMoveSnapshot0;
-        float dxbcMoveSnapshot1;
-        float dxbcMoveSnapshot2;
-        float dxbcMoveSnapshot3;
-        float dxbcMoveSnapshot4;
-        float dxbcMoveSnapshot5;
-        float dxbcMoveSnapshot6;
-        float dxbcRegister2_0_0;
-        float dxbcRegister2_0_1;
-        float dxbcRegister2_0_2;
-        float dxbcRegister2_0_3;
-        float dxbcMoveSnapshot7;
-        float dxbcRegister2_5_3;
-        float dxbcMoveSnapshot8;
-        float dxbcMoveSnapshot9;
-        float dxbcMoveSnapshot10;
-        float dxbcRegister2_5_0;
-        float dxbcRegister2_5_1;
-        float dxbcRegister2_5_2;
-        float dxbcMoveSnapshot11;
-        float dxbcMoveSnapshot12;
-        float dxbcMoveSnapshot13;
-        float dxbcRegister2_6_0;
-        float dxbcRegister2_6_1;
-        float dxbcRegister2_6_2;
-        float dxbcMoveSnapshot14;
-        float dxbcRegister2_6_3;
-        float dxbcMoveSnapshot15;
-        float dxbcMoveSnapshot16;
-        float dxbcMoveSnapshot17;
-        float dxbcMoveSnapshot18;
-        float dxbcRegister2_7_0;
-        float dxbcRegister2_7_1;
-        float dxbcRegister2_7_2;
-        float dxbcRegister2_7_3;
-        float dxbcMoveSnapshot19;
-        float dxbcMoveSnapshot20;
-        float dxbcRegister2_4_0;
-        float dxbcRegister2_4_1;
-        value0 = (input.normal0 >> uint(8u));
-        value1 = (input.normal0 >> uint(16u));
-        value2 = (uint2(value0, value1) & uint2(255u, 255u));
-        value3 = float2(value2);
-        value4 = (input.normal0 & uint(255u));
-        value5 = float(value4);
-        preciseValue6 = mad(float3(value5, value3), float3(0.007874016f, 0.007874016f, 0.007874016f), float3(-1.0f,
-            -1.0f, -1.0f));
-        preciseValue7 = (preciseValue6 * float3(g_furParams.x, g_furParams.x, g_furParams.x));
-        preciseValue8 = mad(preciseValue7, float3(0.006f, 0.006f, 0.006f), input.position0.xyz);
-        preciseValue9 = (preciseValue8.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue10 = mad(preciseValue8.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]), preciseValue9);
-        preciseValue11 = mad(preciseValue8.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue10);
-        preciseValue12 = (preciseValue11 + float3(g_world[3][0], g_world[3][1], g_world[3][2]));
-        preciseValue13 = (preciseValue6.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue14 = mad(preciseValue6.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue13);
-        preciseValue15 = mad(preciseValue6.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue14);
-        value16 = dot(preciseValue15, preciseValue15);
-        value17 = rsqrt(value16);
-        preciseValue18 = (float3(rsqrt(value16), rsqrt(value16), rsqrt(value16)) * preciseValue15);
-        preciseValue19 = (preciseValue12.yyyy * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1],
-            g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        preciseValue20 = mad(preciseValue12.xxxx, float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1],
-            g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), preciseValue19);
-        preciseValue21 = mad(preciseValue12.zzzz, float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1],
-            g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), preciseValue20);
-        preciseValue22 = (preciseValue21 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1],
-            g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        value23 = (input.tangent0 >> uint(8u));
-        value24 = (input.tangent0 >> uint(16u));
-        value25 = (uint2(value23, value24) & uint2(255u, 255u));
-        value26 = float2(value25);
-        value27 = (input.tangent0 & uint(255u));
-        value28 = float(value27);
-        preciseValue29 = mad(float3(value28, value26), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue30 = (preciseValue29.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue31 = mad(preciseValue29.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue30);
-        preciseValue32 = mad(preciseValue29.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue31);
-        value33 = dot(preciseValue32, preciseValue32);
-        value34 = rsqrt(value33);
-        preciseValue35 = (float3(rsqrt(value33), rsqrt(value33), rsqrt(value33)) * preciseValue32);
-        value36 = (input.binormal0 >> uint(8u));
-        value37 = (input.binormal0 >> uint(16u));
-        value38 = (uint2(value36, value37) & uint2(255u, 255u));
-        value39 = float2(value38);
-        value40 = (input.binormal0 & uint(255u));
-        value41 = float(value40);
-        preciseValue42 = mad(float3(value41, value39), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue43 = (preciseValue42.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue44 = mad(preciseValue42.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue43);
-        preciseValue45 = mad(preciseValue42.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue44);
-        value46 = dot(preciseValue45, preciseValue45);
-        value47 = rsqrt(value46);
-        preciseValue48 = (float3(rsqrt(value46), rsqrt(value46), rsqrt(value46)) * preciseValue45);
-        dxbcRegister0_0_0 = preciseValue22.x;
-        dxbcRegister0_0_1 = preciseValue22.y;
-        dxbcRegister0_0_2 = preciseValue22.z;
-        dxbcRegister0_0_3 = preciseValue22.w;
-        dxbcRegister0_1_0 = preciseValue8.x;
-        dxbcRegister0_1_1 = preciseValue8.y;
-        dxbcRegister0_1_2 = preciseValue8.z;
-        dxbcRegister0_1_3 = value47.x;
-        dxbcRegister0_2_0 = preciseValue12.x;
-        dxbcRegister0_2_1 = preciseValue12.y;
-        dxbcRegister0_2_2 = preciseValue12.z;
-        dxbcRegister0_3_0 = preciseValue45.x;
-        dxbcRegister0_3_1 = preciseValue45.y;
-        dxbcRegister0_3_2 = preciseValue45.z;
-        dxbcRegister0_3_3 = preciseValue44.z;
-        dxbcRegister0_4_0 = preciseValue43.x;
-        dxbcRegister0_4_1 = preciseValue43.y;
-        dxbcRegister0_4_2 = preciseValue43.z;
-        dxbcRegister2_1_0 = preciseValue18.x;
-        dxbcRegister2_1_1 = preciseValue18.y;
-        dxbcRegister2_1_2 = preciseValue18.z;
-        dxbcRegister2_2_0 = preciseValue35.x;
-        dxbcRegister2_2_1 = preciseValue35.y;
-        dxbcRegister2_2_2 = preciseValue35.z;
-        dxbcRegister2_3_0 = preciseValue48.x;
-        dxbcRegister2_3_1 = preciseValue48.y;
-        dxbcRegister2_3_2 = preciseValue48.z;
-        value49 = asuint((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u);
-        if ((value49.x != 0)) {
-            preciseValue50 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2]));
-            dxbcRegister0_3_0 = preciseValue50.x;
-            dxbcRegister0_3_1 = preciseValue50.y;
-            dxbcRegister0_3_2 = preciseValue50.z;
-            preciseValue51 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2]), float3(dxbcRegister0_3_0,
-                dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue51.x;
-            dxbcRegister0_1_1 = preciseValue51.y;
-            dxbcRegister0_1_3 = preciseValue51.z;
-            preciseValue52 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2]), float3(dxbcRegister0_1_0,
-                dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue52.x;
-            dxbcRegister0_1_1 = preciseValue52.y;
-            dxbcRegister0_1_2 = preciseValue52.z;
-            preciseValue53 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2]));
-            dxbcRegister0_1_0 = preciseValue53.x;
-            dxbcRegister0_1_1 = preciseValue53.y;
-            dxbcRegister0_1_2 = preciseValue53.z;
-            preciseValue54 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][3]));
-            dxbcRegister0_3_0 = preciseValue54.x;
-            dxbcRegister0_3_1 = preciseValue54.y;
-            dxbcRegister0_3_2 = preciseValue54.z;
-            preciseValue55 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][3]),
-                float3(dxbcRegister0_3_0, dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue55.x;
-            dxbcRegister0_1_1 = preciseValue55.y;
-            dxbcRegister0_1_3 = preciseValue55.z;
-            preciseValue56 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][3]),
-                float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue56.x;
-            dxbcRegister0_1_1 = preciseValue56.y;
-            dxbcRegister0_1_2 = preciseValue56.z;
-            preciseValue57 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][3]));
-            dxbcRegister0_1_0 = preciseValue57.x;
-            dxbcRegister0_1_1 = preciseValue57.y;
-            dxbcRegister0_1_2 = preciseValue57.z;
-        }
-        else {
-            dxbcMoveSnapshot0 = 0.0f;
-            dxbcMoveSnapshot1 = 0.0f;
-            dxbcMoveSnapshot2 = 0.0f;
-            dxbcRegister0_1_0 = dxbcMoveSnapshot0;
-            dxbcRegister0_1_1 = dxbcMoveSnapshot1;
-            dxbcRegister0_1_2 = dxbcMoveSnapshot2;
-        }
-        dxbcMoveSnapshot3 = dxbcRegister0_0_0;
-        dxbcMoveSnapshot4 = dxbcRegister0_0_1;
-        dxbcMoveSnapshot5 = dxbcRegister0_0_2;
-        dxbcMoveSnapshot6 = dxbcRegister0_0_3;
-        dxbcRegister2_0_0 = dxbcMoveSnapshot3;
-        dxbcRegister2_0_1 = dxbcMoveSnapshot4;
-        dxbcRegister2_0_2 = dxbcMoveSnapshot5;
-        dxbcRegister2_0_3 = dxbcMoveSnapshot6;
-        dxbcMoveSnapshot7 = dxbcRegister0_0_3;
-        dxbcRegister2_5_3 = dxbcMoveSnapshot7;
-        dxbcMoveSnapshot8 = dxbcRegister0_2_0;
-        dxbcMoveSnapshot9 = dxbcRegister0_2_1;
-        dxbcMoveSnapshot10 = dxbcRegister0_2_2;
-        dxbcRegister2_5_0 = dxbcMoveSnapshot8;
-        dxbcRegister2_5_1 = dxbcMoveSnapshot9;
-        dxbcRegister2_5_2 = dxbcMoveSnapshot10;
-        dxbcMoveSnapshot11 = dxbcRegister0_1_0;
-        dxbcMoveSnapshot12 = dxbcRegister0_1_1;
-        dxbcMoveSnapshot13 = dxbcRegister0_1_2;
-        dxbcRegister2_6_0 = dxbcMoveSnapshot11;
-        dxbcRegister2_6_1 = dxbcMoveSnapshot12;
-        dxbcRegister2_6_2 = dxbcMoveSnapshot13;
-        dxbcMoveSnapshot14 = 0.0f;
-        dxbcRegister2_6_3 = dxbcMoveSnapshot14;
-        dxbcMoveSnapshot15 = input.color0.x;
-        dxbcMoveSnapshot16 = input.color0.y;
-        dxbcMoveSnapshot17 = input.color0.z;
-        dxbcMoveSnapshot18 = input.color0.w;
-        dxbcRegister2_7_0 = dxbcMoveSnapshot15;
-        dxbcRegister2_7_1 = dxbcMoveSnapshot16;
-        dxbcRegister2_7_2 = dxbcMoveSnapshot17;
-        dxbcRegister2_7_3 = dxbcMoveSnapshot18;
-        dxbcMoveSnapshot19 = input.texcoord0.x;
-        dxbcMoveSnapshot20 = input.texcoord0.y;
-        dxbcRegister2_4_0 = dxbcMoveSnapshot19;
-        dxbcRegister2_4_1 = dxbcMoveSnapshot20;
-        output.sv_position0 = float4(dxbcRegister2_0_0, dxbcRegister2_0_1, dxbcRegister2_0_2, dxbcRegister2_0_3);
-        output.texcoord1 = float3(dxbcRegister2_1_0, dxbcRegister2_1_1, dxbcRegister2_1_2);
-        output.texcoord2 = float3(dxbcRegister2_2_0, dxbcRegister2_2_1, dxbcRegister2_2_2);
-        output.texcoord3 = float3(dxbcRegister2_3_0, dxbcRegister2_3_1, dxbcRegister2_3_2);
-        output.texcoord0 = float2(dxbcRegister2_4_0, dxbcRegister2_4_1);
-        output.texcoord4 = float4(dxbcRegister2_5_0, dxbcRegister2_5_1, dxbcRegister2_5_2, dxbcRegister2_5_3);
-        output.texcoord5 = float4(dxbcRegister2_6_0, dxbcRegister2_6_1, dxbcRegister2_6_2, dxbcRegister2_6_3);
-        output.texcoord7 = float4(dxbcRegister2_7_0, dxbcRegister2_7_1, dxbcRegister2_7_2, dxbcRegister2_7_3);
+
+    float sum3 = product + input.position0.x;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product1 *= furDisplacementAmplitudeSample.y;
     }
+
+    float sum4 = product1 + input.position0.y;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product2 *= furDisplacementAmplitudeSample.z;
+    }
+
+    float sum5 = product2 + input.position0.z;
+    float3 transformed = mul(float4(float3(sum3, sum4, sum5), 1.0), g_world).xyz;
+    float4 transformed1 = mul(float4(transformed, 1.0), g_jitteredViewProjMat);
+    float3 value4;
+
+    if (g_writeGBufferVelocityBranch)
+    {
+        value4 = mul(float4(mul(float4(float3(sum3, sum4, sum5), 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
+    }
+    else
+    {
+        value4 = 0.0;
+    }
+
+    output.sv_position0 = transformed1;
+    output.texcoord4 = float4(transformed, transformed1.w);
+    output.texcoord5 = float4(value4, 0.0);
+
     return output;
 }
 
@@ -2913,11 +1189,13 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float sum3 = 1.0 - normalMapSample.x;
     float3 sum4 = sum2.x * input.texcoord2 + sum2.y * input.texcoord3;
     float3 product3 = lerp(g_rootColor.xyz, g_tipColor.xyz, 0.6666667) * tex2D(albedoSmlSampler, input.texcoord0).xyz;
+
     output.sv_target0 = float4(lerp(tex2D(metallicGlossSmlSampler, input.texcoord0).xy, g_furParams2.zy,
         furMapSample.y), normalMapSample.z, (0.0 < input.texcoord5.w ? value20 + 32.0 : value20) * 0.003921569);
     output.sv_target1 = float4(normalize(sqrt(1.0 - min(dot(sum2, sum2), 1.0)) * input.texcoord1 + sum4) * 0.5 + 0.5,
         sum3);
     output.sv_target2 = float4(product3 * 2.0, 0.011764707);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -2926,8 +1204,10 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -2981,14 +1261,17 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         bool condition14 = value2 == 5u;
         float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
             : condition14 ? 0.53846157 : value17;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (WriteGBufferVelocity)
     {
         float product1 = (input.sv_position0.y * 2.0 + input.sv_position0.x + g_TAAParams2.x - 1.5) * 0.2;
+
         if ((frac(product1) * 5.0 + frac(dot(float2(2.4084506, 3.2535212), input.sv_position0.xy))) * 0.16666667
             + factor - 1.0 < 0.0)
         {
@@ -2999,512 +1282,72 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         discard;
     }
+
     return output;
 }
 
 VS_OUTPUT fxo_entry10(VS_INPUT input, uniform bool UseFurAmplitudeTexture)
 {
     VS_OUTPUT output;
-    if (UseFurAmplitudeTexture == true) {
-        float4 v0 = 0;
-        float4 v1 = 0;
-        float4 v2 = 0;
-        float4 v3 = 0;
-        float4 v4 = 0;
-        float4 v5 = 0;
-        float4 o0 = 0;
-        float4 o1 = 0;
-        float4 o2 = 0;
-        float4 o3 = 0;
-        float4 o4 = 0;
-        float4 o5 = 0;
-        float4 o6 = 0;
-        float4 o7 = 0;
-        uint4 r0 = 0u;
-        uint4 r1 = 0u;
-        uint4 r2 = 0u;
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    float sum = float(input.normal0 & 255u) * 0.007874016 - 1.0;
+    float sum1 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
+    float sum2 = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
+    float product = sum * g_furParams.x * 0.008;
+    float product1 = sum1 * g_furParams.x * 0.008;
+    float product2 = sum2 * g_furParams.x * 0.008;
+    float value = float(input.tangent0 >> 8u & 255u);
+    float value1 = float(input.tangent0 >> 16u & 255u);
+    float value2 = float(input.binormal0 >> 8u & 255u);
+    float value3 = float(input.binormal0 >> 16u & 255u);
 
-        v0.xyzw = input.position0;
-        v1.x = asfloat(input.normal0);
-        v2.x = asfloat(input.binormal0);
-        v3.x = asfloat(input.tangent0);
-        v4.xy = input.texcoord0;
-        v5.xyzw = input.color0;
+    output.texcoord1 = normalize(mul(float3(sum, sum1, sum2), (float3x3)g_world));
+    output.texcoord2 = normalize(mul(float3(float(input.tangent0 & 255u) * 0.007874016 - 1.0, value * 0.007874016
+        - 1.0, value1 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord3 = normalize(mul(float3(float(input.binormal0 & 255u) * 0.007874016 - 1.0, value2 * 0.007874016
+        - 1.0, value3 * 0.007874016 - 1.0), (float3x3)g_world));
+    output.texcoord0 = input.texcoord0;
+    output.texcoord7 = input.color0;
 
-        uint4 fxo_tmp_ssa_s1 = (asuint(v1.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s2 = (asuint(v1.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s3 = fxo_tmp_ssa_s1.y;
-        uint4 fxo_tmp_expr_s4 = uint4(fxo_tmp_expr_s3, fxo_tmp_ssa_s2.z, fxo_tmp_expr_s3, fxo_tmp_expr_s3);
-        uint4 fxo_tmp_expr_s5 = (fxo_tmp_expr_s4 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s6 = asuint((float4(uint4(fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.x, fxo_tmp_expr_s5.y, fxo_tmp_expr_s5.x))));
-        uint4 fxo_tmp_expr_s7 = (asuint(v1.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s8 = asuint((float4(uint4(fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w, fxo_tmp_expr_s7.w))));
-        precise float4 fxo_tmp_precise_s9 = mad(asfloat(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s8.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-        precise float4 fxo_tmp_precise_s11 = (asfloat(uint4(asuint(fxo_tmp_ssa_s10).x, asuint(fxo_tmp_ssa_s10).y, asuint(fxo_tmp_ssa_s10).z, asuint(fxo_tmp_ssa_s10).x)) * float4(g_furParams.x, g_furParams.y, g_furParams.z, g_furParams.w).xxxx);
-        uint4 fxo_tmp_ssa_s12 = asuint((fxo_tmp_precise_s11));
-        precise float4 fxo_tmp_precise_s13 = (asfloat(uint4(asuint(fxo_tmp_ssa_s12).x, asuint(fxo_tmp_ssa_s12).y, asuint(fxo_tmp_ssa_s12).z, asuint(fxo_tmp_ssa_s12).x)) * float4(0.008f, 0.008f, 0.008f, 0.0f));
-        uint4 fxo_tmp_ssa_s14 = asuint((fxo_tmp_precise_s13));
-        uint fxo_width_137, fxo_height_137, fxo_depth_137, fxo_elements_137, fxo_levels_137, fxo_samples_137;
-        furDisplacementAmplitude.GetDimensions(asint(((0.0f).xxxx).x), fxo_width_137, fxo_height_137, fxo_levels_137);
-        fxo_depth_137 = 0u;
-        uint4 fxo_ssa_137_0 = ((uint4)(uint4(fxo_width_137, fxo_height_137, fxo_depth_137, fxo_levels_137).xyzw));
-        uint4 fxo_ssa_144_0 = asuint((float4(fxo_ssa_137_0.xyxx)));
-        precise float4 fxo_precise_149 = (asfloat(uint4(fxo_ssa_144_0.x, fxo_ssa_144_0.y, fxo_ssa_144_0.x, fxo_ssa_144_0.x)) * v4.xyxx);
-        uint4 fxo_ssa_149_0 = asuint((fxo_precise_149));
-        uint4 fxo_ssa_156_0 = asuint((asfloat(int4(asfloat(uint4(asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).y, asuint(fxo_ssa_149_0).x, asuint(fxo_ssa_149_0).x))))));
-        uint4 fxo_tmp_ssa_s15 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-        uint4 fxo_ssa_169_0 = asuint((furDisplacementAmplitude.Load(asint(uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.y, fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.w)).xyz).xyzw));
-        precise float4 fxo_precise_176 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s14).x, asuint(fxo_tmp_ssa_s14).y, asuint(fxo_tmp_ssa_s14).z, asuint(fxo_tmp_ssa_s14).x)), asfloat(fxo_ssa_169_0.xyzx), v0.xyzx);
-        uint4 fxo_ssa_176_0 = asuint((fxo_precise_176));
-        uint fxo_expr_4 = asuint(fxo_ssa_176_0).y;
-        precise float4 fxo_precise_185 = (asfloat(uint4(fxo_expr_4, fxo_expr_4, fxo_expr_4, fxo_expr_4)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_ssa_185_0 = asuint((fxo_precise_185));
-        uint fxo_expr_5 = asuint(fxo_ssa_176_0).x;
-        precise float4 fxo_precise_193 = mad(asfloat(uint4(fxo_expr_5, fxo_expr_5, fxo_expr_5, fxo_expr_5)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_185_0).x, asuint(fxo_ssa_185_0).y, asuint(fxo_ssa_185_0).z, asuint(fxo_ssa_185_0).x)));
-        uint4 fxo_ssa_193_0 = asuint((fxo_precise_193));
-        uint fxo_expr_6 = asuint(fxo_ssa_176_0).z;
-        precise float4 fxo_precise_203 = mad(asfloat(uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_193_0).x, asuint(fxo_ssa_193_0).y, asuint(fxo_ssa_193_0).z, asuint(fxo_ssa_193_0).x)));
-        uint4 fxo_ssa_203_0 = asuint((fxo_precise_203));
-        precise float4 fxo_precise_213 = (asfloat(uint4(asuint(fxo_ssa_203_0).x, asuint(fxo_ssa_203_0).y, asuint(fxo_ssa_203_0).z, asuint(fxo_ssa_203_0).x)) + float4(g_world[3][0], g_world[3][1], g_world[3][2], g_world[3][3]).xyzx);
-        uint4 fxo_ssa_213_0 = asuint((fxo_precise_213));
-        uint fxo_tmp_expr_s16 = asuint(fxo_tmp_ssa_s10).y;
-        precise float4 fxo_tmp_precise_s17 = (asfloat(uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s18 = asuint((fxo_tmp_precise_s17));
-        uint fxo_tmp_expr_s19 = asuint(fxo_tmp_ssa_s10).x;
-        precise float4 fxo_tmp_precise_s20 = mad(asfloat(uint4(fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19, fxo_tmp_expr_s19)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).y, asuint(fxo_tmp_ssa_s18).x, asuint(fxo_tmp_ssa_s18).z)));
-        uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-        uint fxo_tmp_expr_s22 = asuint(fxo_tmp_ssa_s10).z;
-        precise float4 fxo_tmp_precise_s23 = mad(asfloat(uint4(fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22, fxo_tmp_expr_s22)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s21).x, asuint(fxo_tmp_ssa_s21).y, asuint(fxo_tmp_ssa_s21).w, asuint(fxo_tmp_ssa_s21).x)));
-        uint4 fxo_tmp_ssa_s24 = asuint((fxo_tmp_precise_s23));
-        uint4 fxo_tmp_expr_s25 = asuint(fxo_tmp_ssa_s24);
-        uint4 fxo_tmp_expr_s26 = uint4(fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.y, fxo_tmp_expr_s25.z, fxo_tmp_expr_s25.x);
-        float4 fxo_tmp_expr_s27 = asfloat(fxo_tmp_expr_s26);
-        float4 fxo_tmp_expr_s28 = dot(fxo_tmp_expr_s27.xyz, fxo_tmp_expr_s27.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s29 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w, asuint(fxo_tmp_expr_s28).w)))));
-        precise float4 fxo_tmp_precise_s30 = (asfloat(uint4(fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w, fxo_tmp_ssa_s29.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s24).x, asuint(fxo_tmp_ssa_s24).y, asuint(fxo_tmp_ssa_s24).z, asuint(fxo_tmp_ssa_s24).x)));
-        o1.xyz = (fxo_tmp_precise_s30).xyz;
-        precise float4 fxo_precise_268 = (asfloat(uint4(asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y, asuint(fxo_ssa_213_0).y)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        precise float4 fxo_precise_276 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x, asuint(fxo_ssa_213_0).x)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), fxo_precise_268);
-        precise float4 fxo_precise_286 = mad(asfloat(uint4(asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z, asuint(fxo_ssa_213_0).z)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_precise_276);
-        precise float4 fxo_precise_296 = (fxo_precise_286 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        uint4 fxo_tmp_ssa_s31 = (asuint(v3.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s32 = (asuint(v3.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s33 = fxo_tmp_ssa_s31.y;
-        uint4 fxo_tmp_expr_s34 = uint4(fxo_tmp_expr_s33, fxo_tmp_ssa_s32.z, fxo_tmp_expr_s33, fxo_tmp_expr_s33);
-        uint4 fxo_tmp_expr_s35 = (fxo_tmp_expr_s34 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s36 = asuint((float4(uint4(fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.y, fxo_tmp_expr_s35.x))));
-        uint4 fxo_tmp_expr_s37 = (asuint(v3.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s38 = asuint((float4(uint4(fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w, fxo_tmp_expr_s37.w))));
-        precise float4 fxo_tmp_precise_s39 = mad(asfloat(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s36.y, fxo_tmp_ssa_s36.z, fxo_tmp_ssa_s38.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s40 = asuint((fxo_tmp_precise_s39));
-        precise float4 fxo_tmp_precise_s41 = (asfloat(uint4(asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s42 = asuint((fxo_tmp_precise_s41));
-        precise float4 fxo_tmp_precise_s43 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).y, asuint(fxo_tmp_ssa_s42).x, asuint(fxo_tmp_ssa_s42).z)));
-        uint4 fxo_tmp_ssa_s44 = asuint((fxo_tmp_precise_s43));
-        precise float4 fxo_tmp_precise_s45 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z, asuint(fxo_tmp_ssa_s40).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s44).x, asuint(fxo_tmp_ssa_s44).y, asuint(fxo_tmp_ssa_s44).w, asuint(fxo_tmp_ssa_s44).x)));
-        uint4 fxo_tmp_ssa_s46 = asuint((fxo_tmp_precise_s45));
-        uint4 fxo_tmp_expr_s47 = asuint(fxo_tmp_ssa_s46);
-        uint4 fxo_tmp_expr_s48 = uint4(fxo_tmp_expr_s47.x, fxo_tmp_expr_s47.y, fxo_tmp_expr_s47.z, fxo_tmp_expr_s47.x);
-        float4 fxo_tmp_expr_s49 = asfloat(fxo_tmp_expr_s48);
-        float4 fxo_tmp_expr_s50 = dot(fxo_tmp_expr_s49.xyz, fxo_tmp_expr_s49.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s51 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w, asuint(fxo_tmp_expr_s50).w)))));
-        precise float4 fxo_tmp_precise_s52 = (asfloat(uint4(fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s51.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s46).x, asuint(fxo_tmp_ssa_s46).y, asuint(fxo_tmp_ssa_s46).z, asuint(fxo_tmp_ssa_s46).x)));
-        o2.xyz = (fxo_tmp_precise_s52).xyz;
-        uint4 fxo_tmp_ssa_s53 = (asuint(v2.xxxx) >> ((8u).xxxx & 31u));
-        uint4 fxo_tmp_ssa_s54 = (asuint(v2.xxxx) >> ((16u).xxxx & 31u));
-        uint fxo_tmp_expr_s55 = fxo_tmp_ssa_s53.y;
-        uint4 fxo_tmp_expr_s56 = uint4(fxo_tmp_expr_s55, fxo_tmp_ssa_s54.z, fxo_tmp_expr_s55, fxo_tmp_expr_s55);
-        uint4 fxo_tmp_expr_s57 = (fxo_tmp_expr_s56 & uint4(255u, 255u, 0u, 0u));
-        uint4 fxo_tmp_ssa_s58 = asuint((float4(uint4(fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.x, fxo_tmp_expr_s57.y, fxo_tmp_expr_s57.x))));
-        uint4 fxo_tmp_expr_s59 = (asuint(v2.xxxx) & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s60 = asuint((float4(uint4(fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w, fxo_tmp_expr_s59.w))));
-        precise float4 fxo_tmp_precise_s61 = mad(asfloat(uint4(fxo_tmp_ssa_s60.x, fxo_tmp_ssa_s58.y, fxo_tmp_ssa_s58.z, fxo_tmp_ssa_s60.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s62 = asuint((fxo_tmp_precise_s61));
-        precise float4 fxo_tmp_precise_s63 = (asfloat(uint4(asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y, asuint(fxo_tmp_ssa_s62).y)) * float4(g_world[1][0], g_world[1][1], g_world[1][2], g_world[1][3]).xyzx);
-        uint4 fxo_tmp_ssa_s64 = asuint((fxo_tmp_precise_s63));
-        precise float4 fxo_tmp_precise_s65 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x, asuint(fxo_tmp_ssa_s62).x)), float4(g_world[0][0], g_world[0][1], g_world[0][2], g_world[0][3]).xyxz, asfloat(uint4(asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).y, asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).z)));
-        uint4 fxo_tmp_ssa_s66 = asuint((fxo_tmp_precise_s65));
-        precise float4 fxo_tmp_precise_s67 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z)), float4(g_world[2][0], g_world[2][1], g_world[2][2], g_world[2][3]).xyzx, asfloat(uint4(asuint(fxo_tmp_ssa_s66).x, asuint(fxo_tmp_ssa_s66).y, asuint(fxo_tmp_ssa_s66).w, asuint(fxo_tmp_ssa_s66).x)));
-        uint4 fxo_tmp_ssa_s68 = asuint((fxo_tmp_precise_s67));
-        uint4 fxo_tmp_expr_s69 = asuint(fxo_tmp_ssa_s68);
-        uint4 fxo_tmp_expr_s70 = uint4(fxo_tmp_expr_s69.x, fxo_tmp_expr_s69.y, fxo_tmp_expr_s69.z, fxo_tmp_expr_s69.x);
-        float4 fxo_tmp_expr_s71 = asfloat(fxo_tmp_expr_s70);
-        float4 fxo_tmp_expr_s72 = dot(fxo_tmp_expr_s71.xyz, fxo_tmp_expr_s71.xyz).xxxx;
-        uint4 fxo_tmp_ssa_s73 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w, asuint(fxo_tmp_expr_s72).w)))));
-        precise float4 fxo_tmp_precise_s74 = (asfloat(uint4(fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w, fxo_tmp_ssa_s73.w)) * asfloat(uint4(asuint(fxo_tmp_ssa_s68).x, asuint(fxo_tmp_ssa_s68).y, asuint(fxo_tmp_ssa_s68).z, asuint(fxo_tmp_ssa_s68).x)));
-        o3.xyz = (fxo_tmp_precise_s74).xyz;
-        r0.xyzw = asuint(fxo_precise_296).xyzw;
-        r1.xyz = asuint(fxo_ssa_176_0).xyz;
-        r1.w = fxo_tmp_ssa_s73.w;
-        r2.xyz = asuint(fxo_ssa_213_0).xyz;
-        r2.w = fxo_ssa_169_0.w;
-        r3.xyz = asuint(fxo_tmp_ssa_s68).xyz;
-        r3.w = asuint(fxo_tmp_ssa_s66).w;
-        r4.xyz = asuint(fxo_tmp_ssa_s64).xyz;
-        if (asuint((asuint(float4(g_sunVisibility, asfloat(g_lightingQuality), asfloat((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u), asfloat((g_decalsBufferEnable) ? 0xffffffffu : 0u)).zzzz)).x) != 0u) {
-            precise float4 fxo_tmp_precise_s75 = (asfloat(r1.yyyy) * float4(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2], g_prevWorld[1][3]).xyzx);
-            uint4 fxo_tmp_ssa_s76 = asuint((fxo_tmp_precise_s75));
-            r3.xyz = fxo_tmp_ssa_s76.xyz;
-            precise float4 fxo_tmp_precise_s77 = mad(asfloat(r1.xxxx), float4(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2], g_prevWorld[0][3]).xyxz, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s78 = asuint((fxo_tmp_precise_s77));
-            r1.xyw = fxo_tmp_ssa_s78.xyw;
-            precise float4 fxo_tmp_precise_s79 = mad(asfloat(r1.zzzz), float4(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2], g_prevWorld[2][3]).xyzx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s80 = asuint((fxo_tmp_precise_s79));
-            r1.xyz = fxo_tmp_ssa_s80.xyz;
-            precise float4 fxo_tmp_precise_s81 = (asfloat(r1.xyzx) + float4(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2], g_prevWorld[3][3]).xyzx);
-            uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-            r1.xyz = fxo_tmp_ssa_s82.xyz;
-            precise float4 fxo_tmp_precise_s83 = (asfloat(r1.yyyy) * float4(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][2], g_reprojectionMat[1][3]).xywx);
-            uint4 fxo_tmp_ssa_s84 = asuint((fxo_tmp_precise_s83));
-            r3.xyz = fxo_tmp_ssa_s84.xyz;
-            precise float4 fxo_tmp_precise_s85 = mad(asfloat(r1.xxxx), float4(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][2], g_reprojectionMat[0][3]).xyxw, asfloat(r3.xyxz));
-            uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-            r1.xyw = fxo_tmp_ssa_s86.xyw;
-            precise float4 fxo_tmp_precise_s87 = mad(asfloat(r1.zzzz), float4(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][2], g_reprojectionMat[2][3]).xywx, asfloat(r1.xywx));
-            uint4 fxo_tmp_ssa_s88 = asuint((fxo_tmp_precise_s87));
-            r1.xyz = fxo_tmp_ssa_s88.xyz;
-            precise float4 fxo_tmp_precise_s89 = (asfloat(r1.xyzx) + float4(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][2], g_reprojectionMat[3][3]).xywx);
-            uint4 fxo_tmp_ssa_s90 = asuint((fxo_tmp_precise_s89));
-            r1.xyz = fxo_tmp_ssa_s90.xyz;
-        }
-        else {
-            r1.xyz = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).xyz;
-        }
-        o0.xyzw = (asfloat(r0)).xyzw;
-        o5.w = (asfloat(r0.wwww)).w;
-        o5.xyz = (asfloat(r2.xyzx)).xyz;
-        o6.xyz = (asfloat(r1.xyzx)).xyz;
-        o6.w = ((0.0f).xxxx).w;
-        o7.xyzw = (v5).xyzw;
-        o4.xy = (v4.xyxx).xy;
-        output.sv_position0 = o0.xyzw;
-        output.texcoord1 = o1.xyz;
-        output.texcoord2 = o2.xyz;
-        output.texcoord3 = o3.xyz;
-        output.texcoord0 = o4.xy;
-        output.texcoord4 = o5.xyzw;
-        output.texcoord5 = o6.xyzw;
-        output.texcoord7 = o7.xyzw;
-        return output;
+    float4 furDisplacementAmplitudeSample;
+
+    if (UseFurAmplitudeTexture)
+    {
+        furDisplacementAmplitudeSample = furDisplacementAmplitude.Load(int3(int2(float2(fxo_size_furDisplacementAmplitude_uint(0u).xy) * input.texcoord0), 0));
+        product *= furDisplacementAmplitudeSample.x;
     }
-    else {
-        uint value0;
-        uint value1;
-        uint2 value2;
-        float2 value3;
-        uint value4;
-        float value5;
-        precise float3 preciseValue6;
-        precise float3 preciseValue7;
-        precise float3 preciseValue8;
-        precise float3 preciseValue9;
-        precise float3 preciseValue10;
-        precise float3 preciseValue11;
-        precise float3 preciseValue12;
-        precise float3 preciseValue13;
-        precise float3 preciseValue14;
-        precise float3 preciseValue15;
-        float value16;
-        float value17;
-        precise float3 preciseValue18;
-        precise float4 preciseValue19;
-        precise float4 preciseValue20;
-        precise float4 preciseValue21;
-        precise float4 preciseValue22;
-        uint value23;
-        uint value24;
-        uint2 value25;
-        float2 value26;
-        uint value27;
-        float value28;
-        precise float3 preciseValue29;
-        precise float3 preciseValue30;
-        precise float3 preciseValue31;
-        precise float3 preciseValue32;
-        float value33;
-        float value34;
-        precise float3 preciseValue35;
-        uint value36;
-        uint value37;
-        uint2 value38;
-        float2 value39;
-        uint value40;
-        float value41;
-        precise float3 preciseValue42;
-        precise float3 preciseValue43;
-        precise float3 preciseValue44;
-        precise float3 preciseValue45;
-        float value46;
-        float value47;
-        precise float3 preciseValue48;
-        float dxbcRegister0_0_0;
-        float dxbcRegister0_0_1;
-        float dxbcRegister0_0_2;
-        float dxbcRegister0_0_3;
-        float dxbcRegister0_1_0;
-        float dxbcRegister0_1_1;
-        float dxbcRegister0_1_2;
-        float dxbcRegister0_1_3;
-        float dxbcRegister0_2_0;
-        float dxbcRegister0_2_1;
-        float dxbcRegister0_2_2;
-        float dxbcRegister0_3_0;
-        float dxbcRegister0_3_1;
-        float dxbcRegister0_3_2;
-        float dxbcRegister0_3_3;
-        float dxbcRegister0_4_0;
-        float dxbcRegister0_4_1;
-        float dxbcRegister0_4_2;
-        float dxbcRegister2_1_0;
-        float dxbcRegister2_1_1;
-        float dxbcRegister2_1_2;
-        float dxbcRegister2_2_0;
-        float dxbcRegister2_2_1;
-        float dxbcRegister2_2_2;
-        float dxbcRegister2_3_0;
-        float dxbcRegister2_3_1;
-        float dxbcRegister2_3_2;
-        uint value49;
-        precise float3 preciseValue50;
-        precise float3 preciseValue51;
-        precise float3 preciseValue52;
-        precise float3 preciseValue53;
-        precise float3 preciseValue54;
-        precise float3 preciseValue55;
-        precise float3 preciseValue56;
-        precise float3 preciseValue57;
-        float dxbcMoveSnapshot0;
-        float dxbcMoveSnapshot1;
-        float dxbcMoveSnapshot2;
-        float dxbcMoveSnapshot3;
-        float dxbcMoveSnapshot4;
-        float dxbcMoveSnapshot5;
-        float dxbcMoveSnapshot6;
-        float dxbcRegister2_0_0;
-        float dxbcRegister2_0_1;
-        float dxbcRegister2_0_2;
-        float dxbcRegister2_0_3;
-        float dxbcMoveSnapshot7;
-        float dxbcRegister2_5_3;
-        float dxbcMoveSnapshot8;
-        float dxbcMoveSnapshot9;
-        float dxbcMoveSnapshot10;
-        float dxbcRegister2_5_0;
-        float dxbcRegister2_5_1;
-        float dxbcRegister2_5_2;
-        float dxbcMoveSnapshot11;
-        float dxbcMoveSnapshot12;
-        float dxbcMoveSnapshot13;
-        float dxbcRegister2_6_0;
-        float dxbcRegister2_6_1;
-        float dxbcRegister2_6_2;
-        float dxbcMoveSnapshot14;
-        float dxbcRegister2_6_3;
-        float dxbcMoveSnapshot15;
-        float dxbcMoveSnapshot16;
-        float dxbcMoveSnapshot17;
-        float dxbcMoveSnapshot18;
-        float dxbcRegister2_7_0;
-        float dxbcRegister2_7_1;
-        float dxbcRegister2_7_2;
-        float dxbcRegister2_7_3;
-        float dxbcMoveSnapshot19;
-        float dxbcMoveSnapshot20;
-        float dxbcRegister2_4_0;
-        float dxbcRegister2_4_1;
-        value0 = (input.normal0 >> uint(8u));
-        value1 = (input.normal0 >> uint(16u));
-        value2 = (uint2(value0, value1) & uint2(255u, 255u));
-        value3 = float2(value2);
-        value4 = (input.normal0 & uint(255u));
-        value5 = float(value4);
-        preciseValue6 = mad(float3(value5, value3), float3(0.007874016f, 0.007874016f, 0.007874016f), float3(-1.0f,
-            -1.0f, -1.0f));
-        preciseValue7 = (preciseValue6 * float3(g_furParams.x, g_furParams.x, g_furParams.x));
-        preciseValue8 = mad(preciseValue7, float3(0.008f, 0.008f, 0.008f), input.position0.xyz);
-        preciseValue9 = (preciseValue8.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue10 = mad(preciseValue8.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]), preciseValue9);
-        preciseValue11 = mad(preciseValue8.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue10);
-        preciseValue12 = (preciseValue11 + float3(g_world[3][0], g_world[3][1], g_world[3][2]));
-        preciseValue13 = (preciseValue6.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue14 = mad(preciseValue6.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue13);
-        preciseValue15 = mad(preciseValue6.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue14);
-        value16 = dot(preciseValue15, preciseValue15);
-        value17 = rsqrt(value16);
-        preciseValue18 = (float3(rsqrt(value16), rsqrt(value16), rsqrt(value16)) * preciseValue15);
-        preciseValue19 = (preciseValue12.yyyy * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1],
-            g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        preciseValue20 = mad(preciseValue12.xxxx, float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1],
-            g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), preciseValue19);
-        preciseValue21 = mad(preciseValue12.zzzz, float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1],
-            g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), preciseValue20);
-        preciseValue22 = (preciseValue21 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1],
-            g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-        value23 = (input.tangent0 >> uint(8u));
-        value24 = (input.tangent0 >> uint(16u));
-        value25 = (uint2(value23, value24) & uint2(255u, 255u));
-        value26 = float2(value25);
-        value27 = (input.tangent0 & uint(255u));
-        value28 = float(value27);
-        preciseValue29 = mad(float3(value28, value26), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue30 = (preciseValue29.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue31 = mad(preciseValue29.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue30);
-        preciseValue32 = mad(preciseValue29.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue31);
-        value33 = dot(preciseValue32, preciseValue32);
-        value34 = rsqrt(value33);
-        preciseValue35 = (float3(rsqrt(value33), rsqrt(value33), rsqrt(value33)) * preciseValue32);
-        value36 = (input.binormal0 >> uint(8u));
-        value37 = (input.binormal0 >> uint(16u));
-        value38 = (uint2(value36, value37) & uint2(255u, 255u));
-        value39 = float2(value38);
-        value40 = (input.binormal0 & uint(255u));
-        value41 = float(value40);
-        preciseValue42 = mad(float3(value41, value39), float3(0.007874016f, 0.007874016f, 0.007874016f),
-            float3(-1.0f, -1.0f, -1.0f));
-        preciseValue43 = (preciseValue42.yyy * float3(g_world[1][0], g_world[1][1], g_world[1][2]));
-        preciseValue44 = mad(preciseValue42.xxx, float3(g_world[0][0], g_world[0][1], g_world[0][2]),
-            preciseValue43);
-        preciseValue45 = mad(preciseValue42.zzz, float3(g_world[2][0], g_world[2][1], g_world[2][2]),
-            preciseValue44);
-        value46 = dot(preciseValue45, preciseValue45);
-        value47 = rsqrt(value46);
-        preciseValue48 = (float3(rsqrt(value46), rsqrt(value46), rsqrt(value46)) * preciseValue45);
-        dxbcRegister0_0_0 = preciseValue22.x;
-        dxbcRegister0_0_1 = preciseValue22.y;
-        dxbcRegister0_0_2 = preciseValue22.z;
-        dxbcRegister0_0_3 = preciseValue22.w;
-        dxbcRegister0_1_0 = preciseValue8.x;
-        dxbcRegister0_1_1 = preciseValue8.y;
-        dxbcRegister0_1_2 = preciseValue8.z;
-        dxbcRegister0_1_3 = value47.x;
-        dxbcRegister0_2_0 = preciseValue12.x;
-        dxbcRegister0_2_1 = preciseValue12.y;
-        dxbcRegister0_2_2 = preciseValue12.z;
-        dxbcRegister0_3_0 = preciseValue45.x;
-        dxbcRegister0_3_1 = preciseValue45.y;
-        dxbcRegister0_3_2 = preciseValue45.z;
-        dxbcRegister0_3_3 = preciseValue44.z;
-        dxbcRegister0_4_0 = preciseValue43.x;
-        dxbcRegister0_4_1 = preciseValue43.y;
-        dxbcRegister0_4_2 = preciseValue43.z;
-        dxbcRegister2_1_0 = preciseValue18.x;
-        dxbcRegister2_1_1 = preciseValue18.y;
-        dxbcRegister2_1_2 = preciseValue18.z;
-        dxbcRegister2_2_0 = preciseValue35.x;
-        dxbcRegister2_2_1 = preciseValue35.y;
-        dxbcRegister2_2_2 = preciseValue35.z;
-        dxbcRegister2_3_0 = preciseValue48.x;
-        dxbcRegister2_3_1 = preciseValue48.y;
-        dxbcRegister2_3_2 = preciseValue48.z;
-        value49 = asuint((g_writeGBufferVelocityBranch) ? 0xffffffffu : 0u);
-        if ((value49.x != 0)) {
-            preciseValue50 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_prevWorld[1][0], g_prevWorld[1][1], g_prevWorld[1][2]));
-            dxbcRegister0_3_0 = preciseValue50.x;
-            dxbcRegister0_3_1 = preciseValue50.y;
-            dxbcRegister0_3_2 = preciseValue50.z;
-            preciseValue51 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_prevWorld[0][0], g_prevWorld[0][1], g_prevWorld[0][2]), float3(dxbcRegister0_3_0,
-                dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue51.x;
-            dxbcRegister0_1_1 = preciseValue51.y;
-            dxbcRegister0_1_3 = preciseValue51.z;
-            preciseValue52 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_prevWorld[2][0], g_prevWorld[2][1], g_prevWorld[2][2]), float3(dxbcRegister0_1_0,
-                dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue52.x;
-            dxbcRegister0_1_1 = preciseValue52.y;
-            dxbcRegister0_1_2 = preciseValue52.z;
-            preciseValue53 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_prevWorld[3][0], g_prevWorld[3][1], g_prevWorld[3][2]));
-            dxbcRegister0_1_0 = preciseValue53.x;
-            dxbcRegister0_1_1 = preciseValue53.y;
-            dxbcRegister0_1_2 = preciseValue53.z;
-            preciseValue54 = (float3(dxbcRegister0_1_1, dxbcRegister0_1_1, dxbcRegister0_1_1) * 
-                float3(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][3]));
-            dxbcRegister0_3_0 = preciseValue54.x;
-            dxbcRegister0_3_1 = preciseValue54.y;
-            dxbcRegister0_3_2 = preciseValue54.z;
-            preciseValue55 = mad(float3(dxbcRegister0_1_0, dxbcRegister0_1_0, dxbcRegister0_1_0),
-                float3(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][3]),
-                float3(dxbcRegister0_3_0, dxbcRegister0_3_1, dxbcRegister0_3_2));
-            dxbcRegister0_1_0 = preciseValue55.x;
-            dxbcRegister0_1_1 = preciseValue55.y;
-            dxbcRegister0_1_3 = preciseValue55.z;
-            preciseValue56 = mad(float3(dxbcRegister0_1_2, dxbcRegister0_1_2, dxbcRegister0_1_2),
-                float3(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][3]),
-                float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_3));
-            dxbcRegister0_1_0 = preciseValue56.x;
-            dxbcRegister0_1_1 = preciseValue56.y;
-            dxbcRegister0_1_2 = preciseValue56.z;
-            preciseValue57 = (float3(dxbcRegister0_1_0, dxbcRegister0_1_1, dxbcRegister0_1_2) + 
-                float3(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][3]));
-            dxbcRegister0_1_0 = preciseValue57.x;
-            dxbcRegister0_1_1 = preciseValue57.y;
-            dxbcRegister0_1_2 = preciseValue57.z;
-        }
-        else {
-            dxbcMoveSnapshot0 = 0.0f;
-            dxbcMoveSnapshot1 = 0.0f;
-            dxbcMoveSnapshot2 = 0.0f;
-            dxbcRegister0_1_0 = dxbcMoveSnapshot0;
-            dxbcRegister0_1_1 = dxbcMoveSnapshot1;
-            dxbcRegister0_1_2 = dxbcMoveSnapshot2;
-        }
-        dxbcMoveSnapshot3 = dxbcRegister0_0_0;
-        dxbcMoveSnapshot4 = dxbcRegister0_0_1;
-        dxbcMoveSnapshot5 = dxbcRegister0_0_2;
-        dxbcMoveSnapshot6 = dxbcRegister0_0_3;
-        dxbcRegister2_0_0 = dxbcMoveSnapshot3;
-        dxbcRegister2_0_1 = dxbcMoveSnapshot4;
-        dxbcRegister2_0_2 = dxbcMoveSnapshot5;
-        dxbcRegister2_0_3 = dxbcMoveSnapshot6;
-        dxbcMoveSnapshot7 = dxbcRegister0_0_3;
-        dxbcRegister2_5_3 = dxbcMoveSnapshot7;
-        dxbcMoveSnapshot8 = dxbcRegister0_2_0;
-        dxbcMoveSnapshot9 = dxbcRegister0_2_1;
-        dxbcMoveSnapshot10 = dxbcRegister0_2_2;
-        dxbcRegister2_5_0 = dxbcMoveSnapshot8;
-        dxbcRegister2_5_1 = dxbcMoveSnapshot9;
-        dxbcRegister2_5_2 = dxbcMoveSnapshot10;
-        dxbcMoveSnapshot11 = dxbcRegister0_1_0;
-        dxbcMoveSnapshot12 = dxbcRegister0_1_1;
-        dxbcMoveSnapshot13 = dxbcRegister0_1_2;
-        dxbcRegister2_6_0 = dxbcMoveSnapshot11;
-        dxbcRegister2_6_1 = dxbcMoveSnapshot12;
-        dxbcRegister2_6_2 = dxbcMoveSnapshot13;
-        dxbcMoveSnapshot14 = 0.0f;
-        dxbcRegister2_6_3 = dxbcMoveSnapshot14;
-        dxbcMoveSnapshot15 = input.color0.x;
-        dxbcMoveSnapshot16 = input.color0.y;
-        dxbcMoveSnapshot17 = input.color0.z;
-        dxbcMoveSnapshot18 = input.color0.w;
-        dxbcRegister2_7_0 = dxbcMoveSnapshot15;
-        dxbcRegister2_7_1 = dxbcMoveSnapshot16;
-        dxbcRegister2_7_2 = dxbcMoveSnapshot17;
-        dxbcRegister2_7_3 = dxbcMoveSnapshot18;
-        dxbcMoveSnapshot19 = input.texcoord0.x;
-        dxbcMoveSnapshot20 = input.texcoord0.y;
-        dxbcRegister2_4_0 = dxbcMoveSnapshot19;
-        dxbcRegister2_4_1 = dxbcMoveSnapshot20;
-        output.sv_position0 = float4(dxbcRegister2_0_0, dxbcRegister2_0_1, dxbcRegister2_0_2, dxbcRegister2_0_3);
-        output.texcoord1 = float3(dxbcRegister2_1_0, dxbcRegister2_1_1, dxbcRegister2_1_2);
-        output.texcoord2 = float3(dxbcRegister2_2_0, dxbcRegister2_2_1, dxbcRegister2_2_2);
-        output.texcoord3 = float3(dxbcRegister2_3_0, dxbcRegister2_3_1, dxbcRegister2_3_2);
-        output.texcoord0 = float2(dxbcRegister2_4_0, dxbcRegister2_4_1);
-        output.texcoord4 = float4(dxbcRegister2_5_0, dxbcRegister2_5_1, dxbcRegister2_5_2, dxbcRegister2_5_3);
-        output.texcoord5 = float4(dxbcRegister2_6_0, dxbcRegister2_6_1, dxbcRegister2_6_2, dxbcRegister2_6_3);
-        output.texcoord7 = float4(dxbcRegister2_7_0, dxbcRegister2_7_1, dxbcRegister2_7_2, dxbcRegister2_7_3);
+
+    float sum3 = product + input.position0.x;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product1 *= furDisplacementAmplitudeSample.y;
     }
+
+    float sum4 = product1 + input.position0.y;
+
+    if (UseFurAmplitudeTexture)
+    {
+        product2 *= furDisplacementAmplitudeSample.z;
+    }
+
+    float sum5 = product2 + input.position0.z;
+    float3 transformed = mul(float4(float3(sum3, sum4, sum5), 1.0), g_world).xyz;
+    float4 transformed1 = mul(float4(transformed, 1.0), g_jitteredViewProjMat);
+    float3 value4;
+
+    if (g_writeGBufferVelocityBranch)
+    {
+        value4 = mul(float4(mul(float4(float3(sum3, sum4, sum5), 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
+    }
+    else
+    {
+        value4 = 0.0;
+    }
+
+    output.sv_position0 = transformed1;
+    output.texcoord4 = float4(transformed, transformed1.w);
+    output.texcoord5 = float4(value4, 0.0);
+
     return output;
 }
 
@@ -3525,11 +1368,13 @@ PS_OUTPUT fxo_entry11(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform boo
     float sum3 = 1.0 - normalMapSample.x;
     float3 sum4 = sum2.x * input.texcoord2 + sum2.y * input.texcoord3;
     float3 product3 = lerp(g_rootColor.xyz, g_tipColor.xyz, 0.8333333) * tex2D(albedoSmlSampler, input.texcoord0).xyz;
+
     output.sv_target0 = float4(lerp(tex2D(metallicGlossSmlSampler, input.texcoord0).xy, g_furParams2.zy,
         furMapSample.y), normalMapSample.z, (0.0 < input.texcoord5.w ? value20 + 32.0 : value20) * 0.003921569);
     output.sv_target1 = float4(normalize(sqrt(1.0 - min(dot(sum2, sum2), 1.0)) * input.texcoord1 + sum4) * 0.5 + 0.5,
         sum3);
     output.sv_target2 = float4(product3 * 2.0, 0.011764707);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -3538,8 +1383,10 @@ PS_OUTPUT fxo_entry11(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform boo
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -3593,14 +1440,17 @@ PS_OUTPUT fxo_entry11(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform boo
         bool condition14 = value2 == 5u;
         float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
             : condition14 ? 0.53846157 : value17;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (WriteGBufferVelocity)
     {
         float product1 = (input.sv_position0.y * 2.0 + input.sv_position0.x + g_TAAParams2.x - 1.5) * 0.2;
+
         if ((frac(product1) * 5.0 + frac(dot(float2(2.4084506, 3.2535212), input.sv_position0.xy))) * 0.16666667
             + factor - 1.0 < 0.0)
         {
@@ -3611,20 +1461,25 @@ PS_OUTPUT fxo_entry11(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform boo
     {
         discard;
     }
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry12(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry13(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 
@@ -3633,6 +1488,7 @@ VS_OUTPUT_2 fxo_entry14(VS_INPUT_1 input, uniform int ShadowAlgo)
     VS_OUTPUT_2 output;
     float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
     float4 transformed1 = mul(float4(transformed, 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed1.w + transformed1.z;
@@ -3641,8 +1497,10 @@ VS_OUTPUT_2 fxo_entry14(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed1.z;
     }
+
     output.sv_position0.xyw = transformed1.xyw;
     output.texcoord0 = input.texcoord0;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -3651,13 +1509,16 @@ VS_OUTPUT_2 fxo_entry14(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(transformed, 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed1.z;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry15(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_2 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -3666,6 +1527,7 @@ PS_OUTPUT_2 fxo_entry15(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (AlphaTestEnable)
     {
         if (tex2D(normalSmlSampler, input.texcoord0).x - float(alphaReference) * 0.003921569 - 1e-08 < 0.0)
@@ -3673,18 +1535,21 @@ PS_OUTPUT_2 fxo_entry15(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

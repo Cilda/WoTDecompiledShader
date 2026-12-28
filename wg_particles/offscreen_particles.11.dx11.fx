@@ -292,8 +292,10 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -302,7 +304,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableSharpen)
     PS_OUTPUT output;
     float2 sum1 = 1.0 - g_srcMapDRRParams.zw;
     float4 srcMapSample = tex2D(g_srcMapLINEARSampler, min(sum1, input.texcoord0) * g_srcMapDRRParams.xy);
+
     output.sv_target0.w = srcMapSample.w;
+
     if (EnableSharpen)
     {
         float3 sum = input.texcoord0.xyx + float3(0.49984902, 0.49984902, -0.49984902);
@@ -312,6 +316,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableSharpen)
         float product2 = min(sum1.y, input.texcoord0.y - 0.49984902) * g_srcMapDRRParams.y;
         float2 product1 = min(sum1.x, sum.xz) * g_srcMapDRRParams.x;
         float4 srcMapSample1 = tex2D(g_srcMapLINEARSampler, float2(product1.x, product2));
+
         output.sv_target0.xyz = min(-min(-(g_sharpenStrength
             * (sum2 - srcMapSample1.xyz * 0.25 - tex2D(g_srcMapLINEARSampler, float2(product1.y, product2)).xyz * 0.25)
             + srcMapSample.xyz), 0.0), 1.0);
@@ -320,6 +325,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableSharpen)
     {
         output.sv_target0.xyz = srcMapSample.xyz;
     }
+
     return output;
 }
 

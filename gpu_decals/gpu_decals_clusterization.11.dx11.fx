@@ -211,6 +211,29 @@ selection int texAddressMode < bool exposed = true; string name = "Texture Addre
 ('Mirror', 2);
 ('Clamp', 3);"; > = 1 : [1, 2, 3];
 
+struct GpuDecalsTransformParams
+{
+    float4 position;
+    float4 rotation;
+    float4 scale;
+};
+
+struct GpuDecalsReceiver
+{
+    uint decalsCount;
+    bool enabled;
+    GpuDecalsTransformParams transform;
+};
+
+struct GpuDecalsGeneralParams
+{
+    uint mask;
+    uint sortOrder;
+    float cutoff;
+    uint tintColor;
+    float lifetime;
+};
+
 shared Texture2D g_GBufferChannel0 : GBufferChannel0;
 shared Texture2D g_GBufferChannel1 : GBufferChannel1;
 shared Texture2D g_GBufferChannel2 : GBufferChannel2;
@@ -258,12 +281,9 @@ shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
 shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
 shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 StructuredBuffer g_gpuDebugNumbersReadonly;
-struct fxo_structured_element_56 { uint words[14]; };
-StructuredBuffer<fxo_structured_element_56> g_gpuDecalsReceivers;
-struct fxo_structured_element_20 { uint words[5]; };
-StructuredBuffer<fxo_structured_element_20> g_gpuDecalsGeneralBuffer;
-struct fxo_structured_element_48 { uint words[12]; };
-StructuredBuffer<fxo_structured_element_48> g_gpuDecalsTransformBuffer;
+StructuredBuffer<GpuDecalsReceiver> g_gpuDecalsReceivers;
+StructuredBuffer<GpuDecalsGeneralParams> g_gpuDecalsGeneralBuffer;
+StructuredBuffer<GpuDecalsTransformParams> g_gpuDecalsTransformBuffer;
 struct fxo_structured_element_32 { uint words[8]; };
 RWStructuredBuffer<fxo_structured_element_32> g_gpuDebugNumbers;
 RWBuffer<uint> g_gpuDebugNumbersIndirectArgs;
@@ -293,906 +313,421 @@ struct VS_INPUT
 [numthreads(1, 1, 1)]
 void fxo_entry0()
 {
-
-    g_gpuDecalsClustersSortingIndirectArgs[asuint((0u).xxxx).x] = asuint((0u).xxxx).x;
-    return;
+    g_gpuDecalsClustersSortingIndirectArgs[0u] = 0u;
 }
 
 [numthreads(32, 1, 1)]
 void fxo_entry1(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    uint4 r10 = 0u;
-    uint4 r11 = 0u;
-    uint4 r12 = 0u;
-    uint4 r13 = 0u;
-    uint4 r14 = 0u;
-    uint4 r15 = 0u;
-    uint4 r16 = 0u;
-    uint4 r17 = 0u;
-    uint4 r18 = 0u;
-    uint4 r19 = 0u;
-    uint4 r20 = 0u;
-    uint4 r21 = 0u;
+    if (!(g_gpuDecalsReceivers[groupID.x].decalsCount == 0u || !g_gpuDecalsReceivers[groupID.x].enabled))
+    {
+        float2 sum = g_farNearPlane.y + float2(0.01, 0.1);
+        float3 sum1 = g_cameraDir * sum.x + g_cameraPos.xyz;
+        float ratio = rcp(g_gpuDecalsClusterizationFarPlane);
+        float2 product = g_screen.xy * 0.03125;
+        float3 sum2 = g_cameraDir * sum.y + g_cameraPos.xyz;
+        uint2 value = uint2(ceil(product));
+        float2 value1 = float2(value);
+        uint value2 = value.y * value.x;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(uint4(g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsReceivers[asuint(asuint(uint4(groupID, 0u).xxxx)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-    r0.xy = fxo_tmp_ssa_s1.xy;
-    r0.xy = asuint((asfloat(((asint(r0.yxyy) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
-    uint4 fxo_tmp_ssa_s2 = (asuint(r0.yyyy) | asuint(r0.xxxx));
-    r0.x = fxo_tmp_ssa_s2.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        return;
+        [loop]
+        for (uint index = groupIndex; index < g_gpuDecalsBlockCapacity; index += 32u)
+        {
+            uint value3 = groupID.x * g_gpuDecalsBlockCapacity + index;
+
+            if (g_gpuDecalsGeneralBuffer[value3].mask == 0u)
+            {
+                continue;
+            }
+
+            float3 position = g_gpuDecalsTransformBuffer[value3].position.xyz;
+            float4 rotation = g_gpuDecalsTransformBuffer[value3].rotation;
+            float3 product1 = rotation.xyw * rotation.xyx;
+            float2 product2 = rotation.zw * rotation.xy;
+            float product3 = rotation.w * rotation.z;
+            float3 product4 = rotation.xyz * rotation.z;
+            float sum3 = product4.x - product2.y;
+            float sum4 = sum3 * 2.0;
+            float3 sum5 = product4.zzy + product1;
+            float sum6 = 1.0 - (product1.y + product1.x) * 2.0;
+            float product5 = rotation.x * rotation.y;
+            float sum7 = product5 + product3;
+            float sum8 = sum7 * 2.0;
+            float sum9 = sum5.z * 2.0;
+            float sum10 = product4.y - product1.z;
+            float sum11 = sum10 * 2.0;
+            float2 sum12 = 1.0 - sum5.xy * 2.0;
+            float sum13 = product5 - product3;
+            float sum14 = sum13 * 2.0;
+            float sum15 = product2.y + product2.x;
+            float sum16 = sum15 * 2.0;
+            float3 product6 = g_gpuDecalsTransformBuffer[value3].scale.xyz * 0.5;
+            float product8 = product6.x * sum14;
+            float product9 = product6.x * sum16;
+            float product10 = product6.y * sum8;
+            float2 product7 = product6.xy * sum12.yx;
+            float product11 = product6.y * sum11;
+            float product12 = product6.z * sum4;
+            float product13 = product6.z * sum9;
+            float product14 = product6.z * sum6;
+            float3 sum17 = sum1 - position;
+            float value4 = min(product6.x, max(-product6.x, dot(sum17, float3(sum12.y, sum14, sum16))));
+            float value5 = min(product6.y, max(-product6.y, dot(sum17, float3(sum8, sum12.x, sum11))));
+            float value6 = min(product6.z, max(-product6.z, dot(sum17, float3(sum4, sum9, sum6))));
+            float sum18 = value5 * sum11 + (value4 * sum16 + position.z);
+            float sum19 = value6 * sum4 + (value5 * sum8 + (value4 * sum12.y + position.x));
+            float sum20 = value6 * sum9 + (value5 * sum12.x + (value4 * sum14 + position.y));
+            float value7 = min(ratio
+                * length(float3(sum19 - g_cameraPos.x, sum20 - g_cameraPos.y, value6 * sum6 + sum18 - g_cameraPos.z)),
+                100000.0);
+            float sum22 = position.y - sum14 * product6.x;
+            float sum23 = position.z - sum16 * product6.x;
+            float product16 = -sum8 * product6.y;
+            float2 product15 = -sum12 * product6.yx;
+            float sum21 = product15.y + position.x;
+            float sum24 = product16 + sum21;
+            float sum25 = product15.x + sum22;
+            float product17 = -sum11 * product6.y;
+            float sum26 = product17 + sum23;
+            float product18 = -sum4 * product6.z;
+            float sum27 = product18 + sum24;
+            float product19 = -sum9 * product6.z;
+            float sum28 = product19 + sum25;
+            float product20 = -sum6 * product6.z;
+            float sum29 = product20 + sum26;
+            bool condition = 0.0 < dot(g_cameraDir, float3(sum27 - sum1.x, sum28 - sum1.y, sum29 - sum1.z));
+            float3 transformed = mul(float4(float3(sum27, sum28, sum29), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum30 = transformed.xy / transformed.z * float2(0.5, -0.5) + 0.5;
+            float product21 = ratio * length(float3(sum27 - g_cameraPos.x, sum28 - g_cameraPos.y, sum29
+                - g_cameraPos.z));
+            float2 value8 = condition ? min(100000.0, sum30) : 100000.0;
+            float value9 = condition ? min(value7, product21) : value7;
+            float2 value10 = condition ? max(sum30, -100000.0) : -100000.0;
+            float value11 = condition ? max(product21, -100000.0) : -100000.0;
+            float sum32 = sum14 * product6.x + position.y;
+            float sum33 = sum16 * product6.x + position.z;
+            float sum35 = product15.x + sum32;
+            float sum36 = product17 + sum33;
+            float sum38 = product19 + sum35;
+            float sum39 = product20 + sum36;
+            float product24 = sum8 * product6.y;
+            float sum41 = product24 + sum21;
+            float2 product22 = sum12 * product6.yx;
+            float sum31 = product22.y + position.x;
+            float sum34 = product16 + sum31;
+            float sum37 = product18 + sum34;
+            bool condition1 = 0.0 < dot(g_cameraDir, float3(sum37 - sum1.x, sum38 - sum1.y, sum39 - sum1.z));
+            float3 transformed1 = mul(float4(float3(sum37, sum38, sum39), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum40 = transformed1.xy / transformed1.z * float2(0.5, -0.5) + 0.5;
+            float product23 = ratio * length(float3(sum37 - g_cameraPos.x, sum38 - g_cameraPos.y, sum39
+                - g_cameraPos.z));
+            float2 value12 = condition1 ? min(value8, sum40) : value8;
+            float value13 = condition1 ? min(value9, product23) : value9;
+            float2 value14 = condition1 ? max(value10, sum40) : value10;
+            float value15 = condition1 ? max(value11, product23) : value11;
+            uint value16 = condition1 ? (condition ? 3u : 2u) : condition ? 1u : 0u;
+            float sum42 = product22.x + sum22;
+            float product25 = sum11 * product6.y;
+            float sum43 = product25 + sum23;
+            float sum44 = product18 + sum41;
+            float sum45 = product19 + sum42;
+            float sum46 = product20 + sum43;
+            bool condition2 = 0.0 < dot(g_cameraDir, float3(sum44 - sum1.x, sum45 - sum1.y, sum46 - sum1.z));
+            float3 transformed2 = mul(float4(float3(sum44, sum45, sum46), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum47 = transformed2.xy / transformed2.z * float2(0.5, -0.5) + 0.5;
+            float product26 = ratio * length(float3(sum44 - g_cameraPos.x, sum45 - g_cameraPos.y, sum46
+                - g_cameraPos.z));
+            float2 value17 = condition2 ? min(value12, sum47) : value12;
+            float value18 = condition2 ? min(value13, product26) : value13;
+            float2 value19 = condition2 ? max(value14, sum47) : value14;
+            float value20 = condition2 ? max(value15, product26) : value15;
+            uint value21 = condition2 ? value16 + 4u : value16;
+            float sum48 = product24 + sum31;
+            float sum49 = product22.x + sum32;
+            float sum50 = product25 + sum33;
+            float sum51 = product18 + sum48;
+            float sum52 = product19 + sum49;
+            float sum53 = product20 + sum50;
+            bool condition3 = 0.0 < dot(g_cameraDir, float3(sum51 - sum1.x, sum52 - sum1.y, sum53 - sum1.z));
+            float3 transformed3 = mul(float4(float3(sum51, sum52, sum53), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum54 = transformed3.xy / transformed3.z * float2(0.5, -0.5) + 0.5;
+            float product27 = ratio * length(float3(sum51 - g_cameraPos.x, sum52 - g_cameraPos.y, sum53
+                - g_cameraPos.z));
+            float2 value22 = condition3 ? min(sum54, value17) : value17;
+            float value23 = condition3 ? min(product27, value18) : value18;
+            float2 value24 = condition3 ? max(sum54, value19) : value19;
+            float value25 = condition3 ? max(product27, value20) : value20;
+            uint value26 = condition3 ? value21 + 8u : value21;
+            float product28 = sum4 * product6.z;
+            float sum55 = product28 + sum24;
+            float product29 = sum9 * product6.z;
+            float sum56 = product29 + sum25;
+            float product30 = sum6 * product6.z;
+            float sum57 = product30 + sum26;
+            bool condition4 = 0.0 < dot(g_cameraDir, float3(sum55 - sum1.x, sum56 - sum1.y, sum57 - sum1.z));
+            float3 transformed4 = mul(float4(float3(sum55, sum56, sum57), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum58 = transformed4.xy / transformed4.z * float2(0.5, -0.5) + 0.5;
+            float product31 = ratio * length(float3(sum55 - g_cameraPos.x, sum56 - g_cameraPos.y, sum57
+                - g_cameraPos.z));
+            float2 value27 = condition4 ? min(sum58, value22) : value22;
+            float value28 = condition4 ? min(product31, value23) : value23;
+            float2 value29 = condition4 ? max(value24, sum58) : value24;
+            float value30 = condition4 ? max(value25, product31) : value25;
+            uint value31 = condition4 ? value26 + 16u : value26;
+            float sum59 = product28 + sum34;
+            float sum60 = product29 + sum35;
+            float sum61 = product30 + sum36;
+            bool condition5 = 0.0 < dot(g_cameraDir, float3(sum59 - sum1.x, sum60 - sum1.y, sum61 - sum1.z));
+            float3 transformed5 = mul(float4(float3(sum59, sum60, sum61), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum62 = transformed5.xy / transformed5.z * float2(0.5, -0.5) + 0.5;
+            float product32 = ratio * length(float3(sum59 - g_cameraPos.x, sum60 - g_cameraPos.y, sum61
+                - g_cameraPos.z));
+            float2 value32 = condition5 ? min(sum62, value27) : value27;
+            float value33 = condition5 ? min(product32, value28) : value28;
+            float2 value34 = condition5 ? max(sum62, value29) : value29;
+            float value35 = condition5 ? max(product32, value30) : value30;
+            uint value36 = condition5 ? value31 + 32u : value31;
+            float sum63 = product28 + sum41;
+            float sum64 = product29 + sum42;
+            float sum65 = product30 + sum43;
+            bool condition6 = 0.0 < dot(g_cameraDir, float3(sum63 - sum1.x, sum64 - sum1.y, sum65 - sum1.z));
+            float3 transformed6 = mul(float4(float3(sum63, sum64, sum65), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum66 = transformed6.xy / transformed6.z * float2(0.5, -0.5) + 0.5;
+            float product33 = ratio * length(float3(sum63 - g_cameraPos.x, sum64 - g_cameraPos.y, sum65
+                - g_cameraPos.z));
+            float2 value37 = condition6 ? min(sum66, value32) : value32;
+            float value38 = condition6 ? min(product33, value33) : value33;
+            float2 value39 = condition6 ? max(value34, sum66) : value34;
+            float value40 = condition6 ? max(value35, product33) : value35;
+            uint value41 = condition6 ? value36 + 64u : value36;
+            float sum67 = product28 + sum48;
+            float sum68 = product29 + sum49;
+            float sum69 = product30 + sum50;
+            bool condition7 = 0.0 < dot(g_cameraDir, float3(sum67 - sum1.x, sum68 - sum1.y, sum69 - sum1.z));
+            float3 transformed7 = mul(float4(float3(sum67, sum68, sum69), 1.0), g_jitteredViewProjMat).xyw;
+            float2 sum70 = transformed7.xy / transformed7.z * float2(0.5, -0.5) + 0.5;
+            float product34 = ratio * length(float3(sum67 - g_cameraPos.x, sum68 - g_cameraPos.y, sum69
+                - g_cameraPos.z));
+            float2 value42 = condition7 ? min(sum70, value37) : value37;
+            float value43 = condition7 ? min(product34, value38) : value38;
+            float value45 = condition7 ? max(product34, value40) : value40;
+            float2 value44 = condition7 ? max(sum70, value39) : value39;
+            uint value46 = condition7 ? value41 + 128u : value41;
+            bool condition8 = value46 != 0u;
+
+            if (condition8)
+            {
+                if (value46 != 255u)
+                {
+                    float sum71 = product12 * 2.0;
+                    float sum72 = product13 * 2.0;
+                    float sum73 = product14 * 2.0;
+                    float dotProduct = dot(g_cameraDir, float3(sum71, sum72, sum73));
+                    bool condition9 = abs(dotProduct) >= 1e-06;
+                    float sum75 = product8 * 2.0;
+                    float sum76 = product9 * 2.0;
+                    float sum77 = product10 * 2.0;
+                    float2 sum74 = product7 * 2.0;
+                    float dotProduct1 = dot(g_cameraDir, float3(sum74.x, sum75, sum76));
+                    bool condition10 = abs(dotProduct1) >= 1e-06;
+                    float sum78 = product11 * 2.0;
+                    float dotProduct2 = dot(g_cameraDir, float3(sum77, sum74.y, sum78));
+                    bool condition11 = abs(dotProduct2) >= 1e-06;
+                    float value47 = value44.x;
+                    float value48 = value44.y;
+
+                    [loop]
+                    for (uint index1 = 0u; index1 < 8u; index1++)
+                    {
+                        int value49 = int(index1) & 1;
+
+                        if (value49 == 0)
+                        {
+                            float sum79 = float(value49) * 2.0 - 1.0;
+                            float2 sum80 = float2(int2(index1 >> uint2(1u, 2u) & 1u)) * 2.0 - 1.0;
+                            float sum81 = sum80.y * product12
+                                + (sum80.x * product10 + (sum79 * product7.x + position.x));
+                            float sum82 = sum80.y * product13
+                                + (sum80.x * product7.y + (sum79 * product8 + position.y));
+                            float sum83 = sum80.y * product14 + (sum80.x * product11 + (sum79 * product9 + position.z));
+                            float ratio1 = -dot(g_cameraDir, float3(sum81 - sum2.x, sum82 - sum2.y, sum83 - sum2.z))
+                                / dotProduct1;
+                            bool condition12 = ratio1 >= 0.0 && 1.0 >= ratio1;
+                            float sum84 = ratio1 * sum74.x + sum81;
+                            float sum85 = ratio1 * sum75 + sum82;
+                            float sum86 = ratio1 * sum76 + sum83;
+                            float3 transformed8 = mul(float4(float3(sum84, sum85, sum86), 1.0),
+                                g_jitteredViewProjMat).xyw;
+                            float2 sum87 = transformed8.xy / transformed8.z * float2(0.5, -0.5) + 0.5;
+                            float product35 = ratio * length(float3(sum84 - g_cameraPos.x, sum85 - g_cameraPos.y, sum86
+                                - g_cameraPos.z));
+                            bool condition13 = ((value46 >> (index1 | 1u) ^ value46 >> index1) & 1u) != 0u;
+
+                            value47 = condition13 ? (condition10 ? (condition12 ? max(value47, sum87.x) : value47)
+                                : value47) : value47;
+                            value43 = condition13 ? (condition10 ? (condition12 ? min(product35, value43) : value43)
+                                : value43) : value43;
+                            value42 = condition13 ? (condition10 ? (condition12 ? min(sum87, value42) : value42)
+                                : value42) : value42;
+                            value48 = condition13 ? (condition10 ? (condition12 ? max(value48, sum87.y) : value48)
+                                : value48) : value48;
+                            value45 = condition13 ? (condition10 ? (condition12 ? max(value45, product35) : value45)
+                                : value45) : value45;
+                        }
+
+                        bool2 condition14 = (index1 & uint2(2u, 4u)) != 0u;
+
+                        if (!condition14.x)
+                        {
+                            float sum88 = float(value49) * 2.0 - 1.0;
+                            float2 sum89 = float2(int2(index1 >> uint2(1u, 2u) & 1u)) * 2.0 - 1.0;
+                            float sum90 = sum89.y * product12
+                                + (sum89.x * product10 + (sum88 * product7.x + position.x));
+                            float sum91 = sum89.y * product13
+                                + (sum89.x * product7.y + (sum88 * product8 + position.y));
+                            float sum92 = sum89.y * product14 + (sum89.x * product11 + (sum88 * product9 + position.z));
+                            float ratio2 = -dot(g_cameraDir, float3(sum90 - sum2.x, sum91 - sum2.y, sum92 - sum2.z))
+                                / dotProduct2;
+                            bool condition15 = ratio2 >= 0.0 && 1.0 >= ratio2;
+                            float sum93 = ratio2 * sum77 + sum90;
+                            float sum94 = ratio2 * sum74.y + sum91;
+                            float sum95 = ratio2 * sum78 + sum92;
+                            float3 transformed9 = mul(float4(float3(sum93, sum94, sum95), 1.0),
+                                g_jitteredViewProjMat).xyw;
+                            float2 sum96 = transformed9.xy / transformed9.z * float2(0.5, -0.5) + 0.5;
+                            float product36 = ratio * length(float3(sum93 - g_cameraPos.x, sum94 - g_cameraPos.y, sum95
+                                - g_cameraPos.z));
+                            bool condition16 = ((value46 >> (index1 | 2u) ^ value46 >> index1) & 1u) != 0u;
+
+                            value47 = condition16 ? (condition11 ? (condition15 ? max(value47, sum96.x) : value47)
+                                : value47) : value47;
+                            value43 = condition16 ? (condition11 ? (condition15 ? min(value43, product36) : value43)
+                                : value43) : value43;
+                            value42 = condition16 ? (condition11 ? (condition15 ? min(value42, sum96) : value42)
+                                : value42) : value42;
+                            value48 = condition16 ? (condition11 ? (condition15 ? max(value48, sum96.y) : value48)
+                                : value48) : value48;
+                            value45 = condition16 ? (condition11 ? (condition15 ? max(value45, product36) : value45)
+                                : value45) : value45;
+                        }
+
+                        if (!condition14.y)
+                        {
+                            float sum97 = float(value49) * 2.0 - 1.0;
+                            float2 sum98 = float2(int2(index1 >> uint2(1u, 2u) & 1u)) * 2.0 - 1.0;
+                            float sum99 = sum98.y * product12
+                                + (sum98.x * product10 + (sum97 * product7.x + position.x));
+                            float sum100 = sum98.y * product13
+                                + (sum98.x * product7.y + (sum97 * product8 + position.y));
+                            float sum101 = sum98.y * product14
+                                + (sum98.x * product11 + (sum97 * product9 + position.z));
+                            float ratio3 = -dot(g_cameraDir, float3(sum99 - sum2.x, sum100 - sum2.y, sum101 - sum2.z))
+                                / dotProduct;
+                            bool condition17 = ratio3 >= 0.0 && 1.0 >= ratio3;
+                            float sum102 = ratio3 * sum71 + sum99;
+                            float sum103 = ratio3 * sum72 + sum100;
+                            float sum104 = ratio3 * sum73 + sum101;
+                            float3 transformed10 = mul(float4(float3(sum102, sum103, sum104), 1.0),
+                                g_jitteredViewProjMat).xyw;
+                            float2 sum105 = transformed10.xy / transformed10.z * float2(0.5, -0.5) + 0.5;
+                            float product37 = ratio * length(float3(sum102 - g_cameraPos.x, sum103 - g_cameraPos.y,
+                                sum104 - g_cameraPos.z));
+                            bool condition18 = ((value46 >> (index1 | 4u) ^ value46 >> index1) & 1u) != 0u;
+
+                            value47 = condition18 ? (condition9 ? (condition17 ? max(value47, sum105.x) : value47)
+                                : value47) : value47;
+                            value42 = condition18 ? (condition9 ? (condition17 ? min(value42, sum105) : value42)
+                                : value42) : value42;
+                            value43 = condition18 ? (condition9 ? (condition17 ? min(value43, product37) : value43)
+                                : value43) : value43;
+                            value48 = condition18 ? (condition9 ? (condition17 ? max(value48, sum105.y) : value48)
+                                : value48) : value48;
+                            value45 = condition18 ? (condition9 ? (condition17 ? max(value45, product37) : value45)
+                                : value45) : value45;
+                        }
+                    }
+
+                    value44 = float2(value47, value48);
+                }
+            }
+
+            if (!condition8)
+            {
+                continue;
+            }
+
+            float2 product38 = product * value42;
+            float2 product39 = product * value44;
+            float product40 = log2(value43 * 42.0 + 1.0) * 2.948621;
+            float product41 = log2(value45 * 42.0 + 1.0) * 2.948621;
+            uint2 value50 = uint2(max(floor(min(product39, product38)), 0.0));
+            uint index2 = uint(max(floor(min(product41, product40)), 0.0));
+            uint2 value51 = uint2(min(value1, ceil(max(product39, product38))));
+            uint value52 = uint(min(16.0, ceil(max(product41, product40))));
+            uint value53 = value3 << 16u;
+            uint index3 = value2 * index2;
+
+            [loop]
+            for (; index2 < value52; index2++)
+            {
+                uint index4 = value50.y * value.x + index3;
+
+                [loop]
+                for (uint index5 = value50.y; index5 < value51.y; index5++)
+                {
+                    uint index7 = value50.x;
+                    uint index6 = value50.x + index4;
+
+                    [loop]
+                    while (index7 < value51.x)
+                    {
+                        uint previous;
+
+                        InterlockedAdd(g_gpuDecalsClustersCounters[index6], 1u, previous);
+
+                        if (previous < 64u)
+                        {
+                            uint value54 = previous + (index6 << 6u);
+
+                            InterlockedOr(g_gpuDecalsClusters[value54 >> 1u], (value54 & 1u) != 0u ? value53 : value3);
+                        }
+
+                        index7 += 1u;
+                        index6 += 1u;
+                    }
+
+                    index4 += value.x;
+                }
+
+                index3 += value.x * value.y;
+            }
+        }
     }
-    precise float4 fxo_tmp_precise_s3 = (float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).yyyy + float4(0.01f, 0.1f, 0.0f, 0.0f));
-    uint4 fxo_tmp_ssa_s4 = asuint((fxo_tmp_precise_s3));
-    uint fxo_tmp_expr_s5 = asuint(fxo_tmp_ssa_s4).x;
-    precise float4 fxo_tmp_precise_s6 = mad(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xxyz, asfloat(uint4(fxo_tmp_expr_s5, fxo_tmp_expr_s5, fxo_tmp_expr_s5, fxo_tmp_expr_s5)), float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xxyz);
-    uint4 fxo_tmp_ssa_s7 = asuint((fxo_tmp_precise_s6));
-    uint4 fxo_tmp_ssa_s8 = asuint(((1.0f / float4(asfloat(g_gpuDecalsBlockCapacity), g_gpuDecalsClusterizationFarPlane, asfloat(g_heatmapMode), 0.0f).yyyy)));
-    precise float4 fxo_tmp_precise_s9 = (float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).xxyx * float4(0.0f, 0.03125f, 0.03125f, 0.0f));
-    uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-    uint fxo_tmp_expr_s11 = asuint(fxo_tmp_ssa_s4).y;
-    precise float4 fxo_tmp_precise_s12 = mad(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx, asfloat(uint4(fxo_tmp_expr_s11, fxo_tmp_expr_s11, fxo_tmp_expr_s11, fxo_tmp_expr_s11)), float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx);
-    uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-    uint4 fxo_tmp_ssa_s14 = asuint((ceil(asfloat(uint4(asuint(fxo_tmp_ssa_s10).y, asuint(fxo_tmp_ssa_s10).z, asuint(fxo_tmp_ssa_s10).y, asuint(fxo_tmp_ssa_s10).y)))));
-    uint4 fxo_tmp_ssa_s15 = asuint((asfloat(uint4(asfloat(uint4(fxo_tmp_ssa_s14.x, fxo_tmp_ssa_s14.y, fxo_tmp_ssa_s14.x, fxo_tmp_ssa_s14.x))))));
-    uint4 fxo_tmp_ssa_s16 = asuint((float4(uint4(fxo_tmp_ssa_s15.x, fxo_tmp_ssa_s15.y, fxo_tmp_ssa_s15.x, fxo_tmp_ssa_s15.x))));
-    uint4 fxo_tmp_ssa_s17 = asuint(((16.0f).xxxx));
-    uint4 fxo_tmp_ssa_s18 = asuint((float4(0.0f, 1e+05f, 1e+05f, -1e+05f)));
-    uint4 fxo_tmp_ssa_s19 = asuint(((asfloat(1u)).xxxx));
-    uint4 fxo_tmp_ssa_s20 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_tmp_ssa_s21 = groupIndex.xxxx;
-    r0.x = asuint(fxo_tmp_ssa_s7).x;
-    r0.y = (uint4(fxo_tmp_ssa_s15.y, fxo_tmp_ssa_s15.y, fxo_tmp_ssa_s15.y, fxo_tmp_ssa_s15.y) * uint4(fxo_tmp_ssa_s15.x, fxo_tmp_ssa_s15.x, fxo_tmp_ssa_s15.x, fxo_tmp_ssa_s15.x)).y;
-    r0.zw = asuint(fxo_tmp_ssa_s7).zw;
-    r1.x = fxo_tmp_ssa_s8.x;
-    r1.yz = asuint(fxo_tmp_ssa_s10).yz;
-    r1.w = fxo_tmp_ssa_s21.w;
-    r2.xyz = asuint(fxo_tmp_ssa_s13).xyz;
-    r3.xy = fxo_tmp_ssa_s15.xy;
-    r4.xy = fxo_tmp_ssa_s16.xy;
-    r4.z = fxo_tmp_ssa_s17.z;
-    r5.yzw = fxo_tmp_ssa_s18.yzw;
-    r6.w = fxo_tmp_ssa_s19.w;
-    r7.y = fxo_tmp_ssa_s20.y;
-    r7.w = fxo_tmp_ssa_s20.w;
-    while (true) {
-        r2.w = asuint((asfloat(((asuint(r1.wwww) >= asuint(asuint(float4(asfloat(g_gpuDecalsBlockCapacity), g_gpuDecalsClusterizationFarPlane, asfloat(g_heatmapMode), 0.0f).xxxx)))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r2.wwww).x) != 0u) {
-            break;
-        }
-        r2.w = (((uint4(groupID, 0u).xxxx * asuint(float4(asfloat(g_gpuDecalsBlockCapacity), g_gpuDecalsClusterizationFarPlane, asfloat(g_heatmapMode), 0.0f).xxxx)) + r1.wwww)).w;
-        r3.z = asuint((asfloat(uint4(g_gpuDecalsGeneralBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsGeneralBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).z;
-        if (asuint((r3.zzzz).x) == 0u) {
-            r3.z = (asint((r1.wwww + (32u).xxxx))).z;
-            r1.w = r3.zzzz.w;
-            continue;
-        }
-        r8.xyz = asuint((asfloat(uint4(g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u])))).xyz;
-        r9.xyzw = asuint((asfloat(uint4(g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((16u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r10.xyz = asuint((asfloat(uint4(g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_gpuDecalsTransformBuffer[asuint(r2.wwww).x].words[(asuint((32u).xxxx).x >> 2u) + 0u])))).xyz;
-        precise float4 fxo_tmp_precise_s22 = (asfloat(r9.xwyx) * asfloat(r9.xxyx));
-        uint4 fxo_tmp_ssa_s23 = asuint((fxo_tmp_precise_s22));
-        r11.xyz = fxo_tmp_ssa_s23.xyz;
-        precise float4 fxo_tmp_precise_s24 = (asfloat(r9.wwwz) * asfloat(r9.yyyx));
-        uint4 fxo_tmp_ssa_s25 = asuint((fxo_tmp_precise_s24));
-        r3.zw = fxo_tmp_ssa_s25.zw;
-        precise float4 fxo_tmp_precise_s26 = (asfloat(r9.wwww) * asfloat(r9.zzzz));
-        uint4 fxo_tmp_ssa_s27 = asuint((fxo_tmp_precise_s26));
-        r4.w = fxo_tmp_ssa_s27.w;
-        precise float4 fxo_tmp_precise_s28 = mad(asfloat(r9.xxxx), asfloat(r9.zzzz), (-asfloat(r3.zzzz)));
-        uint4 fxo_tmp_ssa_s29 = asuint((fxo_tmp_precise_s28));
-        r8.w = fxo_tmp_ssa_s29.w;
-        precise float4 fxo_precise_293 = (asfloat(r8.wwww) + asfloat(r8.wwww));
-        uint4 fxo_ssa_293_0 = asuint((fxo_precise_293));
-        r12.x = fxo_ssa_293_0.x;
-        precise float4 fxo_tmp_precise_s32 = mad(asfloat(r9.yzzy), asfloat(r9.zzzz), asfloat(r11.yxzy));
-        uint4 fxo_tmp_ssa_s33 = asuint((fxo_tmp_precise_s32));
-        r13.xyz = fxo_tmp_ssa_s33.xyz;
-        precise float4 fxo_tmp_precise_s34 = (asfloat(r11.zzzz) + asfloat(r11.xxxx));
-        uint4 fxo_tmp_ssa_s35 = asuint((fxo_tmp_precise_s34));
-        r8.w = fxo_tmp_ssa_s35.w;
-        precise float4 fxo_tmp_precise_s36 = mad((-asfloat(r8.wwww)), (2.0f).xxxx, (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s37 = asuint((fxo_tmp_precise_s36));
-        r12.z = fxo_tmp_ssa_s37.z;
-        precise float4 fxo_tmp_precise_s38 = mad(asfloat(r9.xxxx), asfloat(r9.yyyy), asfloat(r4.wwww));
-        uint4 fxo_tmp_ssa_s39 = asuint((fxo_tmp_precise_s38));
-        r8.w = fxo_tmp_ssa_s39.w;
-        precise float4 fxo_precise_335 = (asfloat(r8.wwww) + asfloat(r8.wwww));
-        uint4 fxo_ssa_335_0 = asuint((fxo_precise_335));
-        r14.x = fxo_ssa_335_0.x;
-        precise float4 fxo_tmp_precise_s40 = (asfloat(r13.xxxx) + asfloat(r13.xxxx));
-        uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-        r12.y = fxo_tmp_ssa_s41.y;
-        precise float4 fxo_tmp_precise_s42 = mad(asfloat(r9.yyyy), asfloat(r9.zzzz), (-asfloat(r11.yyyy)));
-        uint4 fxo_tmp_ssa_s43 = asuint((fxo_tmp_precise_s42));
-        r8.w = fxo_tmp_ssa_s43.w;
-        precise float4 fxo_precise_359 = (asfloat(r8.wwww) + asfloat(r8.wwww));
-        uint4 fxo_ssa_359_0 = asuint((fxo_precise_359));
-        r14.z = fxo_ssa_359_0.z;
-        precise float4 fxo_tmp_precise_s44 = mad((-asfloat(r13.yzyy)), float4(2.0f, 2.0f, 0.0f, 0.0f), float4(1.0f, 1.0f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s45 = asuint((fxo_tmp_precise_s44));
-        r11.xy = fxo_tmp_ssa_s45.xy;
-        precise float4 fxo_tmp_precise_s46 = mad(asfloat(r9.xxxx), asfloat(r9.yyyy), (-asfloat(r4.wwww)));
-        uint4 fxo_tmp_ssa_s47 = asuint((fxo_tmp_precise_s46));
-        r4.w = fxo_tmp_ssa_s47.w;
-        precise float4 fxo_tmp_precise_s48 = (asfloat(r4.wwww) + asfloat(r4.wwww));
-        uint4 fxo_tmp_ssa_s49 = asuint((fxo_tmp_precise_s48));
-        r11.z = fxo_tmp_ssa_s49.z;
-        precise float4 fxo_tmp_precise_s50 = (asfloat(r3.zzzz) + asfloat(r3.wwww));
-        uint4 fxo_tmp_ssa_s51 = asuint((fxo_tmp_precise_s50));
-        r3.z = fxo_tmp_ssa_s51.z;
-        precise float4 fxo_tmp_precise_s52 = (asfloat(r3.zzzz) + asfloat(r3.zzzz));
-        uint4 fxo_tmp_ssa_s53 = asuint((fxo_tmp_precise_s52));
-        r11.w = fxo_tmp_ssa_s53.w;
-        precise float4 fxo_tmp_precise_s54 = (asfloat(r10.xyzx) * float4(0.5f, 0.5f, 0.5f, 0.0f));
-        uint4 fxo_tmp_ssa_s55 = asuint((fxo_tmp_precise_s54));
-        r9.xyz = fxo_tmp_ssa_s55.xyz;
-        precise float4 fxo_tmp_precise_s56 = (asfloat(r9.xxxx) * asfloat(r11.yzwy));
-        uint4 fxo_tmp_ssa_s57 = asuint((fxo_tmp_precise_s56));
-        r10.xyz = fxo_tmp_ssa_s57.xyz;
-        r14.y = r11.xxxx.y;
-        precise float4 fxo_tmp_precise_s58 = (asfloat(r9.yyyy) * asfloat(r14.xyzx));
-        uint4 fxo_tmp_ssa_s59 = asuint((fxo_tmp_precise_s58));
-        r13.xyz = fxo_tmp_ssa_s59.xyz;
-        precise float4 fxo_tmp_precise_s60 = (asfloat(r9.zzzz) * asfloat(r12.xyzx));
-        uint4 fxo_tmp_ssa_s61 = asuint((fxo_tmp_precise_s60));
-        r15.xyz = fxo_tmp_ssa_s61.xyz;
-        precise float4 fxo_tmp_precise_s62 = (asfloat(r0.xzwx) + (-asfloat(r8.xyzx)));
-        uint4 fxo_tmp_ssa_s63 = asuint((fxo_tmp_precise_s62));
-        r16.xyz = fxo_tmp_ssa_s63.xyz;
-        r3.z = asuint((dot(asfloat(r16.xyzx).xyz, asfloat(r11.yzwy).xyz).xxxx)).z;
-        r3.z = asuint((max((-asfloat(r9.xxxx)), asfloat(r3.zzzz)))).z;
-        r3.w = asuint((dot(asfloat(r16.xyzx).xyz, asfloat(r14.xyzx).xyz).xxxx)).w;
-        r3.w = asuint((max((-asfloat(r9.yyyy)), asfloat(r3.wwww)))).w;
-        r3.zw = asuint((min(asfloat(r9.xxxy), asfloat(r3.zzzw)))).zw;
-        r4.w = asuint((dot(asfloat(r16.xyzx).xyz, asfloat(r12.xyzx).xyz).xxxx)).w;
-        r4.w = asuint((max((-asfloat(r9.zzzz)), asfloat(r4.wwww)))).w;
-        r4.w = asuint((min(asfloat(r9.zzzz), asfloat(r4.wwww)))).w;
-        precise float4 fxo_tmp_precise_s64 = mad(asfloat(r3.zzzz), asfloat(r11.yzwy), asfloat(r8.xyzx));
-        uint4 fxo_tmp_ssa_s65 = asuint((fxo_tmp_precise_s64));
-        r16.xyz = fxo_tmp_ssa_s65.xyz;
-        precise float4 fxo_tmp_precise_s66 = mad(asfloat(r3.wwww), asfloat(r14.xyzx), asfloat(r16.xyzx));
-        uint4 fxo_tmp_ssa_s67 = asuint((fxo_tmp_precise_s66));
-        r16.xyz = fxo_tmp_ssa_s67.xyz;
-        precise float4 fxo_tmp_precise_s68 = mad(asfloat(r4.wwww), asfloat(r12.xyzx), asfloat(r16.xyzx));
-        uint4 fxo_tmp_ssa_s69 = asuint((fxo_tmp_precise_s68));
-        r16.xyz = fxo_tmp_ssa_s69.xyz;
-        precise float4 fxo_tmp_precise_s70 = (asfloat(r16.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx));
-        uint4 fxo_tmp_ssa_s71 = asuint((fxo_tmp_precise_s70));
-        r16.xyz = fxo_tmp_ssa_s71.xyz;
-        r3.z = asuint((dot(asfloat(r16.xyzx).xyz, asfloat(r16.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((sqrt(asfloat(r3.zzzz)))).z;
-        precise float4 fxo_tmp_precise_s72 = (asfloat(r1.xxxx) * asfloat(r3.zzzz));
-        uint4 fxo_tmp_ssa_s73 = asuint((fxo_tmp_precise_s72));
-        r3.z = fxo_tmp_ssa_s73.z;
-        r5.x = asuint((min(asfloat(r3.zzzz), (1e+05f).xxxx))).x;
-        precise float4 fxo_tmp_precise_s74 = mad((-asfloat(r11.yzwy)), asfloat(r9.xxxx), asfloat(r8.xyzx));
-        uint4 fxo_tmp_ssa_s75 = asuint((fxo_tmp_precise_s74));
-        r16.xyz = fxo_tmp_ssa_s75.xyz;
-        precise float4 fxo_tmp_precise_s76 = mad((-asfloat(r14.xyzx)), asfloat(r9.yyyy), asfloat(r16.xyzx));
-        uint4 fxo_tmp_ssa_s77 = asuint((fxo_tmp_precise_s76));
-        r17.xyz = fxo_tmp_ssa_s77.xyz;
-        precise float4 fxo_tmp_precise_s78 = mad((-asfloat(r12.xyzx)), asfloat(r9.zzzz), asfloat(r17.xyzx));
-        uint4 fxo_tmp_ssa_s79 = asuint((fxo_tmp_precise_s78));
-        r18.xyz = fxo_tmp_ssa_s79.xyz;
-        precise float4 fxo_tmp_precise_s80 = ((-asfloat(r0.xzwx)) + asfloat(r18.xyzx));
-        uint4 fxo_tmp_ssa_s81 = asuint((fxo_tmp_precise_s80));
-        r19.xyz = fxo_tmp_ssa_s81.xyz;
-        r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r19.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((asfloat((((0.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_tmp_precise_s82 = (asfloat(r18.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_tmp_ssa_s83 = asuint((fxo_tmp_precise_s82));
-        r19.xyz = fxo_tmp_ssa_s83.xyz;
-        precise float4 fxo_tmp_precise_s84 = mad(asfloat(r18.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r19.xyzx));
-        uint4 fxo_tmp_ssa_s85 = asuint((fxo_tmp_precise_s84));
-        r19.xyz = fxo_tmp_ssa_s85.xyz;
-        precise float4 fxo_tmp_precise_s86 = mad(asfloat(r18.zzzz), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r19.xyzx));
-        uint4 fxo_tmp_ssa_s87 = asuint((fxo_tmp_precise_s86));
-        r19.xyz = fxo_tmp_ssa_s87.xyz;
-        precise float4 fxo_tmp_precise_s88 = (asfloat(r19.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_tmp_ssa_s89 = asuint((fxo_tmp_precise_s88));
-        r19.xyz = fxo_tmp_ssa_s89.xyz;
-        precise float4 fxo_tmp_precise_s90 = (asfloat(r19.xyxx) / asfloat(r19.zzzz));
-        uint4 fxo_tmp_ssa_s91 = asuint((fxo_tmp_precise_s90));
-        r19.xy = fxo_tmp_ssa_s91.xy;
-        precise float4 fxo_tmp_precise_s92 = mad(asfloat(r19.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s93 = asuint((fxo_tmp_precise_s92));
-        r19.xy = fxo_tmp_ssa_s93.xy;
-        precise float4 fxo_tmp_precise_s94 = (asfloat(r18.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx));
-        uint4 fxo_tmp_ssa_s95 = asuint((fxo_tmp_precise_s94));
-        r18.xyz = fxo_tmp_ssa_s95.xyz;
-        r3.w = asuint((dot(asfloat(r18.xyzx).xyz, asfloat(r18.xyzx).xyz).xxxx)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_precise_710 = (asfloat(r1.xxxx) * asfloat(r3.wwww));
-        uint4 fxo_ssa_710_0 = asuint((fxo_precise_710));
-        r19.z = fxo_ssa_710_0.z;
-        r18.xyz = asuint((min(asfloat(r5.yyxy), asfloat(r19.xyzx)))).xyz;
-        r6.xyz = asuint((max(asfloat(r19.xyzx), float4(-1e+05f, -1e+05f, -1e+05f, 0.0f)))).xyz;
-        r18.w = r6.xxxx.w;
-        r18.xyzw = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r18) : asfloat(r5.zzxw))).xyzw;
-        r19.xyz = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r6.yzwy) : float4(-1e+05f, -1e+05f, 0.0f, 0.0f))).xyz;
-        precise float4 fxo_tmp_precise_s98 = mad(asfloat(r11.yzwy), asfloat(r9.xxxx), asfloat(r8.xyzx));
-        uint4 fxo_tmp_ssa_s99 = asuint((fxo_tmp_precise_s98));
-        r6.xyz = fxo_tmp_ssa_s99.xyz;
-        precise float4 fxo_tmp_precise_s100 = mad((-asfloat(r14.xyzx)), asfloat(r9.yyyy), asfloat(r6.xyzx));
-        uint4 fxo_tmp_ssa_s101 = asuint((fxo_tmp_precise_s100));
-        r11.xyz = fxo_tmp_ssa_s101.xyz;
-        precise float4 fxo_tmp_precise_s102 = mad((-asfloat(r12.xyzx)), asfloat(r9.zzzz), asfloat(r11.xyzx));
-        uint4 fxo_tmp_ssa_s103 = asuint((fxo_tmp_precise_s102));
-        r20.xyz = fxo_tmp_ssa_s103.xyz;
-        precise float4 fxo_precise_789 = ((-asfloat(r0.xzwx)) + asfloat(r20.xyzx));
-        uint4 fxo_ssa_789_0 = asuint((fxo_precise_789));
-        r21.xyz = fxo_ssa_789_0.xyz;
-        r3.w = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r21.xyzx).xyz).xxxx)).w;
-        r3.w = asuint((asfloat((((0.0f).xxxx < asfloat(r3.wwww))) ? 0xffffffffu : 0u))).w;
-        precise float4 fxo_precise_812 = (asfloat(r20.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_ssa_812_0 = asuint((fxo_precise_812));
-        r21.xyz = fxo_ssa_812_0.xyz;
-        precise float4 fxo_precise_820 = mad(asfloat(r20.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r21.xyzx));
-        uint4 fxo_ssa_820_0 = asuint((fxo_precise_820));
-        r21.xyz = fxo_ssa_820_0.xyz;
-        precise float4 fxo_precise_830 = mad(asfloat(r20.zzzz), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r21.xyzx));
-        uint4 fxo_ssa_830_0 = asuint((fxo_precise_830));
-        r21.xyz = fxo_ssa_830_0.xyz;
-        precise float4 fxo_precise_840 = (asfloat(r21.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_ssa_840_0 = asuint((fxo_precise_840));
-        r21.xyz = fxo_ssa_840_0.xyz;
-        precise float4 fxo_precise_848 = (asfloat(r21.xxxy) / asfloat(r21.zzzz));
-        uint4 fxo_ssa_848_0 = asuint((fxo_precise_848));
-        r9.xw = fxo_ssa_848_0.xw;
-        precise float4 fxo_precise_855 = mad(asfloat(r9.xwxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_ssa_855_0 = asuint((fxo_precise_855));
-        r21.xy = fxo_ssa_855_0.xy;
-        precise float4 fxo_precise_870 = (asfloat(r20.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx));
-        uint4 fxo_ssa_870_0 = asuint((fxo_precise_870));
-        r20.xyz = fxo_ssa_870_0.xyz;
-        r4.w = asuint((dot(asfloat(r20.xyzx).xyz, asfloat(r20.xyzx).xyz).xxxx)).w;
-        r4.w = asuint((sqrt(asfloat(r4.wwww)))).w;
-        precise float4 fxo_tmp_precise_s120 = (asfloat(r1.xxxx) * asfloat(r4.wwww));
-        uint4 fxo_tmp_ssa_s121 = asuint((fxo_tmp_precise_s120));
-        r21.z = fxo_tmp_ssa_s121.z;
-        r20.xyz = asuint((min(asfloat(r18.xyzx), asfloat(r21.xyzx)))).xyz;
-        r19.w = r18.wwww.w;
-        r21.xyz = asuint((max(asfloat(r19.wxyw), asfloat(r21.xyzx)))).xyz;
-        r21.w = asuint((asuint(asfloat(r3.zzzz)) != 0u ? (asfloat(3u)).xxxx : (asfloat(2u)).xxxx)).w;
-        r20.w = r21.xxxx.w;
-        r18.xyzw = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r20) : asfloat(r18))).xyzw;
-        r19.xyz = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r21.yzwy) : asfloat(r19.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s122 = mad(asfloat(r14.xyzx), asfloat(r9.yyyy), asfloat(r16.xyzx));
-        uint4 fxo_tmp_ssa_s123 = asuint((fxo_tmp_precise_s122));
-        r16.xyz = fxo_tmp_ssa_s123.xyz;
-        precise float4 fxo_tmp_precise_s124 = mad((-asfloat(r12.xyzx)), asfloat(r9.zzzz), asfloat(r16.xyzx));
-        uint4 fxo_tmp_ssa_s125 = asuint((fxo_tmp_precise_s124));
-        r20.xyz = fxo_tmp_ssa_s125.xyz;
-        precise float4 fxo_precise_968 = ((-asfloat(r0.xzwx)) + asfloat(r20.xyzx));
-        uint4 fxo_ssa_968_0 = asuint((fxo_precise_968));
-        r21.xyz = fxo_ssa_968_0.xyz;
-        r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r21.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((asfloat((((0.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_precise_991 = (asfloat(r20.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_ssa_991_0 = asuint((fxo_precise_991));
-        r21.xyz = fxo_ssa_991_0.xyz;
-        precise float4 fxo_precise_999 = mad(asfloat(r20.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r21.xyzx));
-        uint4 fxo_ssa_999_0 = asuint((fxo_precise_999));
-        r21.xyz = fxo_ssa_999_0.xyz;
-        precise float4 fxo_precise_1009 = mad(asfloat(r20.zzzz), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r21.xyzx));
-        uint4 fxo_ssa_1009_0 = asuint((fxo_precise_1009));
-        r21.xyz = fxo_ssa_1009_0.xyz;
-        precise float4 fxo_precise_1019 = (asfloat(r21.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_ssa_1019_0 = asuint((fxo_precise_1019));
-        r21.xyz = fxo_ssa_1019_0.xyz;
-        precise float4 fxo_precise_1027 = (asfloat(r21.xxxy) / asfloat(r21.zzzz));
-        uint4 fxo_ssa_1027_0 = asuint((fxo_precise_1027));
-        r9.xw = fxo_ssa_1027_0.xw;
-        precise float4 fxo_precise_1034 = mad(asfloat(r9.xwxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_ssa_1034_0 = asuint((fxo_precise_1034));
-        r21.xy = fxo_ssa_1034_0.xy;
-        precise float4 fxo_precise_1049 = (asfloat(r20.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx));
-        uint4 fxo_ssa_1049_0 = asuint((fxo_precise_1049));
-        r20.xyz = fxo_ssa_1049_0.xyz;
-        r3.w = asuint((dot(asfloat(r20.xyzx).xyz, asfloat(r20.xyzx).xyz).xxxx)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_precise_1070 = (asfloat(r1.xxxx) * asfloat(r3.wwww));
-        uint4 fxo_ssa_1070_0 = asuint((fxo_precise_1070));
-        r21.z = fxo_ssa_1070_0.z;
-        r20.xyz = asuint((min(asfloat(r18.xyzx), asfloat(r21.xyzx)))).xyz;
-        r19.w = r18.wwww.w;
-        r21.xyz = asuint((max(asfloat(r19.wxyw), asfloat(r21.xyzx)))).xyz;
-        r21.w = (asint((r19.zzzz + (4u).xxxx))).w;
-        r20.w = r21.xxxx.w;
-        r18.xyzw = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r20) : asfloat(r18))).xyzw;
-        r19.xyz = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r21.yzwy) : asfloat(r19.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s126 = mad(asfloat(r14.xyzx), asfloat(r9.yyyy), asfloat(r6.xyzx));
-        uint4 fxo_tmp_ssa_s127 = asuint((fxo_tmp_precise_s126));
-        r6.xyz = fxo_tmp_ssa_s127.xyz;
-        precise float4 fxo_tmp_precise_s128 = mad((-asfloat(r12.xyxz)), asfloat(r9.zzzz), asfloat(r6.xyxz));
-        uint4 fxo_tmp_ssa_s129 = asuint((fxo_tmp_precise_s128));
-        r9.xyw = fxo_tmp_ssa_s129.xyw;
-        precise float4 fxo_precise_1145 = ((-asfloat(r0.xzwx)) + asfloat(r9.xywx));
-        uint4 fxo_ssa_1145_0 = asuint((fxo_precise_1145));
-        r14.xyz = fxo_ssa_1145_0.xyz;
-        r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r14.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((asfloat((((0.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_precise_1168 = (asfloat(r9.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_ssa_1168_0 = asuint((fxo_precise_1168));
-        r14.xyz = fxo_ssa_1168_0.xyz;
-        precise float4 fxo_precise_1176 = mad(asfloat(r9.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r14.xyzx));
-        uint4 fxo_ssa_1176_0 = asuint((fxo_precise_1176));
-        r14.xyz = fxo_ssa_1176_0.xyz;
-        precise float4 fxo_precise_1186 = mad(asfloat(r9.wwww), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r14.xyzx));
-        uint4 fxo_ssa_1186_0 = asuint((fxo_precise_1186));
-        r14.xyz = fxo_ssa_1186_0.xyz;
-        precise float4 fxo_precise_1196 = (asfloat(r14.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_ssa_1196_0 = asuint((fxo_precise_1196));
-        r14.xyz = fxo_ssa_1196_0.xyz;
-        precise float4 fxo_precise_1204 = (asfloat(r14.xyxx) / asfloat(r14.zzzz));
-        uint4 fxo_ssa_1204_0 = asuint((fxo_precise_1204));
-        r14.xy = fxo_ssa_1204_0.xy;
-        precise float4 fxo_precise_1211 = mad(asfloat(r14.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_ssa_1211_0 = asuint((fxo_precise_1211));
-        r14.xy = fxo_ssa_1211_0.xy;
-        precise float4 fxo_precise_1226 = (asfloat(r9.xyxw) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyxz));
-        uint4 fxo_ssa_1226_0 = asuint((fxo_precise_1226));
-        r9.xyw = fxo_ssa_1226_0.xyw;
-        r3.w = asuint((dot(asfloat(r9.xywx).xyz, asfloat(r9.xywx).xyz).xxxx)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_precise_1247 = (asfloat(r1.xxxx) * asfloat(r3.wwww));
-        uint4 fxo_ssa_1247_0 = asuint((fxo_precise_1247));
-        r14.z = fxo_ssa_1247_0.z;
-        r20.xyz = asuint((min(asfloat(r14.xyzx), asfloat(r18.xyzx)))).xyz;
-        r19.w = r18.wwww.w;
-        r14.xyz = asuint((max(asfloat(r14.xyzx), asfloat(r19.wxyw)))).xyz;
-        r14.w = (asint((r19.zzzz + (8u).xxxx))).w;
-        r20.w = r14.xxxx.w;
-        r18.xyzw = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r20) : asfloat(r18))).xyzw;
-        r14.xyz = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r14.yzwy) : asfloat(r19.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s146 = mad(asfloat(r12.xyxz), asfloat(r9.zzzz), asfloat(r17.xyxz));
-        uint4 fxo_tmp_ssa_s147 = asuint((fxo_tmp_precise_s146));
-        r9.xyw = fxo_tmp_ssa_s147.xyw;
-        precise float4 fxo_precise_1312 = ((-asfloat(r0.xzwx)) + asfloat(r9.xywx));
-        uint4 fxo_ssa_1312_0 = asuint((fxo_precise_1312));
-        r17.xyz = fxo_ssa_1312_0.xyz;
-        r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r17.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((asfloat((((0.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_precise_1335 = (asfloat(r9.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_ssa_1335_0 = asuint((fxo_precise_1335));
-        r17.xyz = fxo_ssa_1335_0.xyz;
-        precise float4 fxo_tmp_precise_s148 = mad(asfloat(r9.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r17.xyzx));
-        uint4 fxo_tmp_ssa_s149 = asuint((fxo_tmp_precise_s148));
-        r17.xyz = fxo_tmp_ssa_s149.xyz;
-        precise float4 fxo_tmp_precise_s150 = mad(asfloat(r9.wwww), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r17.xyzx));
-        uint4 fxo_tmp_ssa_s151 = asuint((fxo_tmp_precise_s150));
-        r17.xyz = fxo_tmp_ssa_s151.xyz;
-        precise float4 fxo_tmp_precise_s152 = (asfloat(r17.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_tmp_ssa_s153 = asuint((fxo_tmp_precise_s152));
-        r17.xyz = fxo_tmp_ssa_s153.xyz;
-        precise float4 fxo_tmp_precise_s154 = (asfloat(r17.xyxx) / asfloat(r17.zzzz));
-        uint4 fxo_tmp_ssa_s155 = asuint((fxo_tmp_precise_s154));
-        r17.xy = fxo_tmp_ssa_s155.xy;
-        precise float4 fxo_tmp_precise_s156 = mad(asfloat(r17.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s157 = asuint((fxo_tmp_precise_s156));
-        r17.xy = fxo_tmp_ssa_s157.xy;
-        precise float4 fxo_precise_1393 = (asfloat(r9.xyxw) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyxz));
-        uint4 fxo_ssa_1393_0 = asuint((fxo_precise_1393));
-        r9.xyw = fxo_ssa_1393_0.xyw;
-        r3.w = asuint((dot(asfloat(r9.xywx).xyz, asfloat(r9.xywx).xyz).xxxx)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_precise_1414 = (asfloat(r1.xxxx) * asfloat(r3.wwww));
-        uint4 fxo_ssa_1414_0 = asuint((fxo_precise_1414));
-        r17.z = fxo_ssa_1414_0.z;
-        r19.xyz = asuint((min(asfloat(r17.xyzx), asfloat(r18.xyzx)))).xyz;
-        r14.w = r18.wwww.w;
-        r17.xyz = asuint((max(asfloat(r14.wxyw), asfloat(r17.xyzx)))).xyz;
-        r17.w = (asint((r14.zzzz + (16u).xxxx))).w;
-        r19.w = r17.xxxx.w;
-        r18.xyzw = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r19) : asfloat(r18))).xyzw;
-        r14.xyz = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r17.yzwy) : asfloat(r14.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s158 = mad(asfloat(r12.xyxz), asfloat(r9.zzzz), asfloat(r11.xyxz));
-        uint4 fxo_tmp_ssa_s159 = asuint((fxo_tmp_precise_s158));
-        r9.xyw = fxo_tmp_ssa_s159.xyw;
-        precise float4 fxo_precise_1479 = ((-asfloat(r0.xzwx)) + asfloat(r9.xywx));
-        uint4 fxo_ssa_1479_0 = asuint((fxo_precise_1479));
-        r11.xyz = fxo_ssa_1479_0.xyz;
-        r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r11.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((asfloat((((0.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_precise_1502 = (asfloat(r9.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_ssa_1502_0 = asuint((fxo_precise_1502));
-        r11.xyz = fxo_ssa_1502_0.xyz;
-        precise float4 fxo_tmp_precise_s160 = mad(asfloat(r9.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r11.xyzx));
-        uint4 fxo_tmp_ssa_s161 = asuint((fxo_tmp_precise_s160));
-        r11.xyz = fxo_tmp_ssa_s161.xyz;
-        precise float4 fxo_tmp_precise_s162 = mad(asfloat(r9.wwww), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r11.xyzx));
-        uint4 fxo_tmp_ssa_s163 = asuint((fxo_tmp_precise_s162));
-        r11.xyz = fxo_tmp_ssa_s163.xyz;
-        precise float4 fxo_tmp_precise_s164 = (asfloat(r11.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_tmp_ssa_s165 = asuint((fxo_tmp_precise_s164));
-        r11.xyz = fxo_tmp_ssa_s165.xyz;
-        precise float4 fxo_tmp_precise_s166 = (asfloat(r11.xyxx) / asfloat(r11.zzzz));
-        uint4 fxo_tmp_ssa_s167 = asuint((fxo_tmp_precise_s166));
-        r11.xy = fxo_tmp_ssa_s167.xy;
-        precise float4 fxo_tmp_precise_s168 = mad(asfloat(r11.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s169 = asuint((fxo_tmp_precise_s168));
-        r11.xy = fxo_tmp_ssa_s169.xy;
-        precise float4 fxo_precise_1560 = (asfloat(r9.xyxw) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyxz));
-        uint4 fxo_ssa_1560_0 = asuint((fxo_precise_1560));
-        r9.xyw = fxo_ssa_1560_0.xyw;
-        r3.w = asuint((dot(asfloat(r9.xywx).xyz, asfloat(r9.xywx).xyz).xxxx)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_precise_1581 = (asfloat(r1.xxxx) * asfloat(r3.wwww));
-        uint4 fxo_ssa_1581_0 = asuint((fxo_precise_1581));
-        r11.z = fxo_ssa_1581_0.z;
-        r17.xyz = asuint((min(asfloat(r11.xyzx), asfloat(r18.xyzx)))).xyz;
-        r14.w = r18.wwww.w;
-        r11.xyz = asuint((max(asfloat(r11.xyzx), asfloat(r14.wxyw)))).xyz;
-        r11.w = (asint((r14.zzzz + (32u).xxxx))).w;
-        r17.w = r11.xxxx.w;
-        r17.xyzw = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r17) : asfloat(r18))).xyzw;
-        r11.xyz = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r11.yzwy) : asfloat(r14.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s170 = mad(asfloat(r12.xyxz), asfloat(r9.zzzz), asfloat(r16.xyxz));
-        uint4 fxo_tmp_ssa_s171 = asuint((fxo_tmp_precise_s170));
-        r9.xyw = fxo_tmp_ssa_s171.xyw;
-        precise float4 fxo_precise_1646 = ((-asfloat(r0.xzwx)) + asfloat(r9.xywx));
-        uint4 fxo_ssa_1646_0 = asuint((fxo_precise_1646));
-        r14.xyz = fxo_ssa_1646_0.xyz;
-        r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r14.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((asfloat((((0.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_precise_1669 = (asfloat(r9.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_ssa_1669_0 = asuint((fxo_precise_1669));
-        r14.xyz = fxo_ssa_1669_0.xyz;
-        precise float4 fxo_precise_1677 = mad(asfloat(r9.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r14.xyzx));
-        uint4 fxo_ssa_1677_0 = asuint((fxo_precise_1677));
-        r14.xyz = fxo_ssa_1677_0.xyz;
-        precise float4 fxo_precise_1687 = mad(asfloat(r9.wwww), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r14.xyzx));
-        uint4 fxo_ssa_1687_0 = asuint((fxo_precise_1687));
-        r14.xyz = fxo_ssa_1687_0.xyz;
-        precise float4 fxo_precise_1697 = (asfloat(r14.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_ssa_1697_0 = asuint((fxo_precise_1697));
-        r14.xyz = fxo_ssa_1697_0.xyz;
-        precise float4 fxo_precise_1705 = (asfloat(r14.xyxx) / asfloat(r14.zzzz));
-        uint4 fxo_ssa_1705_0 = asuint((fxo_precise_1705));
-        r14.xy = fxo_ssa_1705_0.xy;
-        precise float4 fxo_precise_1712 = mad(asfloat(r14.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_ssa_1712_0 = asuint((fxo_precise_1712));
-        r14.xy = fxo_ssa_1712_0.xy;
-        precise float4 fxo_precise_1727 = (asfloat(r9.xyxw) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyxz));
-        uint4 fxo_ssa_1727_0 = asuint((fxo_precise_1727));
-        r9.xyw = fxo_ssa_1727_0.xyw;
-        r3.w = asuint((dot(asfloat(r9.xywx).xyz, asfloat(r9.xywx).xyz).xxxx)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_precise_1748 = (asfloat(r1.xxxx) * asfloat(r3.wwww));
-        uint4 fxo_ssa_1748_0 = asuint((fxo_precise_1748));
-        r14.z = fxo_ssa_1748_0.z;
-        r16.xyz = asuint((min(asfloat(r14.xyzx), asfloat(r17.xyzx)))).xyz;
-        r11.w = r17.wwww.w;
-        r14.xyz = asuint((max(asfloat(r11.wxyw), asfloat(r14.xyzx)))).xyz;
-        r14.w = (asint((r11.zzzz + (64u).xxxx))).w;
-        r16.w = r14.xxxx.w;
-        r16.xyzw = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r16) : asfloat(r17))).xyzw;
-        r11.xyz = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r14.yzwy) : asfloat(r11.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s172 = mad(asfloat(r12.xyzx), asfloat(r9.zzzz), asfloat(r6.xyzx));
-        uint4 fxo_tmp_ssa_s173 = asuint((fxo_tmp_precise_s172));
-        r6.xyz = fxo_tmp_ssa_s173.xyz;
-        precise float4 fxo_tmp_precise_s174 = ((-asfloat(r0.xzwx)) + asfloat(r6.xyzx));
-        uint4 fxo_tmp_ssa_s175 = asuint((fxo_tmp_precise_s174));
-        r9.xyz = fxo_tmp_ssa_s175.xyz;
-        r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r9.xyzx).xyz).xxxx)).z;
-        r3.z = asuint((asfloat((((0.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).z;
-        precise float4 fxo_tmp_precise_s176 = (asfloat(r6.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-        uint4 fxo_tmp_ssa_s177 = asuint((fxo_tmp_precise_s176));
-        r9.xyz = fxo_tmp_ssa_s177.xyz;
-        precise float4 fxo_tmp_precise_s178 = mad(asfloat(r6.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r9.xyzx));
-        uint4 fxo_tmp_ssa_s179 = asuint((fxo_tmp_precise_s178));
-        r9.xyz = fxo_tmp_ssa_s179.xyz;
-        precise float4 fxo_tmp_precise_s180 = mad(asfloat(r6.zzzz), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r9.xyzx));
-        uint4 fxo_tmp_ssa_s181 = asuint((fxo_tmp_precise_s180));
-        r9.xyz = fxo_tmp_ssa_s181.xyz;
-        precise float4 fxo_tmp_precise_s182 = (asfloat(r9.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-        uint4 fxo_tmp_ssa_s183 = asuint((fxo_tmp_precise_s182));
-        r9.xyz = fxo_tmp_ssa_s183.xyz;
-        precise float4 fxo_tmp_precise_s184 = (asfloat(r9.xyxx) / asfloat(r9.zzzz));
-        uint4 fxo_tmp_ssa_s185 = asuint((fxo_tmp_precise_s184));
-        r9.xy = fxo_tmp_ssa_s185.xy;
-        precise float4 fxo_tmp_precise_s186 = mad(asfloat(r9.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s187 = asuint((fxo_tmp_precise_s186));
-        r9.xy = fxo_tmp_ssa_s187.xy;
-        precise float4 fxo_tmp_precise_s188 = (asfloat(r6.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx));
-        uint4 fxo_tmp_ssa_s189 = asuint((fxo_tmp_precise_s188));
-        r6.xyz = fxo_tmp_ssa_s189.xyz;
-        r3.w = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-        r3.w = asuint((sqrt(asfloat(r3.wwww)))).w;
-        precise float4 fxo_precise_1915 = (asfloat(r1.xxxx) * asfloat(r3.wwww));
-        uint4 fxo_ssa_1915_0 = asuint((fxo_precise_1915));
-        r9.z = fxo_ssa_1915_0.z;
-        r12.xyz = asuint((min(asfloat(r9.xyzx), asfloat(r16.xyzx)))).xyz;
-        r11.w = r16.wwww.w;
-        r9.xyz = asuint((max(asfloat(r9.xyzx), asfloat(r11.wxyw)))).xyz;
-        r9.w = (asint((r11.zzzz + (128u).xxxx))).w;
-        r12.w = r9.xxxx.w;
-        r12.xyzw = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r12) : asfloat(r16))).xyzw;
-        r9.xyz = asuint((asuint(asfloat(r3.zzzz)) != 0u ? asfloat(r9.zywz) : asfloat(r11.yxzy))).xyz;
-        if (asuint((r9.zzzz).x) != 0u) {
-            r3.z = asuint((asfloat(((asint(r9.zzzz) != asint((255u).xxxx))) ? 0xffffffffu : 0u))).z;
-            if (asuint((r3.zzzz).x) != 0u) {
-                precise float4 fxo_tmp_precise_s198 = (asfloat(r15.xyzx) + asfloat(r15.xyzx));
-                uint4 fxo_tmp_ssa_s199 = asuint((fxo_tmp_precise_s198));
-                r6.xyz = fxo_tmp_ssa_s199.xyz;
-                r3.z = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r6.xyzx).xyz).xxxx)).z;
-                r3.w = asuint((asfloat(((abs(asfloat(r3.zzzz)) >= (1e-06f).xxxx)) ? 0xffffffffu : 0u))).w;
-                precise float4 fxo_tmp_precise_s200 = (asfloat(r10.xyzx) + asfloat(r10.xyzx));
-                uint4 fxo_tmp_ssa_s201 = asuint((fxo_tmp_precise_s200));
-                r11.xyz = fxo_tmp_ssa_s201.xyz;
-                r4.w = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r11.xyzx).xyz).xxxx)).w;
-                r5.x = asuint((asfloat(((abs(asfloat(r4.wwww)) >= (1e-06f).xxxx)) ? 0xffffffffu : 0u))).x;
-                precise float4 fxo_tmp_precise_s202 = (asfloat(r13.xyzx) + asfloat(r13.xyzx));
-                uint4 fxo_tmp_ssa_s203 = asuint((fxo_tmp_precise_s202));
-                r14.xyz = fxo_tmp_ssa_s203.xyz;
-                r8.w = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r14.xyzx).xyz).xxxx)).w;
-                r10.w = asuint((asfloat(((abs(asfloat(r8.wwww)) >= (1e-06f).xxxx)) ? 0xffffffffu : 0u))).w;
-                r16.yw = r9.xxxy.yw;
-                r17.xy = r12.xyxx.xy;
-                r16.xz = r12.zzwz.xz;
-                r18.x = asuint(((0.0f).xxxx)).x;
-                while (true) {
-                    r11.w = asuint((asfloat(((asuint(r18.xxxx) >= asuint((8u).xxxx))) ? 0xffffffffu : 0u))).w;
-                    if (asuint((r11.wwww).x) != 0u) {
-                        break;
-                    }
-                    r19.xyz = ((r18.xxxx & uint4(1u, 2u, 4u, 0u))).xyz;
-                    if (asuint((r19.xxxx).x) == 0u) {
-                        r11.w = ((uint4)((asuint(r18.xxxx) | asuint((1u).xxxx)))).w;
-                        r13.w = (r9.zzzz >> (r18.xxxx & 31u)).w;
-                        r11.w = (r9.zzzz >> (r11.wwww & 31u)).w;
-                        r11.w = ((uint4)((asuint(r11.wwww) ^ asuint(r13.wwww)))).w;
-                        r11.w = ((r11.wwww & (1u).xxxx)).w;
-                        r18.yz = (r18.xxxx >> (uint4(0u, 1u, 2u, 0u) & 31u)).yz;
-                        r20.xyz = ((r18.xyzx & uint4(1u, 1u, 1u, 0u))).xyz;
-                        r20.xyz = asuint((float4(asint(r20.xyzx)))).xyz;
-                        precise float4 fxo_tmp_precise_s204 = mad(asfloat(r20.xyzx), float4(2.0f, 2.0f, 2.0f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                        uint4 fxo_tmp_ssa_s205 = asuint((fxo_tmp_precise_s204));
-                        r20.xyz = fxo_tmp_ssa_s205.xyz;
-                        precise float4 fxo_tmp_precise_s206 = mad(asfloat(r20.xxxx), asfloat(r10.xyzx), asfloat(r8.xyzx));
-                        uint4 fxo_tmp_ssa_s207 = asuint((fxo_tmp_precise_s206));
-                        r21.xyz = fxo_tmp_ssa_s207.xyz;
-                        precise float4 fxo_tmp_precise_s208 = mad(asfloat(r20.yyyy), asfloat(r13.xyxz), asfloat(r21.xyxz));
-                        uint4 fxo_tmp_ssa_s209 = asuint((fxo_tmp_precise_s208));
-                        r20.xyw = fxo_tmp_ssa_s209.xyw;
-                        precise float4 fxo_tmp_precise_s210 = mad(asfloat(r20.zzzz), asfloat(r15.xyzx), asfloat(r20.xywx));
-                        uint4 fxo_tmp_ssa_s211 = asuint((fxo_tmp_precise_s210));
-                        r20.xyz = fxo_tmp_ssa_s211.xyz;
-                        precise float4 fxo_tmp_precise_s212 = ((-asfloat(r2.xyzx)) + asfloat(r20.xyzx));
-                        uint4 fxo_tmp_ssa_s213 = asuint((fxo_tmp_precise_s212));
-                        r21.xyz = fxo_tmp_ssa_s213.xyz;
-                        r13.w = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r21.xyzx).xyz).xxxx)).w;
-                        precise float4 fxo_tmp_precise_s214 = ((-asfloat(r13.wwww)) / asfloat(r4.wwww));
-                        uint4 fxo_tmp_ssa_s215 = asuint((fxo_tmp_precise_s214));
-                        r13.w = fxo_tmp_ssa_s215.w;
-                        r14.w = asuint((asfloat(((asfloat(r13.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
-                        r15.w = asuint((asfloat((((1.0f).xxxx >= asfloat(r13.wwww))) ? 0xffffffffu : 0u))).w;
-                        r14.w = ((r14.wwww & r15.wwww)).w;
-                        precise float4 fxo_tmp_precise_s216 = mad(asfloat(r13.wwww), asfloat(r11.xyzx), asfloat(r20.xyzx));
-                        uint4 fxo_tmp_ssa_s217 = asuint((fxo_tmp_precise_s216));
-                        r20.xyz = fxo_tmp_ssa_s217.xyz;
-                        precise float4 fxo_tmp_precise_s218 = (asfloat(r20.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-                        uint4 fxo_tmp_ssa_s219 = asuint((fxo_tmp_precise_s218));
-                        r21.xyz = fxo_tmp_ssa_s219.xyz;
-                        precise float4 fxo_tmp_precise_s220 = mad(asfloat(r20.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r21.xyzx));
-                        uint4 fxo_tmp_ssa_s221 = asuint((fxo_tmp_precise_s220));
-                        r21.xyz = fxo_tmp_ssa_s221.xyz;
-                        precise float4 fxo_tmp_precise_s222 = mad(asfloat(r20.zzzz), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r21.xyzx));
-                        uint4 fxo_tmp_ssa_s223 = asuint((fxo_tmp_precise_s222));
-                        r21.xyz = fxo_tmp_ssa_s223.xyz;
-                        precise float4 fxo_tmp_precise_s224 = (asfloat(r21.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-                        uint4 fxo_tmp_ssa_s225 = asuint((fxo_tmp_precise_s224));
-                        r21.xyz = fxo_tmp_ssa_s225.xyz;
-                        precise float4 fxo_tmp_precise_s226 = (asfloat(r21.xxxy) / asfloat(r21.zzzz));
-                        uint4 fxo_tmp_ssa_s227 = asuint((fxo_tmp_precise_s226));
-                        r19.xw = fxo_tmp_ssa_s227.xw;
-                        precise float4 fxo_tmp_precise_s228 = mad(asfloat(r19.xwxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                        uint4 fxo_tmp_ssa_s229 = asuint((fxo_tmp_precise_s228));
-                        r21.xy = fxo_tmp_ssa_s229.xy;
-                        precise float4 fxo_tmp_precise_s230 = (asfloat(r20.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx));
-                        uint4 fxo_tmp_ssa_s231 = asuint((fxo_tmp_precise_s230));
-                        r20.xyz = fxo_tmp_ssa_s231.xyz;
-                        r13.w = asuint((dot(asfloat(r20.xyzx).xyz, asfloat(r20.xyzx).xyz).xxxx)).w;
-                        r13.w = asuint((sqrt(asfloat(r13.wwww)))).w;
-                        precise float4 fxo_tmp_precise_s232 = (asfloat(r1.xxxx) * asfloat(r13.wwww));
-                        uint4 fxo_tmp_ssa_s233 = asuint((fxo_tmp_precise_s232));
-                        r21.z = fxo_tmp_ssa_s233.z;
-                        r17.z = r16.xxxx.z;
-                        r20.xyz = asuint((min(asfloat(r21.xyzx), asfloat(r17.xyzx)))).xyz;
-                        r21.xyz = asuint((max(asfloat(r16.zwyz), asfloat(r21.xyzx)))).xyz;
-                        r21.xyz = asuint((asuint(asfloat(r14.wwww)) != 0u ? asfloat(r21.xyzx) : asfloat(r16.zwyz))).xyz;
-                        r20.xyz = asuint((asuint(asfloat(r14.wwww)) != 0u ? asfloat(r20.xyzx) : asfloat(r17.xyzx))).xyz;
-                        r21.xyz = asuint((asuint(asfloat(r5.xxxx)) != 0u ? asfloat(r21.xyzx) : asfloat(r16.zwyz))).xyz;
-                        r20.xyz = asuint((asuint(asfloat(r5.xxxx)) != 0u ? asfloat(r20.xyzx) : asfloat(r17.xyzx))).xyz;
-                        r16.yzw = asuint((asuint(asfloat(r11.wwww)) != 0u ? asfloat(r21.zzxy) : asfloat(r16.yyzw))).yzw;
-                        r17.xyz = asuint((asuint(asfloat(r11.wwww)) != 0u ? asfloat(r20.xyzx) : asfloat(r17.xyzx))).xyz;
-                    }
-                    else {
-                        r17.z = r16.xxxx.z;
-                    }
-                    if (asuint((r19.yyyy).x) == 0u) {
-                        r11.w = ((uint4)((asuint(r18.xxxx) | asuint((2u).xxxx)))).w;
-                        r13.w = (r9.zzzz >> (r18.xxxx & 31u)).w;
-                        r11.w = (r9.zzzz >> (r11.wwww & 31u)).w;
-                        r11.w = ((uint4)((asuint(r11.wwww) ^ asuint(r13.wwww)))).w;
-                        r11.w = ((r11.wwww & (1u).xxxx)).w;
-                        r18.yz = (r18.xxxx >> (uint4(0u, 1u, 2u, 0u) & 31u)).yz;
-                        r19.xyw = ((r18.xyxz & uint4(1u, 1u, 0u, 1u))).xyw;
-                        r19.xyw = asuint((float4(asint(r19.xyxw)))).xyw;
-                        precise float4 fxo_tmp_precise_s234 = mad(asfloat(r19.xyxw), float4(2.0f, 2.0f, 0.0f, 2.0f), float4(-1.0f, -1.0f, 0.0f, -1.0f));
-                        uint4 fxo_tmp_ssa_s235 = asuint((fxo_tmp_precise_s234));
-                        r19.xyw = fxo_tmp_ssa_s235.xyw;
-                        precise float4 fxo_tmp_precise_s236 = mad(asfloat(r19.xxxx), asfloat(r10.xyzx), asfloat(r8.xyzx));
-                        uint4 fxo_tmp_ssa_s237 = asuint((fxo_tmp_precise_s236));
-                        r20.xyz = fxo_tmp_ssa_s237.xyz;
-                        precise float4 fxo_tmp_precise_s238 = mad(asfloat(r19.yyyy), asfloat(r13.xyzx), asfloat(r20.xyzx));
-                        uint4 fxo_tmp_ssa_s239 = asuint((fxo_tmp_precise_s238));
-                        r20.xyz = fxo_tmp_ssa_s239.xyz;
-                        precise float4 fxo_tmp_precise_s240 = mad(asfloat(r19.wwww), asfloat(r15.xyxz), asfloat(r20.xyxz));
-                        uint4 fxo_tmp_ssa_s241 = asuint((fxo_tmp_precise_s240));
-                        r19.xyw = fxo_tmp_ssa_s241.xyw;
-                        precise float4 fxo_tmp_precise_s242 = ((-asfloat(r2.xyzx)) + asfloat(r19.xywx));
-                        uint4 fxo_tmp_ssa_s243 = asuint((fxo_tmp_precise_s242));
-                        r20.xyz = fxo_tmp_ssa_s243.xyz;
-                        r13.w = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r20.xyzx).xyz).xxxx)).w;
-                        precise float4 fxo_tmp_precise_s244 = ((-asfloat(r13.wwww)) / asfloat(r8.wwww));
-                        uint4 fxo_tmp_ssa_s245 = asuint((fxo_tmp_precise_s244));
-                        r13.w = fxo_tmp_ssa_s245.w;
-                        r14.w = asuint((asfloat(((asfloat(r13.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
-                        r15.w = asuint((asfloat((((1.0f).xxxx >= asfloat(r13.wwww))) ? 0xffffffffu : 0u))).w;
-                        r14.w = ((r14.wwww & r15.wwww)).w;
-                        precise float4 fxo_tmp_precise_s246 = mad(asfloat(r13.wwww), asfloat(r14.xyxz), asfloat(r19.xyxw));
-                        uint4 fxo_tmp_ssa_s247 = asuint((fxo_tmp_precise_s246));
-                        r19.xyw = fxo_tmp_ssa_s247.xyw;
-                        precise float4 fxo_tmp_precise_s248 = (asfloat(r19.yyyy) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-                        uint4 fxo_tmp_ssa_s249 = asuint((fxo_tmp_precise_s248));
-                        r20.xyz = fxo_tmp_ssa_s249.xyz;
-                        precise float4 fxo_tmp_precise_s250 = mad(asfloat(r19.xxxx), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r20.xyzx));
-                        uint4 fxo_tmp_ssa_s251 = asuint((fxo_tmp_precise_s250));
-                        r20.xyz = fxo_tmp_ssa_s251.xyz;
-                        precise float4 fxo_tmp_precise_s252 = mad(asfloat(r19.wwww), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r20.xyzx));
-                        uint4 fxo_tmp_ssa_s253 = asuint((fxo_tmp_precise_s252));
-                        r20.xyz = fxo_tmp_ssa_s253.xyz;
-                        precise float4 fxo_tmp_precise_s254 = (asfloat(r20.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-                        uint4 fxo_tmp_ssa_s255 = asuint((fxo_tmp_precise_s254));
-                        r20.xyz = fxo_tmp_ssa_s255.xyz;
-                        precise float4 fxo_tmp_precise_s256 = (asfloat(r20.xyxx) / asfloat(r20.zzzz));
-                        uint4 fxo_tmp_ssa_s257 = asuint((fxo_tmp_precise_s256));
-                        r20.xy = fxo_tmp_ssa_s257.xy;
-                        precise float4 fxo_tmp_precise_s258 = mad(asfloat(r20.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                        uint4 fxo_tmp_ssa_s259 = asuint((fxo_tmp_precise_s258));
-                        r20.xy = fxo_tmp_ssa_s259.xy;
-                        precise float4 fxo_tmp_precise_s260 = (asfloat(r19.xyxw) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyxz));
-                        uint4 fxo_tmp_ssa_s261 = asuint((fxo_tmp_precise_s260));
-                        r19.xyw = fxo_tmp_ssa_s261.xyw;
-                        r13.w = asuint((dot(asfloat(r19.xywx).xyz, asfloat(r19.xywx).xyz).xxxx)).w;
-                        r13.w = asuint((sqrt(asfloat(r13.wwww)))).w;
-                        precise float4 fxo_tmp_precise_s262 = (asfloat(r1.xxxx) * asfloat(r13.wwww));
-                        uint4 fxo_tmp_ssa_s263 = asuint((fxo_tmp_precise_s262));
-                        r20.z = fxo_tmp_ssa_s263.z;
-                        r19.xyw = asuint((min(asfloat(r17.xyxz), asfloat(r20.xyxz)))).xyw;
-                        r20.xyz = asuint((max(asfloat(r16.zwyz), asfloat(r20.xyzx)))).xyz;
-                        r19.xyw = asuint((asuint(asfloat(r14.wwww)) != 0u ? asfloat(r19.xyxw) : asfloat(r17.xyxz))).xyw;
-                        r20.xyz = asuint((asuint(asfloat(r14.wwww)) != 0u ? asfloat(r20.xyzx) : asfloat(r16.zwyz))).xyz;
-                        r19.xyw = asuint((asuint(asfloat(r10.wwww)) != 0u ? asfloat(r19.xyxw) : asfloat(r17.xyxz))).xyw;
-                        r20.xyz = asuint((asuint(asfloat(r10.wwww)) != 0u ? asfloat(r20.xyzx) : asfloat(r16.zwyz))).xyz;
-                        r16.yzw = asuint((asuint(asfloat(r11.wwww)) != 0u ? asfloat(r20.zzxy) : asfloat(r16.yyzw))).yzw;
-                        r17.xyz = asuint((asuint(asfloat(r11.wwww)) != 0u ? asfloat(r19.xywx) : asfloat(r17.xyzx))).xyz;
-                    }
-                    if (asuint((r19.zzzz).x) == 0u) {
-                        r11.w = ((uint4)((asuint(r18.xxxx) | asuint((4u).xxxx)))).w;
-                        r13.w = (r9.zzzz >> (r18.xxxx & 31u)).w;
-                        r11.w = (r9.zzzz >> (r11.wwww & 31u)).w;
-                        r11.w = ((uint4)((asuint(r11.wwww) ^ asuint(r13.wwww)))).w;
-                        r11.w = ((r11.wwww & (1u).xxxx)).w;
-                        r18.yz = (r18.xxxx >> (uint4(0u, 1u, 2u, 0u) & 31u)).yz;
-                        r18.yzw = ((r18.xxyz & uint4(0u, 1u, 1u, 1u))).yzw;
-                        r18.yzw = asuint((float4(asint(r18.yyzw)))).yzw;
-                        precise float4 fxo_tmp_precise_s264 = mad(asfloat(r18.yyzw), float4(0.0f, 2.0f, 2.0f, 2.0f), float4(0.0f, -1.0f, -1.0f, -1.0f));
-                        uint4 fxo_tmp_ssa_s265 = asuint((fxo_tmp_precise_s264));
-                        r18.yzw = fxo_tmp_ssa_s265.yzw;
-                        precise float4 fxo_tmp_precise_s266 = mad(asfloat(r18.yyyy), asfloat(r10.xyzx), asfloat(r8.xyzx));
-                        uint4 fxo_tmp_ssa_s267 = asuint((fxo_tmp_precise_s266));
-                        r19.xyz = fxo_tmp_ssa_s267.xyz;
-                        precise float4 fxo_tmp_precise_s268 = mad(asfloat(r18.zzzz), asfloat(r13.xyzx), asfloat(r19.xyzx));
-                        uint4 fxo_tmp_ssa_s269 = asuint((fxo_tmp_precise_s268));
-                        r19.xyz = fxo_tmp_ssa_s269.xyz;
-                        precise float4 fxo_tmp_precise_s270 = mad(asfloat(r18.wwww), asfloat(r15.xxyz), asfloat(r19.xxyz));
-                        uint4 fxo_tmp_ssa_s271 = asuint((fxo_tmp_precise_s270));
-                        r18.yzw = fxo_tmp_ssa_s271.yzw;
-                        precise float4 fxo_tmp_precise_s272 = ((-asfloat(r2.xyzx)) + asfloat(r18.yzwy));
-                        uint4 fxo_tmp_ssa_s273 = asuint((fxo_tmp_precise_s272));
-                        r19.xyz = fxo_tmp_ssa_s273.xyz;
-                        r13.w = asuint((dot(float4(g_cameraDir.x, g_cameraDir.y, g_cameraDir.z, 0.0f).xyzx.xyz, asfloat(r19.xyzx).xyz).xxxx)).w;
-                        precise float4 fxo_tmp_precise_s274 = ((-asfloat(r13.wwww)) / asfloat(r3.zzzz));
-                        uint4 fxo_tmp_ssa_s275 = asuint((fxo_tmp_precise_s274));
-                        r13.w = fxo_tmp_ssa_s275.w;
-                        r14.w = asuint((asfloat(((asfloat(r13.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
-                        r15.w = asuint((asfloat((((1.0f).xxxx >= asfloat(r13.wwww))) ? 0xffffffffu : 0u))).w;
-                        r14.w = ((r14.wwww & r15.wwww)).w;
-                        precise float4 fxo_tmp_precise_s276 = mad(asfloat(r13.wwww), asfloat(r6.xxyz), asfloat(r18.yyzw));
-                        uint4 fxo_tmp_ssa_s277 = asuint((fxo_tmp_precise_s276));
-                        r18.yzw = fxo_tmp_ssa_s277.yzw;
-                        precise float4 fxo_tmp_precise_s278 = (asfloat(r18.zzzz) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]).xywx);
-                        uint4 fxo_tmp_ssa_s279 = asuint((fxo_tmp_precise_s278));
-                        r19.xyz = fxo_tmp_ssa_s279.xyz;
-                        precise float4 fxo_tmp_precise_s280 = mad(asfloat(r18.yyyy), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]).xywx, asfloat(r19.xyzx));
-                        uint4 fxo_tmp_ssa_s281 = asuint((fxo_tmp_precise_s280));
-                        r19.xyz = fxo_tmp_ssa_s281.xyz;
-                        precise float4 fxo_tmp_precise_s282 = mad(asfloat(r18.wwww), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]).xywx, asfloat(r19.xyzx));
-                        uint4 fxo_tmp_ssa_s283 = asuint((fxo_tmp_precise_s282));
-                        r19.xyz = fxo_tmp_ssa_s283.xyz;
-                        precise float4 fxo_tmp_precise_s284 = (asfloat(r19.xyzx) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]).xywx);
-                        uint4 fxo_tmp_ssa_s285 = asuint((fxo_tmp_precise_s284));
-                        r19.xyz = fxo_tmp_ssa_s285.xyz;
-                        precise float4 fxo_tmp_precise_s286 = (asfloat(r19.xyxx) / asfloat(r19.zzzz));
-                        uint4 fxo_tmp_ssa_s287 = asuint((fxo_tmp_precise_s286));
-                        r19.xy = fxo_tmp_ssa_s287.xy;
-                        precise float4 fxo_tmp_precise_s288 = mad(asfloat(r19.xyxx), float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-                        uint4 fxo_tmp_ssa_s289 = asuint((fxo_tmp_precise_s288));
-                        r19.xy = fxo_tmp_ssa_s289.xy;
-                        precise float4 fxo_tmp_precise_s290 = (asfloat(r18.yyzw) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xxyz));
-                        uint4 fxo_tmp_ssa_s291 = asuint((fxo_tmp_precise_s290));
-                        r18.yzw = fxo_tmp_ssa_s291.yzw;
-                        r13.w = asuint((dot(asfloat(r18.yzwy).xyz, asfloat(r18.yzwy).xyz).xxxx)).w;
-                        r13.w = asuint((sqrt(asfloat(r13.wwww)))).w;
-                        precise float4 fxo_tmp_precise_s292 = (asfloat(r1.xxxx) * asfloat(r13.wwww));
-                        uint4 fxo_tmp_ssa_s293 = asuint((fxo_tmp_precise_s292));
-                        r19.z = fxo_tmp_ssa_s293.z;
-                        r18.yzw = asuint((min(asfloat(r17.xxyz), asfloat(r19.xxyz)))).yzw;
-                        r19.xyz = asuint((max(asfloat(r16.zwyz), asfloat(r19.xyzx)))).xyz;
-                        r18.yzw = asuint((asuint(asfloat(r14.wwww)) != 0u ? asfloat(r18.yyzw) : asfloat(r17.xxyz))).yzw;
-                        r19.xyz = asuint((asuint(asfloat(r14.wwww)) != 0u ? asfloat(r19.xyzx) : asfloat(r16.zwyz))).xyz;
-                        r18.yzw = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r18.yyzw) : asfloat(r17.xxyz))).yzw;
-                        r19.xyz = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r19.xyzx) : asfloat(r16.zwyz))).xyz;
-                        r16.yzw = asuint((asuint(asfloat(r11.wwww)) != 0u ? asfloat(r19.zzxy) : asfloat(r16.yyzw))).yzw;
-                        r17.xyz = asuint((asuint(asfloat(r11.wwww)) != 0u ? asfloat(r18.yzwy) : asfloat(r17.xyzx))).xyz;
-                        r16.x = r17.zzzz.x;
-                    }
-                    else {
-                        r16.x = r17.zzzz.x;
-                    }
-                    r18.x = (asint((r18.xxxx + (1u).xxxx))).x;
-                }
-                r12.xy = r17.xyxx.xy;
-                r9.xy = r16.zwzz.xy;
-            }
-            else {
-                r9.w = r12.zzzz.w;
-                r16.xy = r9.wxww.xy;
-                r9.x = r12.wwww.x;
-            }
-        }
-        else {
-            r16.x = r12.zzzz.x;
-            r16.y = r9.xxxx.y;
-            r9.x = r12.wwww.x;
-        }
-        if (asuint((r9.zzzz).x) == 0u) {
-            r3.z = (asint((r1.wwww + (32u).xxxx))).z;
-            r1.w = r3.zzzz.w;
-            continue;
-        }
-        precise float4 fxo_tmp_precise_s190 = (asfloat(r1.yzyy) * asfloat(r12.xyxx));
-        uint4 fxo_tmp_ssa_s191 = asuint((fxo_tmp_precise_s190));
-        r8.xy = fxo_tmp_ssa_s191.xy;
-        precise float4 fxo_tmp_precise_s192 = (asfloat(r1.yzyy) * asfloat(r9.xyxx));
-        uint4 fxo_tmp_ssa_s193 = asuint((fxo_tmp_precise_s192));
-        r6.xy = fxo_tmp_ssa_s193.xy;
-        precise float4 fxo_tmp_precise_s194 = mad(asfloat(r16.xxxy), float4(0.0f, 0.0f, 42.0f, 42.0f), float4(0.0f, 0.0f, 1.0f, 1.0f));
-        uint4 fxo_tmp_ssa_s195 = asuint((fxo_tmp_precise_s194));
-        r3.zw = fxo_tmp_ssa_s195.zw;
-        r3.zw = asuint((log2(asfloat(r3.zzzw)))).zw;
-        precise float4 fxo_tmp_precise_s196 = (asfloat(r3.zzzw) * float4(0.0f, 0.0f, 2.948621f, 2.948621f));
-        uint4 fxo_tmp_ssa_s197 = asuint((fxo_tmp_precise_s196));
-        r8.zw = fxo_tmp_ssa_s197.zw;
-        r6.z = r8.wwww.z;
-        r9.xyz = asuint((min(asfloat(r6.xyzx), asfloat(r8.xyzx)))).xyz;
-        r9.xyz = asuint((floor(asfloat(r9.xyzx)))).xyz;
-        r9.xyz = asuint((max(asfloat(r9.xyzx), float4(0.0f, 0.0f, 0.0f, 0.0f)))).xyz;
-        r9.xyz = asuint((asfloat(uint4(asfloat(r9.xyzx))))).xyz;
-        r6.xyz = asuint((max(asfloat(r6.xyzx), asfloat(r8.xyzx)))).xyz;
-        r6.xyz = asuint((ceil(asfloat(r6.xyzx)))).xyz;
-        r6.xyz = asuint((min(asfloat(r4.xyzx), asfloat(r6.xyzx)))).xyz;
-        r6.xyz = asuint((asfloat(uint4(asfloat(r6.xyzx))))).xyz;
-        r3.z = ((r0.yyyy * r9.zzzz)).z;
-        r3.w = (r2.wwww << ((16u).xxxx & 31u)).w;
-        r8.x = r3.zzzz.x;
-        r8.y = r9.zzzz.y;
-        while (true) {
-            r4.w = asuint((asfloat(((asuint(r8.yyyy) >= asuint(r6.zzzz))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r4.wwww).x) != 0u) {
-                break;
-            }
-            r4.w = (((r9.yyyy * r3.xxxx) + r8.xxxx)).w;
-            r10.x = r4.wwww.x;
-            r10.y = r9.yyyy.y;
-            while (true) {
-                r5.x = asuint((asfloat(((asuint(r10.yyyy) >= asuint(r6.yyyy))) ? 0xffffffffu : 0u))).x;
-                if (asuint((r5.xxxx).x) != 0u) {
-                    break;
-                }
-                r5.x = (asint((r9.xxxx + r10.xxxx))).x;
-                r11.x = r5.xxxx.x;
-                r11.y = r9.xxxx.y;
-                while (true) {
-                    r8.z = asuint((asfloat(((asuint(r11.yyyy) >= asuint(r6.xxxx))) ? 0xffffffffu : 0u))).z;
-                    if (asuint((r8.zzzz).x) != 0u) {
-                        break;
-                    }
-                    r7.x = r11.xxxx.x;
-                    uint fxo_atomic_previous_3326;
-                    InterlockedAdd(g_gpuDecalsClustersCounters[asuint(r7.xyxx).x], asuint((1u).xxxx).x, fxo_atomic_previous_3326);
-                    r12.x = (fxo_atomic_previous_3326.xxxx).x;
-                    r7.x = asuint((asfloat(((asuint(r12.xxxx) < asuint((64u).xxxx))) ? 0xffffffffu : 0u))).x;
-                    if (asuint((r7.xxxx).x) != 0u) {
-                        r7.x = (r11.xxxx << ((6u).xxxx & 31u)).x;
-                        r7.x = (asint((r12.xxxx + r7.xxxx))).x;
-                        r7.z = (r7.xxxx >> ((1u).xxxx & 31u)).z;
-                        r7.x = ((r7.xxxx & (1u).xxxx)).x;
-                        r7.x = asuint((asuint(asfloat(r7.xxxx)) != 0u ? asfloat(r3.wwww) : asfloat(r2.wwww))).x;
-                        InterlockedOr(g_gpuDecalsClusters[asuint(r7.zwzz).x], asuint(r7.xxxx).x);
-                    }
-                    r11.xy = (asint((r11.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
-                }
-                r10.y = (asint((r10.yyyy + (1u).xxxx))).y;
-                r10.x = (asint((r3.xxxx + r10.xxxx))).x;
-            }
-            r8.y = (asint((r8.yyyy + (1u).xxxx))).y;
-            r8.x = (((r3.xxxx * r3.yyyy) + r8.xxxx)).x;
-        }
-        r1.w = (asint((r1.wwww + (32u).xxxx))).w;
-    }
-    return;
 }
 
 [numthreads(16, 1, 1)]
 void fxo_entry2(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
+    uint2 value = uint2(ceil(g_screen.xy * 0.03125));
+    uint value1 = value.x * groupIndex * value.y + (groupID.y * value.x + groupID.x);
 
-    precise float4 fxo_tmp_precise_s1 = (float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).xyxx * float4(0.03125f, 0.03125f, 0.0f, 0.0f));
-    uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-    uint4 fxo_tmp_ssa_s3 = asuint((ceil(asfloat(uint4(asuint(fxo_tmp_ssa_s2).x, asuint(fxo_tmp_ssa_s2).y, asuint(fxo_tmp_ssa_s2).x, asuint(fxo_tmp_ssa_s2).x)))));
-    uint4 fxo_tmp_ssa_s4 = asuint((asfloat(uint4(asfloat(uint4(fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x))))));
-    uint fxo_tmp_expr_s5 = fxo_tmp_ssa_s4.x;
-    uint4 fxo_tmp_expr_s6 = uint4(fxo_tmp_expr_s5, fxo_tmp_expr_s5, fxo_tmp_expr_s5, fxo_tmp_expr_s5);
-    uint4 fxo_tmp_expr_s7 = (fxo_tmp_expr_s6 * groupIndex.xxxx);
-    uint4 fxo_tmp_expr_s8 = uint4(groupID, 0u);
-    int4 fxo_tmp_expr_s9 = (fxo_tmp_expr_s8.yyyy * fxo_tmp_expr_s6);
-    int4 fxo_tmp_expr_s10 = (fxo_tmp_expr_s9 + fxo_tmp_expr_s8.xxxx);
-    uint4 fxo_tmp_ssa_s11 = (((uint4(fxo_tmp_expr_s7.x, fxo_tmp_expr_s7.x, fxo_tmp_expr_s7.x, fxo_tmp_expr_s7.x) * uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)) + uint4(fxo_tmp_expr_s10.z, fxo_tmp_expr_s10.z, fxo_tmp_expr_s10.z, fxo_tmp_expr_s10.z)));
-    uint4 fxo_tmp_ssa_s12 = asuint((asfloat(g_gpuDecalsClustersCounters[asuint(uint4(fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x)).x]).xxxx.xxxx));
-    r0.x = fxo_tmp_ssa_s11.x;
-    r0.y = fxo_tmp_ssa_s12.y;
-    r0.z = asuint(((uint4(groupID, 0u).yyyy * uint4(fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x)) + uint4(groupID, 0u).xxxx)).z;
-    if (asuint((r0.yyyy).x) != 0u) {
-        uint fxo_atomic_previous_87;
-        InterlockedAdd(g_gpuDecalsClustersSortingIndirectArgs[asuint(uint4(0u, 0u, 0u, 0u)).x], asuint((1u).xxxx).x, fxo_atomic_previous_87);
-        r1.x = (fxo_atomic_previous_87.xxxx).x;
-        g_gpuDecalsClustersSortingBuffer[asuint(r1.xxxx).x] = asuint(r0.xxxx).x;
+    if (g_gpuDecalsClustersCounters[value1] != 0u)
+    {
+        uint previous;
+
+        InterlockedAdd(g_gpuDecalsClustersSortingIndirectArgs[0u], 1u, previous);
+        g_gpuDecalsClustersSortingBuffer[previous] = value1;
     }
-    return;
 }
 
 VS_OUTPUT fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -1203,107 +738,64 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     uint2 value1 = uint2(floor(input.sv_position0.xy * 0.03125));
     uint value2 = value1.y * value.x + value1.x;
     uint index = 0u;
+
     [loop]
     for (uint index1 = g_clustersSlice.x; index1 < g_clustersSlice.y; index1++)
     {
         uint value3 = g_gpuDecalsClustersCounters[value.x * index1 * value.y + value2] & 65535u;
         bool2 condition = g_heatmapMode == uint2(1u, 2u);
+
         index = condition.x ? index + min(value3, 64u) : condition.y
             ? uint(max(int(value3 + 0xffffffc0u), 0) + int(index)) : index;
     }
+
     output.sv_target0 = float4(float(index) * float3(0.06, 0.0, 0.11), float(value2));
+
     return output;
 }
 
 [numthreads(1, 1, 1)]
 void fxo_entry5(uint3 groupID : SV_GroupID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
+    uint2 value = uint2(ceil(g_screen.xy * 0.03125));
+    uint value1 = groupID.y * value.x + groupID.x;
+    uint index = 0u;
 
-    precise float4 fxo_tmp_precise_s1 = (float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).xyxx * float4(0.03125f, 0.03125f, 0.0f, 0.0f));
-    uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-    uint4 fxo_tmp_ssa_s3 = asuint((ceil(asfloat(uint4(asuint(fxo_tmp_ssa_s2).x, asuint(fxo_tmp_ssa_s2).y, asuint(fxo_tmp_ssa_s2).x, asuint(fxo_tmp_ssa_s2).x)))));
-    uint4 fxo_tmp_ssa_s4 = asuint((asfloat(uint4(asfloat(uint4(fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x))))));
-    uint4 fxo_tmp_ssa_s5 = asuint((float4(asfloat(g_gpuDecalsBlockCapacity), g_gpuDecalsClusterizationFarPlane, asfloat(g_heatmapMode), 0.0f).zzzz));
-    uint4 fxo_tmp_ssa_s6 = asuint(((0.0f).xxxx));
-    uint4 fxo_tmp_ssa_s7 = asuint((float4(asfloat(g_clustersSlice.x), asfloat(g_clustersSlice.y), 0.0f, 0.0f).xxxx));
-    r0.xy = fxo_tmp_ssa_s4.xy;
-    r0.z = asuint(((uint4(groupID, 0u).yyyy * uint4(fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x)) + uint4(groupID, 0u).xxxx)).z;
-    r0.w = fxo_tmp_ssa_s5.w;
-    r1.x = fxo_tmp_ssa_s6.x;
-    r2.x = fxo_tmp_ssa_s7.x;
-    while (true) {
-        r2.y = asuint((asfloat(((asuint(r2.xxxx) >= asuint(asuint(float4(asfloat(g_clustersSlice.x), asfloat(g_clustersSlice.y), 0.0f, 0.0f).yyyy)))) ? 0xffffffffu : 0u))).y;
-        if (asuint((r2.yyyy).x) != 0u) {
-            break;
-        }
-        r2.y = ((r0.xxxx * r2.xxxx)).y;
-        r2.y = (((r2.yyyy * r0.yyyy) + r0.zzzz)).y;
-        r2.y = asuint((asfloat(g_gpuDecalsClustersCounters[asuint(r2.yyyy).x]).xxxx.xxxx)).y;
-        r2.z = ((r2.yyyy & (65535u).xxxx)).z;
-        r2.w = ((uint4)(min(asuint(r2.zzzz), asuint((64u).xxxx)))).w;
-        r3.xy = asuint((asfloat(((asint(r0.wwww) == asint(uint4(1u, 2u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
-        r2.y = (asint((r2.zzzz + (4294967232u).xxxx))).y;
-        r2.y = ((uint4)(asuint(max(asint(r2.yyyy), asint((0u).xxxx))))).y;
-        r2.yw = (asint((r1.xxxx + r2.yyyw))).yw;
-        r2.y = asuint((asuint(asfloat(r3.yyyy)) != 0u ? asfloat(r2.yyyy) : asfloat(r1.xxxx))).y;
-        r1.x = asuint((asuint(asfloat(r3.xxxx)) != 0u ? asfloat(r2.wwww) : asfloat(r2.yyyy))).x;
-        r2.x = (asint((r2.xxxx + (1u).xxxx))).x;
+    [loop]
+    for (uint index1 = g_clustersSlice.x; index1 < g_clustersSlice.y; index1++)
+    {
+        uint value2 = g_gpuDecalsClustersCounters[value.x * index1 * value.y + value1] & 65535u;
+        bool2 condition = g_heatmapMode == uint2(1u, 2u);
+
+        index = condition.x ? index + min(value2, 64u) : condition.y
+            ? uint(int(index) + max(int(value2 + 0xffffffc0u), 0)) : index;
     }
-    if (asuint((r1.xxxx).x) != 0u) {
-        r0.x = (asint((uint4(groupID, 0u).yyyy + (1u).xxxx))).x;
-        r2.x = asuint((float4(uint4(groupID, 0u).xxxx))).x;
-        r2.y = asuint((float4(r0.xxxx))).y;
-        precise float4 fxo_tmp_precise_s8 = (asfloat(r2.xyxx) * float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).zwzz);
-        uint4 fxo_tmp_ssa_s9 = asuint((fxo_tmp_precise_s8));
-        r0.xy = fxo_tmp_ssa_s9.xy;
-        precise float4 fxo_tmp_precise_s10 = mad(asfloat(r0.xyxx), float4(32.0f, 32.0f, 0.0f, 0.0f), (-float4(g_TAAParams.x, g_TAAParams.y, g_TAAParams.z, g_TAAParams.w).xyxx));
-        uint4 fxo_tmp_ssa_s11 = asuint((fxo_tmp_precise_s10));
-        r0.xy = fxo_tmp_ssa_s11.xy;
-        precise float4 fxo_tmp_precise_s12 = (asfloat(r0.yyyy) * float4(g_worldReconstructionMat[1][0], g_worldReconstructionMat[1][1], g_worldReconstructionMat[1][2], g_worldReconstructionMat[1][3]));
-        r2.xyzw = asuint((fxo_tmp_precise_s12)).xyzw;
-        precise float4 fxo_tmp_precise_s13 = mad(asfloat(r0.xxxx), float4(g_worldReconstructionMat[0][0], g_worldReconstructionMat[0][1], g_worldReconstructionMat[0][2], g_worldReconstructionMat[0][3]), asfloat(r2));
-        r0.xyzw = asuint((fxo_tmp_precise_s13)).xyzw;
-        precise float4 fxo_tmp_precise_s14 = mad(float4(g_worldReconstructionMat[2][0], g_worldReconstructionMat[2][1], g_worldReconstructionMat[2][2], g_worldReconstructionMat[2][3]), float4(999.99994f, 999.99994f, 999.99994f, 999.99994f), asfloat(r0));
-        r0.xyzw = asuint((fxo_tmp_precise_s14)).xyzw;
-        precise float4 fxo_tmp_precise_s15 = (asfloat(r0) + float4(g_worldReconstructionMat[3][0], g_worldReconstructionMat[3][1], g_worldReconstructionMat[3][2], g_worldReconstructionMat[3][3]));
-        r0.xyzw = asuint((fxo_tmp_precise_s15)).xyzw;
-        precise float4 fxo_tmp_precise_s16 = (asfloat(r0.xyzx) / asfloat(r0.wwww));
-        uint4 fxo_tmp_ssa_s17 = asuint((fxo_tmp_precise_s16));
-        r0.xyz = fxo_tmp_ssa_s17.xyz;
-        precise float4 fxo_tmp_precise_s18 = ((1024.0f).xxxx / float4(g_screen.x, g_screen.y, g_screen.z, g_screen.w).yyyy);
-        uint4 fxo_tmp_ssa_s19 = asuint((fxo_tmp_precise_s18));
-        r2.x = fxo_tmp_ssa_s19.x;
-        precise float4 fxo_tmp_precise_s20 = (asfloat(r2.xxxx) * float4(g_lodCameraPos.x, g_lodCameraPos.y, g_lodCameraPos.z, g_lodCameraPos.w).wwww);
-        uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-        r2.x = fxo_tmp_ssa_s21.x;
-        precise float4 fxo_tmp_precise_s22 = (asfloat(r2.xxxx) * (0.5f).xxxx);
-        uint4 fxo_tmp_ssa_s23 = asuint((fxo_tmp_precise_s22));
-        r0.w = fxo_tmp_ssa_s23.w;
-        uint fxo_atomic_previous_304;
-        InterlockedAdd(g_gpuDebugNumbersIndirectArgs[asuint((0u).xxxx).x], asuint((6u).xxxx).x, fxo_atomic_previous_304);
-        r2.x = (fxo_atomic_previous_304.xxxx).x;
-        const uint4 fxo_dividend_313 = asuint(asfloat(r2.xxxx));
-        const uint4 fxo_divisor_313 = asuint((6u).xxxx);
-        const uint4 fxo_safe_divisor_313 = max(fxo_divisor_313, 1u);
-        r2.x = (fxo_dividend_313 / fxo_divisor_313).x;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r0.xyzw).x;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r0.xyzw).y;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r0.xyzw).z;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r0.xyzw).w;
-        r1.yzw = asuint((float4(0.0f, 0.0f, asfloat(255u), asfloat(4294967295u)))).yzw;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r1.xyzw).x;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(r1.xyzw).y;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(r1.xyzw).z;
-        g_gpuDebugNumbers[asuint(r2.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(r1.xyzw).w;
-        uint fxo_atomic_previous_347;
-        InterlockedExchange(g_gpuDebugNumbersIndirectArgs[asuint((1u).xxxx).x], asuint((1u).xxxx).x, fxo_atomic_previous_347);
-        r0.x = (fxo_atomic_previous_347.xxxx).x;
+
+    if (index != 0u)
+    {
+        uint value3 = groupID.y + 1u;
+        float4 transformed = mul(float4(float3(float(groupID.x) * g_screen.z * 32.0 - g_TAAParams.x, float(value3)
+            * g_screen.w * 32.0 - g_TAAParams.y, 999.99994), 1.0), g_worldReconstructionMat);
+        float3 ratio = transformed.xyz / transformed.w;
+        uint previous;
+
+        InterlockedAdd(g_gpuDebugNumbersIndirectArgs[0u], 6u, previous);
+
+        uint value4 = previous / 6u;
+
+        g_gpuDebugNumbers[value4].words[0] = asuint(ratio.x);
+        g_gpuDebugNumbers[value4].words[1] = asuint(ratio.y);
+        g_gpuDebugNumbers[value4].words[2] = asuint(ratio.z);
+        g_gpuDebugNumbers[value4].words[3] = asuint(1024.0 / g_screen.y * g_lodCameraPos.w * 0.5);
+        g_gpuDebugNumbers[value4].words[4] = index;
+        g_gpuDebugNumbers[value4].words[5] = 0u;
+        g_gpuDebugNumbers[value4].words[6] = 255u;
+        g_gpuDebugNumbers[value4].words[7] = 0xffffffffu;
+
+        uint previous1;
+
+        InterlockedExchange(g_gpuDebugNumbersIndirectArgs[1u], 1u, previous1);
     }
-    return;
 }
 
 technique Clear

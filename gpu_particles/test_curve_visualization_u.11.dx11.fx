@@ -291,8 +291,6 @@ RWBuffer g_indirectArgs;
 [numthreads(64, 1, 1)]
 void fxo_entry0()
 {
-
-    return;
 }
 
 technique PARTICLE_KERNEL < int fieldsMask = 1; int externalAttributes = 0; int dispatchOrderAttribute = 4; >

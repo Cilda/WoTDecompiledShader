@@ -315,9 +315,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -329,6 +331,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float value = 0.0;
     float3 value1 = 0.0;
     float value2 = 0.0;
+
     [loop]
     while (!(value >= product1.x))
     {
@@ -336,7 +339,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         value2 += product1.y * exp2(-value * g_impurityParameters.w * 1.442695) * g_impurityParameters.w;
         value += input.texcoord1.x * 0.03333333;
     }
+
     output.sv_target0 = float4(product * value1 * 0.0033333334, product * value2);
+
     return output;
 }
 

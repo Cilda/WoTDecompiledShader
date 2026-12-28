@@ -335,11 +335,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -380,6 +382,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float3 sum3 = sum2 * -(dotProduct1 * 2.0) - direction1;
     float factor1 = saturate(dot(direction, sum3));
     float value13, value12;
+
     if (g_calculateBRDF)
     {
         float factor2 = saturate(dot(direction, direction1));
@@ -404,6 +407,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float sum9 = 1.0 - sum1 * sum1;
         float sum10 = factor2 * sum9 + product1;
         float sum11 = factor1 * sum9 + product1;
+
         value13 = ratio1 * ratio1 * 0.5 / (ratio2 * ratio2) + product5 / (value11 * value11);
         value12 = 1.0 / (factor1 * sum10 + sum11 * factor2) * factor1 * (product3 / factor3) * 0.5;
     }
@@ -412,11 +416,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         value13 = 1.0;
         value12 = 1.0;
     }
+
     float3 value14;
+
     if (0.0 < factor1)
     {
         float4 pMREMSample = g_PMREM.SampleLevel(g_PMREMSml_shared, sum3, 0.0);
         float product6 = pMREMSample.w * 9.0;
+
         value14 = exp2(product6) * (pMREMSample.xyz * pMREMSample.xyz) * value13 * value12 * factor1 * 0.125;
     }
     else
@@ -424,7 +431,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         value14 = 0.0;
         factor1 = 0.0;
     }
+
     output.sv_target0 = float4(value14, factor1);
+
     return output;
 }
 
@@ -433,7 +442,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     PS_OUTPUT output;
     float4 accumulationTextureSample = tex2Dlod(g_accumulationTexturePOINTSampler,
         float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
+
     output.sv_target0 = float4(accumulationTextureSample.xyz / max(accumulationTextureSample.w, 0.001), 0.0);
+
     return output;
 }
 

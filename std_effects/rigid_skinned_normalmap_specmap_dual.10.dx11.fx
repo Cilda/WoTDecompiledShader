@@ -456,10 +456,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum7 = float(input.binormal0 >> 8u & 255u) * 0.007874016 - 1.0;
     float sum8 = float(input.binormal0 >> 16u & 255u) * 0.007874016 - 1.0;
     float3 value4;
+
     if (g_writeGBufferVelocityBranch)
     {
         int value2 = int(input.blendindices0 + g_prevWorldOffset);
         int2 value3 = value2 + int2(1, 2);
+
         value4 = mul(float4(float3(dot(g_world[value2], input.position0), dot(g_world[value3.x], input.position0),
             dot(g_world[value3.y], input.position0)), 1.0), g_reprojectionMat).xyw;
     }
@@ -467,6 +469,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         value4 = 0.0;
     }
+
     output.sv_position0 = transformed;
     output.texcoord1 = normalize(float3(dot(world.xyz, float3(sum, sum1, sum2)),
         dot(world1.xyz, float3(sum, sum1, sum2)), dot(world2.xyz, float3(sum, sum1, sum2))));
@@ -478,6 +481,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float4(dotProduct, dotProduct1, dotProduct2, transformed.w);
     output.texcoord5 = float4(value4, 0.0);
     output.texcoord7 = 0.0;
+
     return output;
 }
 
@@ -491,6 +495,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
     float3 sum = tex2D(normalSampler, input.texcoord0.xy).xyz * 2.0 - 1.0;
     float3 diffuseMap2Xyz;
+
     if (DetailEnable)
     {
         diffuseMap2Xyz = (tex2D(detailSmlSampler,
@@ -501,10 +506,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         diffuseMap2Xyz = diffuseMap2Sample.xyz;
     }
+
     float3 product1 = diffuseMap2Xyz * diffuseMapSample.xyz;
+
     output.sv_target0.zw = float2(0.0, (applyOverlay ? value1.y : value1.x) * 0.003921569);
     output.sv_target1 = float4((sum.z * input.texcoord1 + (sum.x * input.texcoord2 + sum.y * input.texcoord3)) * 0.5
         + 0.5, 0.0);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -513,12 +521,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (AlphaTestEnable)
     {
         float value = float(alphaReference);
         float product = diffuseMapSample.w * diffuseMap2Sample.w;
+
         if (DetailEnable)
         {
             if (product - value * 0.003921569 < 0.0)
@@ -531,13 +542,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             discard;
         }
     }
+
     float3 sum1;
+
     if (!DefaultPBSConversionParams)
     {
         float power = pow(pow(specularMapSample.y, g_glossConversions.z) * g_glossConversions.y + g_glossConversions.x,
             0.625);
         float factor = saturate(pow(specularMapSample.y, g_metallicConversions.z) * g_metallicConversions.y
             + g_metallicConversions.x);
+
         sum1 = g_albedoConversions.y * pow(product1, g_albedoConversions.z) + g_albedoConversions.x;
         output.sv_target0.xy = float2(pow(saturate((diffuseMapSample.z * diffuseMap2Xyz.z + (product1.y + product1.x))
             * g_metallicConversions.w), g_glossConversions.w) * pow(factor, 0.45), power);
@@ -547,11 +561,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
         output.sv_target0.xy = float2(0.04, specularMapSample.y);
         output.sv_target2 = float4(product1, 0.003921569);
     }
+
     if (!DefaultPBSConversionParams)
     {
         output.sv_target2 = float4(max(lerp(sum1, dot(sum1, float3(0.2125, 0.7154, 0.0721)), -g_albedoConversions.w),
             0.0), 0.007843138);
     }
+
     return output;
 }
 
@@ -564,6 +580,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     float dotProduct1 = dot(g_world[value1.x], input.position0);
     float dotProduct2 = dot(g_world[value1.y], input.position0);
     float4 transformed = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -572,8 +589,10 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -582,13 +601,16 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_1 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -597,27 +619,32 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (AlphaTestEnable)
     {
         float value = float(alphaReference);
+
         if (tex2D(diffuseSampler, input.texcoord0.xy).w * tex2D(diffuseSampler2Sampler, input.texcoord0.zw).w - value
             * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

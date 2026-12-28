@@ -503,6 +503,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value4)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum25 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float3 transformed = mul(float4(float3(sum1, sum2, sum3), 1.0), g_jitteredViewProjMat).xyw;
@@ -512,10 +513,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             / g_volumetricFogParams.curveCConst + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor, saturate(log2(sum26) * g_volumetricFogParams.curvePConst * 1.0000002 / value5)), 0.0);
+
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum25 *= volumetricFogTextureSample.w;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
@@ -530,12 +534,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(sum1, sum2, sum3);
     output.texcoord5 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum25 * g_localFogForwardParams.w : sum25);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool ApplyFog)
 {
     PS_OUTPUT output;
+
     if (ApplyFog)
     {
         output.sv_target0.xyz = lerp(g_filterColor.xyz, 1.0, pow(saturate(1.0 - input.texcoord5.w), 0.25));
@@ -544,7 +550,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool ApplyFog)
     {
         output.sv_target0.xyz = g_filterColor.xyz;
     }
+
     output.sv_target0.w = 1.0;
+
     return output;
 }
 
@@ -558,6 +566,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float value = rsqrt(dot(sum1, sum1));
     float3 direction1 = normalize(sum1);
     float value3;
+
     if (g_asmParams.x != 0.0)
     {
         float3 transformed = mul(float4(input.texcoord4, 1.0), g_asmDistantIndexTexMat).xyz;
@@ -574,6 +583,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             int2(-1, 1)) + g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum3, sum4);
         float asmDepthAtlasTextureSample = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum3, sum4, int2(1, -1));
         float asmDepthAtlasTextureSample1 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum3, sum4, int2(-1, -1));
+
         value3 = condition ? (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum3,
             sum4, int2(1, 1)) + (asmDepthAtlasTextureSample1 + (asmDepthAtlasTextureSample + sum5))) * 0.2 : 1.0;
     }
@@ -581,6 +591,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         value3 = 1.0;
     }
+
     float3 product = g_HDRParams.y * g_sunLight.m_color.xyz;
     float3 direction2 = normalize(g_cameraPos.xyz - input.texcoord4);
     float3 direction3 = normalize(direction2 - g_sunLight.m_dir);
@@ -612,6 +623,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float value6 = exp2(dotProduct2 * (dotProduct2 * -5.55473 - 6.98316));
     float3 sum12 = product1 * 0.12304 + factor
         * (value3 * (product * (ratio1 * ratio * (value6 * 0.9310976 + 0.068902396))));
+
     if (AlphaTestEnable)
     {
         if (1.0 - float(alphaReference) * 0.003921569 < 0.0)
@@ -619,15 +631,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             discard;
         }
     }
+
     if (ApplyFog)
     {
         float sum2 = 1.0 - input.texcoord5.w;
+
         output.sv_target0 = float4(sum12 * (1.0 - sum2), lerp(factor2, 1.0, sum2));
     }
     else
     {
         output.sv_target0 = float4(sum12, factor2);
     }
+
     return output;
 }
 
@@ -640,6 +655,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float value = rsqrt(dot(sum1, sum1));
     float3 direction1 = normalize(sum1);
     float value3;
+
     if (g_asmParams.x != 0.0)
     {
         float3 transformed = mul(float4(input.texcoord4, 1.0), g_asmDistantIndexTexMat).xyz;
@@ -656,6 +672,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             + g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2, sum3, int2(-1, 1));
         float asmDepthAtlasTextureSample = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2, sum3, int2(1, -1));
         float asmDepthAtlasTextureSample1 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2, sum3, int2(-1, -1));
+
         value3 = condition ? (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2,
             sum3, int2(1, 1)) + (sum4 + asmDepthAtlasTextureSample + asmDepthAtlasTextureSample1)) * 0.2 : 1.0;
     }
@@ -663,6 +680,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         value3 = 1.0;
     }
+
     float3 product = g_HDRParams.y * g_sunLight.m_color.xyz;
     float3 direction2 = normalize(g_cameraPos.xyz - input.texcoord4);
     float3 direction3 = normalize(direction2 - g_sunLight.m_dir);
@@ -714,6 +732,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float sum17 = product9.z
         + (power.z * (max(sum9 + (dotProduct6 + g_sh9[2].x), 0.0001) * g_sunLight.m_ambientTint.z) * factor2
         + product3.z);
+
     if (ApplyFog)
     {
         output.sv_target0.xyz = float3(sum15 * input.texcoord5.w + input.texcoord5.x, sum16 * input.texcoord5.w
@@ -723,7 +742,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         output.sv_target0.xyz = float3(sum15, sum16, sum17);
     }
+
     output.sv_target0.w = power.w;
+
     if (AlphaTestEnable)
     {
         if (1.0 - float(alphaReference) * 0.003921569 < 0.0)
@@ -731,6 +752,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             discard;
         }
     }
+
     return output;
 }
 
@@ -747,16 +769,20 @@ VS_OUTPUT_1 fxo_entry4(VS_INPUT input)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

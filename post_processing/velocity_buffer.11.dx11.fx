@@ -318,9 +318,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -354,15 +356,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ShaderIndex)
     float4 transformed = mul(float4(float3(sum2.x - g_TAAParams.x, sum2.y - g_TAAParams.y, 1.0
         / (condition3 ? abs(hierarchicalZMapSample4.x) : value2)), 1.0), g_worldReconstructionMat);
     float3 transformed1 = mul(float4(transformed.xyz / transformed.w, 1.0), g_reprojectionMat).xyw;
+
     output.sv_target0 = float4(sum2 - transformed1.xy / transformed1.z, 0.0, 0.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_srcBufferSampler, float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0))
         * 2000.0;
+
     return output;
 }
 
@@ -390,10 +396,12 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ShaderIndex)
     float2 value3 = condition2 ? sum1 : condition1 ? float2(sum1.x, sum.y) : condition ? sum : input.texcoord1;
     float4 hierarchicalZMapSample4 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
         float2(product.x, product1.y), ShaderIndex == 0 ? 1.0 : 2.0);
+
     output.sv_target0 = float4(g_GBufferChannel3.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
         saturate(g_TAAParams.zw * (ShaderIndex == 0 ? -0.5 : -1.5)
         + (abs(hierarchicalZMapSample4.x) < value2 ? float2(sum.x, sum1.y) : value3)) * g_DRRParams.xy, 0.0).xy, 0.0,
         0.0);
+
     return output;
 }
 
@@ -403,7 +411,9 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     float3 transformed = mul(float4(input.texcoord0
         * (abs(tex2Dlod(g_hierarchicalZMapSampler, float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0)).x)
         * g_farPlane.x) + g_cameraPos.xyz, 1.0), g_reprojectionMat).xyw;
+
     output.sv_target0 = float4(input.sv_position0.xy * g_TAAParams.zw - transformed.xy / transformed.z, 0.0, 0.0);
+
     return output;
 }
 
@@ -411,7 +421,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float3 transformed = mul(float4(input.texcoord0 * g_farPlane.x + g_cameraPos.xyz, 1.0), g_reprojectionMat).xyw;
+
     output.sv_target0 = float4(input.sv_position0.xy * g_TAAParams.zw - transformed.xy / transformed.z, 0.0, 0.0);
+
     return output;
 }
 

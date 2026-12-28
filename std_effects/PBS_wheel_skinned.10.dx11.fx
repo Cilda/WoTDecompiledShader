@@ -669,6 +669,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
     float sum27 = dot(world2.xyz, float3(sum22, sum23, sum24)) * input.blendweight0.x
         + dot(world5.xyz, float3(sum22, sum23, sum24)) * input.blendweight0.y;
     float3 value12;
+
     if (g_writeGBufferVelocityBranch)
     {
         int3 value9 = int3(input.blendindices0 * 255.0 + g_prevWorldOffset);
@@ -680,6 +681,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
             + dot(g_world[value10.z], float4(sum4, sum5, input.position0.w)) * input.blendweight0.y;
         float sum30 = dot(g_world[value10.y], float4(sum4, sum5, input.position0.w)) * input.blendweight0.x
             + dot(g_world[value10.w], float4(sum4, sum5, input.position0.w)) * input.blendweight0.y;
+
         value12 = -mul(float4(float3(dot(g_world[value9.z], float4(sum4, sum5, input.position0.w)) * sum6 + sum28,
             dot(g_world[value11.x], float4(sum4, sum5, input.position0.w)) * sum6 + sum29,
             dot(g_world[value11.y], float4(sum4, sum5, input.position0.w)) * sum6 + sum30), 1.0),
@@ -689,6 +691,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
     {
         value12 = 0.0;
     }
+
     output.sv_position0 = transformed;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum10, sum11, sum12)) * sum6 + sum13,
         dot(world7.xyz, float3(sum10, sum11, sum12)) * sum6 + sum14, dot(world8.xyz, float3(sum10, sum11, sum12))
@@ -703,6 +706,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
     output.texcoord4 = float4(sum7, sum8, sum9, transformed.w);
     output.texcoord5 = float4(value12, 0.0);
     output.texcoord7 = float4(value3, transformed.w, sum8, 0.0);
+
     return output;
 }
 
@@ -839,10 +843,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         float3(dot(float2(value80, -value79), product2), dot(float2(value79, value80), product2),
         float(int(g_detailParams[0].x >> 25u))));
     float value87, value89, dotProduct, value82, value88, dotProduct1, value90;
+
     if (condition)
     {
         float value83, value84, value81;
         float3 defaultMicroDetailAtlasYzw;
+
         if ((value1 | (g_defaultDetail ? 1u : 0u)) != 0u && value76 != 127u)
         {
             value81 = float(value39 >> 16u & 255u) * 0.003921569;
@@ -863,15 +869,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
             value82 = 0.5;
             value84 = 1.0;
         }
+
         float2 sum2 = 1.0 - metallicGlossMapSample.xy;
         float factor = saturate((sum2.y - (saturate(1.0 - g_detailMetallicCutoff) - 0.2)) * 2.5);
         float product3 = factor * factor * (3.0 - factor * 2.0);
         float value85 = metallicGlossMapSample.x >= 0.78 ? 0.0 : 1.0;
         float value86;
+
         if ((value39 >> 24u & 1u) != 0u)
         {
             float factor1 = saturate((metallicGlossMapSample.x - (g_dirtLevel - 0.1)) * 5.0);
             float sum3 = 1.0 - min(factor1 * factor1 * (3.0 - factor1 * 2.0), 1.0);
+
             value86 = lerp(asfloat(value74), asfloat(value35), sum3);
             value77 = lerp(value83, value79, sum3);
             defaultMicroDetailAtlasYzw = lerp(defaultMicroDetailAtlasYzw, defaultMicroDetailAtlasSample1.yzw, sum3);
@@ -884,10 +893,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         {
             value86 = asfloat(value74);
         }
+
         float ratio = 1.0 / (g_glossMax - g_glossMin);
         float factor2 = saturate(ratio * (pow(sum2.x, value86) - g_glossMin));
         float factor3 = saturate(ratio * (sum2.x - g_glossMin));
         float2 sum4 = defaultMicroDetailAtlasYzw.xz * 2.0 - 1.0;
+
         dotProduct = dot(float2(value78, -value77), sum4.yx);
         dotProduct1 = dot(float2(value77, value78), sum4.yx);
         value87 = value81 * (value85 * (product3 * (factor3 * factor3 * (3.0 - factor3 * 2.0))));
@@ -905,6 +916,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         dotProduct1 = 0.0;
         value90 = 0.0;
     }
+
     float sum5 = value89 * (value82 - 0.5) + 0.5;
     float sum6 = value89 * (value90 - 0.5) + 0.5;
     float3 sum7 = 1.0 - diffuseMapSample.xyz;
@@ -927,7 +939,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float value94 = input8 ? 1.0 : -1.0;
     float2 value103 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
     float value104 = applyOverlay ? value103.y : value103.x;
+
     output.sv_target0.zw = float2(0.0, (0.0 < input.texcoord5.w ? value104 + 32.0 : value104) * 0.003921569);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -936,8 +950,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
@@ -945,8 +961,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     float product7, product8, sum22;
     float3 blended2;
+
     if (EnableDirt)
     {
         float2 product4 = input.texcoord0 * g_detailUVTiling.xy * 0.5;
@@ -967,19 +985,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         float sum18 = 1.0 - factor6;
         float product6 = factor5 * (factor4 * saturate(sum17 / sum18))
             * saturate(metallicGlossMapSample.y * 20.0 - 2.0);
+
         product7 = sum14.y * product6;
+
         float sum19 = sum15 * (product6 * sum14.y + sum16.y) + 0.1;
         float blended1 = lerp(saturate(blended * sum19 * 10.0), 1.0,
             saturate(1.0 - (input.texcoord7.z - g_waterLevelWS) * 5.0));
+
         product8 = saturate(2.366 - metallicGlossMapSample.y * 5.917) * (blended1 * blended1);
         blended2 = lerp(value91, g_envDirtColor.xyz, product7);
+
         float2 sum20 = staticDirtNormalMapSample.xy * 2.0 - 1.0;
         float sum21 = 1.0 - dot(sum20, sum20);
+
         sum22 = 1.0 - product8 * 0.3;
         value92 = lerp(value92, normalize(float3(sum20 + value92.xy, sqrt(max(sum21, 0.0)) * value92.z)),
             saturate(product7));
         value91 = sum22 * blended2;
     }
+
     if (g_enableDissolve)
     {
         float2 product9 = input.texcoord0 * g_dissolveMapScale;
@@ -1022,12 +1046,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         float sum40 = dot(float3(product19, product20, product21),
             float3(sum39, sum37 * sum25 + sum26 * sum35, sum36.y * sum24.z + sum24.w * sum34.y)) * 65.0 + 0.5
             - g_dissolveFactor;
+
         if (sum40 < 0.0)
         {
             discard;
         }
+
         float ratio1 = min(max(sum40, 0.0), g_dissolveEdgeWidth) / g_dissolveEdgeWidth;
         float3 value102;
+
         if (!EnableDirt)
         {
             value102 = value91;
@@ -1036,10 +1063,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         {
             value102 = blended2 * sum22;
         }
+
         value91 = sum40 < g_dissolveEdgeWidth
             ? (g_edgeGradient ? lerp(g_dissolveEdgeColor.xyz, value102, ratio1 * (ratio1 * ratio1))
             : g_dissolveEdgeColor.xyz) : value91;
     }
+
     if (!EnableDirt)
     {
         output.sv_target0.xy = float2(metallicGlossMapSample.y, value93);
@@ -1049,9 +1078,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         output.sv_target0.xy = float2(lerp(lerp(metallicGlossMapSample.y, 0.23137255, product7), 0.1689, product8),
             lerp(lerp(value93, 0.114, product7), (1.0 - product7 * 0.5) * 0.8, product8 * product8));
     }
+
     output.sv_target1 = float4(normalize(value92.z * (value94 * input.texcoord1)
         + (value92.x * input.texcoord2 + value92.y * input.texcoord3)) * 0.5 + 0.5, 1.0 - excludeMaskAndAOMapSample.y);
     output.sv_target2 = float4(value91, 0.0);
+
     return output;
 }
 
@@ -1104,16 +1135,20 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
         + dot(g_world[value5.w], float4(sum5, sum6, input.position0.w)) * input.blendweight0.y;
     int2 value6 = value4.z + int2(1, 2);
     float sum10 = 1.0 - input.blendweight0.y - input.blendweight0.x;
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value4.z], float4(sum5, sum6, input.position0.w)) * sum10
         + sum7, dot(g_world[value6.x], float4(sum5, sum6, input.position0.w)) * sum10 + sum8,
         dot(g_world[value6.y], float4(sum5, sum6, input.position0.w)) * sum10 + sum9), 1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 
@@ -1170,6 +1205,7 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo)
         + (dot(g_world[value5.y], float4(sum5, sum6, input.position0.w)) * input.blendweight0.x
         + dot(g_world[value5.w], float4(sum5, sum6, input.position0.w)) * input.blendweight0.y);
     float4 transformed = mul(float4(float3(sum8, sum9, sum10), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -1178,8 +1214,10 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = input.texcoord0;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -1188,13 +1226,16 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum8, sum9, sum10), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_2 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -1203,14 +1244,17 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (AlphaTestEnable)
     {
         float4 normalMapSample = tex2D(normalMapSampler, input.texcoord0);
+
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     if (g_enableDissolve)
     {
         float2 product = input.texcoord0 * g_dissolveMapScale;
@@ -1251,6 +1295,7 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
         float product12 = product7 * product7 * sum15.y;
         float sum16 = sum13.x * sum.x + sum.y * sum11.x;
         float product13 = sum3 * sum12;
+
         if (dot(float3(product10, product11, product12),
             float3(sum16, sum14 * sum2 + product13, sum13.y * sum1.z + sum1.w * sum11.y)) * 65.0 + 0.5
             - g_dissolveFactor < 0.0)
@@ -1258,18 +1303,21 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum17 = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum18 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum18 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum17, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

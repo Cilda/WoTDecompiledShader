@@ -343,11 +343,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -355,8 +357,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float2 product = min(1.0 - g_prevMipMapDRRParams.zw, input.texcoord1) * g_prevMipMapDRRParams.xy;
+
     output.sv_target0 = tex2D(g_prevMipMapLINEARSampler, product)
         + tex2D(g_srcMapPOINTSampler, saturate(input.texcoord1) * g_srcMapDRRParams.xy);
+
     return output;
 }
 
@@ -364,6 +368,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
 {
     PS_OUTPUT output;
     float value;
+
     if (UseAdvancedFiltering)
     {
         value = 0.0 + input.texcoord1.x;
@@ -372,9 +377,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     {
         value = input.texcoord1.x;
     }
+
     float2 sum = 1.0 - g_srcMapDRRParams.zw;
     float product = min(sum.x, value) * g_srcMapDRRParams.x;
     float value1;
+
     if (UseAdvancedFiltering)
     {
         value1 = 0.0 + input.texcoord1.y;
@@ -383,20 +390,25 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     {
         value1 = input.texcoord1.y;
     }
+
     float product2 = min(sum.y, value1) * g_srcMapDRRParams.y;
     float4 srcMapSample1, srcMapSample2, srcMapSample3;
+
     if (UseAdvancedFiltering)
     {
         float2 ratio = g_halfPixelSize.xy / g_DRRParams.xy;
         float2 product1 = min(sum, ratio + input.texcoord1) * g_srcMapDRRParams.xy;
+
         srcMapSample1 = tex2Dlod(g_srcMapLINEARSampler,
             float4(float2(min(sum.x, input.texcoord1.x - ratio.x) * g_srcMapDRRParams.x, product2), 0.0, 0.0));
         srcMapSample2 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product, product1.y), 0.0, 0.0));
         srcMapSample3 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product1.x, product2), 0.0, 0.0));
         product2 = min(sum.y, input.texcoord1.y - ratio.y) * g_srcMapDRRParams.y;
     }
+
     float4 srcMapSample = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product, product2), 0.0, 0.0));
     float3 srcMapXyz;
+
     if (UseAdvancedFiltering)
     {
         srcMapXyz = (srcMapSample1.xyz + (srcMapSample3.xyz + (srcMapSample.xyz + srcMapSample2.xyz))) * 0.25;
@@ -405,8 +417,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     {
         srcMapXyz = srcMapSample.xyz;
     }
+
     float3 value2 = max(srcMapXyz, 0.0);
     float srcMapW, factor;
+
     if (!IsBrightPass)
     {
         if (UseAdvancedFiltering)
@@ -423,6 +437,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
         factor = saturate((dot(srcMapXyz, float3(0.2125, 0.7154, 0.0721)) - g_params.x
             * tex2D(g_avgLumMapSampler, float2(0.0, 0.0)).x) * 2.5);
     }
+
     if (!IsBrightPass)
     {
         factor = max(srcMapW, 0.0);
@@ -431,7 +446,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     {
         value2 *= factor;
     }
+
     output.sv_target0 = float4(min(value2, 65536.0), min(factor, 65536.0));
+
     return output;
 }
 

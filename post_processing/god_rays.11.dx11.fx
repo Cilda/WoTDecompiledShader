@@ -308,8 +308,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float3 transformed = mul(float4(g_cameraPos.xyz - g_sunLight.m_dir * g_farPlane.x, 1.0), g_viewProjMat).xyw;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = float4(input.texcoord0, transformed.xy / transformed.z * float2(0.5, -0.5) + 0.5);
+
     return output;
 }
 
@@ -317,6 +319,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float value3;
+
     if (dot(g_cameraDir, -g_sunLight.m_dir) < 0.0)
     {
         value3 = 0.0;
@@ -334,6 +337,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float inputTextureX = tex2Dlod(g_inputTextureLINEARSampler,
             float4(min(sum, input.texcoord0.xy) * g_inputTextureDRRParams.xy, 0.0, 0.0)).x;
         float value2 = 1.0;
+
         [loop]
         for (int index = 0; index < 8; index++)
         {
@@ -342,29 +346,37 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
                 float4(min(sum, sum2) * g_inputTextureDRRParams.xy, 0.0, 0.0)).x * value2;
             value2 *= g_godRaysParams.y;
         }
+
         value3 = inputTextureX * 0.125;
     }
+
     output.sv_target0 = float4(value3, 0.0, 0.0, 0.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     if (dot(g_cameraDir, -g_sunLight.m_dir) < 0.0)
     {
         discard;
     }
+
     if (abs(tex2Dlod(g_hierarchicalZMapSampler, float4(saturate(input.texcoord0.xy) * g_DRRParams.xy, 0.0, 0.0)).x)
         - 0.999 < 0.0)
     {
         discard;
     }
+
     float2 sum = (input.texcoord0.yw - 0.5) * g_screen.y / g_screen.x + 0.5;
     float sum1 = input.texcoord0.z - input.texcoord0.x;
     float sum2 = sum.y - sum.x;
+
     output.sv_target0 = float4(pow(max(1.0 - length(float2(sum1, sum2)), 0.0), g_godRaysParams.x)
         * (g_color.w * g_HDRParams.w) * 0.3, 0.0, 0.0, 0.0);
+
     return output;
 }
 

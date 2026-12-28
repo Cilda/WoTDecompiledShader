@@ -352,8 +352,10 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -365,8 +367,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         0.0)).xyz) * 0.9375 + float3(0.03125, 0.03125, 0.0);
     float value = frac(sum.z * 16.0);
     float product = (sum.z * 16.0 - value + sum.x) * 0.0625;
+
     output.sv_target0 = float4(lerp(tex2Dlod(rgbCubeSampler, float4(float2(product, sum.y), 0.0, 0.0)).xyz,
         tex2Dlod(rgbCubeSampler, float4(float2(product + 0.0625, sum.y + 0.0), 0.0, 0.0)).xyz, value), 1.0);
+
     return output;
 }
 
@@ -374,9 +378,11 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
     float sum = input.texcoord0.y * 2.0 - 1.0;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = float4(input.texcoord0, (input.texcoord0.x * 2.0 - 1.0 - centerX) * 0.5 + 0.5,
         (g_screen.y / g_screen.x * sum - centerY) * 0.5 + 0.5);
+
     return output;
 }
 
@@ -389,6 +395,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableLensEffects)
     float2 product2 = -product * g_offset_blue;
     float4 vignetteTextureSample = tex2D(g_vignetteTextureLINEARSampler, input.texcoord0.zw);
     float2 sum2, sum1;
+
     if (EnableLensEffects)
     {
         sum1 = (tex2D(g_distortNormalMapLINEARSampler, input.texcoord0.zw).xy * 2.0 - 1.0) * g_distortAmount
@@ -399,7 +406,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableLensEffects)
         sum2 = 1.0 - g_backgroundTextureDRRParams.zw;
         sum1 = min(sum2, input.texcoord0.xy) * g_backgroundTextureDRRParams.xy;
     }
+
     float2 value;
+
     if (EnableLensEffects)
     {
         value = product1 + sum1;
@@ -408,7 +417,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableLensEffects)
     {
         value = min(product1 + input.texcoord0.xy, sum2) * g_backgroundTextureDRRParams.xy;
     }
+
     float2 value1;
+
     if (EnableLensEffects)
     {
         value1 = product2 + sum1;
@@ -417,17 +428,21 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableLensEffects)
     {
         value1 = min(product2 + input.texcoord0.xy, sum2) * g_backgroundTextureDRRParams.xy;
     }
+
     output.sv_target0 = float4(lerp(float3(tex2Dlod(g_backgroundTextureLINEARSampler, float4(sum1, 0.0, 0.0)).x,
         tex2Dlod(g_backgroundTextureLINEARSampler, float4(value, 0.0, 0.0)).y,
         tex2Dlod(g_backgroundTextureLINEARSampler, float4(value1, 0.0, 0.0)).z), vignetteTextureSample.xyz,
         vignetteTextureSample.w), 1.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2D(g_vignetteTextureLINEARSampler, input.texcoord0.zw);
+
     return output;
 }
 

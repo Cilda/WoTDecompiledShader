@@ -452,8 +452,10 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -469,6 +471,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float decalsBuffer2W;
     float2 decalsBuffer0Xy;
     float4 decalsBuffer1Xyzw, decalsBuffer2Xyzw;
+
     if (decalsBufferDepthSample.x >= backbufferDepthSample.x
         && g_decalsBuffer3.Load(int3(int2(product * g_screen.xy), 0)).x == 65535u)
     {
@@ -484,10 +487,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         decalsBuffer2Xyzw = 0.0;
         decalsBuffer2W = 0.0;
     }
+
     output.sv_target0 = float4(decalsBuffer0Xy, 0.0, decalsBuffer2W);
     output.sv_target1 = decalsBuffer1Xyzw;
     output.sv_target2 = decalsBuffer2Xyzw;
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -519,12 +524,15 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform bool IsMirrored)
     float sum5 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = sum.w * g_jitteredViewProjMat[3] + mul(sum2, (float3x4)g_jitteredViewProjMat);
     output.texcoord1 = direction;
     output.texcoord2 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum5 * g_localFogForwardParams.w : sum5);
     output.texcoord3 = sum2;
+
     float2 sum3;
+
     if (IsMirrored)
     {
         sum3 = input.texcoord0 * float2(-1.0, 1.0) + float2(1.0, 0.0);
@@ -533,7 +541,9 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform bool IsMirrored)
     {
         sum3 = input.texcoord0;
     }
+
     output.texcoord0.xy = sum3 * g_uv.xy + g_uv.zw;
+
     if (IsMirrored)
     {
         output.texcoord0.zw = sum3;
@@ -542,6 +552,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform bool IsMirrored)
     {
         output.texcoord0.zw = input.texcoord0;
     }
+
     return output;
 }
 
@@ -550,96 +561,123 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool TankClanEmblem)
     PS_OUTPUT output;
     float4 atlasMap0Sample = tex2D(g_atlasMap0SmlSampler, input.texcoord0.xy);
     float4 emissionTextureSample = tex2D(g_emissionTextureSampler, input.texcoord0.zw);
+
     output.sv_target1 = float4(0.5, 0.5, 0.5, 0.0);
+
     float atlasMap0W;
+
     if (TankClanEmblem)
     {
         float factor = saturate((atlasMap0Sample.w - 0.1) * 1.1111112);
+
         atlasMap0W = factor * factor * (3.0 - factor * 2.0);
     }
     else
     {
         atlasMap0W = atlasMap0Sample.w;
     }
+
     float product = atlasMap0W * alpha;
+
     output.sv_target0 = float4(0.2, 0.15, 0.0, product);
     output.sv_target2 = float4(atlasMap0Sample.xyz, product);
     output.sv_target4 = float4(min(emissionTextureSample.xyz * g_emissionParams.x, 5.0) * 0.2,
         g_emissionParams.z < 0.0001 ? product : emissionTextureSample.w);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool TankClanEmblem)
 {
     PS_OUTPUT output;
+
     if (g_decalsBuffer3.Load(int3(int2(input.sv_position0.xy), 0)).x != g_receiverId)
     {
         discard;
     }
+
     float4 atlasMap0Sample = tex2D(g_atlasMap0SmlSampler, input.texcoord0.xy);
     float4 emissionTextureSample = tex2D(g_emissionTextureSampler, input.texcoord0.zw);
+
     output.sv_target1 = float4(0.5, 0.5, 0.5, 0.0);
+
     float atlasMap0W;
+
     if (TankClanEmblem)
     {
         float factor = saturate((atlasMap0Sample.w - 0.1) * 1.1111112);
+
         atlasMap0W = factor * factor * (3.0 - factor * 2.0);
     }
     else
     {
         atlasMap0W = atlasMap0Sample.w;
     }
+
     float product = atlasMap0W * alpha;
+
     output.sv_target0 = float4(0.2, 0.15, 0.0, product);
     output.sv_target2 = float4(atlasMap0Sample.xyz, product);
     output.sv_target4 = float4(min(emissionTextureSample.xyz * g_emissionParams.x, 5.0) * 0.2,
         g_emissionParams.z < 0.0001 ? product : emissionTextureSample.w);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool MaskEnabled)
 {
     PS_OUTPUT output;
+
     output.sv_target0.xyz = float3(0.2, 0.15, 0.0);
     output.sv_target1 = float4(0.5, 0.5, 0.5, 0.0);
     output.sv_target4.xyz = 0.0;
+
     float ratio, value4, product1, product;
     float2 product2, product3;
+
     if (LettersCount != 0)
     {
         bool condition = g_lettersYBounds.x < input.texcoord0.y;
         bool condition1 = input.texcoord0.y < g_lettersYBounds.y;
         float value = condition1 && condition && input.texcoord0.x < g_lettersBounds12.y
             && g_lettersBounds12.x < input.texcoord0.x ? 1.0 : 0.0;
+
         ratio = (input.texcoord0.y - g_lettersYBounds.x) / (g_lettersYBounds.y - g_lettersYBounds.x);
         product = value * lerp(g_letter0.x, g_letter0.z, (input.texcoord0.x - g_lettersBounds12.x)
             / (g_lettersBounds12.y - g_lettersBounds12.x));
         product1 = value * lerp(g_letter0.y, g_letter0.w, ratio);
         product2 = value * (g_letter0.zw - g_letter0.xy);
+
         if (LettersCount >= 2)
         {
             float value1 = condition1 && condition && input.texcoord0.x < g_lettersBounds12.w
                 && g_lettersBounds12.z < input.texcoord0.x ? 1.0 : 0.0;
+
             product += value1 * lerp(g_letter1.x, g_letter1.z, (input.texcoord0.x - g_lettersBounds12.z)
                 / (g_lettersBounds12.w - g_lettersBounds12.z));
             product1 += value1 * lerp(g_letter1.y, g_letter1.w, ratio);
             product2 += value1 * (g_letter1.zw - g_letter1.xy);
+
             if (LettersCount >= 3)
             {
                 float value2 = condition1 && condition && input.texcoord0.x < g_lettersBounds34.y
                     && g_lettersBounds34.x < input.texcoord0.x ? 1.0 : 0.0;
+
                 product += lerp(g_letter2.x, g_letter2.z, (input.texcoord0.x - g_lettersBounds34.x)
                     / (g_lettersBounds34.y - g_lettersBounds34.x)) * value2;
                 product1 += lerp(g_letter2.y, g_letter2.w, ratio) * value2;
                 product2 += (g_letter2.zw - g_letter2.xy) * value2;
+
                 if (LettersCount >= 4)
                 {
                     float value3 = condition1 && condition && g_lettersBounds34.z < input.texcoord0.x
                         && input.texcoord0.x < g_lettersBounds34.w ? 1.0 : 0.0;
+
                     product += lerp(g_letter3.x, g_letter3.z, (input.texcoord0.x - g_lettersBounds34.z)
                         / (g_lettersBounds34.w - g_lettersBounds34.z)) * value3;
                     product1 += lerp(g_letter3.y, g_letter3.w, ratio) * value3;
                     product2 += (g_letter3.zw - g_letter3.xy) * value3;
+
                     if (LettersCount == 5)
                     {
                         value4 = condition1 && condition && input.texcoord0.x < g_lettersBounds5.y
@@ -649,12 +687,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
                 }
             }
         }
+
         product3 = product2 * ddx(input.texcoord0.xy);
     }
     else
     {
         product = 0.0;
     }
+
     if (LettersCount == 5)
     {
         product += lerp(g_letter4.x, g_letter4.z, (input.texcoord0.x - g_lettersBounds5.x)
@@ -664,7 +704,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         product1 = 0.0;
     }
+
     float2 value5;
+
     if (LettersCount == 5)
     {
         product1 += lerp(g_letter4.y, g_letter4.w, ratio) * value4;
@@ -673,7 +715,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         value5 = 0.0;
     }
+
     float value6;
+
     if (LettersCount != 0)
     {
         value5 = product2 * ddy(input.texcoord0.xy);
@@ -682,7 +726,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         value6 = 0.0;
     }
+
     float value7;
+
     if (LettersCount != 0)
     {
         value6 = product3.y;
@@ -691,16 +737,21 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         value7 = 0.0;
     }
+
     if (LettersCount != 0)
     {
         value7 = product3.x * g_lettersYBounds.z;
     }
+
     float4 fontMapSample = tex2Dgrad(g_fontMapSmlSampler, float2(product, product1), float2(value7, value6), value5);
     float product4 = fontMapSample.w * alpha;
     float value8 = input.texcoord0.x < g_shadedLettersBounds.y && g_shadedLettersBounds.x < input.texcoord0.x
         ? product4 * 0.2580645 : product4;
+
     output.sv_target2.xyz = fontMapSample.xyz;
+
     float product5;
+
     if (MaskEnabled)
     {
         product5 = value8 * tex2D(g_fontMaskSmlSampler, input.texcoord0.xy).x;
@@ -711,6 +762,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
         output.sv_target0.w = value8;
         output.sv_target2.w = value8;
     }
+
     if (MaskEnabled)
     {
         output.sv_target2.w = product5;
@@ -720,56 +772,70 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         output.sv_target4.w = value8;
     }
+
     return output;
 }
 
 PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool MaskEnabled)
 {
     PS_OUTPUT output;
+
     if (g_decalsBuffer3.Load(int3(int2(input.sv_position0.xy), 0)).x != g_receiverId)
     {
         discard;
     }
+
     output.sv_target0.xyz = float3(0.2, 0.15, 0.0);
     output.sv_target1 = float4(0.5, 0.5, 0.5, 0.0);
     output.sv_target4.xyz = 0.0;
+
     float ratio, value4, product, product1;
     float2 product2, product3;
+
     if (LettersCount != 0)
     {
         ratio = (input.texcoord0.y - g_lettersYBounds.x) / (g_lettersYBounds.y - g_lettersYBounds.x);
+
         bool condition = g_lettersYBounds.x < input.texcoord0.y;
         bool condition1 = input.texcoord0.y < g_lettersYBounds.y;
         float value = condition1 && condition && input.texcoord0.x < g_lettersBounds12.y
             && g_lettersBounds12.x < input.texcoord0.x ? 1.0 : 0.0;
+
         product = value * lerp(g_letter0.x, g_letter0.z, (input.texcoord0.x - g_lettersBounds12.x)
             / (g_lettersBounds12.y - g_lettersBounds12.x));
         product1 = value * lerp(g_letter0.y, g_letter0.w, ratio);
         product2 = value * (g_letter0.zw - g_letter0.xy);
+
         if (LettersCount >= 2)
         {
             float value1 = g_lettersBounds12.z < input.texcoord0.x && input.texcoord0.x < g_lettersBounds12.w
                 && condition && condition1 ? 1.0 : 0.0;
+
             product += value1 * lerp(g_letter1.x, g_letter1.z, (input.texcoord0.x - g_lettersBounds12.z)
                 / (g_lettersBounds12.w - g_lettersBounds12.z));
             product1 += value1 * lerp(g_letter1.y, g_letter1.w, ratio);
             product2 += value1 * (g_letter1.zw - g_letter1.xy);
+
             if (LettersCount >= 3)
             {
                 float value2 = condition1 && condition && input.texcoord0.x < g_lettersBounds34.y
                     && g_lettersBounds34.x < input.texcoord0.x ? 1.0 : 0.0;
+
                 product += lerp(g_letter2.x, g_letter2.z, (input.texcoord0.x - g_lettersBounds34.x)
                     / (g_lettersBounds34.y - g_lettersBounds34.x)) * value2;
                 product1 += lerp(g_letter2.y, g_letter2.w, ratio) * value2;
                 product2 += (g_letter2.zw - g_letter2.xy) * value2;
+
                 if (LettersCount >= 4)
                 {
                     float value3 = condition1 && condition && g_lettersBounds34.z < input.texcoord0.x
                         && input.texcoord0.x < g_lettersBounds34.w ? 1.0 : 0.0;
+
                     product += lerp(g_letter3.x, g_letter3.z, (input.texcoord0.x - g_lettersBounds34.z)
                         / (g_lettersBounds34.w - g_lettersBounds34.z)) * value3;
                     product1 += lerp(g_letter3.y, g_letter3.w, ratio) * value3;
                     product2 += (g_letter3.zw - g_letter3.xy) * value3;
+
                     if (LettersCount == 5)
                     {
                         value4 = condition1 && condition && input.texcoord0.x < g_lettersBounds5.y
@@ -779,12 +845,14 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
                 }
             }
         }
+
         product3 = product2 * ddx(input.texcoord0.xy);
     }
     else
     {
         product = 0.0;
     }
+
     if (LettersCount == 5)
     {
         product += lerp(g_letter4.x, g_letter4.z, (input.texcoord0.x - g_lettersBounds5.x)
@@ -794,7 +862,9 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         product1 = 0.0;
     }
+
     float value5;
+
     if (LettersCount == 5)
     {
         product1 += lerp(g_letter4.y, g_letter4.w, ratio) * value4;
@@ -803,7 +873,9 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         value5 = 0.0;
     }
+
     float value6;
+
     if (LettersCount != 0)
     {
         value5 = product3.y;
@@ -812,7 +884,9 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         value6 = 0.0;
     }
+
     float2 value7;
+
     if (LettersCount != 0)
     {
         value6 = product3.x * g_lettersYBounds.z;
@@ -821,16 +895,21 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         value7 = 0.0;
     }
+
     if (LettersCount != 0)
     {
         value7 = product2 * ddy(input.texcoord0.xy);
     }
+
     float4 fontMapSample = tex2Dgrad(g_fontMapSmlSampler, float2(product, product1), float2(value6, value5), value7);
     float product4 = fontMapSample.w * alpha;
     float value8 = input.texcoord0.x < g_shadedLettersBounds.y && g_shadedLettersBounds.x < input.texcoord0.x
         ? product4 * 0.2580645 : product4;
+
     output.sv_target2.xyz = fontMapSample.xyz;
+
     float product5;
+
     if (MaskEnabled)
     {
         product5 = value8 * tex2D(g_fontMaskSmlSampler, input.texcoord0.xy).x;
@@ -841,6 +920,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
         output.sv_target0.w = value8;
         output.sv_target2.w = value8;
     }
+
     if (MaskEnabled)
     {
         output.sv_target2.w = product5;
@@ -850,6 +930,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool M
     {
         output.sv_target4.w = value8;
     }
+
     return output;
 }
 
@@ -882,10 +963,13 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
     float ratio7 = -dotProduct4 / value;
     float ratio8 = -dotProduct5 / value;
     float ratio9 = -dotProduct6 / value;
+
     output.sv_target4.xyz = 0.0;
+
     bool condition9, condition8;
     float sum6, sum5;
     float2 sum10;
+
     if (IsParallaxEnabled)
     {
         float3 direction = normalize(g_cameraPos.xyz - input.texcoord3);
@@ -899,6 +983,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
             float2(0.0, 0.0), float2(0.0, 0.0));
         bool condition = atlasMap2Sample.w < 1.0;
         float sum2, atlasMap2W, value1, sum1;
+
         if (condition)
         {
             sum1 = ratio12 + input.texcoord0.z;
@@ -915,7 +1000,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
             value1 = 1.0;
             sum2 = input.texcoord0.w;
         }
+
         bool condition1 = condition && atlasMap2W < value1;
+
         if (condition1)
         {
             sum1 += ratio12;
@@ -925,7 +1012,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition2 = condition1 && atlasMap2W < value1;
+
         if (condition2)
         {
             sum1 += ratio12;
@@ -935,7 +1024,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition3 = condition2 && atlasMap2W < value1;
+
         if (condition3)
         {
             sum1 += ratio12;
@@ -945,7 +1036,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition4 = condition3 && atlasMap2W < value1;
+
         if (condition4)
         {
             sum1 += ratio12;
@@ -955,7 +1048,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition5 = condition4 && atlasMap2W < value1;
+
         if (condition5)
         {
             sum1 += ratio12;
@@ -965,7 +1060,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition6 = condition5 && atlasMap2W < value1;
+
         if (condition6)
         {
             sum1 += ratio12;
@@ -975,7 +1072,9 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition7 = condition6 && atlasMap2W < value1;
+
         if (condition7)
         {
             sum1 += ratio12;
@@ -985,6 +1084,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         if (condition7 && atlasMap2W < value1)
         {
             sum1 += ratio12;
@@ -994,15 +1094,19 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         float value2 = frac(sum2 - ratio13);
         float sum3 = frac(sum1 - ratio12) * g_uv.x + g_uv.z;
         float sum4 = atlasMap2W - value1;
         float ratio14 = sum4 / (sum4
             - (tex2Dgrad(g_atlasMap2SmlSampler, float2(sum3, value2 * g_uv.y + g_uv.w), float2(0.0, 0.0),
             float2(0.0, 0.0)).w - (ratio10 + value1)));
+
         sum5 = frac(sum1 - ratio14 * ratio12) * g_uv.x + g_uv.z;
         sum6 = frac(sum2 - ratio14 * ratio13) * g_uv.y + g_uv.w;
+
         float2 sum9 = g_uv.zw + 0.0078;
+
         condition8 = sum9.x < sum5;
         condition9 = sum9.y < sum6;
         sum10 = g_uv.xy + g_uv.zw - 0.0078;
@@ -1012,6 +1116,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
         sum5 = input.texcoord0.x;
         sum6 = input.texcoord0.y;
     }
+
     float4 atlasMap0Sample = tex2D(g_atlasMap0SmlSampler, float2(sum5, sum6));
     float2 sum7 = tex2D(g_atlasMap1SmlSampler, float2(sum5, sum6)).yw * 2.0 - 1.0;
     float product2 = ratio8 * sum7.x;
@@ -1019,11 +1124,14 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
     float sum8 = sum7.y * ratio4 + ratio7 * sum7.x;
     float3 product4 = sqrt(1.0 - min(dot(sum7.yx, sum7.yx), 1.0)) * input.texcoord1;
     float product5 = atlasMap0Sample.w * alpha;
+
     output.sv_target0.xyz = float3(tex2D(g_atlasMap2SmlSampler, float2(sum5, sum6)).xy, 0.0);
     output.sv_target1.xyz = normalize(float3(product4.x + sum8, product4.y + (sum7.y * ratio5 + product2), product4.z
         + (sum7.y * ratio6 + product3))) * 0.5 + 0.5;
     output.sv_target2.xyz = atlasMap0Sample.xyz;
+
     float product6;
+
     if (IsParallaxEnabled)
     {
         product6 = product5 * (sum6 < sum10.y && condition9 && sum5 < sum10.x && condition8 ? 1.0 : 0.0);
@@ -1034,6 +1142,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
         output.sv_target0.w = product5;
         output.sv_target1.w = product5;
     }
+
     if (IsParallaxEnabled)
     {
         output.sv_target1.w = product6;
@@ -1044,20 +1153,24 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
         output.sv_target2.w = product5;
         output.sv_target4.w = product5;
     }
+
     if (IsParallaxEnabled)
     {
         output.sv_target4.w = product6;
     }
+
     return output;
 }
 
 PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
 {
     PS_OUTPUT output;
+
     if (g_decalsBuffer3.Load(int3(int2(input.sv_position0.xy), 0)).x != g_receiverId)
     {
         discard;
     }
+
     float3 gradientX = ddx(input.texcoord3);
     float3 gradientY = ddy(input.texcoord3);
     float2 gradientX1 = ddx(input.texcoord0.zw);
@@ -1084,10 +1197,13 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
     float ratio7 = -dotProduct4 / value;
     float ratio8 = -dotProduct5 / value;
     float ratio9 = -dotProduct6 / value;
+
     output.sv_target4.xyz = 0.0;
+
     bool condition9, condition8;
     float sum6, sum5;
     float2 sum10;
+
     if (IsParallaxEnabled)
     {
         float3 direction = normalize(g_cameraPos.xyz - input.texcoord3);
@@ -1101,6 +1217,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
             float2(0.0, 0.0), float2(0.0, 0.0));
         bool condition = atlasMap2Sample.w < 1.0;
         float sum2, atlasMap2W, value1, sum1;
+
         if (condition)
         {
             sum1 = ratio12 + input.texcoord0.z;
@@ -1117,7 +1234,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
             value1 = 1.0;
             sum2 = input.texcoord0.w;
         }
+
         bool condition1 = condition && atlasMap2W < value1;
+
         if (condition1)
         {
             sum1 += ratio12;
@@ -1127,7 +1246,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition2 = condition1 && atlasMap2W < value1;
+
         if (condition2)
         {
             sum1 += ratio12;
@@ -1137,7 +1258,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition3 = condition2 && atlasMap2W < value1;
+
         if (condition3)
         {
             sum1 += ratio12;
@@ -1147,7 +1270,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition4 = condition3 && atlasMap2W < value1;
+
         if (condition4)
         {
             sum1 += ratio12;
@@ -1157,7 +1282,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition5 = condition4 && atlasMap2W < value1;
+
         if (condition5)
         {
             sum1 += ratio12;
@@ -1167,7 +1294,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition6 = condition5 && atlasMap2W < value1;
+
         if (condition6)
         {
             sum1 += ratio12;
@@ -1177,7 +1306,9 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         bool condition7 = condition6 && atlasMap2W < value1;
+
         if (condition7)
         {
             sum1 += ratio12;
@@ -1187,6 +1318,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         if (condition7 && atlasMap2W < value1)
         {
             sum1 += ratio12;
@@ -1196,15 +1328,19 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
                 float2(0.0, 0.0)).w;
             value1 -= ratio10;
         }
+
         float value2 = frac(sum2 - ratio13);
         float sum3 = frac(sum1 - ratio12) * g_uv.x + g_uv.z;
         float sum4 = atlasMap2W - value1;
         float ratio14 = sum4 / (sum4
             - (tex2Dgrad(g_atlasMap2SmlSampler, float2(sum3, value2 * g_uv.y + g_uv.w), float2(0.0, 0.0),
             float2(0.0, 0.0)).w - (ratio10 + value1)));
+
         sum5 = frac(sum1 - ratio14 * ratio12) * g_uv.x + g_uv.z;
         sum6 = frac(sum2 - ratio14 * ratio13) * g_uv.y + g_uv.w;
+
         float2 sum9 = g_uv.zw + 0.0078;
+
         condition8 = sum9.x < sum5;
         condition9 = sum9.y < sum6;
         sum10 = g_uv.xy + g_uv.zw - 0.0078;
@@ -1214,6 +1350,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
         sum5 = input.texcoord0.x;
         sum6 = input.texcoord0.y;
     }
+
     float4 atlasMap0Sample = tex2D(g_atlasMap0SmlSampler, float2(sum5, sum6));
     float2 sum7 = tex2D(g_atlasMap1SmlSampler, float2(sum5, sum6)).yw * 2.0 - 1.0;
     float product2 = ratio8 * sum7.x;
@@ -1221,11 +1358,14 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
     float sum8 = sum7.y * ratio4 + ratio7 * sum7.x;
     float3 product4 = sqrt(1.0 - min(dot(sum7.yx, sum7.yx), 1.0)) * input.texcoord1;
     float product5 = atlasMap0Sample.w * alpha;
+
     output.sv_target0.xyz = float3(tex2D(g_atlasMap2SmlSampler, float2(sum5, sum6)).xy, 0.0);
     output.sv_target1.xyz = normalize(float3(product4.x + sum8, product4.y + (sum7.y * ratio5 + product2), product4.z
         + (sum7.y * ratio6 + product3))) * 0.5 + 0.5;
     output.sv_target2.xyz = atlasMap0Sample.xyz;
+
     float product6;
+
     if (IsParallaxEnabled)
     {
         product6 = product5 * (sum6 < sum10.y && condition9 && sum5 < sum10.x && condition8 ? 1.0 : 0.0);
@@ -1236,6 +1376,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
         output.sv_target0.w = product5;
         output.sv_target1.w = product5;
     }
+
     if (IsParallaxEnabled)
     {
         output.sv_target1.w = product6;
@@ -1246,10 +1387,12 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input, uniform bool IsParallaxEnabled)
         output.sv_target2.w = product5;
         output.sv_target4.w = product5;
     }
+
     if (IsParallaxEnabled)
     {
         output.sv_target4.w = product6;
     }
+
     return output;
 }
 
@@ -1259,41 +1402,50 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool
     bool condition2 = 2 >= g_lightingQuality;
     float ratio, value4, product, product1;
     float2 product2, product3;
+
     if (LettersCount != 0)
     {
         bool condition = g_lettersYBounds.x < input.texcoord0.y;
         bool condition1 = input.texcoord0.y < g_lettersYBounds.y;
         float value = condition1 && condition && input.texcoord0.x < g_lettersBounds12.y
             && g_lettersBounds12.x < input.texcoord0.x ? 1.0 : 0.0;
+
         ratio = (input.texcoord0.y - g_lettersYBounds.x) / (g_lettersYBounds.y - g_lettersYBounds.x);
         product = value * lerp(g_letter0.x, g_letter0.z, (input.texcoord0.x - g_lettersBounds12.x)
             / (g_lettersBounds12.y - g_lettersBounds12.x));
         product1 = value * lerp(g_letter0.y, g_letter0.w, ratio);
         product2 = value * (g_letter0.zw - g_letter0.xy);
+
         if (LettersCount >= 2)
         {
             float value1 = condition1 && condition && input.texcoord0.x < g_lettersBounds12.w
                 && g_lettersBounds12.z < input.texcoord0.x ? 1.0 : 0.0;
+
             product += value1 * lerp(g_letter1.x, g_letter1.z, (input.texcoord0.x - g_lettersBounds12.z)
                 / (g_lettersBounds12.w - g_lettersBounds12.z));
             product1 += value1 * lerp(g_letter1.y, g_letter1.w, ratio);
             product2 += value1 * (g_letter1.zw - g_letter1.xy);
+
             if (LettersCount >= 3)
             {
                 float value2 = condition1 && condition && input.texcoord0.x < g_lettersBounds34.y
                     && g_lettersBounds34.x < input.texcoord0.x ? 1.0 : 0.0;
+
                 product += lerp(g_letter2.x, g_letter2.z, (input.texcoord0.x - g_lettersBounds34.x)
                     / (g_lettersBounds34.y - g_lettersBounds34.x)) * value2;
                 product1 += lerp(g_letter2.y, g_letter2.w, ratio) * value2;
                 product2 += (g_letter2.zw - g_letter2.xy) * value2;
+
                 if (LettersCount >= 4)
                 {
                     float value3 = condition1 && condition && g_lettersBounds34.z < input.texcoord0.x
                         && input.texcoord0.x < g_lettersBounds34.w ? 1.0 : 0.0;
+
                     product += lerp(g_letter3.x, g_letter3.z, (input.texcoord0.x - g_lettersBounds34.z)
                         / (g_lettersBounds34.w - g_lettersBounds34.z)) * value3;
                     product1 += lerp(g_letter3.y, g_letter3.w, ratio) * value3;
                     product2 += (g_letter3.zw - g_letter3.xy) * value3;
+
                     if (LettersCount == 5)
                     {
                         value4 = condition1 && condition && input.texcoord0.x < g_lettersBounds5.y
@@ -1303,12 +1455,14 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool
                 }
             }
         }
+
         product3 = product2 * ddx(input.texcoord0.xy);
     }
     else
     {
         product = 0.0;
     }
+
     if (LettersCount == 5)
     {
         product += lerp(g_letter4.x, g_letter4.z, (input.texcoord0.x - g_lettersBounds5.x)
@@ -1318,7 +1472,9 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool
     {
         product1 = 0.0;
     }
+
     float2 value5;
+
     if (LettersCount == 5)
     {
         product1 += lerp(g_letter4.y, g_letter4.w, ratio) * value4;
@@ -1327,7 +1483,9 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool
     {
         value5 = 0.0;
     }
+
     float value6;
+
     if (LettersCount != 0)
     {
         value5 = product2 * ddy(input.texcoord0.xy);
@@ -1336,7 +1494,9 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool
     {
         value6 = 0.0;
     }
+
     float value7;
+
     if (LettersCount != 0)
     {
         value6 = product3.y;
@@ -1345,16 +1505,20 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool
     {
         value7 = 0.0;
     }
+
     if (LettersCount != 0)
     {
         value7 = product3.x * g_lettersYBounds.z;
     }
+
     float4 fontMapSample = tex2Dgrad(g_fontMapSmlSampler, float2(product, product1), float2(value7, value6), value5);
     float product4 = fontMapSample.w * alpha;
     float value8 = input.texcoord0.x < g_shadedLettersBounds.y && g_shadedLettersBounds.x < input.texcoord0.x
         ? product4 * 0.2580645 : product4;
+
     output.sv_target0.xyz = (g_stickerLuminance.x * (condition2 ? 1.0 : 0.0)
         + (condition2 ? 0.0 : g_stickerLuminance.y) + 1.0) * (fontMapSample.x * g_stickerColor.xyz);
+
     if (MaskEnabled)
     {
         output.sv_target0.w = value8 * tex2D(g_fontMaskSmlSampler, input.texcoord0.xy).x;
@@ -1363,6 +1527,7 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_1 input, uniform int LettersCount, uniform bool
     {
         output.sv_target0.w = value8;
     }
+
     return output;
 }
 
@@ -1372,41 +1537,50 @@ PS_OUTPUT_1 fxo_entry10(VS_OUTPUT_1 input, uniform int LettersCount, uniform boo
     bool condition2 = 2 >= g_lightingQuality;
     float ratio, value4, product, product1;
     float2 product2, product3;
+
     if (LettersCount != 0)
     {
         bool condition = g_lettersYBounds.x < input.texcoord0.y;
         bool condition1 = input.texcoord0.y < g_lettersYBounds.y;
         float value = condition1 && condition && input.texcoord0.x < g_lettersBounds12.y
             && g_lettersBounds12.x < input.texcoord0.x ? 1.0 : 0.0;
+
         ratio = (input.texcoord0.y - g_lettersYBounds.x) / (g_lettersYBounds.y - g_lettersYBounds.x);
         product = value * lerp(g_letter0.x, g_letter0.z, (input.texcoord0.x - g_lettersBounds12.x)
             / (g_lettersBounds12.y - g_lettersBounds12.x));
         product1 = value * lerp(g_letter0.y, g_letter0.w, ratio);
         product2 = value * (g_letter0.zw - g_letter0.xy);
+
         if (LettersCount >= 2)
         {
             float value1 = condition1 && condition && input.texcoord0.x < g_lettersBounds12.w
                 && g_lettersBounds12.z < input.texcoord0.x ? 1.0 : 0.0;
+
             product += value1 * lerp(g_letter1.x, g_letter1.z, (input.texcoord0.x - g_lettersBounds12.z)
                 / (g_lettersBounds12.w - g_lettersBounds12.z));
             product1 += value1 * lerp(g_letter1.y, g_letter1.w, ratio);
             product2 += value1 * (g_letter1.zw - g_letter1.xy);
+
             if (LettersCount >= 3)
             {
                 float value2 = condition1 && condition && input.texcoord0.x < g_lettersBounds34.y
                     && g_lettersBounds34.x < input.texcoord0.x ? 1.0 : 0.0;
+
                 product += lerp(g_letter2.x, g_letter2.z, (input.texcoord0.x - g_lettersBounds34.x)
                     / (g_lettersBounds34.y - g_lettersBounds34.x)) * value2;
                 product1 += lerp(g_letter2.y, g_letter2.w, ratio) * value2;
                 product2 += (g_letter2.zw - g_letter2.xy) * value2;
+
                 if (LettersCount >= 4)
                 {
                     float value3 = condition1 && condition && g_lettersBounds34.z < input.texcoord0.x
                         && input.texcoord0.x < g_lettersBounds34.w ? 1.0 : 0.0;
+
                     product += lerp(g_letter3.x, g_letter3.z, (input.texcoord0.x - g_lettersBounds34.z)
                         / (g_lettersBounds34.w - g_lettersBounds34.z)) * value3;
                     product1 += lerp(g_letter3.y, g_letter3.w, ratio) * value3;
                     product2 += (g_letter3.zw - g_letter3.xy) * value3;
+
                     if (LettersCount == 5)
                     {
                         value4 = condition1 && condition && input.texcoord0.x < g_lettersBounds5.y
@@ -1416,12 +1590,14 @@ PS_OUTPUT_1 fxo_entry10(VS_OUTPUT_1 input, uniform int LettersCount, uniform boo
                 }
             }
         }
+
         product3 = product2 * ddx(input.texcoord0.xy);
     }
     else
     {
         product = 0.0;
     }
+
     if (LettersCount == 5)
     {
         product += lerp(g_letter4.x, g_letter4.z, (input.texcoord0.x - g_lettersBounds5.x)
@@ -1431,7 +1607,9 @@ PS_OUTPUT_1 fxo_entry10(VS_OUTPUT_1 input, uniform int LettersCount, uniform boo
     {
         product1 = 0.0;
     }
+
     float2 value5;
+
     if (LettersCount == 5)
     {
         product1 += lerp(g_letter4.y, g_letter4.w, ratio) * value4;
@@ -1440,7 +1618,9 @@ PS_OUTPUT_1 fxo_entry10(VS_OUTPUT_1 input, uniform int LettersCount, uniform boo
     {
         value5 = 0.0;
     }
+
     float value6;
+
     if (LettersCount != 0)
     {
         value5 = product2 * ddy(input.texcoord0.xy);
@@ -1449,7 +1629,9 @@ PS_OUTPUT_1 fxo_entry10(VS_OUTPUT_1 input, uniform int LettersCount, uniform boo
     {
         value6 = 0.0;
     }
+
     float value7;
+
     if (LettersCount != 0)
     {
         value6 = product3.y;
@@ -1458,16 +1640,20 @@ PS_OUTPUT_1 fxo_entry10(VS_OUTPUT_1 input, uniform int LettersCount, uniform boo
     {
         value7 = 0.0;
     }
+
     if (LettersCount != 0)
     {
         value7 = product3.x * g_lettersYBounds.z;
     }
+
     float4 fontMapSample = tex2Dgrad(g_fontMapSmlSampler, float2(product, product1), float2(value7, value6), value5);
     float product4 = fontMapSample.w * alpha;
     float value8 = input.texcoord0.x < g_shadedLettersBounds.y && g_shadedLettersBounds.x < input.texcoord0.x
         ? product4 * 0.2580645 : product4;
+
     output.sv_target0.xyz = (g_stickerLuminance.x * (condition2 ? 1.0 : 0.0)
         + (condition2 ? 0.0 : g_stickerLuminance.y) + 1.0) * (fontMapSample.x * g_stickerColor.xyz);
+
     if (MaskEnabled)
     {
         output.sv_target0.w = value8 * tex2D(g_fontMaskSmlSampler, input.texcoord0.xy).x;
@@ -1476,6 +1662,7 @@ PS_OUTPUT_1 fxo_entry10(VS_OUTPUT_1 input, uniform int LettersCount, uniform boo
     {
         output.sv_target0.w = value8;
     }
+
     return output;
 }
 
@@ -1502,13 +1689,16 @@ VS_OUTPUT_1 fxo_entry11(VS_INPUT_1 input, uniform bool IsMirrored)
     float sum5 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = sum.w * g_jitteredViewProjMat[3] + mul(sum2, (float3x4)g_jitteredViewProjMat);
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
         value1 * 0.007874016 - 1.0), (float3x3)worldSticker));
     output.texcoord2 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum5 * g_localFogForwardParams.w : sum5);
     output.texcoord3 = sum2;
+
     float2 sum3;
+
     if (IsMirrored)
     {
         sum3 = input.texcoord0 * float2(-1.0, 1.0) + float2(1.0, 0.0);
@@ -1517,7 +1707,9 @@ VS_OUTPUT_1 fxo_entry11(VS_INPUT_1 input, uniform bool IsMirrored)
     {
         sum3 = input.texcoord0;
     }
+
     output.texcoord0.xy = sum3 * g_uv.xy + g_uv.zw;
+
     if (IsMirrored)
     {
         output.texcoord0.zw = sum3;
@@ -1526,13 +1718,16 @@ VS_OUTPUT_1 fxo_entry11(VS_INPUT_1 input, uniform bool IsMirrored)
     {
         output.texcoord0.zw = input.texcoord0;
     }
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry12(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_2 output;
+
     output.sv_target3 = g_receiverId;
+
     return output;
 }
 

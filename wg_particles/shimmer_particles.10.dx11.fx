@@ -381,6 +381,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         + 0xc8000000u >> 13u;
     uint value12 = ((asuint(factor2) | (asuint(factor2) >> 13u | asuint(factor2) >> 3u)) & 1023u) + 31744u;
     bool condition = value9.x != 0u;
+
     output.sv_position0 = float4(product.x * g_aspect_ratio + transformed.x, sum2.x, sum2.y - transformed.w
         * (0.0001 >= factor1 ? 1.0 : 0.0), transformed.w);
     output.texcoord0 = input.tangent0.xyxy * input.color1.xyxy + input.texcoord7;
@@ -392,6 +393,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord5 = float2(input.texcoord2.z,
         asfloat((value7 + ((value9.z == 0x7f800000u ? (condition ? value12 : 31744u) : value11) & 32767u) << 16u)
         + value6));
+
     return output;
 }
 
@@ -401,10 +403,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode)
     float4 blended = lerp(tex2D(ColorSampler, input.texcoord0.xy), tex2D(ColorSampler, input.texcoord0.zw),
         input.texcoord5.x);
     float product = blended.w * input.color0.w;
+
     if (product < 0.0001)
     {
         discard;
     }
+
     float2 sum = blended.xy * 2.0 - 1.0;
     float2 ratio = (input.texcoord3.xy * sum.x + sum.y * input.texcoord4.xy) * input.color0.xy
         / (input.texcoord1 + 0.0001);
@@ -465,10 +469,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode)
     float4 visTunnelParticlesTexSample = tex2D(g_visTunnelParticlesSampler,
         float2(min(g_screen.w * g_screen.x, g_visTunnelParticlesParams.maxAspectRatio) * ratio1.x + 0.5, ratio1.y
         + 0.5));
+
     output.sv_target0 = float4(ratio, blended.z,
         max(saturate(asfloat(value32)),
         max(max(asfloat(value33), g_visTunnelParticlesParams.minimumFade),
         min(pow(visTunnelParticlesTexSample.w, g_visTunnelParticlesParams.screenSpaceFactor), 1.0))) * product2);
+
     return output;
 }
 
@@ -478,10 +484,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float4 blended = lerp(tex2D(ColorSampler, input.texcoord0.xy), tex2D(ColorSampler, input.texcoord0.zw),
         input.texcoord5.x);
     float product = blended.w * input.color0.w;
+
     if (product < 0.0001)
     {
         discard;
     }
+
     float2 sum = blended.xy * 2.0 - 1.0;
     float2 ratio = (input.texcoord3.xy * sum.x + sum.y * input.texcoord4.xy) * input.color0.xy
         / (input.texcoord1 + 0.0001);
@@ -542,10 +550,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float4 visTunnelParticlesTexSample = tex2D(g_visTunnelParticlesSampler,
         float2(min(g_screen.w * g_screen.x, g_visTunnelParticlesParams.maxAspectRatio) * ratio1.x + 0.5, ratio1.y
         + 0.5));
+
     output.sv_target0 = float4(ratio, blended.z,
         max(saturate(asfloat(value32)),
         max(max(asfloat(value33), g_visTunnelParticlesParams.minimumFade),
         min(pow(visTunnelParticlesTexSample.w, g_visTunnelParticlesParams.screenSpaceFactor), 1.0))) * product2);
+
     return output;
 }
 

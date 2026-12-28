@@ -342,22 +342,28 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleTransformMode)
     float3 sum = normalize(input.position0 - g_cameraPos.xyz) * (input.texcoord1.y - input.texcoord1.x)
         + input.position0;
     float2 sum3 = input.binormal0.xy * input.color1.y + (input.normal0.xy * input.color1.x + input.texcoord6.xy);
+
     output.texcoord0 = input.tangent0.xyxy * input.color1.xyxy + input.texcoord7;
     output.color0 = input.color0;
     output.texcoord2 = input.texcoord1.x;
+
     float product, product3, value1, sum4, product6;
     float2 product5, product1, product2, product4;
     float3 direction;
     float4 transformed;
+
     if (ParticleTransformMode == 2)
     {
         float3 sum1 = sum - g_cameraPos.xyz;
         bool condition = input.texcoord0.x < 0.0;
         int value = 0.0 < input.texcoord0.x ? 1 : 0;
+
         product = float(value + (condition ? -1 : 0))
             * sqrt(1.0 - min(dot(input.texcoord0.yz, input.texcoord0.yz), 1.0));
+
         float dotProduct = dot(sum1, float3(product, input.texcoord0.yz));
         float2 sum2 = sum1.yz - dotProduct * input.texcoord0.yz;
+
         direction = normalize(float3(sum2.y, sum1.x - dotProduct * product, sum2.x));
         product1 = input.texcoord0.yz * direction.xy;
         product2 = direction.yz * input.texcoord0.yz;
@@ -370,9 +376,11 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleTransformMode)
             transformed = mul(float4(sum, 1.0), g_viewProjMat);
             product3 = g_cameraDir.x * 0.0;
         }
+
         product5 = sum3 * abs(input.texcoord0.x);
         product6 = (input.binormal0.z * input.color1.y + (input.normal0.z * input.color1.x + input.texcoord6.z))
             * abs(input.texcoord0.x);
+
         if (ParticleTransformMode == 0)
         {
             sum4 = transformed.z + product6;
@@ -382,7 +390,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleTransformMode)
             value1 = product5.x;
         }
     }
+
     float value2;
+
     if (ParticleTransformMode == 2)
     {
         value1 = (product2.y - product1.x) * sum3.x + product * sum3.y;
@@ -391,12 +401,15 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleTransformMode)
     {
         value2 = product5.y;
     }
+
     if (ParticleTransformMode == 2)
     {
         value2 = (direction.x * product - product1.y) * sum3.x + product4.x;
         product6 = (product2.x - product * direction.z) * sum3.x + product4.y;
     }
+
     float4 transformed1;
+
     if (ParticleTransformMode != 0)
     {
         transformed1 = mul(float4(float3(value1 + sum.x, value2 + sum.y, product6 + sum.z), 1.0), g_viewProjMat);
@@ -409,10 +422,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleTransformMode)
             * g_viewProjMat[2].xyz) * product5, sum4, transformed.w);
         output.texcoord1 = sum4;
     }
+
     if (ParticleTransformMode != 0)
     {
         output.texcoord1 = transformed1.z;
     }
+
     return output;
 }
 
@@ -440,8 +455,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleTransformMode)
     float ratio = 1.0 / g_projMat[2].z;
     float sum2 = input.texcoord1 * ratio + (1.0 - diffuseMapSample.w) * input.texcoord2;
     float ratio1 = 1.0 / (input.texcoord2 * 2.0);
+
     output.sv_target0 = float4(saturate(ratio1 * (value * ratio - sum2)), saturate(ratio1 * (value1 * ratio - sum2)),
         0.0, diffuseMapSample.w * input.color0.w);
+
     return output;
 }
 

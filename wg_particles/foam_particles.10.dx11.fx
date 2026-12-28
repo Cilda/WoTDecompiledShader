@@ -324,6 +324,7 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = mul(float4((input.binormal0 * input.color1.y
         + (input.normal0 * input.color1.x + input.texcoord6)) * abs(input.texcoord0.x)
         + (normalize(input.position0 - g_cameraPos.xyz) * input.texcoord1.y + input.position0), 1.0),
@@ -331,6 +332,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord0 = input.tangent0.xyxy * input.color1.xyxy + input.texcoord7;
     output.color0 = input.color0;
     output.texcoord1 = saturate(input.texcoord2.z);
+
     return output;
 }
 
@@ -339,6 +341,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode, uniform int
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(ColorSampler, input.texcoord0.xy);
     float diffuseMapY;
+
     if (ParticleQuality == 5 || ParticleQuality == 0 || ParticleQuality == 1 || ParticleQuality == 2)
     {
         diffuseMapY = diffuseMapSample.y;
@@ -347,8 +350,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode, uniform int
     {
         diffuseMapY = lerp(diffuseMapSample.y, tex2D(ColorSampler, input.texcoord0.zw).y, input.texcoord1);
     }
+
     float product = diffuseMapY * input.color0.w;
+
     output.sv_target0 = float4(input.color0.xyz * input.color0.xyz * product, product);
+
     return output;
 }
 
@@ -357,6 +363,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int ParticleQuality)
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(ColorSampler, input.texcoord0.xy);
     float diffuseMapY;
+
     if (ParticleQuality == 5 || ParticleQuality == 0 || ParticleQuality == 1 || ParticleQuality == 2)
     {
         diffuseMapY = diffuseMapSample.y;
@@ -365,8 +372,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int ParticleQuality)
     {
         diffuseMapY = lerp(diffuseMapSample.y, tex2D(ColorSampler, input.texcoord0.zw).y, input.texcoord1);
     }
+
     float product = diffuseMapY * input.color0.w;
+
     output.sv_target0 = float4(input.color0.xyz * input.color0.xyz * product, product);
+
     return output;
 }
 

@@ -291,8 +291,6 @@ RWBuffer g_indirectArgs;
 [numthreads(1, 1, 1)]
 void fxo_entry0()
 {
-
-    return;
 }
 
 technique Introspect

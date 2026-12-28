@@ -308,9 +308,11 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -323,15 +325,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float3 ratio = transformed.xyz / transformed.w;
     float sum = wetParameters.x + wetParameters.w;
     bool2 condition = 0.5 < abs(mul(float4(ratio, 1.0), worldToPlane).xz);
+
     if (condition.y || condition.x || sum < ratio.y)
     {
         discard;
     }
+
     bool condition1 = ratio.y < wetParameters.w;
     float sum1 = 0.5 - pow(saturate((wetParameters.w - ratio.y) / wetParameters2.x), wetParameters2.y) * 0.5;
     float sum2 = sum - ratio.y;
+
     output.sv_target0 = wetParameters.y
         * ((condition1 ? sum1 : 1.0 - pow(saturate(sum2 / wetParameters.x), wetParameters.z) * 0.5) - 1.0) + 1.0;
+
     return output;
 }
 
@@ -341,8 +347,10 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz;
     float sum1 = sum.y + wetParameters.x;
+
     output.sv_position0 = mul(float4(float3(sum.x, sum1, sum.z), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = float3(sum.x, sum1, sum.z);
+
     return output;
 }
 
@@ -357,8 +365,10 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
     float sum1 = input.texcoord0.y - wetParameters.x;
     float sum2 = sum1 - ratio;
     bool condition = ratio < sum1;
+
     output.sv_target0 = wetParameters.y
         * ((condition ? 0.5 - pow(saturate(sum2 / wetParameters2.x), wetParameters2.y) * 0.5 : sum) - 1.0) + 1.0;
+
     return output;
 }
 
@@ -373,8 +383,10 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input)
     float sum2 = input.texcoord0.y - wetParameters.x;
     float sum3 = sum2 - sum;
     bool condition = sum < sum2;
+
     output.sv_target0 = wetParameters.y
         * ((condition ? 0.5 - pow(saturate(sum3 / wetParameters2.x), wetParameters2.y) * 0.5 : sum1) - 1.0) + 1.0;
+
     return output;
 }
 

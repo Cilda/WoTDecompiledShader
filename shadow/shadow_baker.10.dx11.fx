@@ -424,11 +424,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -439,16 +441,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float product = 1.0 / g_blurWidth * 15.0;
     float value1 = 0.0;
     float value2 = 0.0;
+
     [loop]
     for (int index = int(-g_blurWidth); index < value; index++)
     {
         float blurFilterTable = g_blurFilterTable[uint(product * float(max(-index, index)))];
+
         value1 += blurFilterTable;
         value2 += tex2Dlod(g_shadowsSrcSampler,
             float4(input.texcoord1 * g_shadowsBlurScale + (float(index) * g_blurDir + 0.5) * g_shadowsTexelUVExtent,
             0.0, 0.0)).w * blurFilterTable;
     }
+
     output.sv_target0 = value2 / value1;
+
     return output;
 }
 
@@ -461,18 +467,21 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float product = 1.0 / g_downsampleWidth * 15.0;
     float value2 = 0.0;
     float value3 = 0.0;
+
     [loop]
     for (int index = value; value1 >= index; index++)
     {
         float sum1 = float(index) + 0.5;
         uint value4 = uint(product * float(max(-index, index)));
         int index1 = value;
+
         [loop]
         while (value1 >= index1)
         {
             float value5 = float(index1);
             float downsampleFilterTable = g_downsampleFilterTable[uint(product * float(max(-index1, index1)))];
             float downsampleFilterTable1 = g_downsampleFilterTable[value4];
+
             index1 += 1;
             value2 += downsampleFilterTable1 * downsampleFilterTable;
             value3 += tex2Dlod(g_shadowsSrcSampler,
@@ -480,7 +489,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
                 + sum.y), 0.0, 0.0)).w * (downsampleFilterTable * downsampleFilterTable1);
         }
     }
+
     output.sv_target0 = value3 / value2;
+
     return output;
 }
 
@@ -488,6 +499,7 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
     float2 sum = g_terrainBlock.zw * input.texcoord0 + g_terrainBlock.xy;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
@@ -495,6 +507,7 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT input)
     output.texcoord1 = input.texcoord0;
     output.texcoord3 = 0.0;
     output.texcoord2 = float3(sum.x, 0.0, sum.y);
+
     return output;
 }
 
@@ -520,8 +533,10 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input)
     float sum4 = transformed.z - g_depthBias;
     float product2 = (1.0 - transformed.y) * g_lightViewportScale.y;
     float product3 = (transformed.x + 1.0) * g_lightViewportScale.x * 0.5;
+
     output.sv_target0 = g_depthSrc.SampleCmpLevelZero(SS_DEPTHSAMPLER_shared, float2(product3, product2 * 0.5), sum4
         - (abs(ddx(sum4)) + abs(ddy(sum4))) * 2.0);
+
     return output;
 }
 

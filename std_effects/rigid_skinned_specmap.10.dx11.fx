@@ -385,10 +385,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = float(input.normal0 >> 8u & 255u) * 0.007874016 - 1.0;
     float sum2 = float(input.normal0 >> 16u & 255u) * 0.007874016 - 1.0;
     float3 value4;
+
     if (g_writeGBufferVelocityBranch)
     {
         int value2 = int(input.blendindices0 + g_prevWorldOffset);
         int2 value3 = value2 + int2(1, 2);
+
         value4 = mul(float4(float3(dot(g_world[value2], input.position0), dot(g_world[value3.x], input.position0),
             dot(g_world[value3.y], input.position0)), 1.0), g_reprojectionMat).xyw;
     }
@@ -396,6 +398,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         value4 = 0.0;
     }
+
     output.sv_position0 = mul(float4(float3(dot(world, input.position0), dot(world1, input.position0),
         dot(world2, input.position0)), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = input.texcoord0;
@@ -403,6 +406,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         dot(world1.xyz, float3(sum, sum1, sum2)), dot(world2.xyz, float3(sum, sum1, sum2))));
     output.texcoord2 = float4(value4, 0.0);
     output.texcoord7 = 0.0;
+
     return output;
 }
 
@@ -413,8 +417,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float4 diffuseMapSample = tex2D(diffuseSampler, input.texcoord0);
     float2 value = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0);
+
     output.sv_target0.zw = float2(0.0, (applyOverlay ? value.y : value.x) * 0.003921569);
     output.sv_target1 = float4(input.texcoord1 * 0.5 + 0.5, 0.0);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord2.xy / input.texcoord2.z;
@@ -423,8 +429,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (AlphaTestEnable)
     {
         if (diffuseMapSample.w - float(alphaReference) * 0.003921569 - 1e-08 < 0.0)
@@ -432,13 +440,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             discard;
         }
     }
+
     float3 sum;
+
     if (!DefaultPBSConversionParams)
     {
         sum = g_albedoConversions.y * pow(diffuseMapSample.xyz, g_albedoConversions.z) + g_albedoConversions.x;
+
         float power = pow(saturate((diffuseMapSample.z + (diffuseMapSample.y + diffuseMapSample.x))
             * g_metallicConversions.w), g_glossConversions.w);
         float power1 = pow(specularMapSample.y, g_glossConversions.z);
+
         output.sv_target0.xy = float2(power
             * pow(saturate(pow(specularMapSample.y, g_metallicConversions.z) * g_metallicConversions.y
             + g_metallicConversions.x), 0.45), pow(power1 * g_glossConversions.y + g_glossConversions.x, 0.625));
@@ -448,11 +460,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
         output.sv_target0.xy = float2(0.04, specularMapSample.y);
         output.sv_target2 = float4(diffuseMapSample.xyz, 0.003921569);
     }
+
     if (!DefaultPBSConversionParams)
     {
         output.sv_target2 = float4(max(lerp(sum, dot(sum, float3(0.2125, 0.7154, 0.0721)), -g_albedoConversions.w),
             0.0), 0.007843138);
     }
+
     return output;
 }
 
@@ -465,6 +479,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input, uniform int ShadowAlgo)
     float dotProduct1 = dot(g_world[value1.x], input.position0);
     float dotProduct2 = dot(g_world[value1.y], input.position0);
     float4 transformed = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -473,8 +488,10 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = input.texcoord0;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -483,13 +500,16 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_1 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -498,6 +518,7 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (AlphaTestEnable)
     {
         if (tex2D(diffuseSampler, input.texcoord0).w - float(alphaReference) * 0.003921569 - 1e-08 < 0.0)
@@ -505,18 +526,21 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

@@ -295,8 +295,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float4 sum = input.position0.w * g_world[3] + mul(input.position0.xyz, (float3x4)g_world);
+
     output.sv_position0 = sum.w * g_environmentMat[3] + mul(sum.xyz, (float3x4)g_environmentMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -304,12 +306,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(g_diffuseSampler, input.texcoord0);
+
     if (diffuseMapSample.w - 0.003921569 < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = float4((g_HDRParams.x * g_HDRParams.w + g_HDRParams.w) * (diffuseMapSample.xyz * g_color),
         diffuseMapSample.w);
+
     return output;
 }
 

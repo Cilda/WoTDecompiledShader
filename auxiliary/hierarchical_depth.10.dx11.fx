@@ -401,8 +401,10 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -411,14 +413,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool ConsiderHyperbolicWater, unif
     PS_OUTPUT output;
     int2 value = int2(input.sv_position0.xy);
     float4 waterMip1SRVSample;
+
     if (ConsiderWater)
     {
         waterMip1SRVSample = g_waterMip1SRV.Load(int3(value, 0));
     }
+
     if (!ConsiderHyperbolicWater || !ConsiderWater)
     {
         float2 ratio = g_farNearPlane.xz / (g_farNearPlane.xz - g_farNearPlane.zx);
         float mip1SRVX;
+
         if (ConsiderWater)
         {
             mip1SRVX = abs(waterMip1SRVSample.x);
@@ -427,122 +432,100 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool ConsiderHyperbolicWater, unif
         {
             mip1SRVX = g_mip1SRV.Load(int3(value, 0)).x;
         }
+
         output.sv_depth0 = 1.0 - (ratio.x + ratio.y / mip1SRVX);
     }
     else
     {
         output.sv_depth0 = abs(waterMip1SRVSample.y);
     }
+
     return output;
 }
 
 [numthreads(16, 16, 1)]
-void fxo_entry2(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID, uint3 dispatchThreadID : SV_DispatchThreadID, uniform bool SwizzleThreads)
+void fxo_entry2(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupID : SV_GroupID, uint3 groupThreadID
+    : SV_GroupThreadID, uniform bool SwizzleThreads)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    if (SwizzleThreads == true) {
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    uint value10;
+    uint2 value, value11;
 
-        r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
-        r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
-        uint4 fxo_tmp_ssa_s1 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
-        uint4 fxo_tmp_ssa_s2 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
-        const uint4 fxo_dividend_64 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-        const uint4 fxo_divisor_64 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-        const uint4 fxo_safe_divisor_64 = max(fxo_divisor_64, 1u);
-        uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-        uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-        const uint4 fxo_dividend_87 = asuint(asfloat(uint4((fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x)));
-        const uint4 fxo_divisor_87 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-        const uint4 fxo_safe_divisor_87 = max(fxo_divisor_87, 1u);
-        r0.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 / fxo_safe_divisor_64).x;
-        r0.y = fxo_tmp_ssa_s3.y;
-        r0.z = fxo_tmp_ssa_s4.z;
-        r0.w = fxo_tmp_ssa_s2.w;
-        r1.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x;
-        r2.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 / fxo_safe_divisor_87).x;
-        r3.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 % fxo_safe_divisor_87).x;
-        r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
-        r4.y = ((r1.xxxx & (31u).xxxx)).y;
-        r2.y = r3.xxxx.y;
-        uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
-        r0.yz = fxo_tmp_ssa_s5.yz;
-        r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
-        uint4 fxo_tmp_ssa_s6 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
-        const uint4 fxo_dividend_148 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-        const uint4 fxo_divisor_148 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-        const uint4 fxo_safe_divisor_148 = max(fxo_divisor_148, 1u);
-        r0.x = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x;
-        r1.x = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x;
-        r1.y = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x;
-        r1.z = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x;
-        r1.w = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x;
-        r0.xyzw = (r1 << (uint4(5u, 5u, 5u, 5u) & 31u)).xyzw;
-        uint4 fxo_tmp_ssa_s7 = ((uint4(groupThreadID, 0u).xyxy * uint4(2u, 2u, 2u, 2u)) + r0);
-        r0.xyzw = asuint(fxo_tmp_ssa_s7).xyzw;
-        r0.xyzw = (asint((r0 + uint4(1u, 1u, 1u, 1u)))).xyzw;
-        uint4 fxo_tmp_ssa_s8 = asuint((asfloat(((asuint(r0.zwzz) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-        r1.x = (asuint(uint4(fxo_tmp_ssa_s8.y, fxo_tmp_ssa_s8.y, fxo_tmp_ssa_s8.y, fxo_tmp_ssa_s8.y)) | asuint(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x))).x;
-        r1.y = fxo_tmp_ssa_s8.y;
-    }
-    else {
+    if (SwizzleThreads)
+    {
+        uint value1 = g_groupsCountY << 5u;
+        uint2 value2 = g_groupsCountX & uint2(0xffffffe0u, 31u);
+        uint value3 = g_groupsCountX * groupID.y + groupID.x;
+        uint value4 = value3 / value1;
+        uint value5 = value3 % value1;
+        bool condition = value3 >= value2.x * g_groupsCountY;
+        uint value6 = max(value2.y, 1u);
+        uint value7 = value5 / value6;
+        uint value8 = value5 % value6;
+        uint value9 = value5 >> 5u;
 
-        uint4 fxo_tmp_ssa_s13 = asuint((asfloat(((asuint(((uint4(dispatchThreadID, 0u).xyxy * uint4(2u, 2u, 2u, 2u)) + uint4(1u, 1u, 1u, 1u)).zwzz) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-        r0.xyzw = asuint(((uint4(dispatchThreadID, 0u).xyxy * uint4(2u, 2u, 2u, 2u)) + uint4(1u, 1u, 1u, 1u))).xyzw;
-        r1.x = (asuint(uint4(fxo_tmp_ssa_s13.y, fxo_tmp_ssa_s13.y, fxo_tmp_ssa_s13.y, fxo_tmp_ssa_s13.y)) | asuint(uint4(fxo_tmp_ssa_s13.x, fxo_tmp_ssa_s13.x, fxo_tmp_ssa_s13.x, fxo_tmp_ssa_s13.x))).x;
-        r1.y = fxo_tmp_ssa_s13.y;
+        value10 = (condition ? value8 : value5 & 31u)
+            + ((condition ? value7 : value9) * g_groupsCountX + (value4 << 5u));
+        value11 = groupThreadID.xy * 2u;
     }
-    if (asuint((r1.xxxx).x) == 0u) {
-        r0.xyzw = asuint((float4(r0))).xyzw;
-        r1.xy = asuint((float4(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))).xy;
-        if (SwizzleThreads == true) {
-            precise float4 fxo_tmp_precise_s9 = (asfloat(r0.zwzz) / asfloat(r1.xyxx));
-            uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-            r1.xy = fxo_tmp_ssa_s10.xy;
-        }
-        else {
-            precise float4 fxo_tmp_precise_s14 = (asfloat(r0.zwzz) / asfloat(r1.xyxx));
-            uint4 fxo_tmp_ssa_s15 = asuint((fxo_tmp_precise_s14));
-            r1.xy = fxo_tmp_ssa_s15.xy;
-        }
-        r1.xyzw = asuint((g_curWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-        if (SwizzleThreads == true) {
-            precise float4 fxo_tmp_precise_s11 = (asfloat(r0.zwzw) + float4(-0.5f, -0.5f, 0.5f, -0.5f));
-            r2.xyzw = asuint((fxo_tmp_precise_s11)).xyzw;
-        }
-        else {
-            precise float4 fxo_tmp_precise_s16 = (asfloat(r0.zwzw) + float4(-0.5f, -0.5f, 0.5f, -0.5f));
-            r2.xyzw = asuint((fxo_tmp_precise_s16)).xyzw;
-        }
-        r2.xyzw = asuint((asfloat(int4(asfloat(r2))))).xyzw;
-        g_curMipUAV[asuint(r2.xyyy).xy] = asfloat(r1.wwww);
-        g_curMipUAV[asuint(r2.zwww).xy] = asfloat(r1.zzzz);
-        if (SwizzleThreads == true) {
-            precise float4 fxo_tmp_precise_s12 = (asfloat(r0) + float4(-0.5f, 0.5f, 0.5f, 0.5f));
-            r0.xyzw = asuint((fxo_tmp_precise_s12)).xyzw;
-        }
-        else {
-            precise float4 fxo_tmp_precise_s17 = (asfloat(r0) + float4(-0.5f, 0.5f, 0.5f, 0.5f));
-            r0.xyzw = asuint((fxo_tmp_precise_s17)).xyzw;
-        }
-        r0.xyzw = asuint((asfloat(int4(asfloat(r0))))).xyzw;
-        g_curMipUAV[asuint(r0.xyyy).xy] = asfloat(r1.xxxx);
-        g_curMipUAV[asuint(r0.zwww).xy] = asfloat(r1.yyyy);
+    else
+    {
+        value = dispatchThreadID.xy * 2u;
     }
-    return;
+
+    uint value12;
+
+    if (SwizzleThreads)
+    {
+        value12 = value11.x + (value10 % g_groupsCountX << 5u);
+    }
+    else
+    {
+        value12 = value.x;
+    }
+
+    uint value13 = value12 + 1u;
+    uint value14;
+
+    if (SwizzleThreads)
+    {
+        value14 = value11.y + (value10 / g_groupsCountX << 5u);
+    }
+    else
+    {
+        value14 = value.y;
+    }
+
+    uint value15 = value14 + 1u;
+
+    if (!(value15 >= g_curMipHeight || value13 >= g_curMipWidth))
+    {
+        float value16 = float(value13);
+        float value17 = float(value15);
+        float4 curWaterMipSRVSample = g_curWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+            float2(value16 / float(g_curMipWidth), value17 / float(g_curMipHeight)));
+        int value19 = int(value17 - 0.5);
+        int2 value18 = int2(value16 + float2(-0.5, 0.5));
+
+        g_curMipUAV[uint2(uint(value18.x), uint(value19))] = curWaterMipSRVSample.w;
+        g_curMipUAV[uint2(uint(value18.y), uint(value19))] = curWaterMipSRVSample.z;
+
+        int value20 = int(value17 + 0.5);
+
+        g_curMipUAV[uint2(uint(value18.x), uint(value20))] = curWaterMipSRVSample.x;
+        g_curMipUAV[uint2(uint(value18.y), uint(value20))] = curWaterMipSRVSample.y;
+    }
 }
 
 VS_OUTPUT_1 fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -551,6 +534,7 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input, uniform bool DebugLinearDepth)
     PS_OUTPUT_1 output;
     float4 debugSRVSample = tex2Dlod(g_debugSRVSampler, float4(input.texcoord1, 0.0, float(g_debugMip)));
     float debugSRVX;
+
     if (DebugLinearDepth)
     {
         debugSRVX = debugSRVSample.x;
@@ -559,7 +543,9 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input, uniform bool DebugLinearDepth)
     {
         debugSRVX = debugSRVSample.y;
     }
+
     output.sv_target0 = (min(abs(debugSRVX), g_debugRemapRangeEnd) - g_debugRemapRangeStart) / g_debugRemapRangeEnd;
+
     return output;
 }
 
@@ -575,17 +561,21 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT input)
     float value1 = abs(prevMipSRVSample.w) < abs(prevMipSRVSample.z) ? prevMipSRVSample.z : prevMipSRVSample.w;
     float value2 = abs(value1) < abs(prevMipSRVSample.y) ? prevMipSRVSample.y : value1;
     float value3 = abs(value2) < abs(prevMipSRVSample.x) ? prevMipSRVSample.x : value2;
+
     if (0.9999 - value3 < 0.0)
     {
         discard;
     }
+
     float2 ratio2 = g_farNearPlane.xz / (g_farNearPlane.xz - g_farNearPlane.zx);
     float value4 = abs(prevWaterMipSRVSample.w) < abs(prevWaterMipSRVSample.z) ? prevWaterMipSRVSample.z
         : prevWaterMipSRVSample.w;
     float value5 = abs(value4) < abs(prevWaterMipSRVSample.y) ? prevWaterMipSRVSample.y : value4;
+
     output.sv_target0 = value3;
     output.sv_target1 = abs(value5) < abs(prevWaterMipSRVSample.x) ? prevWaterMipSRVSample.x : value5;
     output.sv_depth0 = 1.0 - (ratio2.x + ratio2.y / abs(value3));
+
     return output;
 }
 
@@ -593,675 +583,200 @@ PS_OUTPUT_3 fxo_entry6(VS_OUTPUT input)
 {
     PS_OUTPUT_3 output;
     float4 deviceDepthSRVSample = g_deviceDepthSRV.Load(int3(int2(input.sv_position0.xy), 0));
+
     if (deviceDepthSRVSample.x - 0.0001 < 0.0)
     {
         discard;
     }
+
     float ratio = g_farNearPlane.z / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0 - deviceDepthSRVSample.x);
+
     output.sv_target0 = ratio;
     output.sv_target1 = ratio;
+
     return output;
 }
 
 [numthreads(16, 16, 1)]
-void fxo_entry7(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID, uint3 dispatchThreadID : SV_DispatchThreadID, uniform bool BuildHiZMip, uniform bool BuildWaterHiZMip, uniform bool ConsiderHyperbolicWater, uniform bool IncludeExtraColumn, uniform bool IncludeExtraRow, uniform bool SwizzleThreads)
+void fxo_entry7(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupID : SV_GroupID, uint3 groupThreadID
+    : SV_GroupThreadID, uniform bool BuildHiZMip, uniform bool BuildWaterHiZMip, uniform bool ConsiderHyperbolicWater,
+    uniform bool IncludeExtraColumn, uniform bool IncludeExtraRow, uniform bool SwizzleThreads)
 {
-    if (SwizzleThreads == true) {
-        if (ConsiderHyperbolicWater == true) {
-            if (BuildWaterHiZMip == true) {
-                uint4 r0 = 0u;
-                uint4 r1 = 0u;
-                uint4 r2 = 0u;
-                uint4 r3 = 0u;
-                uint4 r4 = 0u;
+    if (SwizzleThreads && (BuildHiZMip || BuildWaterHiZMip))
+    {
+        uint value = g_groupsCountY << 5u;
+        uint2 value1 = g_groupsCountX & uint2(0xffffffe0u, 31u);
+        uint value2 = g_groupsCountX * groupID.y + groupID.x;
+        uint value3 = value2 / value;
+        uint value4 = value2 % value;
+        bool condition = value2 >= value1.x * g_groupsCountY;
+        uint value5 = max(value1.y, 1u);
+        uint value6 = value4 / value5;
+        uint value7 = value4 % value5;
+        uint value8 = value4 >> 5u;
+        uint value9 = (condition ? value7 : value4 & 31u)
+            + ((condition ? value6 : value8) * g_groupsCountX + (value3 << 5u));
+        uint value10 = value9 / g_groupsCountX;
+        uint value11 = value9 % g_groupsCountX;
+        uint value12 = (value11 << 4) | (groupThreadID.x & 15u);
+        uint value13 = (value10 << 4) | (groupThreadID.y & 15u);
 
-                r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
-                r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
-                uint4 fxo_tmp_ssa_s1 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
-                uint4 fxo_tmp_ssa_s2 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
-                if (BuildHiZMip == true) {
-                    const uint4 fxo_dividend_72 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-                    const uint4 fxo_divisor_72 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-                    const uint4 fxo_safe_divisor_72 = max(fxo_divisor_72, 1u);
-                    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-                    uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-                    const uint4 fxo_dividend_95 = asuint(asfloat(uint4((fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x, (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x, (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x, (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x)));
-                    const uint4 fxo_divisor_95 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-                    const uint4 fxo_safe_divisor_95 = max(fxo_divisor_95, 1u);
-                    r0.x = (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 / fxo_safe_divisor_72).x;
-                    r0.y = fxo_tmp_ssa_s3.y;
-                    r0.z = fxo_tmp_ssa_s4.z;
-                    r0.w = fxo_tmp_ssa_s2.w;
-                    r1.x = (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x;
-                    r2.x = (fxo_divisor_95 == 0u ? 0xffffffffu : fxo_dividend_95 / fxo_safe_divisor_95).x;
-                    r3.x = (fxo_divisor_95 == 0u ? 0xffffffffu : fxo_dividend_95 % fxo_safe_divisor_95).x;
-                }
-                else {
-                    const uint4 fxo_dividend_64 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-                    const uint4 fxo_divisor_64 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-                    const uint4 fxo_safe_divisor_64 = max(fxo_divisor_64, 1u);
-                    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-                    uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-                    const uint4 fxo_dividend_87 = asuint(asfloat(uint4((fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x)));
-                    const uint4 fxo_divisor_87 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-                    const uint4 fxo_safe_divisor_87 = max(fxo_divisor_87, 1u);
-                    r0.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 / fxo_safe_divisor_64).x;
-                    r0.y = fxo_tmp_ssa_s3.y;
-                    r0.z = fxo_tmp_ssa_s4.z;
-                    r0.w = fxo_tmp_ssa_s2.w;
-                    r1.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x;
-                    r2.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 / fxo_safe_divisor_87).x;
-                    r3.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 % fxo_safe_divisor_87).x;
-                }
-                r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
-                r4.y = ((r1.xxxx & (31u).xxxx)).y;
-                r2.y = r3.xxxx.y;
-                uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
-                r0.yz = fxo_tmp_ssa_s5.yz;
-                r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
-                uint4 fxo_tmp_ssa_s6 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
-                if (BuildHiZMip == true) {
-                    const uint4 fxo_dividend_156 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-                    const uint4 fxo_divisor_156 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-                    const uint4 fxo_safe_divisor_156 = max(fxo_divisor_156, 1u);
-                    uint4 fxo_ssa_171_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 % fxo_safe_divisor_156).x, (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x, (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x, (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
-                    uint4 fxo_ssa_187_0 = asuint((asfloat(((asuint(fxo_ssa_171_0.xxxw) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zzzw)))) ? 0xffffffffu : 0u)));
-                    r0.xyzw = fxo_ssa_171_0.xyzw;
-                    r1.x = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 % fxo_safe_divisor_156).x;
-                    r1.y = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x;
-                    r1.z = (asuint(uint4(fxo_ssa_187_0.w, fxo_ssa_187_0.w, fxo_ssa_187_0.w, fxo_ssa_187_0.w)) | asuint(uint4(fxo_ssa_187_0.z, fxo_ssa_187_0.z, fxo_ssa_187_0.z, fxo_ssa_187_0.z))).z;
-                    r1.w = fxo_ssa_187_0.w;
-                }
-                else {
-                    const uint4 fxo_dividend_148 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-                    const uint4 fxo_divisor_148 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-                    const uint4 fxo_safe_divisor_148 = max(fxo_divisor_148, 1u);
-                    uint4 fxo_ssa_163_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
-                    uint4 fxo_ssa_179_0 = asuint((asfloat(((asuint(fxo_ssa_163_0.xxxw) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zzzw)))) ? 0xffffffffu : 0u)));
-                    r0.xyzw = fxo_ssa_163_0.xyzw;
-                    r1.x = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x;
-                    r1.y = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x;
-                    r1.z = (asuint(uint4(fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w)) | asuint(uint4(fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z))).z;
-                    r1.w = fxo_ssa_179_0.w;
-                }
-                if (asuint((r1.zzzz).x) == 0u) {
-                    r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
-                    r1.xy = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))))).xy;
-                    r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
-                    r1.xy = asuint((float4(r1.xyxx))).xy;
-                    r1.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                    precise float4 fxo_tmp_precise_s7 = (asfloat(r1.xyxx) / asfloat(r1.zwzz));
-                    uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-                    r1.xy = fxo_tmp_ssa_s8.xy;
-                    if (BuildHiZMip == true) {
-                        r2.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-                        r1.z = asuint((asfloat(((abs(asfloat(r2.wwww)) < abs(asfloat(r2.zzzz)))) ? 0xffffffffu : 0u))).z;
-                        r1.z = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r2.zzzz) : asfloat(r2.wwww))).z;
-                        r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r2.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r1.z = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.yyyy) : asfloat(r1.zzzz))).z;
-                        r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r2.xxxx)))) ? 0xffffffffu : 0u))).w;
-                        r1.z = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.xxxx) : asfloat(r1.zzzz))).z;
-                        g_curMipUAV[asuint(r0.xwww).xy] = asfloat(r1.zzzz);
-                    }
-                    else {
-                    }
-                    r2.xyzw = asuint((g_prevWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-                    r1.xyzw = asuint((g_prevWaterMipSRV.GatherGreen(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-                    r3.x = asuint((asfloat(((abs(asfloat(r2.wwww)) < abs(asfloat(r2.zzzz)))) ? 0xffffffffu : 0u))).x;
-                    r2.z = asuint((asuint(asfloat(r3.xxxx)) != 0u ? asfloat(r2.zzzz) : asfloat(r2.wwww))).z;
-                    r2.w = asuint((asfloat(((abs(asfloat(r2.zzzz)) < abs(asfloat(r2.yyyy)))) ? 0xffffffffu : 0u))).w;
-                    r2.y = asuint((asuint(asfloat(r2.wwww)) != 0u ? asfloat(r2.yyyy) : asfloat(r2.zzzz))).y;
-                    r2.z = asuint((asfloat(((abs(asfloat(r2.yyyy)) < abs(asfloat(r2.xxxx)))) ? 0xffffffffu : 0u))).z;
-                    r2.xzw = asuint((asuint(asfloat(r2.zzzz)) != 0u ? asfloat(r2.xxxx) : asfloat(r2.yyyy))).xzw;
-                    r3.x = asuint((asfloat(((abs(asfloat(r1.wwww)) < abs(asfloat(r1.zzzz)))) ? 0xffffffffu : 0u))).x;
-                    r1.z = asuint((asuint(asfloat(r3.xxxx)) != 0u ? asfloat(r1.zzzz) : asfloat(r1.wwww))).z;
-                    r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r1.yyyy)))) ? 0xffffffffu : 0u))).w;
-                    r1.y = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.yyyy) : asfloat(r1.zzzz))).y;
-                    r1.z = asuint((asfloat(((abs(asfloat(r1.yyyy)) < abs(asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).z;
-                    r2.y = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.xxxx) : asfloat(r1.yyyy))).y;
-                    g_curWaterMipUAV[asuint(r0.xyzw).xy] = asfloat(r2.xyzw);
-                }
-                return;
+        if (!(value13 >= g_curMipHeight || value12 >= g_curMipWidth))
+        {
+            uint2 value14 = groupThreadID.xy << 1u;
+            float ratio = float(((value11 << 5) | (value14.x & 31u)) + 1u) / float(g_prevMipWidth);
+            float ratio1 = float(((value10 << 5) | (value14.y & 31u)) + 1u) / float(g_prevMipHeight);
+
+            if (BuildHiZMip)
+            {
+                float4 prevMipSRVSample = g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                    float2(ratio, ratio1));
+                float value15 = abs(prevMipSRVSample.w) < abs(prevMipSRVSample.z) ? prevMipSRVSample.z
+                    : prevMipSRVSample.w;
+                float value16 = abs(value15) < abs(prevMipSRVSample.y) ? prevMipSRVSample.y : value15;
+
+                g_curMipUAV[uint2(value12, value13)] = abs(value16) < abs(prevMipSRVSample.x) ? prevMipSRVSample.x
+                    : value16;
             }
-            else {
-                if (BuildHiZMip == true) {
-                    uint4 r0 = 0u;
-                    uint4 r1 = 0u;
-                    uint4 r2 = 0u;
-                    uint4 r3 = 0u;
-                    uint4 r4 = 0u;
 
-                    r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
-                    r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
-                    uint4 fxo_tmp_ssa_s1 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
-                    uint4 fxo_tmp_ssa_s2 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
-                    const uint4 fxo_dividend_64 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-                    const uint4 fxo_divisor_64 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-                    const uint4 fxo_safe_divisor_64 = max(fxo_divisor_64, 1u);
-                    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-                    uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-                    const uint4 fxo_dividend_87 = asuint(asfloat(uint4((fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x)));
-                    const uint4 fxo_divisor_87 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-                    const uint4 fxo_safe_divisor_87 = max(fxo_divisor_87, 1u);
-                    r0.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 / fxo_safe_divisor_64).x;
-                    r0.y = fxo_tmp_ssa_s3.y;
-                    r0.z = fxo_tmp_ssa_s4.z;
-                    r0.w = fxo_tmp_ssa_s2.w;
-                    r1.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x;
-                    r2.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 / fxo_safe_divisor_87).x;
-                    r3.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 % fxo_safe_divisor_87).x;
-                    r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
-                    r4.y = ((r1.xxxx & (31u).xxxx)).y;
-                    r2.y = r3.xxxx.y;
-                    uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
-                    r0.yz = fxo_tmp_ssa_s5.yz;
-                    r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
-                    uint4 fxo_tmp_ssa_s6 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
-                    const uint4 fxo_dividend_148 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-                    const uint4 fxo_divisor_148 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-                    const uint4 fxo_safe_divisor_148 = max(fxo_divisor_148, 1u);
-                    uint4 fxo_ssa_163_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
-                    uint4 fxo_ssa_179_0 = asuint((asfloat(((asuint(fxo_ssa_163_0.xxxw) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zzzw)))) ? 0xffffffffu : 0u)));
-                    r0.xyzw = fxo_ssa_163_0.xyzw;
-                    r1.x = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x;
-                    r1.y = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x;
-                    r1.z = (asuint(uint4(fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w)) | asuint(uint4(fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z))).z;
-                    r1.w = fxo_ssa_179_0.w;
-                    if (asuint((r1.zzzz).x) == 0u) {
-                        r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
-                        r1.xy = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))))).xy;
-                        r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
-                        r1.xy = asuint((float4(r1.xyxx))).xy;
-                        r1.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                        precise float4 fxo_tmp_precise_s7 = (asfloat(r1.xyxx) / asfloat(r1.zwzz));
-                        uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-                        r1.xy = fxo_tmp_ssa_s8.xy;
-                        r1.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-                        r2.x = asuint((asfloat(((abs(asfloat(r1.wwww)) < abs(asfloat(r1.zzzz)))) ? 0xffffffffu : 0u))).x;
-                        r1.z = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r1.zzzz) : asfloat(r1.wwww))).z;
-                        r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r1.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r1.y = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.yyyy) : asfloat(r1.zzzz))).y;
-                        r1.z = asuint((asfloat(((abs(asfloat(r1.yyyy)) < abs(asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).z;
-                        r1.x = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.xxxx) : asfloat(r1.yyyy))).x;
-                        g_curMipUAV[asuint(r0.xyzw).xy] = asfloat(r1.xxxx);
-                    }
-                    return;
-                }
-                else {
+            if (BuildWaterHiZMip)
+            {
+                float4 prevWaterMipSRVSample = g_prevWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                    float2(ratio, ratio1));
+                float value17 = abs(prevWaterMipSRVSample.w) < abs(prevWaterMipSRVSample.z) ? prevWaterMipSRVSample.z
+                    : prevWaterMipSRVSample.w;
+                float value18 = abs(value17) < abs(prevWaterMipSRVSample.y) ? prevWaterMipSRVSample.y : value17;
+                float value19 = abs(value18) < abs(prevWaterMipSRVSample.x) ? prevWaterMipSRVSample.x : value18;
+                float value22;
 
-                    return;
-                }
-            }
-        }
-        else {
-            if (BuildWaterHiZMip == true) {
-                uint4 r0 = 0u;
-                uint4 r1 = 0u;
-                uint4 r2 = 0u;
-                uint4 r3 = 0u;
-                uint4 r4 = 0u;
+                if (ConsiderHyperbolicWater)
+                {
+                    float4 prevWaterMipSRVSample1 = g_prevWaterMipSRV.GatherGreen(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                        float2(ratio, ratio1));
+                    float value20 = abs(prevWaterMipSRVSample1.w) < abs(prevWaterMipSRVSample1.z)
+                        ? prevWaterMipSRVSample1.z : prevWaterMipSRVSample1.w;
+                    float value21 = abs(value20) < abs(prevWaterMipSRVSample1.y) ? prevWaterMipSRVSample1.y : value20;
 
-                r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
-                r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
-                uint4 fxo_tmp_ssa_s1 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
-                uint4 fxo_tmp_ssa_s2 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
-                if (BuildHiZMip == true) {
-                    const uint4 fxo_dividend_72 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-                    const uint4 fxo_divisor_72 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-                    const uint4 fxo_safe_divisor_72 = max(fxo_divisor_72, 1u);
-                    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-                    uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-                    const uint4 fxo_dividend_95 = asuint(asfloat(uint4((fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x, (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x, (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x, (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x)));
-                    const uint4 fxo_divisor_95 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-                    const uint4 fxo_safe_divisor_95 = max(fxo_divisor_95, 1u);
-                    r0.x = (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 / fxo_safe_divisor_72).x;
-                    r0.y = fxo_tmp_ssa_s3.y;
-                    r0.z = fxo_tmp_ssa_s4.z;
-                    r0.w = fxo_tmp_ssa_s2.w;
-                    r1.x = (fxo_divisor_72 == 0u ? 0xffffffffu : fxo_dividend_72 % fxo_safe_divisor_72).x;
-                    r2.x = (fxo_divisor_95 == 0u ? 0xffffffffu : fxo_dividend_95 / fxo_safe_divisor_95).x;
-                    r3.x = (fxo_divisor_95 == 0u ? 0xffffffffu : fxo_dividend_95 % fxo_safe_divisor_95).x;
+                    value22 = abs(value21) < abs(prevWaterMipSRVSample1.x) ? prevWaterMipSRVSample1.x : value21;
                 }
-                else {
-                    const uint4 fxo_dividend_64 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-                    const uint4 fxo_divisor_64 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-                    const uint4 fxo_safe_divisor_64 = max(fxo_divisor_64, 1u);
-                    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-                    uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-                    const uint4 fxo_dividend_87 = asuint(asfloat(uint4((fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x)));
-                    const uint4 fxo_divisor_87 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-                    const uint4 fxo_safe_divisor_87 = max(fxo_divisor_87, 1u);
-                    r0.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 / fxo_safe_divisor_64).x;
-                    r0.y = fxo_tmp_ssa_s3.y;
-                    r0.z = fxo_tmp_ssa_s4.z;
-                    r0.w = fxo_tmp_ssa_s2.w;
-                    r1.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x;
-                    r2.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 / fxo_safe_divisor_87).x;
-                    r3.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 % fxo_safe_divisor_87).x;
+                else
+                {
+                    value22 = value19;
                 }
-                r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
-                r4.y = ((r1.xxxx & (31u).xxxx)).y;
-                r2.y = r3.xxxx.y;
-                uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
-                r0.yz = fxo_tmp_ssa_s5.yz;
-                r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
-                uint4 fxo_tmp_ssa_s6 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
-                if (BuildHiZMip == true) {
-                    const uint4 fxo_dividend_156 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-                    const uint4 fxo_divisor_156 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-                    const uint4 fxo_safe_divisor_156 = max(fxo_divisor_156, 1u);
-                    uint4 fxo_ssa_171_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 % fxo_safe_divisor_156).x, (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x, (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x, (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
-                    uint4 fxo_ssa_187_0 = asuint((asfloat(((asuint(fxo_ssa_171_0.xxxw) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zzzw)))) ? 0xffffffffu : 0u)));
-                    r0.xyzw = fxo_ssa_171_0.xyzw;
-                    r1.x = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 % fxo_safe_divisor_156).x;
-                    r1.y = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x;
-                    r1.z = (asuint(uint4(fxo_ssa_187_0.w, fxo_ssa_187_0.w, fxo_ssa_187_0.w, fxo_ssa_187_0.w)) | asuint(uint4(fxo_ssa_187_0.z, fxo_ssa_187_0.z, fxo_ssa_187_0.z, fxo_ssa_187_0.z))).z;
-                    r1.w = fxo_ssa_187_0.w;
-                }
-                else {
-                    const uint4 fxo_dividend_148 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-                    const uint4 fxo_divisor_148 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-                    const uint4 fxo_safe_divisor_148 = max(fxo_divisor_148, 1u);
-                    uint4 fxo_ssa_163_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
-                    uint4 fxo_ssa_179_0 = asuint((asfloat(((asuint(fxo_ssa_163_0.xxxw) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zzzw)))) ? 0xffffffffu : 0u)));
-                    r0.xyzw = fxo_ssa_163_0.xyzw;
-                    r1.x = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x;
-                    r1.y = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x;
-                    r1.z = (asuint(uint4(fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w)) | asuint(uint4(fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z))).z;
-                    r1.w = fxo_ssa_179_0.w;
-                }
-                if (asuint((r1.zzzz).x) == 0u) {
-                    r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
-                    r1.xy = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))))).xy;
-                    r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
-                    r1.xy = asuint((float4(r1.xyxx))).xy;
-                    r1.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                    precise float4 fxo_tmp_precise_s7 = (asfloat(r1.xyxx) / asfloat(r1.zwzz));
-                    uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-                    r1.xy = fxo_tmp_ssa_s8.xy;
-                    if (BuildHiZMip == true) {
-                        r2.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-                        r1.z = asuint((asfloat(((abs(asfloat(r2.wwww)) < abs(asfloat(r2.zzzz)))) ? 0xffffffffu : 0u))).z;
-                        r1.z = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r2.zzzz) : asfloat(r2.wwww))).z;
-                        r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r2.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r1.z = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.yyyy) : asfloat(r1.zzzz))).z;
-                        r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r2.xxxx)))) ? 0xffffffffu : 0u))).w;
-                        r1.z = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2.xxxx) : asfloat(r1.zzzz))).z;
-                        g_curMipUAV[asuint(r0.xwww).xy] = asfloat(r1.zzzz);
-                    }
-                    else {
-                    }
-                    r1.xyzw = asuint((g_prevWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-                    r2.x = asuint((asfloat(((abs(asfloat(r1.wwww)) < abs(asfloat(r1.zzzz)))) ? 0xffffffffu : 0u))).x;
-                    r1.z = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r1.zzzz) : asfloat(r1.wwww))).z;
-                    r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r1.yyyy)))) ? 0xffffffffu : 0u))).w;
-                    r1.y = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.yyyy) : asfloat(r1.zzzz))).y;
-                    r1.z = asuint((asfloat(((abs(asfloat(r1.yyyy)) < abs(asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).z;
-                    r1.x = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.xxxx) : asfloat(r1.yyyy))).x;
-                    g_curWaterMipUAV[asuint(r0.xyzw).xy] = asfloat(r1.xxxx);
-                }
-                return;
-            }
-            else {
-                if (BuildHiZMip == true) {
-                    uint4 r0 = 0u;
-                    uint4 r1 = 0u;
-                    uint4 r2 = 0u;
-                    uint4 r3 = 0u;
-                    uint4 r4 = 0u;
 
-                    r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
-                    r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
-                    uint4 fxo_tmp_ssa_s1 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
-                    uint4 fxo_tmp_ssa_s2 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
-                    const uint4 fxo_dividend_64 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-                    const uint4 fxo_divisor_64 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-                    const uint4 fxo_safe_divisor_64 = max(fxo_divisor_64, 1u);
-                    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-                    uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-                    const uint4 fxo_dividend_87 = asuint(asfloat(uint4((fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x, (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x)));
-                    const uint4 fxo_divisor_87 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-                    const uint4 fxo_safe_divisor_87 = max(fxo_divisor_87, 1u);
-                    r0.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 / fxo_safe_divisor_64).x;
-                    r0.y = fxo_tmp_ssa_s3.y;
-                    r0.z = fxo_tmp_ssa_s4.z;
-                    r0.w = fxo_tmp_ssa_s2.w;
-                    r1.x = (fxo_divisor_64 == 0u ? 0xffffffffu : fxo_dividend_64 % fxo_safe_divisor_64).x;
-                    r2.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 / fxo_safe_divisor_87).x;
-                    r3.x = (fxo_divisor_87 == 0u ? 0xffffffffu : fxo_dividend_87 % fxo_safe_divisor_87).x;
-                    r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
-                    r4.y = ((r1.xxxx & (31u).xxxx)).y;
-                    r2.y = r3.xxxx.y;
-                    uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
-                    r0.yz = fxo_tmp_ssa_s5.yz;
-                    r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
-                    uint4 fxo_tmp_ssa_s6 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
-                    const uint4 fxo_dividend_148 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-                    const uint4 fxo_divisor_148 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-                    const uint4 fxo_safe_divisor_148 = max(fxo_divisor_148, 1u);
-                    uint4 fxo_ssa_163_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x, (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
-                    uint4 fxo_ssa_179_0 = asuint((asfloat(((asuint(fxo_ssa_163_0.xxxw) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zzzw)))) ? 0xffffffffu : 0u)));
-                    r0.xyzw = fxo_ssa_163_0.xyzw;
-                    r1.x = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 % fxo_safe_divisor_148).x;
-                    r1.y = (fxo_divisor_148 == 0u ? 0xffffffffu : fxo_dividend_148 / fxo_safe_divisor_148).x;
-                    r1.z = (asuint(uint4(fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w, fxo_ssa_179_0.w)) | asuint(uint4(fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z))).z;
-                    r1.w = fxo_ssa_179_0.w;
-                    if (asuint((r1.zzzz).x) == 0u) {
-                        r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
-                        r1.xy = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))))).xy;
-                        r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
-                        r1.xy = asuint((float4(r1.xyxx))).xy;
-                        r1.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                        precise float4 fxo_tmp_precise_s7 = (asfloat(r1.xyxx) / asfloat(r1.zwzz));
-                        uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-                        r1.xy = fxo_tmp_ssa_s8.xy;
-                        r1.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r1.xyxx).xy).xyzw)).xyzw;
-                        r2.x = asuint((asfloat(((abs(asfloat(r1.wwww)) < abs(asfloat(r1.zzzz)))) ? 0xffffffffu : 0u))).x;
-                        r1.z = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r1.zzzz) : asfloat(r1.wwww))).z;
-                        r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r1.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r1.y = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.yyyy) : asfloat(r1.zzzz))).y;
-                        r1.z = asuint((asfloat(((abs(asfloat(r1.yyyy)) < abs(asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).z;
-                        r1.x = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.xxxx) : asfloat(r1.yyyy))).x;
-                        g_curMipUAV[asuint(r0.xyzw).xy] = asfloat(r1.xxxx);
-                    }
-                    return;
-                }
-                else {
-
-                    return;
-                }
+                g_curWaterMipUAV[uint2(value12, value13)] = float4(value19, value22, value19.xx);
             }
         }
     }
-    else {
-        if (ConsiderHyperbolicWater == true) {
-            if (BuildWaterHiZMip == true) {
-                uint4 r0 = 0u;
-                uint4 r1 = 0u;
-                uint4 r2 = 0u;
+    else if (BuildHiZMip || BuildWaterHiZMip)
+    {
+        if (!(dispatchThreadID.y >= g_curMipHeight || dispatchThreadID.x >= g_curMipWidth))
+        {
+            float2 value23 = float2(dispatchThreadID.xy * 2u + 1u);
+            float ratio2 = value23.x / float(g_prevMipWidth);
+            float ratio3 = value23.y / float(g_prevMipHeight);
 
-                uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xyxx) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-                r0.x = (asuint(uint4(fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y)) | asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x))).x;
-                r0.y = fxo_tmp_ssa_s9.y;
-                if (asuint((r0.xxxx).x) == 0u) {
-                    r0.xy = (((uint4(dispatchThreadID, 0u).xyxx * uint4(2u, 2u, 0u, 0u)) + uint4(1u, 1u, 0u, 0u))).xy;
-                    r0.xy = asuint((float4(r0.xyxx))).xy;
-                    r0.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                    precise float4 fxo_tmp_precise_s10 = (asfloat(r0.xyxx) / asfloat(r0.zwzz));
-                    uint4 fxo_tmp_ssa_s11 = asuint((fxo_tmp_precise_s10));
-                    r0.xy = fxo_tmp_ssa_s11.xy;
-                    if (BuildHiZMip == true) {
-                        r1.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-                        r0.z = asuint((asfloat(((abs(asfloat(r1.wwww)) < abs(asfloat(r1.zzzz)))) ? 0xffffffffu : 0u))).z;
-                        r0.z = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r1.zzzz) : asfloat(r1.wwww))).z;
-                        r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r1.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.yyyy) : asfloat(r0.zzzz))).z;
-                        r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).w;
-                        r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.xxxx) : asfloat(r0.zzzz))).z;
-                        g_curMipUAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.zzzz);
-                    }
-                    else {
-                    }
-                    r1.xyzw = asuint((g_prevWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-                    r0.xyzw = asuint((g_prevWaterMipSRV.GatherGreen(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-                    r2.x = asuint((asfloat(((abs(asfloat(r1.wwww)) < abs(asfloat(r1.zzzz)))) ? 0xffffffffu : 0u))).x;
-                    r1.z = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r1.zzzz) : asfloat(r1.wwww))).z;
-                    r1.w = asuint((asfloat(((abs(asfloat(r1.zzzz)) < abs(asfloat(r1.yyyy)))) ? 0xffffffffu : 0u))).w;
-                    r1.y = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.yyyy) : asfloat(r1.zzzz))).y;
-                    r1.z = asuint((asfloat(((abs(asfloat(r1.yyyy)) < abs(asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).z;
-                    r1.xzw = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.xxxx) : asfloat(r1.yyyy))).xzw;
-                    r2.x = asuint((asfloat(((abs(asfloat(r0.wwww)) < abs(asfloat(r0.zzzz)))) ? 0xffffffffu : 0u))).x;
-                    r0.z = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.wwww))).z;
-                    r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r0.yyyy)))) ? 0xffffffffu : 0u))).w;
-                    r0.y = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r0.yyyy) : asfloat(r0.zzzz))).y;
-                    r0.z = asuint((asfloat(((abs(asfloat(r0.yyyy)) < abs(asfloat(r0.xxxx)))) ? 0xffffffffu : 0u))).z;
-                    r1.y = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.xxxx) : asfloat(r0.yyyy))).y;
-                    g_curWaterMipUAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r1.xyzw);
-                }
-                return;
+            if (BuildHiZMip)
+            {
+                float4 prevMipSRVSample1 = g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                    float2(ratio2, ratio3));
+                float value24 = abs(prevMipSRVSample1.w) < abs(prevMipSRVSample1.z) ? prevMipSRVSample1.z
+                    : prevMipSRVSample1.w;
+                float value25 = abs(value24) < abs(prevMipSRVSample1.y) ? prevMipSRVSample1.y : value24;
+
+                g_curMipUAV[dispatchThreadID.xy] = abs(value25) < abs(prevMipSRVSample1.x) ? prevMipSRVSample1.x
+                    : value25;
             }
-            else {
-                if (BuildHiZMip == true) {
-                    uint4 r0 = 0u;
-                    uint4 r1 = 0u;
 
-                    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xyxx) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-                    r0.x = (asuint(uint4(fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y)) | asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x))).x;
-                    r0.y = fxo_tmp_ssa_s9.y;
-                    if (asuint((r0.xxxx).x) == 0u) {
-                        r0.xy = (((uint4(dispatchThreadID, 0u).xyxx * uint4(2u, 2u, 0u, 0u)) + uint4(1u, 1u, 0u, 0u))).xy;
-                        r0.xy = asuint((float4(r0.xyxx))).xy;
-                        r0.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                        precise float4 fxo_tmp_precise_s12 = (asfloat(r0.xyxx) / asfloat(r0.zwzz));
-                        uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-                        r0.xy = fxo_tmp_ssa_s13.xy;
-                        r0.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-                        r1.x = asuint((asfloat(((abs(asfloat(r0.wwww)) < abs(asfloat(r0.zzzz)))) ? 0xffffffffu : 0u))).x;
-                        r0.z = asuint((asuint(asfloat(r1.xxxx)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.wwww))).z;
-                        r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r0.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r0.y = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r0.yyyy) : asfloat(r0.zzzz))).y;
-                        r0.z = asuint((asfloat(((abs(asfloat(r0.yyyy)) < abs(asfloat(r0.xxxx)))) ? 0xffffffffu : 0u))).z;
-                        r0.x = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.xxxx) : asfloat(r0.yyyy))).x;
-                        g_curMipUAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xxxx);
-                    }
-                    return;
-                }
-                else {
+            if (BuildWaterHiZMip)
+            {
+                float4 prevWaterMipSRVSample2 = g_prevWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                    float2(ratio2, ratio3));
+                float value26 = abs(prevWaterMipSRVSample2.w) < abs(prevWaterMipSRVSample2.z)
+                    ? prevWaterMipSRVSample2.z : prevWaterMipSRVSample2.w;
+                float value27 = abs(value26) < abs(prevWaterMipSRVSample2.y) ? prevWaterMipSRVSample2.y : value26;
+                float value28 = abs(value27) < abs(prevWaterMipSRVSample2.x) ? prevWaterMipSRVSample2.x : value27;
+                float value31;
 
-                    return;
-                }
-            }
-        }
-        else {
-            if (BuildWaterHiZMip == true) {
-                uint4 r0 = 0u;
-                uint4 r1 = 0u;
+                if (ConsiderHyperbolicWater)
+                {
+                    float4 prevWaterMipSRVSample3 = g_prevWaterMipSRV.GatherGreen(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
+                        float2(ratio2, ratio3));
+                    float value29 = abs(prevWaterMipSRVSample3.w) < abs(prevWaterMipSRVSample3.z)
+                        ? prevWaterMipSRVSample3.z : prevWaterMipSRVSample3.w;
+                    float value30 = abs(value29) < abs(prevWaterMipSRVSample3.y) ? prevWaterMipSRVSample3.y : value29;
 
-                uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xyxx) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-                r0.x = (asuint(uint4(fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y)) | asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x))).x;
-                r0.y = fxo_tmp_ssa_s9.y;
-                if (asuint((r0.xxxx).x) == 0u) {
-                    r0.xy = (((uint4(dispatchThreadID, 0u).xyxx * uint4(2u, 2u, 0u, 0u)) + uint4(1u, 1u, 0u, 0u))).xy;
-                    r0.xy = asuint((float4(r0.xyxx))).xy;
-                    r0.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                    precise float4 fxo_tmp_precise_s12 = (asfloat(r0.xyxx) / asfloat(r0.zwzz));
-                    uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-                    r0.xy = fxo_tmp_ssa_s13.xy;
-                    if (BuildHiZMip == true) {
-                        r1.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-                        r0.z = asuint((asfloat(((abs(asfloat(r1.wwww)) < abs(asfloat(r1.zzzz)))) ? 0xffffffffu : 0u))).z;
-                        r0.z = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r1.zzzz) : asfloat(r1.wwww))).z;
-                        r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r1.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.yyyy) : asfloat(r0.zzzz))).z;
-                        r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).w;
-                        r0.z = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r1.xxxx) : asfloat(r0.zzzz))).z;
-                        g_curMipUAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.zzzz);
-                    }
-                    else {
-                    }
-                    r0.xyzw = asuint((g_prevWaterMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-                    r1.x = asuint((asfloat(((abs(asfloat(r0.wwww)) < abs(asfloat(r0.zzzz)))) ? 0xffffffffu : 0u))).x;
-                    r0.z = asuint((asuint(asfloat(r1.xxxx)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.wwww))).z;
-                    r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r0.yyyy)))) ? 0xffffffffu : 0u))).w;
-                    r0.y = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r0.yyyy) : asfloat(r0.zzzz))).y;
-                    r0.z = asuint((asfloat(((abs(asfloat(r0.yyyy)) < abs(asfloat(r0.xxxx)))) ? 0xffffffffu : 0u))).z;
-                    r0.x = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.xxxx) : asfloat(r0.yyyy))).x;
-                    g_curWaterMipUAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xxxx);
+                    value31 = abs(value30) < abs(prevWaterMipSRVSample3.x) ? prevWaterMipSRVSample3.x : value30;
                 }
-                return;
-            }
-            else {
-                if (BuildHiZMip == true) {
-                    uint4 r0 = 0u;
-                    uint4 r1 = 0u;
+                else
+                {
+                    value31 = value28;
+                }
 
-                    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xyxx) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-                    r0.x = (asuint(uint4(fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y)) | asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x))).x;
-                    r0.y = fxo_tmp_ssa_s9.y;
-                    if (asuint((r0.xxxx).x) == 0u) {
-                        r0.xy = (((uint4(dispatchThreadID, 0u).xyxx * uint4(2u, 2u, 0u, 0u)) + uint4(1u, 1u, 0u, 0u))).xy;
-                        r0.xy = asuint((float4(r0.xyxx))).xy;
-                        r0.zw = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy)))).zw;
-                        precise float4 fxo_tmp_precise_s12 = (asfloat(r0.xyxx) / asfloat(r0.zwzz));
-                        uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-                        r0.xy = fxo_tmp_ssa_s13.xy;
-                        r0.xyzw = asuint((g_prevMipSRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(r0.xyxx).xy).xyzw)).xyzw;
-                        r1.x = asuint((asfloat(((abs(asfloat(r0.wwww)) < abs(asfloat(r0.zzzz)))) ? 0xffffffffu : 0u))).x;
-                        r0.z = asuint((asuint(asfloat(r1.xxxx)) != 0u ? asfloat(r0.zzzz) : asfloat(r0.wwww))).z;
-                        r0.w = asuint((asfloat(((abs(asfloat(r0.zzzz)) < abs(asfloat(r0.yyyy)))) ? 0xffffffffu : 0u))).w;
-                        r0.y = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r0.yyyy) : asfloat(r0.zzzz))).y;
-                        r0.z = asuint((asfloat(((abs(asfloat(r0.yyyy)) < abs(asfloat(r0.xxxx)))) ? 0xffffffffu : 0u))).z;
-                        r0.x = asuint((asuint(asfloat(r0.zzzz)) != 0u ? asfloat(r0.xxxx) : asfloat(r0.yyyy))).x;
-                        g_curMipUAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xxxx);
-                    }
-                    return;
-                }
-                else {
-
-                    return;
-                }
+                g_curWaterMipUAV[dispatchThreadID.xy] = float4(value28, value31, value28.xx);
             }
         }
     }
 }
 
 [numthreads(16, 16, 1)]
-void fxo_entry9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID, uint3 dispatchThreadID : SV_DispatchThreadID, uniform bool ConsiderHyperbolicWater, uniform bool SwizzleThreads)
+void fxo_entry9(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupID : SV_GroupID, uint3 groupThreadID
+    : SV_GroupThreadID, uniform bool ConsiderHyperbolicWater, uniform bool SwizzleThreads)
 {
-    uint4 r0 = 0u;
-    if (SwizzleThreads == true) {
-        uint4 r1 = 0u;
-        uint4 r2 = 0u;
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    if (SwizzleThreads)
+    {
+        uint value = g_groupsCountY << 5u;
+        uint2 value1 = g_groupsCountX & uint2(0xffffffe0u, 31u);
+        uint value2 = g_groupsCountX * groupID.y + groupID.x;
+        uint value3 = value2 / value;
+        uint value4 = value2 % value;
+        bool condition = value2 >= value1.x * g_groupsCountY;
+        uint value5 = max(value1.y, 1u);
+        uint value6 = value4 / value5;
+        uint value7 = value4 % value5;
+        uint value8 = value4 >> 5u;
+        uint value9 = (condition ? value7 : value4 & 31u)
+            + ((condition ? value6 : value8) * g_groupsCountX + (value3 << 5u));
+        uint value10 = (value9 % g_groupsCountX << 4) | (groupThreadID.x & 15u);
+        uint value11 = (value9 / g_groupsCountX << 4) | (groupThreadID.y & 15u);
 
-        r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
-        r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
-        uint4 fxo_tmp_ssa_s1 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
-        uint4 fxo_tmp_ssa_s2 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
-        const uint4 fxo_dividend_69 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-        const uint4 fxo_divisor_69 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-        const uint4 fxo_safe_divisor_69 = max(fxo_divisor_69, 1u);
-        uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-        uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-        const uint4 fxo_dividend_92 = asuint(asfloat(uint4((fxo_divisor_69 == 0u ? 0xffffffffu : fxo_dividend_69 % fxo_safe_divisor_69).x, (fxo_divisor_69 == 0u ? 0xffffffffu : fxo_dividend_69 % fxo_safe_divisor_69).x, (fxo_divisor_69 == 0u ? 0xffffffffu : fxo_dividend_69 % fxo_safe_divisor_69).x, (fxo_divisor_69 == 0u ? 0xffffffffu : fxo_dividend_69 % fxo_safe_divisor_69).x)));
-        const uint4 fxo_divisor_92 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-        const uint4 fxo_safe_divisor_92 = max(fxo_divisor_92, 1u);
-        r0.x = (fxo_divisor_69 == 0u ? 0xffffffffu : fxo_dividend_69 / fxo_safe_divisor_69).x;
-        r0.y = fxo_tmp_ssa_s3.y;
-        r0.z = fxo_tmp_ssa_s4.z;
-        r0.w = fxo_tmp_ssa_s2.w;
-        r1.x = (fxo_divisor_69 == 0u ? 0xffffffffu : fxo_dividend_69 % fxo_safe_divisor_69).x;
-        r2.x = (fxo_divisor_92 == 0u ? 0xffffffffu : fxo_dividend_92 / fxo_safe_divisor_92).x;
-        r3.x = (fxo_divisor_92 == 0u ? 0xffffffffu : fxo_dividend_92 % fxo_safe_divisor_92).x;
-        r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
-        r4.y = ((r1.xxxx & (31u).xxxx)).y;
-        r2.y = r3.xxxx.y;
-        uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
-        r0.yz = fxo_tmp_ssa_s5.yz;
-        r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
-        uint4 fxo_tmp_ssa_s6 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
-        const uint4 fxo_dividend_153 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-        const uint4 fxo_divisor_153 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-        const uint4 fxo_safe_divisor_153 = max(fxo_divisor_153, 1u);
-        uint4 fxo_ssa_168_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyxx) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 0u, 0u)) & 31u))) | ((asuint(uint4((fxo_divisor_153 == 0u ? 0xffffffffu : fxo_dividend_153 % fxo_safe_divisor_153).x, (fxo_divisor_153 == 0u ? 0xffffffffu : fxo_dividend_153 / fxo_safe_divisor_153).x, (fxo_divisor_153 == 0u ? 0xffffffffu : fxo_dividend_153 % fxo_safe_divisor_153).x, (fxo_divisor_153 == 0u ? 0xffffffffu : fxo_dividend_153 % fxo_safe_divisor_153).x)) << (asuint(uint4(4u, 4u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 0u, 0u)) & 31u)))));
-        uint4 fxo_ssa_184_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_168_0.x, fxo_ssa_168_0.y, fxo_ssa_168_0.x, fxo_ssa_168_0.x)) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-        r0.xy = fxo_ssa_168_0.xy;
-        r1.x = (asuint(uint4(fxo_ssa_184_0.y, fxo_ssa_184_0.y, fxo_ssa_184_0.y, fxo_ssa_184_0.y)) | asuint(uint4(fxo_ssa_184_0.x, fxo_ssa_184_0.x, fxo_ssa_184_0.x, fxo_ssa_184_0.x))).x;
-        r1.y = fxo_ssa_184_0.y;
-        if (asuint((r1.xxxx).x) == 0u) {
-            r0.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-            if (ConsiderHyperbolicWater == true) {
-                r1.y = asuint((g_deviceDepthSRV.Load(asint(r0.xyzw).xyz).yxzw)).y;
-                precise float4 fxo_tmp_precise_s7 = ((-asfloat(r1.yyyy)) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-                r0.z = fxo_tmp_ssa_s8.z;
+        if (!(value11 >= g_curMipHeight || value10 >= g_curMipWidth))
+        {
+            float4 deviceDepthSRVSample = g_deviceDepthSRV.Load(int3(int(value10), int(value11), 0));
+            float ratio = g_farNearPlane.z / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0 - deviceDepthSRVSample.x);
+            float deviceDepthSRVX;
+
+            if (ConsiderHyperbolicWater)
+            {
+                deviceDepthSRVX = deviceDepthSRVSample.x;
             }
-            else {
-                r0.z = asuint((g_deviceDepthSRV.Load(asint(r0.xyzw).xyz).yzxw)).z;
-                precise float4 fxo_tmp_precise_s16 = ((-asfloat(r0.zzzz)) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s17 = asuint((fxo_tmp_precise_s16));
-                r0.z = fxo_tmp_ssa_s17.z;
+            else
+            {
+                deviceDepthSRVX = ratio;
             }
-            precise float4 fxo_tmp_expr_s9 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w);
-            precise float4 fxo_tmp_precise_s10 = ((-fxo_tmp_expr_s9.xxxx) + fxo_tmp_expr_s9.zzzz);
-            uint4 fxo_tmp_ssa_s11 = asuint((fxo_tmp_precise_s10));
-            r0.w = fxo_tmp_ssa_s11.w;
-            precise float4 fxo_tmp_precise_s12 = mad(asfloat(r0.zzzz), asfloat(r0.wwww), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-            uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-            r0.z = fxo_tmp_ssa_s13.z;
-            precise float4 fxo_tmp_precise_s14 = (float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r0.zzzz));
-            uint4 fxo_tmp_ssa_s15 = asuint((fxo_tmp_precise_s14));
-            if (ConsiderHyperbolicWater == true) {
-                r1.xzw = fxo_tmp_ssa_s15.xzw;
-                g_mip0UAV[asuint(r0.xyyy).xy] = asfloat(r1.wwww);
-                g_waterMip0UAV[asuint(r0.xyyy).xy] = asfloat(r1.xyzw);
-            }
-            else {
-                r0.z = fxo_tmp_ssa_s15.z;
-                g_mip0UAV[asuint(r0.xyyy).xy] = asfloat(r0.zzzz);
-                g_waterMip0UAV[asuint(r0.xyyy).xy] = asfloat(r0.zzzz);
-            }
+
+            g_mip0UAV[uint2(value10, value11)] = ratio;
+            g_waterMip0UAV[uint2(value10, value11)] = float4(ratio, deviceDepthSRVX, ratio.xx);
         }
     }
-    else {
-        if (ConsiderHyperbolicWater == true) {
-            uint4 r1 = 0u;
+    else if (!(dispatchThreadID.y >= g_curMipHeight || dispatchThreadID.x >= g_curMipWidth))
+    {
+        float4 deviceDepthSRVSample1 = g_deviceDepthSRV.Load(int3(int2(dispatchThreadID.xy), 0));
+        float ratio1 = g_farNearPlane.z / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0 - deviceDepthSRVSample1.x);
+        float deviceDepthSRVX1;
 
-            uint4 fxo_tmp_ssa_s18 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xyxx) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-            r0.x = (asuint(uint4(fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s18.y)) | asuint(uint4(fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s18.x))).x;
-            r0.y = fxo_tmp_ssa_s18.y;
-            if (asuint((r0.xxxx).x) == 0u) {
-                r0.xy = uint4(dispatchThreadID, 0u).xyxx.xy;
-                r0.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-                r0.y = asuint((g_deviceDepthSRV.Load(asint(r0.xyzw).xyz).yxzw)).y;
-                precise float4 fxo_tmp_precise_s19 = ((-asfloat(r0.yyyy)) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s20 = asuint((fxo_tmp_precise_s19));
-                r1.x = fxo_tmp_ssa_s20.x;
-                precise float4 fxo_tmp_expr_s21 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w);
-                precise float4 fxo_tmp_precise_s22 = ((-fxo_tmp_expr_s21.xxxx) + fxo_tmp_expr_s21.zzzz);
-                uint4 fxo_tmp_ssa_s23 = asuint((fxo_tmp_precise_s22));
-                r1.y = fxo_tmp_ssa_s23.y;
-                precise float4 fxo_tmp_precise_s24 = mad(asfloat(r1.xxxx), asfloat(r1.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-                uint4 fxo_tmp_ssa_s25 = asuint((fxo_tmp_precise_s24));
-                r1.x = fxo_tmp_ssa_s25.x;
-                precise float4 fxo_tmp_precise_s26 = (float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r1.xxxx));
-                uint4 fxo_tmp_ssa_s27 = asuint((fxo_tmp_precise_s26));
-                r0.xzw = fxo_tmp_ssa_s27.xzw;
-                g_mip0UAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.wwww);
-                g_waterMip0UAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xyzw);
-            }
+        if (ConsiderHyperbolicWater)
+        {
+            deviceDepthSRVX1 = deviceDepthSRVSample1.x;
         }
-        else {
+        else
+        {
+            deviceDepthSRVX1 = ratio1;
         }
-        if (ConsiderHyperbolicWater == false) {
 
-            uint4 fxo_tmp_ssa_s18 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xyxx) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-            r0.x = (asuint(uint4(fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s18.y)) | asuint(uint4(fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s18.x))).x;
-            r0.y = fxo_tmp_ssa_s18.y;
-            if (asuint((r0.xxxx).x) == 0u) {
-                r0.xy = uint4(dispatchThreadID, 0u).xyxx.xy;
-                r0.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-                r0.x = asuint((g_deviceDepthSRV.Load(asint(r0.xyzw).xyz).xyzw)).x;
-                precise float4 fxo_tmp_precise_s28 = ((-asfloat(r0.xxxx)) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s29 = asuint((fxo_tmp_precise_s28));
-                r0.x = fxo_tmp_ssa_s29.x;
-                precise float4 fxo_tmp_expr_s30 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w);
-                precise float4 fxo_tmp_precise_s31 = ((-fxo_tmp_expr_s30.xxxx) + fxo_tmp_expr_s30.zzzz);
-                uint4 fxo_tmp_ssa_s32 = asuint((fxo_tmp_precise_s31));
-                r0.y = fxo_tmp_ssa_s32.y;
-                precise float4 fxo_tmp_precise_s33 = mad(asfloat(r0.xxxx), asfloat(r0.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-                uint4 fxo_tmp_ssa_s34 = asuint((fxo_tmp_precise_s33));
-                r0.x = fxo_tmp_ssa_s34.x;
-                precise float4 fxo_tmp_precise_s35 = (float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r0.xxxx));
-                uint4 fxo_tmp_ssa_s36 = asuint((fxo_tmp_precise_s35));
-                r0.x = fxo_tmp_ssa_s36.x;
-                g_mip0UAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xxxx);
-                g_waterMip0UAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xxxx);
-            }
-        }
+        g_mip0UAV[dispatchThreadID.xy] = ratio1;
+        g_waterMip0UAV[dispatchThreadID.xy] = float4(ratio1, deviceDepthSRVX1, ratio1.xx);
     }
-    return;
 }
 
 // shader #71 -> fxo_shader_group0()
@@ -1275,20 +790,24 @@ void fxo_shader_group0(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 r4 = 0u;
 
     r0.xy = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(4294967264u, 31u, 0u, 0u))).xy;
+
     uint4 fxo_ssa_47_0 = ((r0.xxxx * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_56_0 = ((uint4)(max(asuint(uint4(r0.y, r0.y, r0.y, r0.y)), asuint((1u).xxxx))));
     uint4 fxo_ssa_63_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     uint4 fxo_ssa_71_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_63_0.z, fxo_ssa_63_0.z, fxo_ssa_63_0.z, fxo_ssa_63_0.z)) >= asuint(uint4(fxo_ssa_47_0.x, fxo_ssa_47_0.x, fxo_ssa_47_0.x, fxo_ssa_47_0.x)))) ? 0xffffffffu : 0u)));
+
     r0.x = fxo_ssa_71_0.x;
     r0.y = fxo_ssa_56_0.y;
     r0.z = fxo_ssa_63_0.z;
     r0.w = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).w;
+
     const uint4 fxo_dividend_86 = asuint(asfloat(r0.zzzz));
     const uint4 fxo_divisor_86 = asuint(asfloat(r0.wwww));
     const uint4 fxo_safe_divisor_86 = max(fxo_divisor_86, 1u);
     const uint4 fxo_dividend_95 = asuint(asfloat(uint4((fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x, (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x, (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x, (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x)));
     const uint4 fxo_divisor_95 = asuint(asfloat(r0.yyyy));
     const uint4 fxo_safe_divisor_95 = max(fxo_divisor_95, 1u);
+
     r1.x = (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 / fxo_safe_divisor_86).x;
     r2.x = (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x;
     r3.x = (fxo_divisor_95 == 0u ? 0xffffffffu : fxo_dividend_95 / fxo_safe_divisor_95).x;
@@ -1297,6 +816,7 @@ void fxo_shader_group0(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r4.x = (r2.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r2.xxxx & (31u).xxxx)).y;
     r0.y = (r1.xxxx << ((5u).xxxx & 31u)).y;
+
     float4 fxo_expr_0 = (asuint(asfloat(r0.xxxx)) != 0u ? asfloat(r3.xxyx) : asfloat(r4.xxyx));
     uint4 fxo_ssa_139_0 = (((uint4(asuint(fxo_expr_0).x, asuint(fxo_expr_0).x, asuint(fxo_expr_0).x, asuint(fxo_expr_0).x) * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + uint4(r0.y, r0.y, r0.y, r0.y)));
     float4 fxo_expr_1 = (asuint(asfloat(r0.xxxx)) != 0u ? asfloat(r3.xxyx) : asfloat(r4.xxyx));
@@ -1304,16 +824,20 @@ void fxo_shader_group0(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     const uint4 fxo_divisor_156 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
     const uint4 fxo_safe_divisor_156 = max(fxo_divisor_156, 1u);
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.xxxx)) != 0u ? asfloat(r3.xxyx) : asfloat(r4.xxyx)));
+
     r0.x = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x;
     r0.z = fxo_ssa_0.z;
     r1.x = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 % fxo_safe_divisor_156).x;
     r1.y = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x;
     r0.xy = (uint4(groupThreadID, 0u).xyxx << (uint4(1u, 1u, 0u, 0u) & 31u)).xy;
+
     uint4 fxo_ssa_180_0 = ((uint4)((asuint(r0.xyxx) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
     uint4 fxo_ssa_197_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(r1.xyyy) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
+
     r0.xy = fxo_ssa_180_0.xy;
     r1.xyzw = fxo_ssa_197_0.xyzw;
     r0.xy = (asint((r0.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_223_0 = asuint((float4(r0.xyxx)));
     uint4 fxo_ssa_228_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_234 = (asfloat(uint4(fxo_ssa_223_0.x, fxo_ssa_223_0.y, fxo_ssa_223_0.x, fxo_ssa_223_0.x)) / asfloat(uint4(fxo_ssa_228_0.z, fxo_ssa_228_0.w, fxo_ssa_228_0.z, fxo_ssa_228_0.z)));
@@ -1349,7 +873,9 @@ void fxo_shader_group0(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_297_0 = asuint((asuint(asfloat(uint4(asuint(fxo_expr_27).w, asuint(fxo_expr_27).w, asuint(fxo_expr_27).w, asuint(fxo_expr_27).w))) != 0u ? asfloat(fxo_ssa_241_0.xxxx) : asfloat(uint4(fxo_ssa_279_0.z, fxo_ssa_279_0.z, fxo_ssa_279_0.z, fxo_ssa_279_0.z))));
     uint4 fxo_ssa_306_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_317_0 = ((uint4)(min(asuint(r1), asuint(fxo_ssa_306_0))));
+
     g_mip1UAV[asuint(fxo_ssa_317_0.xyzw.xwww).xy] = asfloat(uint4(fxo_ssa_297_0.z, fxo_ssa_297_0.z, fxo_ssa_297_0.z, fxo_ssa_297_0.z));
+
     uint4 fxo_ssa_331_0 = asuint((g_waterMip0SRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(uint4(asuint(fxo_ssa_234_0).x, asuint(fxo_ssa_234_0).y, asuint(fxo_ssa_234_0).x, asuint(fxo_ssa_234_0).x)).xy).xyzw));
     uint4 fxo_ssa_342_0 = asuint((g_waterMip0SRV.GatherGreen(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(uint4(asuint(fxo_ssa_234_0).x, asuint(fxo_ssa_234_0).y, asuint(fxo_ssa_234_0).x, asuint(fxo_ssa_234_0).x)).xy).xyzw));
     float4 fxo_expr_28 = asfloat(fxo_ssa_331_0.wwww);
@@ -1388,6 +914,7 @@ void fxo_shader_group0(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_434_0 = asuint((asuint(asfloat(uint4(fxo_ssa_425_0.w, fxo_ssa_425_0.w, fxo_ssa_425_0.w, fxo_ssa_425_0.w))) != 0u ? asfloat(uint4(fxo_ssa_342_0.y, fxo_ssa_342_0.y, fxo_ssa_342_0.y, fxo_ssa_342_0.y)) : asfloat(uint4(asuint(fxo_expr_55).z, asuint(fxo_expr_55).z, asuint(fxo_expr_55).z, asuint(fxo_expr_55).z))));
     uint4 fxo_ssa_443_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_434_0.y, fxo_ssa_434_0.y, fxo_ssa_434_0.y, fxo_ssa_434_0.y))) < abs(asfloat(uint4(fxo_ssa_342_0.x, fxo_ssa_342_0.x, fxo_ssa_342_0.x, fxo_ssa_342_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_452_0 = asuint((asuint(asfloat(uint4(fxo_ssa_443_0.z, fxo_ssa_443_0.z, fxo_ssa_443_0.z, fxo_ssa_443_0.z))) != 0u ? asfloat(uint4(fxo_ssa_342_0.x, fxo_ssa_342_0.x, fxo_ssa_342_0.x, fxo_ssa_342_0.x)) : asfloat(uint4(fxo_ssa_434_0.y, fxo_ssa_434_0.y, fxo_ssa_434_0.y, fxo_ssa_434_0.y))));
+
     g_waterMip1UAV[asuint(fxo_ssa_317_0.xyzw.xyzw).xy] = asfloat(uint4(fxo_ssa_398_0.x, fxo_ssa_452_0.y, fxo_ssa_398_0.z, fxo_ssa_398_0.w));
     r0.x = fxo_ssa_342_0.x;
     r0.y = fxo_ssa_434_0.y;
@@ -1398,6 +925,7 @@ void fxo_shader_group0(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r2.y = fxo_ssa_452_0.y;
     r2.zw = fxo_ssa_398_0.zw;
     r3.x = asuint(asfloat(((abs(asfloat(fxo_ssa_342_0.wwww)) < abs(asfloat(fxo_ssa_342_0.zzzz)))) ? 0xffffffffu : 0u)).x;
+
     return;
 
 }
@@ -1416,20 +944,24 @@ void fxo_shader_group1(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 r4 = 0u;
 
     r0.xy = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(4294967264u, 31u, 0u, 0u))).xy;
+
     uint4 fxo_ssa_47_0 = ((r0.xxxx * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_56_0 = ((uint4)(max(asuint(uint4(r0.y, r0.y, r0.y, r0.y)), asuint((1u).xxxx))));
     uint4 fxo_ssa_63_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     uint4 fxo_ssa_71_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_63_0.z, fxo_ssa_63_0.z, fxo_ssa_63_0.z, fxo_ssa_63_0.z)) >= asuint(uint4(fxo_ssa_47_0.x, fxo_ssa_47_0.x, fxo_ssa_47_0.x, fxo_ssa_47_0.x)))) ? 0xffffffffu : 0u)));
+
     r0.x = fxo_ssa_71_0.x;
     r0.y = fxo_ssa_56_0.y;
     r0.z = fxo_ssa_63_0.z;
     r0.w = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).w;
+
     const uint4 fxo_dividend_86 = asuint(asfloat(r0.zzzz));
     const uint4 fxo_divisor_86 = asuint(asfloat(r0.wwww));
     const uint4 fxo_safe_divisor_86 = max(fxo_divisor_86, 1u);
     const uint4 fxo_dividend_95 = asuint(asfloat(uint4((fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x, (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x, (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x, (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x)));
     const uint4 fxo_divisor_95 = asuint(asfloat(r0.yyyy));
     const uint4 fxo_safe_divisor_95 = max(fxo_divisor_95, 1u);
+
     r1.x = (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 / fxo_safe_divisor_86).x;
     r2.x = (fxo_divisor_86 == 0u ? 0xffffffffu : fxo_dividend_86 % fxo_safe_divisor_86).x;
     r3.x = (fxo_divisor_95 == 0u ? 0xffffffffu : fxo_dividend_95 / fxo_safe_divisor_95).x;
@@ -1438,6 +970,7 @@ void fxo_shader_group1(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r4.x = (r2.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r2.xxxx & (31u).xxxx)).y;
     r0.y = (r1.xxxx << ((5u).xxxx & 31u)).y;
+
     float4 fxo_expr_0 = (asuint(asfloat(r0.xxxx)) != 0u ? asfloat(r3.xxyx) : asfloat(r4.xxyx));
     uint4 fxo_ssa_139_0 = (((uint4(asuint(fxo_expr_0).x, asuint(fxo_expr_0).x, asuint(fxo_expr_0).x, asuint(fxo_expr_0).x) * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + uint4(r0.y, r0.y, r0.y, r0.y)));
     float4 fxo_expr_1 = (asuint(asfloat(r0.xxxx)) != 0u ? asfloat(r3.xxyx) : asfloat(r4.xxyx));
@@ -1445,16 +978,20 @@ void fxo_shader_group1(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     const uint4 fxo_divisor_156 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
     const uint4 fxo_safe_divisor_156 = max(fxo_divisor_156, 1u);
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.xxxx)) != 0u ? asfloat(r3.xxyx) : asfloat(r4.xxyx)));
+
     r0.x = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x;
     r0.z = fxo_ssa_0.z;
     r1.x = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 % fxo_safe_divisor_156).x;
     r1.y = (fxo_divisor_156 == 0u ? 0xffffffffu : fxo_dividend_156 / fxo_safe_divisor_156).x;
     r0.xy = (uint4(groupThreadID, 0u).xyxx << (uint4(1u, 1u, 0u, 0u) & 31u)).xy;
+
     uint4 fxo_ssa_180_0 = ((uint4)((asuint(r0.xyxx) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
     uint4 fxo_ssa_197_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(r1.xyyy) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
+
     r0.xy = fxo_ssa_180_0.xy;
     r1.xyzw = fxo_ssa_197_0.xyzw;
     r0.xy = (asint((r0.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_223_0 = asuint((float4(r0.xyxx)));
     uint4 fxo_ssa_228_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_234 = (asfloat(uint4(fxo_ssa_223_0.x, fxo_ssa_223_0.y, fxo_ssa_223_0.x, fxo_ssa_223_0.x)) / asfloat(uint4(fxo_ssa_228_0.z, fxo_ssa_228_0.w, fxo_ssa_228_0.z, fxo_ssa_228_0.z)));
@@ -1481,7 +1018,9 @@ void fxo_shader_group1(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_308_0 = asuint((asuint(asfloat(uint4(fxo_ssa_299_0.z, fxo_ssa_299_0.z, fxo_ssa_299_0.z, fxo_ssa_299_0.z))) != 0u ? asfloat(uint4(fxo_ssa_241_0.x, fxo_ssa_241_0.x, fxo_ssa_241_0.x, fxo_ssa_241_0.x)) : asfloat(uint4(fxo_ssa_290_0.y, fxo_ssa_290_0.y, fxo_ssa_290_0.y, fxo_ssa_290_0.y))));
     uint4 fxo_ssa_317_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_328_0 = ((uint4)(min(asuint(r1), asuint(fxo_ssa_317_0))));
+
     g_mip1UAV[asuint(fxo_ssa_328_0.xyzw.xwww).xy] = asfloat(uint4(fxo_ssa_308_0.x, fxo_ssa_308_0.x, fxo_ssa_308_0.x, fxo_ssa_308_0.x));
+
     float4 fxo_expr_16 = asfloat(fxo_ssa_252_0.wwww);
     float4 fxo_expr_17 = asfloat(fxo_ssa_252_0.zzzz);
     bool4 fxo_expr_18 = (abs(fxo_expr_16) < abs(fxo_expr_17));
@@ -1501,6 +1040,7 @@ void fxo_shader_group1(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_378_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_369_0.y, fxo_ssa_369_0.y, fxo_ssa_369_0.y, fxo_ssa_369_0.y))) < abs(asfloat(uint4(fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_387_0 = asuint((asuint(asfloat(uint4(fxo_ssa_378_0.z, fxo_ssa_378_0.z, fxo_ssa_378_0.z, fxo_ssa_378_0.z))) != 0u ? asfloat(uint4(fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x)) : asfloat(uint4(fxo_ssa_369_0.y, fxo_ssa_369_0.y, fxo_ssa_369_0.y, fxo_ssa_369_0.y))));
     uint4 fxo_ssa_396_0 = asuint(((0.0f).xxxx));
+
     g_waterMip1UAV[asuint(fxo_ssa_328_0.xyzw.xyzw).xy] = asfloat(uint4(fxo_ssa_387_0.x, fxo_ssa_396_0.y, fxo_ssa_387_0.z, fxo_ssa_387_0.w));
     r0.x = fxo_ssa_387_0.x;
     r0.y = fxo_ssa_396_0.y;
@@ -1511,6 +1051,7 @@ void fxo_shader_group1(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r2.z = fxo_ssa_299_0.z;
     r2.w = fxo_ssa_281_0.w;
     r3.xyzw = fxo_ssa_317_0.xyzw;
+
     return;
 
 }
@@ -1565,7 +1106,9 @@ void fxo_shader_group2(uint3 dispatchThreadID : SV_DispatchThreadID)
     uint4 fxo_ssa_122_0 = asuint((asuint(asfloat(uint4(asuint(fxo_expr_28).w, asuint(fxo_expr_28).w, asuint(fxo_expr_28).w, asuint(fxo_expr_28).w))) != 0u ? asfloat(fxo_ssa_66_0.xxxx) : asfloat(uint4(fxo_ssa_104_0.z, fxo_ssa_104_0.z, fxo_ssa_104_0.z, fxo_ssa_104_0.z))));
     uint4 fxo_ssa_131_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_142_0 = ((uint4)(min(asuint(fxo_ssa_131_0), asuint(uint4(dispatchThreadID, 0u).xyyy))));
+
     g_mip1UAV[asuint(fxo_ssa_142_0.xyzw.xwww).xy] = asfloat(uint4(fxo_ssa_122_0.z, fxo_ssa_122_0.z, fxo_ssa_122_0.z, fxo_ssa_122_0.z));
+
     uint4 fxo_ssa_155_0 = asuint((g_waterMip0SRV.GatherRed(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(uint4(asuint(fxo_ssa_59_0).x, asuint(fxo_ssa_59_0).y, asuint(fxo_ssa_59_0).x, asuint(fxo_ssa_59_0).x)).xy).xyzw));
     uint4 fxo_ssa_166_0 = asuint((g_waterMip0SRV.GatherGreen(SS_FILTER_POINT_ADDRESS_CLAMP_shared, asfloat(uint4(asuint(fxo_ssa_59_0).x, asuint(fxo_ssa_59_0).y, asuint(fxo_ssa_59_0).x, asuint(fxo_ssa_59_0).x)).xy).xyzw));
     float4 fxo_expr_29 = asfloat(fxo_ssa_155_0.wwww);
@@ -1604,6 +1147,7 @@ void fxo_shader_group2(uint3 dispatchThreadID : SV_DispatchThreadID)
     uint4 fxo_ssa_258_0 = asuint((asuint(asfloat(uint4(fxo_ssa_249_0.w, fxo_ssa_249_0.w, fxo_ssa_249_0.w, fxo_ssa_249_0.w))) != 0u ? asfloat(uint4(fxo_ssa_166_0.y, fxo_ssa_166_0.y, fxo_ssa_166_0.y, fxo_ssa_166_0.y)) : asfloat(uint4(asuint(fxo_expr_56).z, asuint(fxo_expr_56).z, asuint(fxo_expr_56).z, asuint(fxo_expr_56).z))));
     uint4 fxo_ssa_267_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_258_0.y, fxo_ssa_258_0.y, fxo_ssa_258_0.y, fxo_ssa_258_0.y))) < abs(asfloat(uint4(fxo_ssa_166_0.x, fxo_ssa_166_0.x, fxo_ssa_166_0.x, fxo_ssa_166_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_276_0 = asuint((asuint(asfloat(uint4(fxo_ssa_267_0.z, fxo_ssa_267_0.z, fxo_ssa_267_0.z, fxo_ssa_267_0.z))) != 0u ? asfloat(uint4(fxo_ssa_166_0.x, fxo_ssa_166_0.x, fxo_ssa_166_0.x, fxo_ssa_166_0.x)) : asfloat(uint4(fxo_ssa_258_0.y, fxo_ssa_258_0.y, fxo_ssa_258_0.y, fxo_ssa_258_0.y))));
+
     g_waterMip1UAV[asuint(fxo_ssa_142_0.xyzw.xyzw).xy] = asfloat(uint4(fxo_ssa_222_0.x, fxo_ssa_276_0.y, fxo_ssa_222_0.z, fxo_ssa_222_0.w));
     r0.x = fxo_ssa_166_0.x;
     r0.y = fxo_ssa_258_0.y;
@@ -1614,6 +1158,7 @@ void fxo_shader_group2(uint3 dispatchThreadID : SV_DispatchThreadID)
     r2.y = fxo_ssa_276_0.y;
     r2.zw = fxo_ssa_222_0.zw;
     r3.x = asuint(asfloat(((abs(asfloat(fxo_ssa_166_0.wwww)) < abs(asfloat(fxo_ssa_166_0.zzzz)))) ? 0xffffffffu : 0u)).x;
+
     return;
 
 }
@@ -1658,7 +1203,9 @@ void fxo_shader_group3(uint3 dispatchThreadID : SV_DispatchThreadID)
     uint4 fxo_ssa_133_0 = asuint((asuint(asfloat(uint4(fxo_ssa_124_0.z, fxo_ssa_124_0.z, fxo_ssa_124_0.z, fxo_ssa_124_0.z))) != 0u ? asfloat(uint4(fxo_ssa_66_0.x, fxo_ssa_66_0.x, fxo_ssa_66_0.x, fxo_ssa_66_0.x)) : asfloat(uint4(fxo_ssa_115_0.y, fxo_ssa_115_0.y, fxo_ssa_115_0.y, fxo_ssa_115_0.y))));
     uint4 fxo_ssa_142_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_153_0 = ((uint4)(min(asuint(fxo_ssa_142_0), asuint(uint4(dispatchThreadID, 0u).xyyy))));
+
     g_mip1UAV[asuint(fxo_ssa_153_0.xyzw.xwww).xy] = asfloat(uint4(fxo_ssa_133_0.x, fxo_ssa_133_0.x, fxo_ssa_133_0.x, fxo_ssa_133_0.x));
+
     float4 fxo_expr_17 = asfloat(fxo_ssa_77_0.wwww);
     float4 fxo_expr_18 = asfloat(fxo_ssa_77_0.zzzz);
     bool4 fxo_expr_19 = (abs(fxo_expr_17) < abs(fxo_expr_18));
@@ -1678,6 +1225,7 @@ void fxo_shader_group3(uint3 dispatchThreadID : SV_DispatchThreadID)
     uint4 fxo_ssa_202_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_193_0.y, fxo_ssa_193_0.y, fxo_ssa_193_0.y, fxo_ssa_193_0.y))) < abs(asfloat(uint4(fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_211_0 = asuint((asuint(asfloat(uint4(fxo_ssa_202_0.z, fxo_ssa_202_0.z, fxo_ssa_202_0.z, fxo_ssa_202_0.z))) != 0u ? asfloat(uint4(fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x)) : asfloat(uint4(fxo_ssa_193_0.y, fxo_ssa_193_0.y, fxo_ssa_193_0.y, fxo_ssa_193_0.y))));
     uint4 fxo_ssa_220_0 = asuint(((0.0f).xxxx));
+
     g_waterMip1UAV[asuint(fxo_ssa_153_0.xyzw.xyzw).xy] = asfloat(uint4(fxo_ssa_211_0.x, fxo_ssa_220_0.y, fxo_ssa_211_0.z, fxo_ssa_211_0.w));
     r0.x = fxo_ssa_211_0.x;
     r0.y = fxo_ssa_220_0.y;
@@ -1687,6 +1235,7 @@ void fxo_shader_group3(uint3 dispatchThreadID : SV_DispatchThreadID)
     r1.z = fxo_ssa_124_0.z;
     r1.w = fxo_ssa_106_0.w;
     r2.xyzw = fxo_ssa_153_0.xyzw;
+
     return;
 
 }
@@ -1707,6 +1256,7 @@ void fxo_shader_group4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_64_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_73_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_81 = asuint(asfloat(uint4(fxo_ssa_73_0.w, fxo_ssa_73_0.w, fxo_ssa_73_0.w, fxo_ssa_73_0.w)));
@@ -1717,6 +1267,7 @@ void fxo_shader_group4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     const uint4 fxo_dividend_104 = asuint(asfloat(uint4((fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x, (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x, (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x, (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x)));
     const uint4 fxo_divisor_104 = asuint(asfloat(uint4(fxo_ssa_97_0.z, fxo_ssa_97_0.z, fxo_ssa_97_0.z, fxo_ssa_97_0.z)));
     const uint4 fxo_safe_divisor_104 = max(fxo_divisor_104, 1u);
+
     r0.x = (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 / fxo_safe_divisor_81).x;
     r0.y = fxo_ssa_90_0.y;
     r0.z = fxo_ssa_97_0.z;
@@ -1727,9 +1278,12 @@ void fxo_shader_group4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_148_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_165 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x)));
     const uint4 fxo_divisor_165 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -1737,14 +1291,18 @@ void fxo_shader_group4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_180_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 % fxo_safe_divisor_165).x, (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x, (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x, (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_196_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_207_0 = ((uint4)(min(asuint(fxo_ssa_180_0), asuint(fxo_ssa_196_0))));
+
     r0.xyzw = fxo_ssa_207_0.xyzw;
     r1.x = (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 % fxo_safe_divisor_165).x;
     r1.y = (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x;
     r2.xyzw = fxo_ssa_196_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_223_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_223_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_250_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_255_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_261 = (asfloat(uint4(fxo_ssa_250_0.x, fxo_ssa_250_0.y, fxo_ssa_250_0.x, fxo_ssa_250_0.x)) / asfloat(uint4(fxo_ssa_255_0.z, fxo_ssa_255_0.w, fxo_ssa_255_0.z, fxo_ssa_255_0.z)));
@@ -1811,6 +1369,7 @@ void fxo_shader_group4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_436_0 = asuint((asuint(asfloat(uint4(fxo_ssa_427_0.w, fxo_ssa_427_0.w, fxo_ssa_427_0.w, fxo_ssa_427_0.w))) != 0u ? asfloat(uint4(fxo_ssa_290_0.y, fxo_ssa_290_0.y, fxo_ssa_290_0.y, fxo_ssa_290_0.y)) : asfloat(uint4(asuint(fxo_expr_47).z, asuint(fxo_expr_47).z, asuint(fxo_expr_47).z, asuint(fxo_expr_47).z))));
     uint4 fxo_ssa_445_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_436_0.y, fxo_ssa_436_0.y, fxo_ssa_436_0.y, fxo_ssa_436_0.y))) < abs(asfloat(uint4(fxo_ssa_290_0.x, fxo_ssa_290_0.x, fxo_ssa_290_0.x, fxo_ssa_290_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_454_0 = asuint((asuint(asfloat(uint4(fxo_ssa_445_0.z, fxo_ssa_445_0.z, fxo_ssa_445_0.z, fxo_ssa_445_0.z))) != 0u ? asfloat(uint4(fxo_ssa_290_0.x, fxo_ssa_290_0.x, fxo_ssa_290_0.x, fxo_ssa_290_0.x)) : asfloat(uint4(fxo_ssa_436_0.y, fxo_ssa_436_0.y, fxo_ssa_436_0.y, fxo_ssa_436_0.y))));
+
     fxo_shared_75_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_346_0.x, fxo_ssa_400_0.y, fxo_ssa_454_0.z, fxo_ssa_346_0.x)).x;
     fxo_shared_75_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_346_0.x, fxo_ssa_400_0.y, fxo_ssa_454_0.z, fxo_ssa_346_0.x)).y;
     fxo_shared_75_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_346_0.x, fxo_ssa_400_0.y, fxo_ssa_454_0.z, fxo_ssa_346_0.x)).z;
@@ -1833,6 +1392,7 @@ void fxo_shader_group4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(1u, 1u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 16u, 0u))).yz;
@@ -1848,6 +1408,7 @@ void fxo_shader_group4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
         r0.xyzw = (r0 >> (uint4(1u, 1u, 1u, 1u) & 31u)).xyzw;
         g_waterMip2UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -1868,6 +1429,7 @@ void fxo_shader_group5(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_64_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_73_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_81 = asuint(asfloat(uint4(fxo_ssa_73_0.w, fxo_ssa_73_0.w, fxo_ssa_73_0.w, fxo_ssa_73_0.w)));
@@ -1878,6 +1440,7 @@ void fxo_shader_group5(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     const uint4 fxo_dividend_104 = asuint(asfloat(uint4((fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x, (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x, (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x, (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 % fxo_safe_divisor_81).x)));
     const uint4 fxo_divisor_104 = asuint(asfloat(uint4(fxo_ssa_97_0.z, fxo_ssa_97_0.z, fxo_ssa_97_0.z, fxo_ssa_97_0.z)));
     const uint4 fxo_safe_divisor_104 = max(fxo_divisor_104, 1u);
+
     r0.x = (fxo_divisor_81 == 0u ? 0xffffffffu : fxo_dividend_81 / fxo_safe_divisor_81).x;
     r0.y = fxo_ssa_90_0.y;
     r0.z = fxo_ssa_97_0.z;
@@ -1888,9 +1451,12 @@ void fxo_shader_group5(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_148_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_165 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x, fxo_ssa_148_0.x))).x)));
     const uint4 fxo_divisor_165 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -1898,14 +1464,18 @@ void fxo_shader_group5(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_180_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 % fxo_safe_divisor_165).x, (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x, (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x, (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_196_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_207_0 = ((uint4)(min(asuint(fxo_ssa_180_0), asuint(fxo_ssa_196_0))));
+
     r0.xyzw = fxo_ssa_207_0.xyzw;
     r1.x = (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 % fxo_safe_divisor_165).x;
     r1.y = (fxo_divisor_165 == 0u ? 0xffffffffu : fxo_dividend_165 / fxo_safe_divisor_165).x;
     r2.xyzw = fxo_ssa_196_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_223_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_223_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_250_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_255_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_261 = (asfloat(uint4(fxo_ssa_250_0.x, fxo_ssa_250_0.y, fxo_ssa_250_0.x, fxo_ssa_250_0.x)) / asfloat(uint4(fxo_ssa_255_0.z, fxo_ssa_255_0.w, fxo_ssa_255_0.z, fxo_ssa_255_0.z)));
@@ -1949,6 +1519,7 @@ void fxo_shader_group5(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_380_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_371_0.y, fxo_ssa_371_0.y, fxo_ssa_371_0.y, fxo_ssa_371_0.y))) < abs(asfloat(uint4(fxo_ssa_279_0.x, fxo_ssa_279_0.x, fxo_ssa_279_0.x, fxo_ssa_279_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_389_0 = asuint((asuint(asfloat(uint4(fxo_ssa_380_0.z, fxo_ssa_380_0.z, fxo_ssa_380_0.z, fxo_ssa_380_0.z))) != 0u ? asfloat(uint4(fxo_ssa_279_0.x, fxo_ssa_279_0.x, fxo_ssa_279_0.x, fxo_ssa_279_0.x)) : asfloat(uint4(fxo_ssa_371_0.y, fxo_ssa_371_0.y, fxo_ssa_371_0.y, fxo_ssa_371_0.y))));
     uint4 fxo_ssa_405_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_76_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_335_0.x, fxo_ssa_389_0.y, fxo_ssa_405_0.z, fxo_ssa_335_0.x)).x;
     fxo_shared_76_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_335_0.x, fxo_ssa_389_0.y, fxo_ssa_405_0.z, fxo_ssa_335_0.x)).y;
     fxo_shared_76_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_335_0.x, fxo_ssa_389_0.y, fxo_ssa_405_0.z, fxo_ssa_335_0.x)).z;
@@ -1967,6 +1538,7 @@ void fxo_shader_group5(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(1u, 1u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 16u, 0u))).yz;
@@ -1983,6 +1555,7 @@ void fxo_shader_group5(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip2UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -2072,6 +1645,7 @@ void fxo_shader_group6(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 group
     uint4 fxo_ssa_262_0 = asuint((asuint(asfloat(uint4(fxo_ssa_253_0.w, fxo_ssa_253_0.w, fxo_ssa_253_0.w, fxo_ssa_253_0.w))) != 0u ? asfloat(uint4(fxo_ssa_116_0.y, fxo_ssa_116_0.y, fxo_ssa_116_0.y, fxo_ssa_116_0.y)) : asfloat(uint4(asuint(fxo_expr_50).z, asuint(fxo_expr_50).z, asuint(fxo_expr_50).z, asuint(fxo_expr_50).z))));
     uint4 fxo_ssa_271_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_262_0.y, fxo_ssa_262_0.y, fxo_ssa_262_0.y, fxo_ssa_262_0.y))) < abs(asfloat(uint4(fxo_ssa_116_0.x, fxo_ssa_116_0.x, fxo_ssa_116_0.x, fxo_ssa_116_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_280_0 = asuint((asuint(asfloat(uint4(fxo_ssa_271_0.z, fxo_ssa_271_0.z, fxo_ssa_271_0.z, fxo_ssa_271_0.z))) != 0u ? asfloat(uint4(fxo_ssa_116_0.x, fxo_ssa_116_0.x, fxo_ssa_116_0.x, fxo_ssa_116_0.x)) : asfloat(uint4(fxo_ssa_262_0.y, fxo_ssa_262_0.y, fxo_ssa_262_0.y, fxo_ssa_262_0.y))));
+
     fxo_shared_77_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_172_0.x, fxo_ssa_226_0.y, fxo_ssa_280_0.z, fxo_ssa_172_0.x)).x;
     fxo_shared_77_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_172_0.x, fxo_ssa_226_0.y, fxo_ssa_280_0.z, fxo_ssa_172_0.x)).y;
     fxo_shared_77_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_172_0.x, fxo_ssa_226_0.y, fxo_ssa_280_0.z, fxo_ssa_172_0.x)).z;
@@ -2095,6 +1669,7 @@ void fxo_shader_group6(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 group
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(1u, 1u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 16u, 0u))).yz;
@@ -2110,6 +1685,7 @@ void fxo_shader_group6(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 group
         r0.xyzw = (r0 >> (uint4(1u, 1u, 1u, 1u) & 31u)).xyzw;
         g_waterMip2UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -2175,6 +1751,7 @@ void fxo_shader_group7(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 group
     uint4 fxo_ssa_206_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_197_0.y, fxo_ssa_197_0.y, fxo_ssa_197_0.y, fxo_ssa_197_0.y))) < abs(asfloat(uint4(fxo_ssa_105_0.x, fxo_ssa_105_0.x, fxo_ssa_105_0.x, fxo_ssa_105_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_215_0 = asuint((asuint(asfloat(uint4(fxo_ssa_206_0.z, fxo_ssa_206_0.z, fxo_ssa_206_0.z, fxo_ssa_206_0.z))) != 0u ? asfloat(uint4(fxo_ssa_105_0.x, fxo_ssa_105_0.x, fxo_ssa_105_0.x, fxo_ssa_105_0.x)) : asfloat(uint4(fxo_ssa_197_0.y, fxo_ssa_197_0.y, fxo_ssa_197_0.y, fxo_ssa_197_0.y))));
     uint4 fxo_ssa_231_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_78_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_161_0.x, fxo_ssa_215_0.y, fxo_ssa_231_0.z, fxo_ssa_161_0.x)).x;
     fxo_shared_78_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_161_0.x, fxo_ssa_215_0.y, fxo_ssa_231_0.z, fxo_ssa_161_0.x)).y;
     fxo_shared_78_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_161_0.x, fxo_ssa_215_0.y, fxo_ssa_231_0.z, fxo_ssa_161_0.x)).z;
@@ -2194,6 +1771,7 @@ void fxo_shader_group7(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 group
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(1u, 1u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 16u, 0u))).yz;
@@ -2210,6 +1788,7 @@ void fxo_shader_group7(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 group
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip2UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -2230,6 +1809,7 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_68_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_77_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_85 = asuint(asfloat(uint4(fxo_ssa_77_0.w, fxo_ssa_77_0.w, fxo_ssa_77_0.w, fxo_ssa_77_0.w)));
@@ -2240,6 +1820,7 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     const uint4 fxo_dividend_108 = asuint(asfloat(uint4((fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x, (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x, (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x, (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x)));
     const uint4 fxo_divisor_108 = asuint(asfloat(uint4(fxo_ssa_101_0.z, fxo_ssa_101_0.z, fxo_ssa_101_0.z, fxo_ssa_101_0.z)));
     const uint4 fxo_safe_divisor_108 = max(fxo_divisor_108, 1u);
+
     r0.x = (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 / fxo_safe_divisor_85).x;
     r0.y = fxo_ssa_94_0.y;
     r0.z = fxo_ssa_101_0.z;
@@ -2250,9 +1831,12 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_152_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_169 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x)));
     const uint4 fxo_divisor_169 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -2260,14 +1844,18 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_184_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 % fxo_safe_divisor_169).x, (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x, (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x, (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_200_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_211_0 = ((uint4)(min(asuint(fxo_ssa_184_0), asuint(fxo_ssa_200_0))));
+
     r0.xyzw = fxo_ssa_211_0.xyzw;
     r1.x = (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 % fxo_safe_divisor_169).x;
     r1.y = (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x;
     r2.xyzw = fxo_ssa_200_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_227_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_227_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_254_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_259_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_265 = (asfloat(uint4(fxo_ssa_254_0.x, fxo_ssa_254_0.y, fxo_ssa_254_0.x, fxo_ssa_254_0.x)) / asfloat(uint4(fxo_ssa_259_0.z, fxo_ssa_259_0.w, fxo_ssa_259_0.z, fxo_ssa_259_0.z)));
@@ -2329,6 +1917,7 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_440_0 = asuint((asuint(asfloat(uint4(fxo_ssa_431_0.w, fxo_ssa_431_0.w, fxo_ssa_431_0.w, fxo_ssa_431_0.w))) != 0u ? asfloat(uint4(fxo_ssa_294_0.y, fxo_ssa_294_0.y, fxo_ssa_294_0.y, fxo_ssa_294_0.y)) : asfloat(uint4(asuint(fxo_expr_41).z, asuint(fxo_expr_41).z, asuint(fxo_expr_41).z, asuint(fxo_expr_41).z))));
     uint4 fxo_ssa_449_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_440_0.y, fxo_ssa_440_0.y, fxo_ssa_440_0.y, fxo_ssa_440_0.y))) < abs(asfloat(uint4(fxo_ssa_294_0.x, fxo_ssa_294_0.x, fxo_ssa_294_0.x, fxo_ssa_294_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_458_0 = asuint((asuint(asfloat(uint4(fxo_ssa_449_0.z, fxo_ssa_449_0.z, fxo_ssa_449_0.z, fxo_ssa_449_0.z))) != 0u ? asfloat(uint4(fxo_ssa_294_0.x, fxo_ssa_294_0.x, fxo_ssa_294_0.x, fxo_ssa_294_0.x)) : asfloat(uint4(fxo_ssa_440_0.y, fxo_ssa_440_0.y, fxo_ssa_440_0.y, fxo_ssa_440_0.y))));
+
     fxo_shared_79_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_350_0.y, fxo_ssa_404_0.x, fxo_ssa_458_0.z, fxo_ssa_350_0.y)).x;
     fxo_shared_79_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_350_0.y, fxo_ssa_404_0.x, fxo_ssa_458_0.z, fxo_ssa_350_0.y)).y;
     fxo_shared_79_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_350_0.y, fxo_ssa_404_0.x, fxo_ssa_458_0.z, fxo_ssa_350_0.y)).z;
@@ -2351,6 +1940,7 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -2369,7 +1959,9 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzxw);
         r2.xz = r2.wwzw.xz;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -2387,6 +1979,7 @@ void fxo_shader_group8(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
         r0.xyzw = (r0 >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r0.xyzw).xy] = asfloat(r3.xyzw);
     }
+
     return;
 
 }
@@ -2407,6 +2000,7 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_68_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_77_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_85 = asuint(asfloat(uint4(fxo_ssa_77_0.w, fxo_ssa_77_0.w, fxo_ssa_77_0.w, fxo_ssa_77_0.w)));
@@ -2417,6 +2011,7 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     const uint4 fxo_dividend_108 = asuint(asfloat(uint4((fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x, (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x, (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x, (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 % fxo_safe_divisor_85).x)));
     const uint4 fxo_divisor_108 = asuint(asfloat(uint4(fxo_ssa_101_0.z, fxo_ssa_101_0.z, fxo_ssa_101_0.z, fxo_ssa_101_0.z)));
     const uint4 fxo_safe_divisor_108 = max(fxo_divisor_108, 1u);
+
     r0.x = (fxo_divisor_85 == 0u ? 0xffffffffu : fxo_dividend_85 / fxo_safe_divisor_85).x;
     r0.y = fxo_ssa_94_0.y;
     r0.z = fxo_ssa_101_0.z;
@@ -2427,9 +2022,12 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_152_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_169 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x, fxo_ssa_152_0.x))).x)));
     const uint4 fxo_divisor_169 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -2437,14 +2035,18 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_184_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 % fxo_safe_divisor_169).x, (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x, (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x, (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_200_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_211_0 = ((uint4)(min(asuint(fxo_ssa_184_0), asuint(fxo_ssa_200_0))));
+
     r0.xyzw = fxo_ssa_211_0.xyzw;
     r1.x = (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 % fxo_safe_divisor_169).x;
     r1.y = (fxo_divisor_169 == 0u ? 0xffffffffu : fxo_dividend_169 / fxo_safe_divisor_169).x;
     r2.xyzw = fxo_ssa_200_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_227_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_227_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_254_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_259_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_265 = (asfloat(uint4(fxo_ssa_254_0.x, fxo_ssa_254_0.y, fxo_ssa_254_0.x, fxo_ssa_254_0.x)) / asfloat(uint4(fxo_ssa_259_0.z, fxo_ssa_259_0.w, fxo_ssa_259_0.z, fxo_ssa_259_0.z)));
@@ -2488,6 +2090,7 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     uint4 fxo_ssa_384_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_375_0.y, fxo_ssa_375_0.y, fxo_ssa_375_0.y, fxo_ssa_375_0.y))) < abs(asfloat(uint4(fxo_ssa_283_0.x, fxo_ssa_283_0.x, fxo_ssa_283_0.x, fxo_ssa_283_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_393_0 = asuint((asuint(asfloat(uint4(fxo_ssa_384_0.z, fxo_ssa_384_0.z, fxo_ssa_384_0.z, fxo_ssa_384_0.z))) != 0u ? asfloat(uint4(fxo_ssa_283_0.x, fxo_ssa_283_0.x, fxo_ssa_283_0.x, fxo_ssa_283_0.x)) : asfloat(uint4(fxo_ssa_375_0.y, fxo_ssa_375_0.y, fxo_ssa_375_0.y, fxo_ssa_375_0.y))));
     uint4 fxo_ssa_409_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_80_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_339_0.y, fxo_ssa_393_0.x, fxo_ssa_409_0.z, fxo_ssa_339_0.y)).x;
     fxo_shared_80_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_339_0.y, fxo_ssa_393_0.x, fxo_ssa_409_0.z, fxo_ssa_339_0.y)).y;
     fxo_shared_80_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_339_0.y, fxo_ssa_393_0.x, fxo_ssa_409_0.z, fxo_ssa_339_0.y)).z;
@@ -2506,6 +2109,7 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -2523,7 +2127,9 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
         r2.z = asuint(((0.0f).xxxx)).z;
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -2540,6 +2146,7 @@ void fxo_shader_group9(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Grou
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip3UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -2624,6 +2231,7 @@ void fxo_shader_group10(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     uint4 fxo_ssa_266_0 = asuint((asuint(asfloat(uint4(fxo_ssa_257_0.w, fxo_ssa_257_0.w, fxo_ssa_257_0.w, fxo_ssa_257_0.w))) != 0u ? asfloat(uint4(fxo_ssa_120_0.y, fxo_ssa_120_0.y, fxo_ssa_120_0.y, fxo_ssa_120_0.y)) : asfloat(uint4(asuint(fxo_expr_44).z, asuint(fxo_expr_44).z, asuint(fxo_expr_44).z, asuint(fxo_expr_44).z))));
     uint4 fxo_ssa_275_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_266_0.y, fxo_ssa_266_0.y, fxo_ssa_266_0.y, fxo_ssa_266_0.y))) < abs(asfloat(uint4(fxo_ssa_120_0.x, fxo_ssa_120_0.x, fxo_ssa_120_0.x, fxo_ssa_120_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_284_0 = asuint((asuint(asfloat(uint4(fxo_ssa_275_0.z, fxo_ssa_275_0.z, fxo_ssa_275_0.z, fxo_ssa_275_0.z))) != 0u ? asfloat(uint4(fxo_ssa_120_0.x, fxo_ssa_120_0.x, fxo_ssa_120_0.x, fxo_ssa_120_0.x)) : asfloat(uint4(fxo_ssa_266_0.y, fxo_ssa_266_0.y, fxo_ssa_266_0.y, fxo_ssa_266_0.y))));
+
     fxo_shared_81_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_176_0.y, fxo_ssa_230_0.x, fxo_ssa_284_0.z, fxo_ssa_176_0.y)).x;
     fxo_shared_81_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_176_0.y, fxo_ssa_230_0.x, fxo_ssa_284_0.z, fxo_ssa_176_0.y)).y;
     fxo_shared_81_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_176_0.y, fxo_ssa_230_0.x, fxo_ssa_284_0.z, fxo_ssa_176_0.y)).z;
@@ -2647,6 +2255,7 @@ void fxo_shader_group10(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -2665,7 +2274,9 @@ void fxo_shader_group10(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzxw);
         r2.xz = r2.wwzw.xz;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -2683,6 +2294,7 @@ void fxo_shader_group10(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r0.xyzw = (r0 >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r0.xyzw).xy] = asfloat(r3.xyzw);
     }
+
     return;
 
 }
@@ -2748,6 +2360,7 @@ void fxo_shader_group11(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     uint4 fxo_ssa_210_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_201_0.y, fxo_ssa_201_0.y, fxo_ssa_201_0.y, fxo_ssa_201_0.y))) < abs(asfloat(uint4(fxo_ssa_109_0.x, fxo_ssa_109_0.x, fxo_ssa_109_0.x, fxo_ssa_109_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_219_0 = asuint((asuint(asfloat(uint4(fxo_ssa_210_0.z, fxo_ssa_210_0.z, fxo_ssa_210_0.z, fxo_ssa_210_0.z))) != 0u ? asfloat(uint4(fxo_ssa_109_0.x, fxo_ssa_109_0.x, fxo_ssa_109_0.x, fxo_ssa_109_0.x)) : asfloat(uint4(fxo_ssa_201_0.y, fxo_ssa_201_0.y, fxo_ssa_201_0.y, fxo_ssa_201_0.y))));
     uint4 fxo_ssa_235_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_82_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_165_0.y, fxo_ssa_219_0.x, fxo_ssa_235_0.z, fxo_ssa_165_0.y)).x;
     fxo_shared_82_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_165_0.y, fxo_ssa_219_0.x, fxo_ssa_235_0.z, fxo_ssa_165_0.y)).y;
     fxo_shared_82_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_165_0.y, fxo_ssa_219_0.x, fxo_ssa_235_0.z, fxo_ssa_165_0.y)).z;
@@ -2767,6 +2380,7 @@ void fxo_shader_group11(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -2784,7 +2398,9 @@ void fxo_shader_group11(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r2.z = asuint(((0.0f).xxxx)).z;
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -2801,6 +2417,7 @@ void fxo_shader_group11(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip3UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -2821,6 +2438,7 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_72_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_81_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_89 = asuint(asfloat(uint4(fxo_ssa_81_0.w, fxo_ssa_81_0.w, fxo_ssa_81_0.w, fxo_ssa_81_0.w)));
@@ -2831,6 +2449,7 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     const uint4 fxo_dividend_112 = asuint(asfloat(uint4((fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x, (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x, (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x, (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x)));
     const uint4 fxo_divisor_112 = asuint(asfloat(uint4(fxo_ssa_105_0.z, fxo_ssa_105_0.z, fxo_ssa_105_0.z, fxo_ssa_105_0.z)));
     const uint4 fxo_safe_divisor_112 = max(fxo_divisor_112, 1u);
+
     r0.x = (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 / fxo_safe_divisor_89).x;
     r0.y = fxo_ssa_98_0.y;
     r0.z = fxo_ssa_105_0.z;
@@ -2841,9 +2460,12 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_156_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_173 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x)));
     const uint4 fxo_divisor_173 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -2851,14 +2473,18 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_188_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 % fxo_safe_divisor_173).x, (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x, (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x, (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_204_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_215_0 = ((uint4)(min(asuint(fxo_ssa_188_0), asuint(fxo_ssa_204_0))));
+
     r0.xyzw = fxo_ssa_215_0.xyzw;
     r1.x = (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 % fxo_safe_divisor_173).x;
     r1.y = (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x;
     r2.xyzw = fxo_ssa_204_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_231_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_231_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_258_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_263_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_269 = (asfloat(uint4(fxo_ssa_258_0.x, fxo_ssa_258_0.y, fxo_ssa_258_0.x, fxo_ssa_258_0.x)) / asfloat(uint4(fxo_ssa_263_0.z, fxo_ssa_263_0.w, fxo_ssa_263_0.z, fxo_ssa_263_0.z)));
@@ -2920,6 +2546,7 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_444_0 = asuint((asuint(asfloat(uint4(fxo_ssa_435_0.w, fxo_ssa_435_0.w, fxo_ssa_435_0.w, fxo_ssa_435_0.w))) != 0u ? asfloat(uint4(fxo_ssa_298_0.y, fxo_ssa_298_0.y, fxo_ssa_298_0.y, fxo_ssa_298_0.y)) : asfloat(uint4(asuint(fxo_expr_41).z, asuint(fxo_expr_41).z, asuint(fxo_expr_41).z, asuint(fxo_expr_41).z))));
     uint4 fxo_ssa_453_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_444_0.y, fxo_ssa_444_0.y, fxo_ssa_444_0.y, fxo_ssa_444_0.y))) < abs(asfloat(uint4(fxo_ssa_298_0.x, fxo_ssa_298_0.x, fxo_ssa_298_0.x, fxo_ssa_298_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_462_0 = asuint((asuint(asfloat(uint4(fxo_ssa_453_0.z, fxo_ssa_453_0.z, fxo_ssa_453_0.z, fxo_ssa_453_0.z))) != 0u ? asfloat(uint4(fxo_ssa_298_0.x, fxo_ssa_298_0.x, fxo_ssa_298_0.x, fxo_ssa_298_0.x)) : asfloat(uint4(fxo_ssa_444_0.y, fxo_ssa_444_0.y, fxo_ssa_444_0.y, fxo_ssa_444_0.y))));
+
     fxo_shared_83_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_354_0.y, fxo_ssa_408_0.w, fxo_ssa_462_0.z, fxo_ssa_354_0.y)).x;
     fxo_shared_83_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_354_0.y, fxo_ssa_408_0.w, fxo_ssa_462_0.z, fxo_ssa_354_0.y)).y;
     fxo_shared_83_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_354_0.y, fxo_ssa_408_0.w, fxo_ssa_462_0.z, fxo_ssa_354_0.y)).z;
@@ -2942,6 +2569,7 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -2962,7 +2590,9 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     else {
         r2.xz = r2.wwzw.xz;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -2982,10 +2612,12 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -3003,6 +2635,7 @@ void fxo_shader_group12(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r0.xyzw = (r0 >> (uint4(3u, 3u, 3u, 3u) & 31u)).xyzw;
         g_waterMip4UAV[asuint(r0.xyzw).xy] = asfloat(r3.xyzw);
     }
+
     return;
 
 }
@@ -3023,6 +2656,7 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_72_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_81_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_89 = asuint(asfloat(uint4(fxo_ssa_81_0.w, fxo_ssa_81_0.w, fxo_ssa_81_0.w, fxo_ssa_81_0.w)));
@@ -3033,6 +2667,7 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     const uint4 fxo_dividend_112 = asuint(asfloat(uint4((fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x, (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x, (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x, (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 % fxo_safe_divisor_89).x)));
     const uint4 fxo_divisor_112 = asuint(asfloat(uint4(fxo_ssa_105_0.z, fxo_ssa_105_0.z, fxo_ssa_105_0.z, fxo_ssa_105_0.z)));
     const uint4 fxo_safe_divisor_112 = max(fxo_divisor_112, 1u);
+
     r0.x = (fxo_divisor_89 == 0u ? 0xffffffffu : fxo_dividend_89 / fxo_safe_divisor_89).x;
     r0.y = fxo_ssa_98_0.y;
     r0.z = fxo_ssa_105_0.z;
@@ -3043,9 +2678,12 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_156_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_173 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x, fxo_ssa_156_0.x))).x)));
     const uint4 fxo_divisor_173 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -3053,14 +2691,18 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_188_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 % fxo_safe_divisor_173).x, (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x, (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x, (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_204_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_215_0 = ((uint4)(min(asuint(fxo_ssa_188_0), asuint(fxo_ssa_204_0))));
+
     r0.xyzw = fxo_ssa_215_0.xyzw;
     r1.x = (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 % fxo_safe_divisor_173).x;
     r1.y = (fxo_divisor_173 == 0u ? 0xffffffffu : fxo_dividend_173 / fxo_safe_divisor_173).x;
     r2.xyzw = fxo_ssa_204_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_231_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_231_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_258_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_263_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_269 = (asfloat(uint4(fxo_ssa_258_0.x, fxo_ssa_258_0.y, fxo_ssa_258_0.x, fxo_ssa_258_0.x)) / asfloat(uint4(fxo_ssa_263_0.z, fxo_ssa_263_0.w, fxo_ssa_263_0.z, fxo_ssa_263_0.z)));
@@ -3104,6 +2746,7 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_388_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_379_0.y, fxo_ssa_379_0.y, fxo_ssa_379_0.y, fxo_ssa_379_0.y))) < abs(asfloat(uint4(fxo_ssa_287_0.x, fxo_ssa_287_0.x, fxo_ssa_287_0.x, fxo_ssa_287_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_397_0 = asuint((asuint(asfloat(uint4(fxo_ssa_388_0.z, fxo_ssa_388_0.z, fxo_ssa_388_0.z, fxo_ssa_388_0.z))) != 0u ? asfloat(uint4(fxo_ssa_287_0.x, fxo_ssa_287_0.x, fxo_ssa_287_0.x, fxo_ssa_287_0.x)) : asfloat(uint4(fxo_ssa_379_0.y, fxo_ssa_379_0.y, fxo_ssa_379_0.y, fxo_ssa_379_0.y))));
     uint4 fxo_ssa_413_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_84_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_343_0.y, fxo_ssa_397_0.x, fxo_ssa_413_0.z, fxo_ssa_343_0.y)).x;
     fxo_shared_84_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_343_0.y, fxo_ssa_397_0.x, fxo_ssa_413_0.z, fxo_ssa_343_0.y)).y;
     fxo_shared_84_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_343_0.y, fxo_ssa_397_0.x, fxo_ssa_413_0.z, fxo_ssa_343_0.y)).z;
@@ -3122,6 +2765,7 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -3139,7 +2783,9 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r2.z = asuint(((0.0f).xxxx)).z;
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -3158,10 +2804,12 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -3178,6 +2826,7 @@ void fxo_shader_group13(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip4UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -3262,6 +2911,7 @@ void fxo_shader_group14(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     uint4 fxo_ssa_270_0 = asuint((asuint(asfloat(uint4(fxo_ssa_261_0.w, fxo_ssa_261_0.w, fxo_ssa_261_0.w, fxo_ssa_261_0.w))) != 0u ? asfloat(uint4(fxo_ssa_124_0.y, fxo_ssa_124_0.y, fxo_ssa_124_0.y, fxo_ssa_124_0.y)) : asfloat(uint4(asuint(fxo_expr_44).z, asuint(fxo_expr_44).z, asuint(fxo_expr_44).z, asuint(fxo_expr_44).z))));
     uint4 fxo_ssa_279_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_270_0.y, fxo_ssa_270_0.y, fxo_ssa_270_0.y, fxo_ssa_270_0.y))) < abs(asfloat(uint4(fxo_ssa_124_0.x, fxo_ssa_124_0.x, fxo_ssa_124_0.x, fxo_ssa_124_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_288_0 = asuint((asuint(asfloat(uint4(fxo_ssa_279_0.z, fxo_ssa_279_0.z, fxo_ssa_279_0.z, fxo_ssa_279_0.z))) != 0u ? asfloat(uint4(fxo_ssa_124_0.x, fxo_ssa_124_0.x, fxo_ssa_124_0.x, fxo_ssa_124_0.x)) : asfloat(uint4(fxo_ssa_270_0.y, fxo_ssa_270_0.y, fxo_ssa_270_0.y, fxo_ssa_270_0.y))));
+
     fxo_shared_85_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_180_0.y, fxo_ssa_234_0.w, fxo_ssa_288_0.z, fxo_ssa_180_0.y)).x;
     fxo_shared_85_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_180_0.y, fxo_ssa_234_0.w, fxo_ssa_288_0.z, fxo_ssa_180_0.y)).y;
     fxo_shared_85_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_180_0.y, fxo_ssa_234_0.w, fxo_ssa_288_0.z, fxo_ssa_180_0.y)).z;
@@ -3285,6 +2935,7 @@ void fxo_shader_group14(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -3305,7 +2956,9 @@ void fxo_shader_group14(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     else {
         r2.xz = r2.wwzw.xz;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -3325,10 +2978,12 @@ void fxo_shader_group14(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -3346,6 +3001,7 @@ void fxo_shader_group14(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r0.xyzw = (r0 >> (uint4(3u, 3u, 3u, 3u) & 31u)).xyzw;
         g_waterMip4UAV[asuint(r0.xyzw).xy] = asfloat(r3.xyzw);
     }
+
     return;
 
 }
@@ -3411,6 +3067,7 @@ void fxo_shader_group15(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     uint4 fxo_ssa_214_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_205_0.y, fxo_ssa_205_0.y, fxo_ssa_205_0.y, fxo_ssa_205_0.y))) < abs(asfloat(uint4(fxo_ssa_113_0.x, fxo_ssa_113_0.x, fxo_ssa_113_0.x, fxo_ssa_113_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_223_0 = asuint((asuint(asfloat(uint4(fxo_ssa_214_0.z, fxo_ssa_214_0.z, fxo_ssa_214_0.z, fxo_ssa_214_0.z))) != 0u ? asfloat(uint4(fxo_ssa_113_0.x, fxo_ssa_113_0.x, fxo_ssa_113_0.x, fxo_ssa_113_0.x)) : asfloat(uint4(fxo_ssa_205_0.y, fxo_ssa_205_0.y, fxo_ssa_205_0.y, fxo_ssa_205_0.y))));
     uint4 fxo_ssa_239_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_86_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_169_0.y, fxo_ssa_223_0.x, fxo_ssa_239_0.z, fxo_ssa_169_0.y)).x;
     fxo_shared_86_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_169_0.y, fxo_ssa_223_0.x, fxo_ssa_239_0.z, fxo_ssa_169_0.y)).y;
     fxo_shared_86_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_169_0.y, fxo_ssa_223_0.x, fxo_ssa_239_0.z, fxo_ssa_169_0.y)).z;
@@ -3430,6 +3087,7 @@ void fxo_shader_group15(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -3447,7 +3105,9 @@ void fxo_shader_group15(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r2.z = asuint(((0.0f).xxxx)).z;
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -3466,10 +3126,12 @@ void fxo_shader_group15(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -3486,6 +3148,7 @@ void fxo_shader_group15(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip4UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -3506,6 +3169,7 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_76_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_85_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_93 = asuint(asfloat(uint4(fxo_ssa_85_0.w, fxo_ssa_85_0.w, fxo_ssa_85_0.w, fxo_ssa_85_0.w)));
@@ -3516,6 +3180,7 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     const uint4 fxo_dividend_116 = asuint(asfloat(uint4((fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x, (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x, (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x, (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x)));
     const uint4 fxo_divisor_116 = asuint(asfloat(uint4(fxo_ssa_109_0.z, fxo_ssa_109_0.z, fxo_ssa_109_0.z, fxo_ssa_109_0.z)));
     const uint4 fxo_safe_divisor_116 = max(fxo_divisor_116, 1u);
+
     r0.x = (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 / fxo_safe_divisor_93).x;
     r0.y = fxo_ssa_102_0.y;
     r0.z = fxo_ssa_109_0.z;
@@ -3526,9 +3191,12 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_160_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_177 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x)));
     const uint4 fxo_divisor_177 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -3536,14 +3204,18 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_192_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 % fxo_safe_divisor_177).x, (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x, (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x, (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_208_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_219_0 = ((uint4)(min(asuint(fxo_ssa_192_0), asuint(fxo_ssa_208_0))));
+
     r0.xyzw = fxo_ssa_219_0.xyzw;
     r1.x = (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 % fxo_safe_divisor_177).x;
     r1.y = (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x;
     r2.xyzw = fxo_ssa_208_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_235_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_235_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_262_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_267_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_273 = (asfloat(uint4(fxo_ssa_262_0.x, fxo_ssa_262_0.y, fxo_ssa_262_0.x, fxo_ssa_262_0.x)) / asfloat(uint4(fxo_ssa_267_0.z, fxo_ssa_267_0.w, fxo_ssa_267_0.z, fxo_ssa_267_0.z)));
@@ -3605,6 +3277,7 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_448_0 = asuint((asuint(asfloat(uint4(fxo_ssa_439_0.w, fxo_ssa_439_0.w, fxo_ssa_439_0.w, fxo_ssa_439_0.w))) != 0u ? asfloat(uint4(fxo_ssa_302_0.y, fxo_ssa_302_0.y, fxo_ssa_302_0.y, fxo_ssa_302_0.y)) : asfloat(uint4(asuint(fxo_expr_41).z, asuint(fxo_expr_41).z, asuint(fxo_expr_41).z, asuint(fxo_expr_41).z))));
     uint4 fxo_ssa_457_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_448_0.y, fxo_ssa_448_0.y, fxo_ssa_448_0.y, fxo_ssa_448_0.y))) < abs(asfloat(uint4(fxo_ssa_302_0.x, fxo_ssa_302_0.x, fxo_ssa_302_0.x, fxo_ssa_302_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_466_0 = asuint((asuint(asfloat(uint4(fxo_ssa_457_0.z, fxo_ssa_457_0.z, fxo_ssa_457_0.z, fxo_ssa_457_0.z))) != 0u ? asfloat(uint4(fxo_ssa_302_0.x, fxo_ssa_302_0.x, fxo_ssa_302_0.x, fxo_ssa_302_0.x)) : asfloat(uint4(fxo_ssa_448_0.y, fxo_ssa_448_0.y, fxo_ssa_448_0.y, fxo_ssa_448_0.y))));
+
     fxo_shared_87_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_358_0.y, fxo_ssa_412_0.w, fxo_ssa_466_0.z, fxo_ssa_358_0.y)).x;
     fxo_shared_87_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_358_0.y, fxo_ssa_412_0.w, fxo_ssa_466_0.z, fxo_ssa_358_0.y)).y;
     fxo_shared_87_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_358_0.y, fxo_ssa_412_0.w, fxo_ssa_466_0.z, fxo_ssa_358_0.y)).z;
@@ -3627,6 +3300,7 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -3647,7 +3321,9 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     else {
         r2.xz = r2.wwzw.xz;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -3667,10 +3343,12 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -3690,9 +3368,11 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.xyzw = (r0.xwww >> (uint4(3u, 3u, 3u, 3u) & 31u)).xyzw;
         g_waterMip4UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = asuint((asfloat(((asint(uint4(groupThreadID, 0u).xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint(groupThreadID.y == 0u)) & (0u - uint(groupThreadID.x == 0u))) != 0u) {
         r1.xy = asuint((asfloat(uint4(fxo_shared_87_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_87_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 1u], fxo_shared_87_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_87_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u])))).xy;
         r1.zw = asuint((asfloat(uint4(fxo_shared_87_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_87_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_87_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_87_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 1u])))).zw;
@@ -3708,6 +3388,7 @@ void fxo_shader_group16(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r0.xyzw = (r0 >> (uint4(4u, 4u, 4u, 4u) & 31u)).xyzw;
         g_waterMip5UAV[asuint(r0.xyzw).xy] = asfloat(r3.xyzw);
     }
+
     return;
 
 }
@@ -3728,6 +3409,7 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
 
     r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
     r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
+
     uint4 fxo_ssa_76_0 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
     uint4 fxo_ssa_85_0 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
     const uint4 fxo_dividend_93 = asuint(asfloat(uint4(fxo_ssa_85_0.w, fxo_ssa_85_0.w, fxo_ssa_85_0.w, fxo_ssa_85_0.w)));
@@ -3738,6 +3420,7 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     const uint4 fxo_dividend_116 = asuint(asfloat(uint4((fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x, (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x, (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x, (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 % fxo_safe_divisor_93).x)));
     const uint4 fxo_divisor_116 = asuint(asfloat(uint4(fxo_ssa_109_0.z, fxo_ssa_109_0.z, fxo_ssa_109_0.z, fxo_ssa_109_0.z)));
     const uint4 fxo_safe_divisor_116 = max(fxo_divisor_116, 1u);
+
     r0.x = (fxo_divisor_93 == 0u ? 0xffffffffu : fxo_dividend_93 / fxo_safe_divisor_93).x;
     r0.y = fxo_ssa_102_0.y;
     r0.z = fxo_ssa_109_0.z;
@@ -3748,9 +3431,12 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
     r4.y = ((r1.xxxx & (31u).xxxx)).y;
     r2.y = r3.xxxx.y;
+
     uint4 fxo_ssa_0 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
+
     r0.yz = fxo_ssa_0.yz;
     r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
+
     uint4 fxo_ssa_160_0 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
     const uint4 fxo_dividend_177 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x, fxo_ssa_160_0.x))).x)));
     const uint4 fxo_divisor_177 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
@@ -3758,14 +3444,18 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_192_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyyy) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u))) | ((asuint(uint4((fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 % fxo_safe_divisor_177).x, (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x, (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x, (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x)) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 28u, 28u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 28u, 28u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 4u, 4u)) & 31u)))));
     uint4 fxo_ssa_208_0 = (asint((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwww) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
     uint4 fxo_ssa_219_0 = ((uint4)(min(asuint(fxo_ssa_192_0), asuint(fxo_ssa_208_0))));
+
     r0.xyzw = fxo_ssa_219_0.xyzw;
     r1.x = (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 % fxo_safe_divisor_177).x;
     r1.y = (fxo_divisor_177 == 0u ? 0xffffffffu : fxo_dividend_177 / fxo_safe_divisor_177).x;
     r2.xyzw = fxo_ssa_208_0.xyzw;
     r1.zw = (uint4(groupThreadID, 0u).xxxy << (uint4(0u, 0u, 1u, 1u) & 31u)).zw;
+
     uint4 fxo_ssa_235_0 = ((uint4)((asuint(r1.zwzz) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u))) | ((asuint(r1.xyxx) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(5u, 5u, 0u, 0u)) & 31u)))));
+
     r1.xy = fxo_ssa_235_0.xy;
     r1.xy = (asint((r1.xyxx + uint4(1u, 1u, 0u, 0u)))).xy;
+
     uint4 fxo_ssa_262_0 = asuint((float4(r1.xyxx)));
     uint4 fxo_ssa_267_0 = asuint((float4(asuint(float4(asfloat(g_prevMipWidth), asfloat(g_prevMipHeight), 0.0f, 0.0f).xxxy))));
     precise float4 fxo_precise_273 = (asfloat(uint4(fxo_ssa_262_0.x, fxo_ssa_262_0.y, fxo_ssa_262_0.x, fxo_ssa_262_0.x)) / asfloat(uint4(fxo_ssa_267_0.z, fxo_ssa_267_0.w, fxo_ssa_267_0.z, fxo_ssa_267_0.z)));
@@ -3809,6 +3499,7 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     uint4 fxo_ssa_392_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_383_0.y, fxo_ssa_383_0.y, fxo_ssa_383_0.y, fxo_ssa_383_0.y))) < abs(asfloat(uint4(fxo_ssa_291_0.x, fxo_ssa_291_0.x, fxo_ssa_291_0.x, fxo_ssa_291_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_401_0 = asuint((asuint(asfloat(uint4(fxo_ssa_392_0.z, fxo_ssa_392_0.z, fxo_ssa_392_0.z, fxo_ssa_392_0.z))) != 0u ? asfloat(uint4(fxo_ssa_291_0.x, fxo_ssa_291_0.x, fxo_ssa_291_0.x, fxo_ssa_291_0.x)) : asfloat(uint4(fxo_ssa_383_0.y, fxo_ssa_383_0.y, fxo_ssa_383_0.y, fxo_ssa_383_0.y))));
     uint4 fxo_ssa_417_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_88_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_347_0.y, fxo_ssa_401_0.x, fxo_ssa_417_0.z, fxo_ssa_347_0.y)).x;
     fxo_shared_88_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_347_0.y, fxo_ssa_401_0.x, fxo_ssa_417_0.z, fxo_ssa_347_0.y)).y;
     fxo_shared_88_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_347_0.y, fxo_ssa_401_0.x, fxo_ssa_417_0.z, fxo_ssa_347_0.y)).z;
@@ -3827,6 +3518,7 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -3844,7 +3536,9 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r2.z = asuint(((0.0f).xxxx)).z;
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -3863,10 +3557,12 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -3885,9 +3581,11 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.xyzw = (r0.xwww >> (uint4(3u, 3u, 3u, 3u) & 31u)).xyzw;
         g_waterMip4UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = asuint((asfloat(((asint(uint4(groupThreadID, 0u).xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint(groupThreadID.y == 0u)) & (0u - uint(groupThreadID.x == 0u))) != 0u) {
         r1.x = asuint((asfloat(uint4(fxo_shared_88_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_88_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_88_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_88_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u])))).x;
         r1.y = asuint((asfloat(uint4(fxo_shared_88_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_88_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_88_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_88_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u])))).y;
@@ -3902,6 +3600,7 @@ void fxo_shader_group17(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_Gro
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip5UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }
@@ -3986,6 +3685,7 @@ void fxo_shader_group18(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     uint4 fxo_ssa_274_0 = asuint((asuint(asfloat(uint4(fxo_ssa_265_0.w, fxo_ssa_265_0.w, fxo_ssa_265_0.w, fxo_ssa_265_0.w))) != 0u ? asfloat(uint4(fxo_ssa_128_0.y, fxo_ssa_128_0.y, fxo_ssa_128_0.y, fxo_ssa_128_0.y)) : asfloat(uint4(asuint(fxo_expr_44).z, asuint(fxo_expr_44).z, asuint(fxo_expr_44).z, asuint(fxo_expr_44).z))));
     uint4 fxo_ssa_283_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_274_0.y, fxo_ssa_274_0.y, fxo_ssa_274_0.y, fxo_ssa_274_0.y))) < abs(asfloat(uint4(fxo_ssa_128_0.x, fxo_ssa_128_0.x, fxo_ssa_128_0.x, fxo_ssa_128_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_292_0 = asuint((asuint(asfloat(uint4(fxo_ssa_283_0.z, fxo_ssa_283_0.z, fxo_ssa_283_0.z, fxo_ssa_283_0.z))) != 0u ? asfloat(uint4(fxo_ssa_128_0.x, fxo_ssa_128_0.x, fxo_ssa_128_0.x, fxo_ssa_128_0.x)) : asfloat(uint4(fxo_ssa_274_0.y, fxo_ssa_274_0.y, fxo_ssa_274_0.y, fxo_ssa_274_0.y))));
+
     fxo_shared_89_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_184_0.y, fxo_ssa_238_0.w, fxo_ssa_292_0.z, fxo_ssa_184_0.y)).x;
     fxo_shared_89_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_184_0.y, fxo_ssa_238_0.w, fxo_ssa_292_0.z, fxo_ssa_184_0.y)).y;
     fxo_shared_89_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_184_0.y, fxo_ssa_238_0.w, fxo_ssa_292_0.z, fxo_ssa_184_0.y)).z;
@@ -4009,6 +3709,7 @@ void fxo_shader_group18(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -4029,7 +3730,9 @@ void fxo_shader_group18(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     else {
         r2.xz = r2.wwzw.xz;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -4049,10 +3752,12 @@ void fxo_shader_group18(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -4072,9 +3777,11 @@ void fxo_shader_group18(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.xyzw = (r0.xwww >> (uint4(3u, 3u, 3u, 3u) & 31u)).xyzw;
         g_waterMip4UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = asuint((asfloat(((asint(uint4(groupThreadID, 0u).xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint(groupThreadID.y == 0u)) & (0u - uint(groupThreadID.x == 0u))) != 0u) {
         r1.xy = asuint((asfloat(uint4(fxo_shared_89_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_89_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 1u], fxo_shared_89_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_89_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u])))).xy;
         r1.zw = asuint((asfloat(uint4(fxo_shared_89_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_89_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_89_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_89_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 1u])))).zw;
@@ -4090,6 +3797,7 @@ void fxo_shader_group18(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r0.xyzw = (r0 >> (uint4(4u, 4u, 4u, 4u) & 31u)).xyzw;
         g_waterMip5UAV[asuint(r0.xyzw).xy] = asfloat(r3.xyzw);
     }
+
     return;
 
 }
@@ -4155,6 +3863,7 @@ void fxo_shader_group19(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     uint4 fxo_ssa_218_0 = asuint((asfloat(((abs(asfloat(uint4(fxo_ssa_209_0.y, fxo_ssa_209_0.y, fxo_ssa_209_0.y, fxo_ssa_209_0.y))) < abs(asfloat(uint4(fxo_ssa_117_0.x, fxo_ssa_117_0.x, fxo_ssa_117_0.x, fxo_ssa_117_0.x))))) ? 0xffffffffu : 0u)));
     uint4 fxo_ssa_227_0 = asuint((asuint(asfloat(uint4(fxo_ssa_218_0.z, fxo_ssa_218_0.z, fxo_ssa_218_0.z, fxo_ssa_218_0.z))) != 0u ? asfloat(uint4(fxo_ssa_117_0.x, fxo_ssa_117_0.x, fxo_ssa_117_0.x, fxo_ssa_117_0.x)) : asfloat(uint4(fxo_ssa_209_0.y, fxo_ssa_209_0.y, fxo_ssa_209_0.y, fxo_ssa_209_0.y))));
     uint4 fxo_ssa_243_0 = asuint(((0.0f).xxxx));
+
     fxo_shared_90_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 0u] = asuint(uint4(fxo_ssa_173_0.y, fxo_ssa_227_0.x, fxo_ssa_243_0.z, fxo_ssa_173_0.y)).x;
     fxo_shared_90_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 1u] = asuint(uint4(fxo_ssa_173_0.y, fxo_ssa_227_0.x, fxo_ssa_243_0.z, fxo_ssa_173_0.y)).y;
     fxo_shared_90_0[groupThreadID.x].words[(asuint(uint4((uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x, (uint4(groupThreadID, 0u).yyyy * asuint((asfloat(12u)).xxxx)).x)).x >> 2) + 2u] = asuint(uint4(fxo_ssa_173_0.y, fxo_ssa_227_0.x, fxo_ssa_243_0.z, fxo_ssa_173_0.y)).z;
@@ -4174,6 +3883,7 @@ void fxo_shader_group19(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r1.xy = ((r1.ywyy & r1.xzxx)).xy;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).x;
         r1.zw = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 0u, 12u, 12u)) + uint4(0u, 0u, 4u, 16u))).zw;
@@ -4191,7 +3901,9 @@ void fxo_shader_group19(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r2.z = asuint(((0.0f).xxxx)).z;
         g_waterMip2UAV[asuint(r3.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 28u, 0u))).yz;
@@ -4210,10 +3922,12 @@ void fxo_shader_group19(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.xyzw = (r0.xwww >> (uint4(2u, 2u, 2u, 2u) & 31u)).xyzw;
         g_waterMip3UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = ((uint4(groupThreadID, 0u).xyxx & uint4(7u, 7u, 0u, 0u))).xy;
     r1.xy = asuint((asfloat(((asint(r1.xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r1.x = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).x;
         r1.yz = (((uint4(groupThreadID, 0u).yyyy * uint4(0u, 12u, 12u, 0u)) + uint4(0u, 4u, 52u, 0u))).yz;
@@ -4232,9 +3946,11 @@ void fxo_shader_group19(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.xyzw = (r0.xwww >> (uint4(3u, 3u, 3u, 3u) & 31u)).xyzw;
         g_waterMip4UAV[asuint(r1.xyzw).xy] = asfloat(r2.yzwx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r1.xy = asuint((asfloat(((asint(uint4(groupThreadID, 0u).xyxx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xy;
     r1.x = ((r1.yyyy & r1.xxxx)).x;
+
     if (((0u - uint(groupThreadID.y == 0u)) & (0u - uint(groupThreadID.x == 0u))) != 0u) {
         r1.x = asuint((asfloat(uint4(fxo_shared_90_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_90_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_90_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u], fxo_shared_90_0[asuint((8u).xxxx).x].words[(asuint((4u).xxxx).x >> 2) + 0u])))).x;
         r1.y = asuint((asfloat(uint4(fxo_shared_90_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_90_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_90_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u], fxo_shared_90_0[asuint((0u).xxxx).x].words[(asuint((100u).xxxx).x >> 2) + 0u])))).y;
@@ -4249,6 +3965,7 @@ void fxo_shader_group19(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 grou
         r1.y = asuint(((0.0f).xxxx)).y;
         g_waterMip5UAV[asuint(r0.xyzw).xy] = asfloat(r1.xyzw);
     }
+
     return;
 
 }

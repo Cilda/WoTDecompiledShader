@@ -335,9 +335,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -347,7 +349,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float4 backBufferSample = tex2Dlod(g_backBufferLINEARSampler,
         float4(min(1.0 - g_backBufferDRRParams.zw, input.texcoord1) * g_backBufferDRRParams.xy, 0.0, 0.0));
     float value = max(max(backBufferSample.x, max(backBufferSample.z, backBufferSample.y)), 1.0);
+
     output.sv_target0 = float4(backBufferSample.xyz / value, 1.0 / value);
+
     return output;
 }
 

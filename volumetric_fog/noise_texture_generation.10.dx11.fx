@@ -257,1054 +257,452 @@ RWTexture3D g_noise3DTexture;
 [numthreads(4, 4, 4)]
 void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    uint4 r10 = 0u;
-    uint4 r11 = 0u;
-    uint4 r12 = 0u;
+    float3 value = float3(dispatchThreadID);
+    float3 product = value * 0.015625;
+    float value1 = 0.0;
+    int index = 0;
+    float2 value2 = float2(4.0, 1.0);
 
-    uint4 fxo_tmp_ssa_s1 = asuint((float4(uint4(dispatchThreadID, 0u).xyzx)));
-    precise float4 fxo_tmp_precise_s2 = (asfloat(uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.z, fxo_tmp_ssa_s1.x)) * float4(0.015625f, 0.015625f, 0.015625f, 0.0f));
-    uint4 fxo_tmp_ssa_s3 = asuint((fxo_tmp_precise_s2));
-    uint4 fxo_tmp_ssa_s4 = asuint((float4(4.0f, 1.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_37_0 = asuint(((0.0f).xxxx));
-    uint4 fxo_ssa_42_0 = asuint(((0.0f).xxxx));
-    r0.xyz = fxo_tmp_ssa_s1.xyz;
-    r0.w = fxo_ssa_37_0.w;
-    r1.xyz = asuint(fxo_tmp_ssa_s3).xyz;
-    r1.w = fxo_ssa_42_0.w;
-    r2.xy = fxo_tmp_ssa_s4.xy;
-    while (true) {
-        r2.z = asuint((asfloat(((asint(r1.wwww) >= asint((7u).xxxx))) ? 0xffffffffu : 0u))).z;
-        if (asuint((r2.zzzz).x) != 0u) {
-            break;
-        }
-        precise float4 fxo_tmp_precise_s93 = (asfloat(r1.xyzx) * asfloat(r2.xxxx));
-        uint4 fxo_tmp_ssa_s94 = asuint((fxo_tmp_precise_s93));
-        r3.xyz = fxo_tmp_ssa_s94.xyz;
-        r4.xyz = asuint((floor(asfloat(r3.xyzx)))).xyz;
-        r3.xyz = asuint((frac(asfloat(r3.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s95 = (asfloat(r3.xyzx) * asfloat(r3.xyzx));
-        uint4 fxo_tmp_ssa_s96 = asuint((fxo_tmp_precise_s95));
-        r5.xyz = fxo_tmp_ssa_s96.xyz;
-        precise float4 fxo_tmp_precise_s97 = (asfloat(r3.xyzx) * asfloat(r5.xyzx));
-        uint4 fxo_tmp_ssa_s98 = asuint((fxo_tmp_precise_s97));
-        r5.xyz = fxo_tmp_ssa_s98.xyz;
-        precise float4 fxo_tmp_precise_s99 = mad(asfloat(r3.xyzx), float4(6.0f, 6.0f, 6.0f, 0.0f), float4(-15.0f, -15.0f, -15.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s100 = asuint((fxo_tmp_precise_s99));
-        r6.xyz = fxo_tmp_ssa_s100.xyz;
-        precise float4 fxo_tmp_precise_s101 = mad(asfloat(r3.xyzx), asfloat(r6.xyzx), float4(10.0f, 10.0f, 10.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s102 = asuint((fxo_tmp_precise_s101));
-        r6.xyz = fxo_tmp_ssa_s102.xyz;
-        precise float4 fxo_tmp_precise_s103 = (asfloat(r5.xyzx) * asfloat(r6.xyzx));
-        uint4 fxo_tmp_ssa_s104 = asuint((fxo_tmp_precise_s103));
-        r5.xyz = fxo_tmp_ssa_s104.xyz;
-        precise float4 fxo_precise_123 = (asfloat(r4.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_ssa_123_0 = asuint((fxo_precise_123));
-        r6.xyz = fxo_ssa_123_0.xyz;
-        r6.xyz = asuint((frac(asfloat(r6.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s107 = (asfloat(r2.xxxx) * asfloat(r6.xyzx));
-        uint4 fxo_tmp_ssa_s108 = asuint((fxo_tmp_precise_s107));
-        r6.xyz = fxo_tmp_ssa_s108.xyz;
-        r6.xyz = asuint((asfloat(int4(asfloat(r6.xyzx))))).xyz;
-        r6.xyz = ((r6.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r6.yyyy) ^ asuint(r6.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r6.zzzz) ^ asuint(r2.zzzz)))).z;
-        r6.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r6.xyz = asuint((float4(r6.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s109 = mad(asfloat(r6.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s110 = asuint((fxo_tmp_precise_s109));
-        r6.xyz = fxo_tmp_ssa_s110.xyz;
-        precise float4 fxo_tmp_precise_s111 = (asfloat(r4.xyzx) + float4(1.0f, 0.0f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s112 = asuint((fxo_tmp_precise_s111));
-        r7.xyz = fxo_tmp_ssa_s112.xyz;
-        precise float4 fxo_tmp_precise_s113 = (asfloat(r7.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_tmp_ssa_s114 = asuint((fxo_tmp_precise_s113));
-        r7.xyz = fxo_tmp_ssa_s114.xyz;
-        r7.xyz = asuint((frac(asfloat(r7.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s115 = (asfloat(r2.xxxx) * asfloat(r7.xyzx));
-        uint4 fxo_tmp_ssa_s116 = asuint((fxo_tmp_precise_s115));
-        r7.xyz = fxo_tmp_ssa_s116.xyz;
-        r7.xyz = asuint((asfloat(int4(asfloat(r7.xyzx))))).xyz;
-        r7.xyz = ((r7.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r7.yyyy) ^ asuint(r7.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r7.zzzz) ^ asuint(r2.zzzz)))).z;
-        r7.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r7.xyz = asuint((float4(r7.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s117 = mad(asfloat(r7.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s118 = asuint((fxo_tmp_precise_s117));
-        r7.xyz = fxo_tmp_ssa_s118.xyz;
-        precise float4 fxo_tmp_precise_s119 = (asfloat(r4.xyzx) + float4(0.0f, 1.0f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s120 = asuint((fxo_tmp_precise_s119));
-        r8.xyz = fxo_tmp_ssa_s120.xyz;
-        precise float4 fxo_tmp_precise_s121 = (asfloat(r8.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_tmp_ssa_s122 = asuint((fxo_tmp_precise_s121));
-        r8.xyz = fxo_tmp_ssa_s122.xyz;
-        r8.xyz = asuint((frac(asfloat(r8.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s123 = (asfloat(r2.xxxx) * asfloat(r8.xyzx));
-        uint4 fxo_tmp_ssa_s124 = asuint((fxo_tmp_precise_s123));
-        r8.xyz = fxo_tmp_ssa_s124.xyz;
-        r8.xyz = asuint((asfloat(int4(asfloat(r8.xyzx))))).xyz;
-        r8.xyz = ((r8.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r8.yyyy) ^ asuint(r8.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r8.zzzz) ^ asuint(r2.zzzz)))).z;
-        r8.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r8.xyz = asuint((float4(r8.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s125 = mad(asfloat(r8.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s126 = asuint((fxo_tmp_precise_s125));
-        r8.xyz = fxo_tmp_ssa_s126.xyz;
-        precise float4 fxo_tmp_precise_s127 = (asfloat(r4.xyzx) + float4(1.0f, 1.0f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s128 = asuint((fxo_tmp_precise_s127));
-        r9.xyz = fxo_tmp_ssa_s128.xyz;
-        precise float4 fxo_tmp_precise_s129 = (asfloat(r9.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_tmp_ssa_s130 = asuint((fxo_tmp_precise_s129));
-        r9.xyz = fxo_tmp_ssa_s130.xyz;
-        r9.xyz = asuint((frac(asfloat(r9.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s131 = (asfloat(r2.xxxx) * asfloat(r9.xyzx));
-        uint4 fxo_tmp_ssa_s132 = asuint((fxo_tmp_precise_s131));
-        r9.xyz = fxo_tmp_ssa_s132.xyz;
-        r9.xyz = asuint((asfloat(int4(asfloat(r9.xyzx))))).xyz;
-        r9.xyz = ((r9.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r9.yyyy) ^ asuint(r9.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r9.zzzz) ^ asuint(r2.zzzz)))).z;
-        r9.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r9.xyz = asuint((float4(r9.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s133 = mad(asfloat(r9.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s134 = asuint((fxo_tmp_precise_s133));
-        r9.xyz = fxo_tmp_ssa_s134.xyz;
-        precise float4 fxo_tmp_precise_s135 = (asfloat(r4.xyzx) + float4(0.0f, 0.0f, 1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s136 = asuint((fxo_tmp_precise_s135));
-        r10.xyz = fxo_tmp_ssa_s136.xyz;
-        precise float4 fxo_tmp_precise_s137 = (asfloat(r10.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_tmp_ssa_s138 = asuint((fxo_tmp_precise_s137));
-        r10.xyz = fxo_tmp_ssa_s138.xyz;
-        r10.xyz = asuint((frac(asfloat(r10.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s139 = (asfloat(r2.xxxx) * asfloat(r10.xyzx));
-        uint4 fxo_tmp_ssa_s140 = asuint((fxo_tmp_precise_s139));
-        r10.xyz = fxo_tmp_ssa_s140.xyz;
-        r10.xyz = asuint((asfloat(int4(asfloat(r10.xyzx))))).xyz;
-        r10.xyz = ((r10.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r10.yyyy) ^ asuint(r10.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r10.zzzz) ^ asuint(r2.zzzz)))).z;
-        r10.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r10.xyz = asuint((float4(r10.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s141 = mad(asfloat(r10.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s142 = asuint((fxo_tmp_precise_s141));
-        r10.xyz = fxo_tmp_ssa_s142.xyz;
-        precise float4 fxo_tmp_precise_s143 = (asfloat(r4.xyzx) + float4(1.0f, 0.0f, 1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s144 = asuint((fxo_tmp_precise_s143));
-        r11.xyz = fxo_tmp_ssa_s144.xyz;
-        precise float4 fxo_tmp_precise_s145 = (asfloat(r11.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_tmp_ssa_s146 = asuint((fxo_tmp_precise_s145));
-        r11.xyz = fxo_tmp_ssa_s146.xyz;
-        r11.xyz = asuint((frac(asfloat(r11.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s147 = (asfloat(r2.xxxx) * asfloat(r11.xyzx));
-        uint4 fxo_tmp_ssa_s148 = asuint((fxo_tmp_precise_s147));
-        r11.xyz = fxo_tmp_ssa_s148.xyz;
-        r11.xyz = asuint((asfloat(int4(asfloat(r11.xyzx))))).xyz;
-        r11.xyz = ((r11.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r11.yyyy) ^ asuint(r11.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r11.zzzz) ^ asuint(r2.zzzz)))).z;
-        r11.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r11.xyz = asuint((float4(r11.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s149 = mad(asfloat(r11.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s150 = asuint((fxo_tmp_precise_s149));
-        r11.xyz = fxo_tmp_ssa_s150.xyz;
-        precise float4 fxo_tmp_precise_s151 = (asfloat(r4.xyzx) + float4(0.0f, 1.0f, 1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s152 = asuint((fxo_tmp_precise_s151));
-        r12.xyz = fxo_tmp_ssa_s152.xyz;
-        precise float4 fxo_tmp_precise_s153 = (asfloat(r12.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_tmp_ssa_s154 = asuint((fxo_tmp_precise_s153));
-        r12.xyz = fxo_tmp_ssa_s154.xyz;
-        r12.xyz = asuint((frac(asfloat(r12.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s155 = (asfloat(r2.xxxx) * asfloat(r12.xyzx));
-        uint4 fxo_tmp_ssa_s156 = asuint((fxo_tmp_precise_s155));
-        r12.xyz = fxo_tmp_ssa_s156.xyz;
-        r12.xyz = asuint((asfloat(int4(asfloat(r12.xyzx))))).xyz;
-        r12.xyz = ((r12.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r12.yyyy) ^ asuint(r12.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r12.zzzz) ^ asuint(r2.zzzz)))).z;
-        r12.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r12.xyz = asuint((float4(r12.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s157 = mad(asfloat(r12.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s158 = asuint((fxo_tmp_precise_s157));
-        r12.xyz = fxo_tmp_ssa_s158.xyz;
-        precise float4 fxo_tmp_precise_s159 = (asfloat(r4.xyzx) + float4(1.0f, 1.0f, 1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s160 = asuint((fxo_tmp_precise_s159));
-        r4.xyz = fxo_tmp_ssa_s160.xyz;
-        precise float4 fxo_precise_753 = (asfloat(r4.xyzx) / asfloat(r2.xxxx));
-        uint4 fxo_ssa_753_0 = asuint((fxo_precise_753));
-        r4.xyz = fxo_ssa_753_0.xyz;
-        r4.xyz = asuint((frac(asfloat(r4.xyzx)))).xyz;
-        precise float4 fxo_tmp_precise_s161 = (asfloat(r2.xxxx) * asfloat(r4.xyzx));
-        uint4 fxo_tmp_ssa_s162 = asuint((fxo_tmp_precise_s161));
-        r4.xyz = fxo_tmp_ssa_s162.xyz;
-        r4.xyz = asuint((asfloat(int4(asfloat(r4.xyzx))))).xyz;
-        r4.xyz = ((r4.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r2.z = ((uint4)((asuint(r4.yyyy) ^ asuint(r4.xxxx)))).z;
-        r2.z = ((uint4)((asuint(r4.zzzz) ^ asuint(r2.zzzz)))).z;
-        r4.xyz = ((r2.zzzz * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-        r4.xyz = asuint((float4(r4.xyzx))).xyz;
-        precise float4 fxo_tmp_precise_s163 = mad(asfloat(r4.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s164 = asuint((fxo_tmp_precise_s163));
-        r4.xyz = fxo_tmp_ssa_s164.xyz;
-        r2.z = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).z;
-        precise float4 fxo_tmp_precise_s165 = (asfloat(r3.xyzx) + float4(-1.0f, asfloat(2147483648u), asfloat(2147483648u), 0.0f));
-        uint4 fxo_tmp_ssa_s166 = asuint((fxo_tmp_precise_s165));
-        r6.xyz = fxo_tmp_ssa_s166.xyz;
-        r2.w = asuint((dot(asfloat(r7.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_tmp_precise_s167 = (asfloat(r3.xyzx) + float4(asfloat(2147483648u), -1.0f, asfloat(2147483648u), 0.0f));
-        uint4 fxo_tmp_ssa_s168 = asuint((fxo_tmp_precise_s167));
-        r6.xyz = fxo_tmp_ssa_s168.xyz;
-        r3.w = asuint((dot(asfloat(r8.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_tmp_precise_s169 = (asfloat(r3.xyzx) + float4(-1.0f, -1.0f, asfloat(2147483648u), 0.0f));
-        uint4 fxo_tmp_ssa_s170 = asuint((fxo_tmp_precise_s169));
-        r6.xyz = fxo_tmp_ssa_s170.xyz;
-        r4.w = asuint((dot(asfloat(r9.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_tmp_precise_s171 = (asfloat(r3.xyzx) + float4(asfloat(2147483648u), asfloat(2147483648u), -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s172 = asuint((fxo_tmp_precise_s171));
-        r6.xyz = fxo_tmp_ssa_s172.xyz;
-        r5.w = asuint((dot(asfloat(r10.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-        precise float4 fxo_tmp_precise_s173 = (asfloat(r3.xyzx) + float4(-1.0f, asfloat(2147483648u), -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s174 = asuint((fxo_tmp_precise_s173));
-        r6.xyz = fxo_tmp_ssa_s174.xyz;
-        r6.x = asuint((dot(asfloat(r11.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).x;
-        precise float4 fxo_tmp_precise_s175 = (asfloat(r3.xxyz) + float4(0.0f, asfloat(2147483648u), -1.0f, -1.0f));
-        uint4 fxo_tmp_ssa_s176 = asuint((fxo_tmp_precise_s175));
-        r6.yzw = fxo_tmp_ssa_s176.yzw;
-        r6.y = asuint((dot(asfloat(r12.xyzx).xyz, asfloat(r6.yzwy).xyz).xxxx)).y;
-        precise float4 fxo_tmp_precise_s177 = (asfloat(r3.xyzx) + float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s178 = asuint((fxo_tmp_precise_s177));
-        r3.xyz = fxo_tmp_ssa_s178.xyz;
-        r3.x = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
-        precise float4 fxo_tmp_precise_s179 = ((-asfloat(r2.zzzz)) + asfloat(r2.wwww));
-        uint4 fxo_tmp_ssa_s180 = asuint((fxo_tmp_precise_s179));
-        r3.y = fxo_tmp_ssa_s180.y;
-        precise float4 fxo_tmp_precise_s181 = mad(asfloat(r5.xxxx), asfloat(r3.yyyy), asfloat(r2.zzzz));
-        uint4 fxo_tmp_ssa_s182 = asuint((fxo_tmp_precise_s181));
-        r3.z = fxo_tmp_ssa_s182.z;
-        precise float4 fxo_tmp_precise_s183 = ((-asfloat(r2.zzzz)) + asfloat(r3.wwww));
-        uint4 fxo_tmp_ssa_s184 = asuint((fxo_tmp_precise_s183));
-        r4.x = fxo_tmp_ssa_s184.x;
-        precise float4 fxo_tmp_precise_s185 = mad(asfloat(r5.yyyy), asfloat(r4.xxxx), asfloat(r3.zzzz));
-        uint4 fxo_tmp_ssa_s186 = asuint((fxo_tmp_precise_s185));
-        r3.z = fxo_tmp_ssa_s186.z;
-        precise float4 fxo_tmp_precise_s187 = ((-asfloat(r2.zzzz)) + asfloat(r5.wwww));
-        uint4 fxo_tmp_ssa_s188 = asuint((fxo_tmp_precise_s187));
-        r4.x = fxo_tmp_ssa_s188.x;
-        precise float4 fxo_tmp_precise_s189 = mad(asfloat(r5.zzzz), asfloat(r4.xxxx), asfloat(r3.zzzz));
-        uint4 fxo_tmp_ssa_s190 = asuint((fxo_tmp_precise_s189));
-        r3.z = fxo_tmp_ssa_s190.z;
-        precise float4 fxo_tmp_precise_s191 = (asfloat(r5.yzxy) * asfloat(r5.xyzx));
-        uint4 fxo_tmp_ssa_s192 = asuint((fxo_tmp_precise_s191));
-        r4.xyz = fxo_tmp_ssa_s192.xyz;
-        precise float4 fxo_tmp_precise_s193 = ((-asfloat(r2.wwww)) + asfloat(r2.zzzz));
-        uint4 fxo_tmp_ssa_s194 = asuint((fxo_tmp_precise_s193));
-        r2.w = fxo_tmp_ssa_s194.w;
-        precise float4 fxo_tmp_precise_s195 = ((-asfloat(r3.wwww)) + asfloat(r2.wwww));
-        uint4 fxo_tmp_ssa_s196 = asuint((fxo_tmp_precise_s195));
-        r5.x = fxo_tmp_ssa_s196.x;
-        precise float4 fxo_tmp_precise_s197 = (asfloat(r4.wwww) + asfloat(r5.xxxx));
-        uint4 fxo_tmp_ssa_s198 = asuint((fxo_tmp_precise_s197));
-        r5.x = fxo_tmp_ssa_s198.x;
-        precise float4 fxo_tmp_precise_s199 = mad(asfloat(r4.xxxx), asfloat(r5.xxxx), asfloat(r3.zzzz));
-        uint4 fxo_tmp_ssa_s200 = asuint((fxo_tmp_precise_s199));
-        r3.z = fxo_tmp_ssa_s200.z;
-        precise float4 fxo_tmp_precise_s201 = (asfloat(r2.zzzz) + (-asfloat(r3.wwww)));
-        uint4 fxo_tmp_ssa_s202 = asuint((fxo_tmp_precise_s201));
-        r2.z = fxo_tmp_ssa_s202.z;
-        precise float4 fxo_tmp_precise_s203 = ((-asfloat(r5.wwww)) + asfloat(r2.zzzw));
-        uint4 fxo_tmp_ssa_s204 = asuint((fxo_tmp_precise_s203));
-        r2.zw = fxo_tmp_ssa_s204.zw;
-        precise float4 fxo_tmp_precise_s205 = (asfloat(r6.yyyx) + asfloat(r2.zzzw));
-        uint4 fxo_tmp_ssa_s206 = asuint((fxo_tmp_precise_s205));
-        r2.zw = fxo_tmp_ssa_s206.zw;
-        precise float4 fxo_tmp_precise_s207 = mad(asfloat(r4.yyyy), asfloat(r2.zzzz), asfloat(r3.zzzz));
-        uint4 fxo_tmp_ssa_s208 = asuint((fxo_tmp_precise_s207));
-        r2.z = fxo_tmp_ssa_s208.z;
-        precise float4 fxo_tmp_precise_s209 = mad(asfloat(r4.zzzz), asfloat(r2.wwww), asfloat(r2.zzzz));
-        uint4 fxo_tmp_ssa_s210 = asuint((fxo_tmp_precise_s209));
-        r2.z = fxo_tmp_ssa_s210.z;
-        precise float4 fxo_tmp_precise_s211 = (asfloat(r5.zzzz) * asfloat(r4.xxxx));
-        uint4 fxo_tmp_ssa_s212 = asuint((fxo_tmp_precise_s211));
-        r2.w = fxo_tmp_ssa_s212.w;
-        precise float4 fxo_tmp_precise_s213 = (asfloat(r3.wwww) + asfloat(r3.yyyy));
-        uint4 fxo_tmp_ssa_s214 = asuint((fxo_tmp_precise_s213));
-        r3.y = fxo_tmp_ssa_s214.y;
-        precise float4 fxo_tmp_precise_s215 = ((-asfloat(r4.wwww)) + asfloat(r3.yyyy));
-        uint4 fxo_tmp_ssa_s216 = asuint((fxo_tmp_precise_s215));
-        r3.y = fxo_tmp_ssa_s216.y;
-        precise float4 fxo_tmp_precise_s217 = (asfloat(r5.wwww) + asfloat(r3.yyyy));
-        uint4 fxo_tmp_ssa_s218 = asuint((fxo_tmp_precise_s217));
-        r3.y = fxo_tmp_ssa_s218.y;
-        precise float4 fxo_tmp_precise_s219 = ((-asfloat(r6.xxxx)) + asfloat(r3.yyyy));
-        uint4 fxo_tmp_ssa_s220 = asuint((fxo_tmp_precise_s219));
-        r3.y = fxo_tmp_ssa_s220.y;
-        precise float4 fxo_tmp_precise_s221 = ((-asfloat(r6.yyyy)) + asfloat(r3.yyyy));
-        uint4 fxo_tmp_ssa_s222 = asuint((fxo_tmp_precise_s221));
-        r3.y = fxo_tmp_ssa_s222.y;
-        precise float4 fxo_tmp_precise_s223 = (asfloat(r3.xxxx) + asfloat(r3.yyyy));
-        uint4 fxo_tmp_ssa_s224 = asuint((fxo_tmp_precise_s223));
-        r3.x = fxo_tmp_ssa_s224.x;
-        precise float4 fxo_tmp_precise_s225 = mad(asfloat(r2.wwww), asfloat(r3.xxxx), asfloat(r2.zzzz));
-        uint4 fxo_tmp_ssa_s226 = asuint((fxo_tmp_precise_s225));
-        r2.z = fxo_tmp_ssa_s226.z;
-        precise float4 fxo_tmp_precise_s227 = mad(asfloat(r2.yyyy), asfloat(r2.zzzz), asfloat(r0.wwww));
-        uint4 fxo_tmp_ssa_s228 = asuint((fxo_tmp_precise_s227));
-        r0.w = fxo_tmp_ssa_s228.w;
-        r1.w = (asint((r1.wwww + (1u).xxxx))).w;
-        precise float4 fxo_tmp_precise_s229 = (asfloat(r2.xyxx) * float4(2.0f, 0.5547847f, 0.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s230 = asuint((fxo_tmp_precise_s229));
-        r2.xy = fxo_tmp_ssa_s230.xy;
+    [loop]
+    while (index < 7)
+    {
+        float3 product1 = product * value2.x;
+        float3 value3 = floor(product1);
+        float3 value4 = frac(product1);
+        float3 product2 = value4 * (value4 * value4) * (value4 * (value4 * 6.0 - 15.0) + 10.0);
+        int3 value5 = int3(value2.x * frac(value3 / value2.x)) * int3(1597334673, -482951495, -1496170881);
+        int3 value6 = int3(value2.x * frac((value3 + float3(1.0, 0.0, 0.0)) / value2.x))
+            * int3(1597334673, -482951495, -1496170881);
+        int value7 = value6.y ^ value6.x;
+        int2 value8 = int2(value2.x * frac((value3.xy + float2(0.0, 1.0)) / value2.x)) * int2(1597334673, -482951495);
+        int value9 = value8.y ^ value8.x;
+        int value10 = value8.y ^ value6.x;
+        int value11 = int(value2.x * frac((value3.z + 1.0) / value2.x)) * -1496170881;
+        float dotProduct = dot(float3(uint3((value5.z ^ (value5.y ^ value5.x))
+            * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0, value4);
+        float3 sum = value4 + float3(-1.0, -0.0, -0.0);
+        float dotProduct1 = dot(float3(uint3((value6.z ^ value7) * int3(1597334673, -482951495, -1496170881)))
+            * 4.656613e-10 - 1.0, sum);
+        float2 sum1 = value4.xy + float2(-0.0, -1.0);
+        float dotProduct2 = dot(float3(uint3((value6.z ^ value9) * int3(1597334673, -482951495, -1496170881)))
+            * 4.656613e-10 - 1.0, float3(sum1, sum.z));
+        float dotProduct3 = dot(float3(uint3((value6.z ^ value10) * int3(1597334673, -482951495, -1496170881)))
+            * 4.656613e-10 - 1.0, float3(sum.x, sum1.y, sum.z));
+        float sum2 = value4.z - 1.0;
+        float dotProduct4 = dot(float3(uint3((value11 ^ (value6.y ^ value8.x))
+            * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0, float3(sum1.x, sum.y, sum2));
+        float dotProduct5 = dot(float3(uint3((value11 ^ value7) * int3(1597334673, -482951495, -1496170881)))
+            * 4.656613e-10 - 1.0, float3(sum.xy, sum2));
+        float dotProduct6 = dot(float3(uint3((value11 ^ value9) * int3(1597334673, -482951495, -1496170881)))
+            * 4.656613e-10 - 1.0, float3(sum1, sum2));
+        float dotProduct7 = dot(float3(uint3((value11 ^ value10) * int3(1597334673, -482951495, -1496170881)))
+            * 4.656613e-10 - 1.0, float3(sum.x, sum1.y, sum2));
+        float blended = lerp(dotProduct, dotProduct1, product2.x);
+        float3 product3 = product2 * product2.zxy;
+        float sum3 = dotProduct - dotProduct1;
+        float sum4 = product3.y * (dotProduct3 + (sum3 - dotProduct2))
+            + (product2.z * (dotProduct4 - dotProduct) + (product2.y * (dotProduct2 - dotProduct) + blended));
+        float sum5 = product3.x * (dotProduct5 + (sum3 - dotProduct4))
+            + (product3.z * (dotProduct6 + (dotProduct - dotProduct2 - dotProduct4)) + sum4);
+        float product4 = product2.z * product3.y;
+        float sum6 = dotProduct2 + (dotProduct1 - dotProduct);
+
+        value1 += value2.y * (product4
+            * (dotProduct7 + (dotProduct4 + (sum6 - dotProduct3) - dotProduct5 - dotProduct6)) + sum5);
+        index += 1;
+        value2 *= float2(2.0, 0.5547847);
     }
-    precise float4 fxo_tmp_precise_s6 = (asfloat(r0.wwww) + (-1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s7 = asuint((fxo_tmp_precise_s6));
-    uint4 fxo_tmp_expr_s8 = asuint(fxo_tmp_ssa_s7);
-    precise float4 fxo_tmp_precise_s9 = mad(asfloat(uint4(fxo_tmp_expr_s8.w, fxo_tmp_expr_s8.w, fxo_tmp_expr_s8.w, fxo_tmp_expr_s8.w)), (0.5f).xxxx, (1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-    uint4 fxo_tmp_expr_s11 = asuint(fxo_tmp_ssa_s10);
-    precise float4 fxo_tmp_precise_s12 = mad(asfloat(uint4(fxo_tmp_expr_s11.w, fxo_tmp_expr_s11.w, fxo_tmp_expr_s11.w, fxo_tmp_expr_s11.w)), (2.0f).xxxx, (-1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-    precise float4 fxo_tmp_precise_s14 = (asfloat(uint4(r0.x, r0.y, r0.z, r0.x)) * float4(0.0625f, 0.0625f, 0.0625f, 0.0f));
-    uint4 fxo_tmp_ssa_s15 = asuint((fxo_tmp_precise_s14));
-    uint4 fxo_expr_2 = asuint(fxo_tmp_ssa_s15);
-    uint4 fxo_ssa_1213_0 = asuint((floor(asfloat(uint4(fxo_expr_2.x, fxo_expr_2.y, fxo_expr_2.z, fxo_expr_2.x)))));
-    uint4 fxo_expr_3 = asuint(fxo_tmp_ssa_s15);
-    uint4 fxo_ssa_1218_0 = asuint((frac(asfloat(uint4(fxo_expr_3.x, fxo_expr_3.y, fxo_expr_3.z, fxo_expr_3.x)))));
-    uint4 fxo_ssa_1223_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_1228_0 = asuint(((-1.0f).xxxx));
-    r0.w = asuint(fxo_tmp_ssa_s13).w;
-    r1.xyz = fxo_ssa_1218_0.xyz;
-    r1.w = fxo_ssa_1223_0.w;
-    r2.xyz = fxo_ssa_1213_0.xyz;
-    r3.x = fxo_ssa_1228_0.x;
-    while (true) {
-        r2.w = asuint((asfloat((((1.0f).xxxx < asfloat(r3.xxxx))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r2.wwww).x) != 0u) {
-            break;
-        }
-        r2.w = r1.wwww.w;
-        r3.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r3.w = asuint((asfloat((((1.0f).xxxx < asfloat(r3.yyyy))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r3.wwww).x) != 0u) {
-                break;
+
+    float3 product5 = value * 0.0625;
+    float3 value12 = floor(product5);
+    float3 value13 = frac(product5);
+    float value14 = 10000.0;
+    float value15 = -1.0;
+
+    [loop]
+    while (!(1.0 < value15))
+    {
+        float value16 = -1.0;
+
+        [loop]
+        while (!(1.0 < value16))
+        {
+            float value17 = -1.0;
+
+            [loop]
+            while (!(1.0 < value17))
+            {
+                float product6 = (value12.x + value15) * 0.25;
+                float product7 = (value12.y + value16) * 0.25;
+                float product8 = (value12.z + value17) * 0.25;
+                float value18 = frac(abs(product6));
+                float value19 = frac(abs(product7));
+                float value20 = frac(abs(product8));
+                int value21 = int((product7 >= -product7 ? value19 : -value19) * 4.0);
+                int value22 = int((product8 >= -product8 ? value20 : -value20) * 4.0);
+                int value23 = int((product6 >= -product6 ? value18 : -value18) * 4.0) * 1597334673;
+                float3 product9 = (float3(uint3((value22 * -1496170881 ^ (value21 * -482951495 ^ value23))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum7 = value13.x - (product9.x + value15 + 0.5);
+                float sum8 = value13.y - (product9.y + value16 + 0.5);
+                float sum9 = value13.z - (product9.z + value17 + 0.5);
+
+                value17 += 1.0;
+                value14 = min(value14, dot(float3(sum7, sum8, sum9), float3(sum7, sum8, sum9)));
             }
-            r3.w = r2.wwww.w;
-            r3.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r4.x = asuint((asfloat((((1.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).x;
-                if (asuint((r4.xxxx).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s235 = (asfloat(r2.xyzx) + asfloat(r3.xyzx));
-                uint4 fxo_tmp_ssa_s236 = asuint((fxo_tmp_precise_s235));
-                r4.xyz = fxo_tmp_ssa_s236.xyz;
-                precise float4 fxo_tmp_precise_s237 = (asfloat(r4.xyzx) * float4(0.25f, 0.25f, 0.25f, 0.0f));
-                uint4 fxo_tmp_ssa_s238 = asuint((fxo_tmp_precise_s237));
-                r4.xyz = fxo_tmp_ssa_s238.xyz;
-                r5.xyz = asuint((asfloat(((asfloat(r4.xyzx) >= (-asfloat(r4.xyzx)))) ? 0xffffffffu : 0u))).xyz;
-                r4.xyz = asuint((frac(abs(asfloat(r4.xyzx))))).xyz;
-                r4.xyz = asuint((asuint(asfloat(r5.xyzx)) != 0u ? asfloat(r4.xyzx) : (-asfloat(r4.xyzx)))).xyz;
-                precise float4 fxo_tmp_precise_s239 = (asfloat(r4.xyzx) * float4(4.0f, 4.0f, 4.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s240 = asuint((fxo_tmp_precise_s239));
-                r4.xyz = fxo_tmp_ssa_s240.xyz;
-                r4.xyz = asuint((asfloat(int4(asfloat(r4.xyzx))))).xyz;
-                r4.xyz = ((r4.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r4.x = ((uint4)((asuint(r4.yyyy) ^ asuint(r4.xxxx)))).x;
-                r4.x = ((uint4)((asuint(r4.zzzz) ^ asuint(r4.xxxx)))).x;
-                r4.xyz = ((r4.xxxx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r4.xyz = asuint((float4(r4.xyzx))).xyz;
-                precise float4 fxo_tmp_precise_s241 = mad(asfloat(r4.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s242 = asuint((fxo_tmp_precise_s241));
-                r4.xyz = fxo_tmp_ssa_s242.xyz;
-                precise float4 fxo_tmp_precise_s243 = mad(asfloat(r4.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), asfloat(r3.xyzx));
-                uint4 fxo_tmp_ssa_s244 = asuint((fxo_tmp_precise_s243));
-                r4.xyz = fxo_tmp_ssa_s244.xyz;
-                precise float4 fxo_tmp_precise_s245 = (asfloat(r4.xyzx) + float4(0.5f, 0.5f, 0.5f, 0.0f));
-                uint4 fxo_tmp_ssa_s246 = asuint((fxo_tmp_precise_s245));
-                r4.xyz = fxo_tmp_ssa_s246.xyz;
-                precise float4 fxo_tmp_precise_s247 = (asfloat(r1.xyzx) + (-asfloat(r4.xyzx)));
-                uint4 fxo_tmp_ssa_s248 = asuint((fxo_tmp_precise_s247));
-                r4.xyz = fxo_tmp_ssa_s248.xyz;
-                r4.x = asuint((dot(asfloat(r4.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).x;
-                r3.w = asuint((min(asfloat(r3.wwww), asfloat(r4.xxxx)))).w;
-                precise float4 fxo_tmp_precise_s249 = (asfloat(r3.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s250 = asuint((fxo_tmp_precise_s249));
-                r3.z = fxo_tmp_ssa_s250.z;
-            }
-            r2.w = r3.wwww.w;
-            precise float4 fxo_tmp_precise_s233 = (asfloat(r3.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s234 = asuint((fxo_tmp_precise_s233));
-            r3.y = fxo_tmp_ssa_s234.y;
+
+            value16 += 1.0;
         }
-        r1.w = r2.wwww.w;
-        precise float4 fxo_tmp_precise_s231 = (asfloat(r3.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s232 = asuint((fxo_tmp_precise_s231));
-        r3.x = fxo_tmp_ssa_s232.x;
+
+        value15 += 1.0;
     }
-    precise float4 fxo_tmp_precise_s21 = ((-asfloat(r1.wwww)) + (1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s22 = asuint((fxo_tmp_precise_s21));
-    precise float4 fxo_tmp_precise_s23 = (asfloat(r0.xxyz) * float4(0.0f, 0.125f, 0.125f, 0.125f));
-    uint4 fxo_tmp_ssa_s24 = asuint((fxo_tmp_precise_s23));
-    uint4 fxo_expr_4 = asuint(fxo_tmp_ssa_s24);
-    uint4 fxo_ssa_1494_0 = asuint((floor(asfloat(uint4(fxo_expr_4.y, fxo_expr_4.z, fxo_expr_4.w, fxo_expr_4.y)))));
-    uint4 fxo_expr_5 = asuint(fxo_tmp_ssa_s24);
-    uint4 fxo_ssa_1499_0 = asuint((frac(asfloat(uint4(fxo_expr_5.y, fxo_expr_5.y, fxo_expr_5.z, fxo_expr_5.w)))));
-    uint4 fxo_ssa_1504_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_1509_0 = asuint(((-1.0f).xxxx));
-    r1.x = asuint(fxo_tmp_ssa_s22).x;
-    r1.yzw = fxo_ssa_1499_0.yzw;
-    r2.xyz = fxo_ssa_1494_0.xyz;
-    r2.w = fxo_ssa_1504_0.w;
-    r3.x = fxo_ssa_1509_0.x;
-    while (true) {
-        r3.w = asuint((asfloat((((1.0f).xxxx < asfloat(r3.xxxx))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r3.wwww).x) != 0u) {
-            break;
-        }
-        r3.w = r2.wwww.w;
-        r3.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r4.x = asuint((asfloat((((1.0f).xxxx < asfloat(r3.yyyy))) ? 0xffffffffu : 0u))).x;
-            if (asuint((r4.xxxx).x) != 0u) {
-                break;
+
+    float3 product10 = value * 0.125;
+    float3 value24 = floor(product10);
+    float3 value25 = frac(product10);
+    float value26 = 10000.0;
+    float value27 = -1.0;
+
+    [loop]
+    while (!(1.0 < value27))
+    {
+        float value28 = -1.0;
+
+        [loop]
+        while (!(1.0 < value28))
+        {
+            float value29 = -1.0;
+
+            [loop]
+            while (!(1.0 < value29))
+            {
+                float product11 = (value24.x + value27) * 0.125;
+                float product12 = (value24.y + value28) * 0.125;
+                float product13 = (value24.z + value29) * 0.125;
+                float value30 = frac(abs(product11));
+                float value31 = frac(abs(product12));
+                float value32 = frac(abs(product13));
+                int value33 = int((product12 >= -product12 ? value31 : -value31) * 8.0);
+                int value34 = int((product13 >= -product13 ? value32 : -value32) * 8.0);
+                int value35 = int((product11 >= -product11 ? value30 : -value30) * 8.0) * 1597334673;
+                float3 product14 = (float3(uint3((value34 * -1496170881 ^ (value33 * -482951495 ^ value35))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum10 = value25.x - (product14.x + value27 + 0.5);
+                float sum11 = value25.y - (product14.y + value28 + 0.5);
+                float sum12 = value25.z - (product14.z + value29 + 0.5);
+
+                value29 += 1.0;
+                value26 = min(dot(float3(sum10, sum11, sum12), float3(sum10, sum11, sum12)), value26);
             }
-            r4.x = r3.wwww.x;
-            r3.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r4.y = asuint((asfloat((((1.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).y;
-                if (asuint((r4.yyyy).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s255 = (asfloat(r2.xxyz) + asfloat(r3.xxyz));
-                uint4 fxo_tmp_ssa_s256 = asuint((fxo_tmp_precise_s255));
-                r4.yzw = fxo_tmp_ssa_s256.yzw;
-                precise float4 fxo_tmp_precise_s257 = (asfloat(r4.yyzw) * float4(0.0f, 0.125f, 0.125f, 0.125f));
-                uint4 fxo_tmp_ssa_s258 = asuint((fxo_tmp_precise_s257));
-                r4.yzw = fxo_tmp_ssa_s258.yzw;
-                r5.xyz = asuint((asfloat(((asfloat(r4.yzwy) >= (-asfloat(r4.yzwy)))) ? 0xffffffffu : 0u))).xyz;
-                r4.yzw = asuint((frac(abs(asfloat(r4.yyzw))))).yzw;
-                r4.yzw = asuint((asuint(asfloat(r5.xxyz)) != 0u ? asfloat(r4.yyzw) : (-asfloat(r4.yyzw)))).yzw;
-                precise float4 fxo_tmp_precise_s259 = (asfloat(r4.yyzw) * float4(0.0f, 8.0f, 8.0f, 8.0f));
-                uint4 fxo_tmp_ssa_s260 = asuint((fxo_tmp_precise_s259));
-                r4.yzw = fxo_tmp_ssa_s260.yzw;
-                r4.yzw = asuint((asfloat(int4(asfloat(r4.yyzw))))).yzw;
-                r4.yzw = ((r4.yyzw * asuint(float4(0.0f, 1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f)))).yzw;
-                r4.y = ((uint4)((asuint(r4.zzzz) ^ asuint(r4.yyyy)))).y;
-                r4.y = ((uint4)((asuint(r4.wwww) ^ asuint(r4.yyyy)))).y;
-                r4.yzw = ((r4.yyyy * asuint(float4(0.0f, 1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f)))).yzw;
-                r4.yzw = asuint((float4(r4.yyzw))).yzw;
-                precise float4 fxo_tmp_precise_s261 = mad(asfloat(r4.yyzw), float4(0.0f, 4.656613e-10f, 4.656613e-10f, 4.656613e-10f), float4(0.0f, -1.0f, -1.0f, -1.0f));
-                uint4 fxo_tmp_ssa_s262 = asuint((fxo_tmp_precise_s261));
-                r4.yzw = fxo_tmp_ssa_s262.yzw;
-                precise float4 fxo_tmp_precise_s263 = mad(asfloat(r4.yyzw), float4(0.0f, 0.5f, 0.5f, 0.5f), asfloat(r3.xxyz));
-                uint4 fxo_tmp_ssa_s264 = asuint((fxo_tmp_precise_s263));
-                r4.yzw = fxo_tmp_ssa_s264.yzw;
-                precise float4 fxo_tmp_precise_s265 = (asfloat(r4.yyzw) + float4(0.0f, 0.5f, 0.5f, 0.5f));
-                uint4 fxo_tmp_ssa_s266 = asuint((fxo_tmp_precise_s265));
-                r4.yzw = fxo_tmp_ssa_s266.yzw;
-                precise float4 fxo_tmp_precise_s267 = (asfloat(r1.yyzw) + (-asfloat(r4.yyzw)));
-                uint4 fxo_tmp_ssa_s268 = asuint((fxo_tmp_precise_s267));
-                r4.yzw = fxo_tmp_ssa_s268.yzw;
-                r4.y = asuint((dot(asfloat(r4.yzwy).xyz, asfloat(r4.yzwy).xyz).xxxx)).y;
-                r4.x = asuint((min(asfloat(r4.yyyy), asfloat(r4.xxxx)))).x;
-                precise float4 fxo_tmp_precise_s269 = (asfloat(r3.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s270 = asuint((fxo_tmp_precise_s269));
-                r3.z = fxo_tmp_ssa_s270.z;
-            }
-            r3.w = r4.xxxx.w;
-            precise float4 fxo_tmp_precise_s253 = (asfloat(r3.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s254 = asuint((fxo_tmp_precise_s253));
-            r3.y = fxo_tmp_ssa_s254.y;
+
+            value28 += 1.0;
         }
-        r2.w = r3.wwww.w;
-        precise float4 fxo_tmp_precise_s251 = (asfloat(r3.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s252 = asuint((fxo_tmp_precise_s251));
-        r3.x = fxo_tmp_ssa_s252.x;
+
+        value27 += 1.0;
     }
-    precise float4 fxo_precise_1757 = ((-asfloat(r2.wwww)) + (1.0f).xxxx);
-    uint4 fxo_ssa_1757_0 = asuint((fxo_precise_1757));
-    uint4 fxo_expr_6 = asuint(fxo_ssa_1757_0);
-    precise float4 fxo_precise_1765 = (asfloat(uint4(fxo_expr_6.w, fxo_expr_6.w, fxo_expr_6.w, fxo_expr_6.w)) * (0.25f).xxxx);
-    uint4 fxo_ssa_1765_0 = asuint((fxo_precise_1765));
-    uint4 fxo_expr_7 = asuint(fxo_ssa_1765_0);
-    precise float4 fxo_precise_1772 = mad(asfloat(r1.xxxx), (0.625f).xxxx, asfloat(uint4(fxo_expr_7.w, fxo_expr_7.w, fxo_expr_7.w, fxo_expr_7.w)));
-    uint4 fxo_ssa_1772_0 = asuint((fxo_precise_1772));
-    precise float4 fxo_tmp_precise_s36 = (asfloat(r0.xyzx) * float4(0.25f, 0.25f, 0.25f, 0.0f));
-    uint4 fxo_tmp_ssa_s37 = asuint((fxo_tmp_precise_s36));
-    uint4 fxo_expr_8 = asuint(fxo_tmp_ssa_s37);
-    uint4 fxo_ssa_1791_0 = asuint((floor(asfloat(uint4(fxo_expr_8.x, fxo_expr_8.y, fxo_expr_8.z, fxo_expr_8.x)))));
-    uint4 fxo_expr_9 = asuint(fxo_tmp_ssa_s37);
-    uint4 fxo_ssa_1796_0 = asuint((frac(asfloat(uint4(fxo_expr_9.x, fxo_expr_9.y, fxo_expr_9.z, fxo_expr_9.x)))));
-    uint4 fxo_ssa_1801_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_1806_0 = asuint(((-1.0f).xxxx));
-    r1.x = asuint(fxo_ssa_1772_0).x;
-    r2.w = fxo_ssa_1801_0.w;
-    r3.xyz = fxo_ssa_1796_0.xyz;
-    r4.xyz = fxo_ssa_1791_0.xyz;
-    r5.x = fxo_ssa_1806_0.x;
-    while (true) {
-        r3.w = asuint((asfloat((((1.0f).xxxx < asfloat(r5.xxxx))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r3.wwww).x) != 0u) {
-            break;
-        }
-        r3.w = r2.wwww.w;
-        r5.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r4.w = asuint((asfloat((((1.0f).xxxx < asfloat(r5.yyyy))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r4.wwww).x) != 0u) {
-                break;
+
+    float3 product15 = value * 0.25;
+    float3 value36 = floor(product15);
+    float3 value37 = frac(product15);
+    float value38 = 10000.0;
+    float value39 = -1.0;
+
+    [loop]
+    while (!(1.0 < value39))
+    {
+        float value40 = -1.0;
+
+        [loop]
+        while (!(1.0 < value40))
+        {
+            float value41 = -1.0;
+
+            [loop]
+            while (!(1.0 < value41))
+            {
+                float product16 = (value36.x + value39) * 0.0625;
+                float product17 = (value36.y + value40) * 0.0625;
+                float product18 = (value36.z + value41) * 0.0625;
+                float value42 = frac(abs(product16));
+                float value43 = frac(abs(product17));
+                float value44 = frac(abs(product18));
+                int value45 = int((product17 >= -product17 ? value43 : -value43) * 16.0);
+                int value46 = int((product18 >= -product18 ? value44 : -value44) * 16.0);
+                int value47 = int((product16 >= -product16 ? value42 : -value42) * 16.0) * 1597334673;
+                float3 product19 = (float3(uint3((value46 * -1496170881 ^ (value45 * -482951495 ^ value47))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum13 = value37.x - (product19.x + value39 + 0.5);
+                float sum14 = value37.y - (product19.y + value40 + 0.5);
+                float sum15 = value37.z - (product19.z + value41 + 0.5);
+
+                value38 = min(value38, dot(float3(sum13, sum14, sum15), float3(sum13, sum14, sum15)));
+                value41 += 1.0;
             }
-            r4.w = r3.wwww.w;
-            r5.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r5.w = asuint((asfloat((((1.0f).xxxx < asfloat(r5.zzzz))) ? 0xffffffffu : 0u))).w;
-                if (asuint((r5.wwww).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s275 = (asfloat(r4.xyzx) + asfloat(r5.xyzx));
-                uint4 fxo_tmp_ssa_s276 = asuint((fxo_tmp_precise_s275));
-                r6.xyz = fxo_tmp_ssa_s276.xyz;
-                precise float4 fxo_tmp_precise_s277 = (asfloat(r6.xyzx) * float4(0.0625f, 0.0625f, 0.0625f, 0.0f));
-                uint4 fxo_tmp_ssa_s278 = asuint((fxo_tmp_precise_s277));
-                r6.xyz = fxo_tmp_ssa_s278.xyz;
-                r7.xyz = asuint((asfloat(((asfloat(r6.xyzx) >= (-asfloat(r6.xyzx)))) ? 0xffffffffu : 0u))).xyz;
-                r6.xyz = asuint((frac(abs(asfloat(r6.xyzx))))).xyz;
-                r6.xyz = asuint((asuint(asfloat(r7.xyzx)) != 0u ? asfloat(r6.xyzx) : (-asfloat(r6.xyzx)))).xyz;
-                precise float4 fxo_tmp_precise_s279 = (asfloat(r6.xyzx) * float4(16.0f, 16.0f, 16.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s280 = asuint((fxo_tmp_precise_s279));
-                r6.xyz = fxo_tmp_ssa_s280.xyz;
-                r6.xyz = asuint((asfloat(int4(asfloat(r6.xyzx))))).xyz;
-                r6.xyz = ((r6.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r5.w = ((uint4)((asuint(r6.yyyy) ^ asuint(r6.xxxx)))).w;
-                r5.w = ((uint4)((asuint(r6.zzzz) ^ asuint(r5.wwww)))).w;
-                r6.xyz = ((r5.wwww * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r6.xyz = asuint((float4(r6.xyzx))).xyz;
-                precise float4 fxo_tmp_precise_s281 = mad(asfloat(r6.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s282 = asuint((fxo_tmp_precise_s281));
-                r6.xyz = fxo_tmp_ssa_s282.xyz;
-                precise float4 fxo_tmp_precise_s283 = mad(asfloat(r6.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), asfloat(r5.xyzx));
-                uint4 fxo_tmp_ssa_s284 = asuint((fxo_tmp_precise_s283));
-                r6.xyz = fxo_tmp_ssa_s284.xyz;
-                precise float4 fxo_tmp_precise_s285 = (asfloat(r6.xyzx) + float4(0.5f, 0.5f, 0.5f, 0.0f));
-                uint4 fxo_tmp_ssa_s286 = asuint((fxo_tmp_precise_s285));
-                r6.xyz = fxo_tmp_ssa_s286.xyz;
-                precise float4 fxo_tmp_precise_s287 = (asfloat(r3.xyzx) + (-asfloat(r6.xyzx)));
-                uint4 fxo_tmp_ssa_s288 = asuint((fxo_tmp_precise_s287));
-                r6.xyz = fxo_tmp_ssa_s288.xyz;
-                r5.w = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-                r4.w = asuint((min(asfloat(r4.wwww), asfloat(r5.wwww)))).w;
-                precise float4 fxo_tmp_precise_s289 = (asfloat(r5.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s290 = asuint((fxo_tmp_precise_s289));
-                r5.z = fxo_tmp_ssa_s290.z;
-            }
-            r3.w = r4.wwww.w;
-            precise float4 fxo_tmp_precise_s273 = (asfloat(r5.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s274 = asuint((fxo_tmp_precise_s273));
-            r5.y = fxo_tmp_ssa_s274.y;
+
+            value40 += 1.0;
         }
-        r2.w = r3.wwww.w;
-        precise float4 fxo_tmp_precise_s271 = (asfloat(r5.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s272 = asuint((fxo_tmp_precise_s271));
-        r5.x = fxo_tmp_ssa_s272.x;
+
+        value39 += 1.0;
     }
-    precise float4 fxo_precise_2054 = ((-asfloat(r2.wwww)) + (1.0f).xxxx);
-    uint4 fxo_ssa_2054_0 = asuint((fxo_precise_2054));
-    uint fxo_expr_10 = asuint(fxo_ssa_2054_0).w;
-    precise float4 fxo_precise_2062 = mad(asfloat(uint4(fxo_expr_10, fxo_expr_10, fxo_expr_10, fxo_expr_10)), (0.125f).xxxx, asfloat(r1.xxxx));
-    uint4 fxo_ssa_2062_0 = asuint((fxo_precise_2062));
-    uint4 fxo_ssa_2071_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_2076_0 = asuint(((-1.0f).xxxx));
-    r1.x = fxo_ssa_2071_0.x;
-    r2.w = asuint(fxo_ssa_2054_0).w;
-    r5.y = asuint(fxo_ssa_2062_0).y;
-    r6.x = fxo_ssa_2076_0.x;
-    while (true) {
-        r2.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.xxxx))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r2.wwww).x) != 0u) {
-            break;
-        }
-        r2.w = r1.xxxx.w;
-        r6.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r3.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.yyyy))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r3.wwww).x) != 0u) {
-                break;
+
+    float sum16 = (1.0 - value38) * 0.125 + ((1.0 - value14) * 0.625 + (1.0 - value26) * 0.25);
+    float value48 = 10000.0;
+    float value49 = -1.0;
+
+    [loop]
+    while (!(1.0 < value49))
+    {
+        float value50 = -1.0;
+
+        [loop]
+        while (!(1.0 < value50))
+        {
+            float value51 = -1.0;
+
+            [loop]
+            while (!(1.0 < value51))
+            {
+                float product20 = (value24.x + value49) * 0.125;
+                float product21 = (value24.y + value50) * 0.125;
+                float product22 = (value24.z + value51) * 0.125;
+                float value52 = frac(abs(product20));
+                float value53 = frac(abs(product21));
+                float value54 = frac(abs(product22));
+                int value55 = int((product21 >= -product21 ? value53 : -value53) * 8.0);
+                int value56 = int((product22 >= -product22 ? value54 : -value54) * 8.0);
+                int value57 = int((product20 >= -product20 ? value52 : -value52) * 8.0) * 1597334673;
+                float3 product23 = (float3(uint3((value56 * -1496170881 ^ (value55 * -482951495 ^ value57))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum17 = value25.x - (product23.x + value49 + 0.5);
+                float sum18 = value25.y - (product23.y + value50 + 0.5);
+                float sum19 = value25.z - (product23.z + value51 + 0.5);
+
+                value48 = min(value48, dot(float3(sum17, sum18, sum19), float3(sum17, sum18, sum19)));
+                value51 += 1.0;
             }
-            r3.w = r2.wwww.w;
-            r6.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r4.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.zzzz))) ? 0xffffffffu : 0u))).w;
-                if (asuint((r4.wwww).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s295 = (asfloat(r2.xyzx) + asfloat(r6.xyzx));
-                uint4 fxo_tmp_ssa_s296 = asuint((fxo_tmp_precise_s295));
-                r7.xyz = fxo_tmp_ssa_s296.xyz;
-                precise float4 fxo_tmp_precise_s297 = (asfloat(r7.xyzx) * float4(0.125f, 0.125f, 0.125f, 0.0f));
-                uint4 fxo_tmp_ssa_s298 = asuint((fxo_tmp_precise_s297));
-                r7.xyz = fxo_tmp_ssa_s298.xyz;
-                r8.xyz = asuint((asfloat(((asfloat(r7.xyzx) >= (-asfloat(r7.xyzx)))) ? 0xffffffffu : 0u))).xyz;
-                r7.xyz = asuint((frac(abs(asfloat(r7.xyzx))))).xyz;
-                r7.xyz = asuint((asuint(asfloat(r8.xyzx)) != 0u ? asfloat(r7.xyzx) : (-asfloat(r7.xyzx)))).xyz;
-                precise float4 fxo_tmp_precise_s299 = (asfloat(r7.xyzx) * float4(8.0f, 8.0f, 8.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s300 = asuint((fxo_tmp_precise_s299));
-                r7.xyz = fxo_tmp_ssa_s300.xyz;
-                r7.xyz = asuint((asfloat(int4(asfloat(r7.xyzx))))).xyz;
-                r7.xyz = ((r7.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r4.w = ((uint4)((asuint(r7.yyyy) ^ asuint(r7.xxxx)))).w;
-                r4.w = ((uint4)((asuint(r7.zzzz) ^ asuint(r4.wwww)))).w;
-                r7.xyz = ((r4.wwww * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r7.xyz = asuint((float4(r7.xyzx))).xyz;
-                precise float4 fxo_tmp_precise_s301 = mad(asfloat(r7.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s302 = asuint((fxo_tmp_precise_s301));
-                r7.xyz = fxo_tmp_ssa_s302.xyz;
-                precise float4 fxo_tmp_precise_s303 = mad(asfloat(r7.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), asfloat(r6.xyzx));
-                uint4 fxo_tmp_ssa_s304 = asuint((fxo_tmp_precise_s303));
-                r7.xyz = fxo_tmp_ssa_s304.xyz;
-                precise float4 fxo_tmp_precise_s305 = (asfloat(r7.xyzx) + float4(0.5f, 0.5f, 0.5f, 0.0f));
-                uint4 fxo_tmp_ssa_s306 = asuint((fxo_tmp_precise_s305));
-                r7.xyz = fxo_tmp_ssa_s306.xyz;
-                precise float4 fxo_tmp_precise_s307 = (asfloat(r1.yzwy) + (-asfloat(r7.xyzx)));
-                uint4 fxo_tmp_ssa_s308 = asuint((fxo_tmp_precise_s307));
-                r7.xyz = fxo_tmp_ssa_s308.xyz;
-                r4.w = asuint((dot(asfloat(r7.xyzx).xyz, asfloat(r7.xyzx).xyz).xxxx)).w;
-                r3.w = asuint((min(asfloat(r3.wwww), asfloat(r4.wwww)))).w;
-                precise float4 fxo_tmp_precise_s309 = (asfloat(r6.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s310 = asuint((fxo_tmp_precise_s309));
-                r6.z = fxo_tmp_ssa_s310.z;
-            }
-            r2.w = r3.wwww.w;
-            precise float4 fxo_tmp_precise_s293 = (asfloat(r6.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s294 = asuint((fxo_tmp_precise_s293));
-            r6.y = fxo_tmp_ssa_s294.y;
+
+            value50 += 1.0;
         }
-        r1.x = r2.wwww.x;
-        precise float4 fxo_tmp_precise_s291 = (asfloat(r6.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s292 = asuint((fxo_tmp_precise_s291));
-        r6.x = fxo_tmp_ssa_s292.x;
+
+        value49 += 1.0;
     }
-    uint4 fxo_ssa_2324_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_2329_0 = asuint(((-1.0f).xxxx));
-    r1.y = fxo_ssa_2324_0.y;
-    r2.x = fxo_ssa_2329_0.x;
-    while (true) {
-        r1.z = asuint((asfloat((((1.0f).xxxx < asfloat(r2.xxxx))) ? 0xffffffffu : 0u))).z;
-        if (asuint((r1.zzzz).x) != 0u) {
-            break;
-        }
-        r1.z = r1.yyyy.z;
-        r2.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r1.w = asuint((asfloat((((1.0f).xxxx < asfloat(r2.yyyy))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r1.wwww).x) != 0u) {
-                break;
+
+    float value58 = 10000.0;
+    float value59 = -1.0;
+
+    [loop]
+    while (!(1.0 < value59))
+    {
+        float value60 = -1.0;
+
+        [loop]
+        while (!(1.0 < value60))
+        {
+            float value61 = -1.0;
+
+            [loop]
+            while (!(1.0 < value61))
+            {
+                float product24 = (value59 + value36.x) * 0.0625;
+                float product25 = (value60 + value36.y) * 0.0625;
+                float product26 = (value61 + value36.z) * 0.0625;
+                float value62 = frac(abs(product24));
+                float value63 = frac(abs(product25));
+                float value64 = frac(abs(product26));
+                int value65 = int((product25 >= -product25 ? value63 : -value63) * 16.0);
+                int value66 = int((product26 >= -product26 ? value64 : -value64) * 16.0);
+                int value67 = int((product24 >= -product24 ? value62 : -value62) * 16.0) * 1597334673;
+                float3 product27 = (float3(uint3((value66 * -1496170881 ^ (value65 * -482951495 ^ value67))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum20 = value37.x - (product27.x + value59 + 0.5);
+                float sum21 = value37.y - (product27.y + value60 + 0.5);
+                float sum22 = value37.z - (product27.z + value61 + 0.5);
+
+                value58 = min(value58, dot(float3(sum20, sum21, sum22), float3(sum20, sum21, sum22)));
+                value61 += 1.0;
             }
-            r1.w = r1.zzzz.w;
-            r2.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r2.w = asuint((asfloat((((1.0f).xxxx < asfloat(r2.zzzz))) ? 0xffffffffu : 0u))).w;
-                if (asuint((r2.wwww).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s315 = (asfloat(r2.xyzx) + asfloat(r4.xyzx));
-                uint4 fxo_tmp_ssa_s316 = asuint((fxo_tmp_precise_s315));
-                r6.xyz = fxo_tmp_ssa_s316.xyz;
-                precise float4 fxo_tmp_precise_s317 = (asfloat(r6.xyzx) * float4(0.0625f, 0.0625f, 0.0625f, 0.0f));
-                uint4 fxo_tmp_ssa_s318 = asuint((fxo_tmp_precise_s317));
-                r6.xyz = fxo_tmp_ssa_s318.xyz;
-                r7.xyz = asuint((asfloat(((asfloat(r6.xyzx) >= (-asfloat(r6.xyzx)))) ? 0xffffffffu : 0u))).xyz;
-                r6.xyz = asuint((frac(abs(asfloat(r6.xyzx))))).xyz;
-                r6.xyz = asuint((asuint(asfloat(r7.xyzx)) != 0u ? asfloat(r6.xyzx) : (-asfloat(r6.xyzx)))).xyz;
-                precise float4 fxo_tmp_precise_s319 = (asfloat(r6.xyzx) * float4(16.0f, 16.0f, 16.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s320 = asuint((fxo_tmp_precise_s319));
-                r6.xyz = fxo_tmp_ssa_s320.xyz;
-                r6.xyz = asuint((asfloat(int4(asfloat(r6.xyzx))))).xyz;
-                r6.xyz = ((r6.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r2.w = ((uint4)((asuint(r6.yyyy) ^ asuint(r6.xxxx)))).w;
-                r2.w = ((uint4)((asuint(r6.zzzz) ^ asuint(r2.wwww)))).w;
-                r6.xyz = ((r2.wwww * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r6.xyz = asuint((float4(r6.xyzx))).xyz;
-                precise float4 fxo_tmp_precise_s321 = mad(asfloat(r6.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s322 = asuint((fxo_tmp_precise_s321));
-                r6.xyz = fxo_tmp_ssa_s322.xyz;
-                precise float4 fxo_tmp_precise_s323 = mad(asfloat(r6.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), asfloat(r2.xyzx));
-                uint4 fxo_tmp_ssa_s324 = asuint((fxo_tmp_precise_s323));
-                r6.xyz = fxo_tmp_ssa_s324.xyz;
-                precise float4 fxo_tmp_precise_s325 = (asfloat(r6.xyzx) + float4(0.5f, 0.5f, 0.5f, 0.0f));
-                uint4 fxo_tmp_ssa_s326 = asuint((fxo_tmp_precise_s325));
-                r6.xyz = fxo_tmp_ssa_s326.xyz;
-                precise float4 fxo_tmp_precise_s327 = (asfloat(r3.xyzx) + (-asfloat(r6.xyzx)));
-                uint4 fxo_tmp_ssa_s328 = asuint((fxo_tmp_precise_s327));
-                r6.xyz = fxo_tmp_ssa_s328.xyz;
-                r2.w = asuint((dot(asfloat(r6.xyzx).xyz, asfloat(r6.xyzx).xyz).xxxx)).w;
-                r1.w = asuint((min(asfloat(r1.wwww), asfloat(r2.wwww)))).w;
-                precise float4 fxo_tmp_precise_s329 = (asfloat(r2.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s330 = asuint((fxo_tmp_precise_s329));
-                r2.z = fxo_tmp_ssa_s330.z;
-            }
-            r1.z = r1.wwww.z;
-            precise float4 fxo_tmp_precise_s313 = (asfloat(r2.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s314 = asuint((fxo_tmp_precise_s313));
-            r2.y = fxo_tmp_ssa_s314.y;
+
+            value60 += 1.0;
         }
-        r1.y = r1.zzzz.y;
-        precise float4 fxo_tmp_precise_s311 = (asfloat(r2.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s312 = asuint((fxo_tmp_precise_s311));
-        r2.x = fxo_tmp_ssa_s312.x;
+
+        value59 += 1.0;
     }
-    precise float4 fxo_tmp_precise_s44 = ((-asfloat(r1.xyxx)) + float4(1.0f, 1.0f, 0.0f, 0.0f));
-    uint4 fxo_tmp_ssa_s45 = asuint((fxo_tmp_precise_s44));
-    uint fxo_tmp_expr_s46 = asuint(fxo_tmp_ssa_s45).y;
-    precise float4 fxo_tmp_precise_s47 = (asfloat(uint4(fxo_tmp_expr_s46, fxo_tmp_expr_s46, fxo_tmp_expr_s46, fxo_tmp_expr_s46)) * (0.25f).xxxx);
-    uint4 fxo_tmp_ssa_s48 = asuint((fxo_tmp_precise_s47));
-    uint fxo_tmp_expr_s49 = asuint(fxo_tmp_ssa_s45).x;
-    uint fxo_tmp_expr_s50 = asuint(fxo_tmp_ssa_s48).y;
-    precise float4 fxo_tmp_precise_s51 = mad(asfloat(uint4(fxo_tmp_expr_s49, fxo_tmp_expr_s49, fxo_tmp_expr_s49, fxo_tmp_expr_s49)), (0.625f).xxxx, asfloat(uint4(fxo_tmp_expr_s50, fxo_tmp_expr_s50, fxo_tmp_expr_s50, fxo_tmp_expr_s50)));
-    uint4 fxo_tmp_ssa_s52 = asuint((fxo_tmp_precise_s51));
-    precise float4 fxo_tmp_precise_s53 = (asfloat(r0.xxyz) * float4(0.0f, 0.5f, 0.5f, 0.5f));
-    uint4 fxo_tmp_ssa_s54 = asuint((fxo_tmp_precise_s53));
-    uint4 fxo_tmp_ssa_s55 = asuint((floor(asfloat(uint4(asuint(fxo_tmp_ssa_s54).y, asuint(fxo_tmp_ssa_s54).z, asuint(fxo_tmp_ssa_s54).w, asuint(fxo_tmp_ssa_s54).y)))));
-    uint4 fxo_tmp_ssa_s56 = asuint((frac(asfloat(uint4(asuint(fxo_tmp_ssa_s54).y, asuint(fxo_tmp_ssa_s54).y, asuint(fxo_tmp_ssa_s54).z, asuint(fxo_tmp_ssa_s54).w)))));
-    uint4 fxo_ssa_2624_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_2629_0 = asuint(((-1.0f).xxxx));
-    r1.x = asuint(fxo_tmp_ssa_s52).x;
-    r1.yzw = fxo_tmp_ssa_s56.yzw;
-    r2.xyz = fxo_tmp_ssa_s55.xyz;
-    r2.w = fxo_ssa_2624_0.w;
-    r6.x = fxo_ssa_2629_0.x;
-    while (true) {
-        r3.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.xxxx))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r3.wwww).x) != 0u) {
-            break;
-        }
-        r3.w = r2.wwww.w;
-        r6.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r4.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.yyyy))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r4.wwww).x) != 0u) {
-                break;
+
+    float3 product28 = value * 0.5;
+    float3 value68 = floor(product28);
+    float3 value69 = frac(product28);
+    float value70 = 10000.0;
+    float value71 = -1.0;
+
+    [loop]
+    while (!(1.0 < value71))
+    {
+        float value72 = -1.0;
+
+        [loop]
+        while (!(1.0 < value72))
+        {
+            float value73 = -1.0;
+
+            [loop]
+            while (!(1.0 < value73))
+            {
+                float product29 = (value68.x + value71) * 0.03125;
+                float product30 = (value68.y + value72) * 0.03125;
+                float product31 = (value68.z + value73) * 0.03125;
+                float value74 = frac(abs(product29));
+                float value75 = frac(abs(product30));
+                float value76 = frac(abs(product31));
+                int value77 = int((product30 >= -product30 ? value75 : -value75) * 32.0);
+                int value78 = int((product31 >= -product31 ? value76 : -value76) * 32.0);
+                int value79 = int((product29 >= -product29 ? value74 : -value74) * 32.0) * 1597334673;
+                float3 product32 = (float3(uint3((value78 * -1496170881 ^ (value77 * -482951495 ^ value79))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum23 = value69.x - (product32.x + value71 + 0.5);
+                float sum24 = value69.y - (product32.y + value72 + 0.5);
+                float sum25 = value69.z - (product32.z + value73 + 0.5);
+
+                value70 = min(value70, dot(float3(sum23, sum24, sum25), float3(sum23, sum24, sum25)));
+                value73 += 1.0;
             }
-            r4.w = r3.wwww.w;
-            r6.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r6.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.zzzz))) ? 0xffffffffu : 0u))).w;
-                if (asuint((r6.wwww).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s335 = (asfloat(r2.xyzx) + asfloat(r6.xyzx));
-                uint4 fxo_tmp_ssa_s336 = asuint((fxo_tmp_precise_s335));
-                r7.xyz = fxo_tmp_ssa_s336.xyz;
-                precise float4 fxo_tmp_precise_s337 = (asfloat(r7.xyzx) * float4(0.03125f, 0.03125f, 0.03125f, 0.0f));
-                uint4 fxo_tmp_ssa_s338 = asuint((fxo_tmp_precise_s337));
-                r7.xyz = fxo_tmp_ssa_s338.xyz;
-                r8.xyz = asuint((asfloat(((asfloat(r7.xyzx) >= (-asfloat(r7.xyzx)))) ? 0xffffffffu : 0u))).xyz;
-                r7.xyz = asuint((frac(abs(asfloat(r7.xyzx))))).xyz;
-                r7.xyz = asuint((asuint(asfloat(r8.xyzx)) != 0u ? asfloat(r7.xyzx) : (-asfloat(r7.xyzx)))).xyz;
-                precise float4 fxo_tmp_precise_s339 = (asfloat(r7.xyzx) * float4(32.0f, 32.0f, 32.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s340 = asuint((fxo_tmp_precise_s339));
-                r7.xyz = fxo_tmp_ssa_s340.xyz;
-                r7.xyz = asuint((asfloat(int4(asfloat(r7.xyzx))))).xyz;
-                r7.xyz = ((r7.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r6.w = ((uint4)((asuint(r7.yyyy) ^ asuint(r7.xxxx)))).w;
-                r6.w = ((uint4)((asuint(r7.zzzz) ^ asuint(r6.wwww)))).w;
-                r7.xyz = ((r6.wwww * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r7.xyz = asuint((float4(r7.xyzx))).xyz;
-                precise float4 fxo_tmp_precise_s341 = mad(asfloat(r7.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s342 = asuint((fxo_tmp_precise_s341));
-                r7.xyz = fxo_tmp_ssa_s342.xyz;
-                precise float4 fxo_tmp_precise_s343 = mad(asfloat(r7.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), asfloat(r6.xyzx));
-                uint4 fxo_tmp_ssa_s344 = asuint((fxo_tmp_precise_s343));
-                r7.xyz = fxo_tmp_ssa_s344.xyz;
-                precise float4 fxo_tmp_precise_s345 = (asfloat(r7.xyzx) + float4(0.5f, 0.5f, 0.5f, 0.0f));
-                uint4 fxo_tmp_ssa_s346 = asuint((fxo_tmp_precise_s345));
-                r7.xyz = fxo_tmp_ssa_s346.xyz;
-                precise float4 fxo_tmp_precise_s347 = (asfloat(r1.yzwy) + (-asfloat(r7.xyzx)));
-                uint4 fxo_tmp_ssa_s348 = asuint((fxo_tmp_precise_s347));
-                r7.xyz = fxo_tmp_ssa_s348.xyz;
-                r6.w = asuint((dot(asfloat(r7.xyzx).xyz, asfloat(r7.xyzx).xyz).xxxx)).w;
-                r4.w = asuint((min(asfloat(r4.wwww), asfloat(r6.wwww)))).w;
-                precise float4 fxo_tmp_precise_s349 = (asfloat(r6.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s350 = asuint((fxo_tmp_precise_s349));
-                r6.z = fxo_tmp_ssa_s350.z;
-            }
-            r3.w = r4.wwww.w;
-            precise float4 fxo_tmp_precise_s333 = (asfloat(r6.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s334 = asuint((fxo_tmp_precise_s333));
-            r6.y = fxo_tmp_ssa_s334.y;
+
+            value72 += 1.0;
         }
-        r2.w = r3.wwww.w;
-        precise float4 fxo_tmp_precise_s331 = (asfloat(r6.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s332 = asuint((fxo_tmp_precise_s331));
-        r6.x = fxo_tmp_ssa_s332.x;
+
+        value71 += 1.0;
     }
-    precise float4 fxo_precise_2877 = ((-asfloat(r2.wwww)) + (1.0f).xxxx);
-    uint4 fxo_ssa_2877_0 = asuint((fxo_precise_2877));
-    uint fxo_expr_14 = asuint(fxo_ssa_2877_0).w;
-    precise float4 fxo_precise_2885 = mad(asfloat(uint4(fxo_expr_14, fxo_expr_14, fxo_expr_14, fxo_expr_14)), (0.125f).xxxx, asfloat(r1.xxxx));
-    uint4 fxo_ssa_2885_0 = asuint((fxo_precise_2885));
-    uint4 fxo_ssa_2894_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_2899_0 = asuint(((-1.0f).xxxx));
-    r1.x = fxo_ssa_2894_0.x;
-    r2.w = asuint(fxo_ssa_2877_0).w;
-    r5.z = asuint(fxo_ssa_2885_0).z;
-    r6.x = fxo_ssa_2899_0.x;
-    while (true) {
-        r2.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.xxxx))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r2.wwww).x) != 0u) {
-            break;
-        }
-        r2.w = r1.xxxx.w;
-        r6.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r3.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.yyyy))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r3.wwww).x) != 0u) {
-                break;
+
+    float sum26 = (1.0 - value70) * 0.125 + ((1.0 - value48) * 0.625 + (1.0 - value58) * 0.25);
+    float value80 = 10000.0;
+    float value81 = -1.0;
+
+    [loop]
+    while (!(1.0 < value81))
+    {
+        float value82 = -1.0;
+
+        [loop]
+        while (!(1.0 < value82))
+        {
+            float value83 = -1.0;
+
+            [loop]
+            while (!(1.0 < value83))
+            {
+                float product33 = (value36.x + value81) * 0.0625;
+                float product34 = (value36.y + value82) * 0.0625;
+                float product35 = (value36.z + value83) * 0.0625;
+                float value84 = frac(abs(product33));
+                float value85 = frac(abs(product34));
+                float value86 = frac(abs(product35));
+                int value87 = int((product34 >= -product34 ? value85 : -value85) * 16.0);
+                int value88 = int((product35 >= -product35 ? value86 : -value86) * 16.0);
+                int value89 = int((product33 >= -product33 ? value84 : -value84) * 16.0) * 1597334673;
+                float3 product36 = (float3(uint3((value88 * -1496170881 ^ (value87 * -482951495 ^ value89))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum27 = value37.x - (product36.x + value81 + 0.5);
+                float sum28 = value37.y - (product36.y + value82 + 0.5);
+                float sum29 = value37.z - (product36.z + value83 + 0.5);
+
+                value80 = min(value80, dot(float3(sum27, sum28, sum29), float3(sum27, sum28, sum29)));
+                value83 += 1.0;
             }
-            r3.w = r2.wwww.w;
-            r6.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r4.w = asuint((asfloat((((1.0f).xxxx < asfloat(r6.zzzz))) ? 0xffffffffu : 0u))).w;
-                if (asuint((r4.wwww).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s355 = (asfloat(r4.xyzx) + asfloat(r6.xyzx));
-                uint4 fxo_tmp_ssa_s356 = asuint((fxo_tmp_precise_s355));
-                r7.xyz = fxo_tmp_ssa_s356.xyz;
-                precise float4 fxo_tmp_precise_s357 = (asfloat(r7.xyzx) * float4(0.0625f, 0.0625f, 0.0625f, 0.0f));
-                uint4 fxo_tmp_ssa_s358 = asuint((fxo_tmp_precise_s357));
-                r7.xyz = fxo_tmp_ssa_s358.xyz;
-                r8.xyz = asuint((asfloat(((asfloat(r7.xyzx) >= (-asfloat(r7.xyzx)))) ? 0xffffffffu : 0u))).xyz;
-                r7.xyz = asuint((frac(abs(asfloat(r7.xyzx))))).xyz;
-                r7.xyz = asuint((asuint(asfloat(r8.xyzx)) != 0u ? asfloat(r7.xyzx) : (-asfloat(r7.xyzx)))).xyz;
-                precise float4 fxo_tmp_precise_s359 = (asfloat(r7.xyzx) * float4(16.0f, 16.0f, 16.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s360 = asuint((fxo_tmp_precise_s359));
-                r7.xyz = fxo_tmp_ssa_s360.xyz;
-                r7.xyz = asuint((asfloat(int4(asfloat(r7.xyzx))))).xyz;
-                r7.xyz = ((r7.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r4.w = ((uint4)((asuint(r7.yyyy) ^ asuint(r7.xxxx)))).w;
-                r4.w = ((uint4)((asuint(r7.zzzz) ^ asuint(r4.wwww)))).w;
-                r7.xyz = ((r4.wwww * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r7.xyz = asuint((float4(r7.xyzx))).xyz;
-                precise float4 fxo_tmp_precise_s361 = mad(asfloat(r7.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s362 = asuint((fxo_tmp_precise_s361));
-                r7.xyz = fxo_tmp_ssa_s362.xyz;
-                precise float4 fxo_tmp_precise_s363 = mad(asfloat(r7.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), asfloat(r6.xyzx));
-                uint4 fxo_tmp_ssa_s364 = asuint((fxo_tmp_precise_s363));
-                r7.xyz = fxo_tmp_ssa_s364.xyz;
-                precise float4 fxo_tmp_precise_s365 = (asfloat(r7.xyzx) + float4(0.5f, 0.5f, 0.5f, 0.0f));
-                uint4 fxo_tmp_ssa_s366 = asuint((fxo_tmp_precise_s365));
-                r7.xyz = fxo_tmp_ssa_s366.xyz;
-                precise float4 fxo_tmp_precise_s367 = (asfloat(r3.xyzx) + (-asfloat(r7.xyzx)));
-                uint4 fxo_tmp_ssa_s368 = asuint((fxo_tmp_precise_s367));
-                r7.xyz = fxo_tmp_ssa_s368.xyz;
-                r4.w = asuint((dot(asfloat(r7.xyzx).xyz, asfloat(r7.xyzx).xyz).xxxx)).w;
-                r3.w = asuint((min(asfloat(r3.wwww), asfloat(r4.wwww)))).w;
-                precise float4 fxo_tmp_precise_s369 = (asfloat(r6.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s370 = asuint((fxo_tmp_precise_s369));
-                r6.z = fxo_tmp_ssa_s370.z;
-            }
-            r2.w = r3.wwww.w;
-            precise float4 fxo_tmp_precise_s353 = (asfloat(r6.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s354 = asuint((fxo_tmp_precise_s353));
-            r6.y = fxo_tmp_ssa_s354.y;
+
+            value82 += 1.0;
         }
-        r1.x = r2.wwww.x;
-        precise float4 fxo_tmp_precise_s351 = (asfloat(r6.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s352 = asuint((fxo_tmp_precise_s351));
-        r6.x = fxo_tmp_ssa_s352.x;
+
+        value81 += 1.0;
     }
-    precise float4 fxo_tmp_precise_s57 = ((-asfloat(r1.xxxx)) + (1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s58 = asuint((fxo_tmp_precise_s57));
-    uint4 fxo_ssa_3155_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_3160_0 = asuint(((-1.0f).xxxx));
-    r1.x = asuint(fxo_tmp_ssa_s58).x;
-    r2.w = fxo_ssa_3155_0.w;
-    r3.x = fxo_ssa_3160_0.x;
-    while (true) {
-        r3.w = asuint((asfloat((((1.0f).xxxx < asfloat(r3.xxxx))) ? 0xffffffffu : 0u))).w;
-        if (asuint((r3.wwww).x) != 0u) {
-            break;
-        }
-        r3.w = r2.wwww.w;
-        r3.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r4.x = asuint((asfloat((((1.0f).xxxx < asfloat(r3.yyyy))) ? 0xffffffffu : 0u))).x;
-            if (asuint((r4.xxxx).x) != 0u) {
-                break;
+
+    float sum30 = 1.0 - value80;
+    float value90 = 10000.0;
+    float value91 = -1.0;
+
+    [loop]
+    while (!(1.0 < value91))
+    {
+        float value92 = -1.0;
+
+        [loop]
+        while (!(1.0 < value92))
+        {
+            float value93 = -1.0;
+
+            [loop]
+            while (!(1.0 < value93))
+            {
+                float product37 = (value68.x + value91) * 0.03125;
+                float product38 = (value68.y + value92) * 0.03125;
+                float product39 = (value68.z + value93) * 0.03125;
+                float value94 = frac(abs(product37));
+                float value95 = frac(abs(product38));
+                float value96 = frac(abs(product39));
+                int value97 = int((product38 >= -product38 ? value95 : -value95) * 32.0);
+                int value98 = int((product39 >= -product39 ? value96 : -value96) * 32.0);
+                int value99 = int((product37 >= -product37 ? value94 : -value94) * 32.0) * 1597334673;
+                float3 product40 = (float3(uint3((value98 * -1496170881 ^ (value97 * -482951495 ^ value99))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum31 = value69.x - (product40.x + value91 + 0.5);
+                float sum32 = value69.y - (product40.y + value92 + 0.5);
+                float sum33 = value69.z - (product40.z + value93 + 0.5);
+
+                value93 += 1.0;
+                value90 = min(dot(float3(sum31, sum32, sum33), float3(sum31, sum32, sum33)), value90);
             }
-            r4.x = r3.wwww.x;
-            r3.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r4.y = asuint((asfloat((((1.0f).xxxx < asfloat(r3.zzzz))) ? 0xffffffffu : 0u))).y;
-                if (asuint((r4.yyyy).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s375 = (asfloat(r2.xxyz) + asfloat(r3.xxyz));
-                uint4 fxo_tmp_ssa_s376 = asuint((fxo_tmp_precise_s375));
-                r4.yzw = fxo_tmp_ssa_s376.yzw;
-                precise float4 fxo_tmp_precise_s377 = (asfloat(r4.yyzw) * float4(0.0f, 0.03125f, 0.03125f, 0.03125f));
-                uint4 fxo_tmp_ssa_s378 = asuint((fxo_tmp_precise_s377));
-                r4.yzw = fxo_tmp_ssa_s378.yzw;
-                r6.xyz = asuint((asfloat(((asfloat(r4.yzwy) >= (-asfloat(r4.yzwy)))) ? 0xffffffffu : 0u))).xyz;
-                r4.yzw = asuint((frac(abs(asfloat(r4.yyzw))))).yzw;
-                r4.yzw = asuint((asuint(asfloat(r6.xxyz)) != 0u ? asfloat(r4.yyzw) : (-asfloat(r4.yyzw)))).yzw;
-                precise float4 fxo_tmp_precise_s379 = (asfloat(r4.yyzw) * float4(0.0f, 32.0f, 32.0f, 32.0f));
-                uint4 fxo_tmp_ssa_s380 = asuint((fxo_tmp_precise_s379));
-                r4.yzw = fxo_tmp_ssa_s380.yzw;
-                r4.yzw = asuint((asfloat(int4(asfloat(r4.yyzw))))).yzw;
-                r4.yzw = ((r4.yyzw * asuint(float4(0.0f, 1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f)))).yzw;
-                r4.y = ((uint4)((asuint(r4.zzzz) ^ asuint(r4.yyyy)))).y;
-                r4.y = ((uint4)((asuint(r4.wwww) ^ asuint(r4.yyyy)))).y;
-                r4.yzw = ((r4.yyyy * asuint(float4(0.0f, 1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f)))).yzw;
-                r4.yzw = asuint((float4(r4.yyzw))).yzw;
-                precise float4 fxo_tmp_precise_s381 = mad(asfloat(r4.yyzw), float4(0.0f, 4.656613e-10f, 4.656613e-10f, 4.656613e-10f), float4(0.0f, -1.0f, -1.0f, -1.0f));
-                uint4 fxo_tmp_ssa_s382 = asuint((fxo_tmp_precise_s381));
-                r4.yzw = fxo_tmp_ssa_s382.yzw;
-                precise float4 fxo_tmp_precise_s383 = mad(asfloat(r4.yyzw), float4(0.0f, 0.5f, 0.5f, 0.5f), asfloat(r3.xxyz));
-                uint4 fxo_tmp_ssa_s384 = asuint((fxo_tmp_precise_s383));
-                r4.yzw = fxo_tmp_ssa_s384.yzw;
-                precise float4 fxo_tmp_precise_s385 = (asfloat(r4.yyzw) + float4(0.0f, 0.5f, 0.5f, 0.5f));
-                uint4 fxo_tmp_ssa_s386 = asuint((fxo_tmp_precise_s385));
-                r4.yzw = fxo_tmp_ssa_s386.yzw;
-                precise float4 fxo_tmp_precise_s387 = (asfloat(r1.yyzw) + (-asfloat(r4.yyzw)));
-                uint4 fxo_tmp_ssa_s388 = asuint((fxo_tmp_precise_s387));
-                r4.yzw = fxo_tmp_ssa_s388.yzw;
-                r4.y = asuint((dot(asfloat(r4.yzwy).xyz, asfloat(r4.yzwy).xyz).xxxx)).y;
-                r4.x = asuint((min(asfloat(r4.yyyy), asfloat(r4.xxxx)))).x;
-                precise float4 fxo_tmp_precise_s389 = (asfloat(r3.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s390 = asuint((fxo_tmp_precise_s389));
-                r3.z = fxo_tmp_ssa_s390.z;
-            }
-            r3.w = r4.xxxx.w;
-            precise float4 fxo_tmp_precise_s373 = (asfloat(r3.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s374 = asuint((fxo_tmp_precise_s373));
-            r3.y = fxo_tmp_ssa_s374.y;
+
+            value92 += 1.0;
         }
-        r2.w = r3.wwww.w;
-        precise float4 fxo_tmp_precise_s371 = (asfloat(r3.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s372 = asuint((fxo_tmp_precise_s371));
-        r3.x = fxo_tmp_ssa_s372.x;
+
+        value91 += 1.0;
     }
-    precise float4 fxo_precise_3408 = ((-asfloat(r2.wwww)) + (1.0f).xxxx);
-    uint4 fxo_ssa_3408_0 = asuint((fxo_precise_3408));
-    uint fxo_expr_15 = asuint(fxo_ssa_3408_0).y;
-    precise float4 fxo_precise_3416 = (asfloat(uint4(fxo_expr_15, fxo_expr_15, fxo_expr_15, fxo_expr_15)) * (0.25f).xxxx);
-    uint4 fxo_ssa_3416_0 = asuint((fxo_precise_3416));
-    uint fxo_expr_16 = asuint(fxo_ssa_3416_0).y;
-    precise float4 fxo_precise_3423 = mad(asfloat(uint4(r1.x, r1.x, r1.x, r1.x)), (0.625f).xxxx, asfloat(uint4(fxo_expr_16, fxo_expr_16, fxo_expr_16, fxo_expr_16)));
-    uint4 fxo_ssa_3423_0 = asuint((fxo_precise_3423));
-    uint4 fxo_ssa_3432_0 = asuint(((10000.0f).xxxx));
-    uint4 fxo_ssa_3437_0 = asuint(((-1.0f).xxxx));
-    r1.x = asuint(fxo_ssa_3423_0).x;
-    r1.y = fxo_ssa_3432_0.y;
-    r2.x = fxo_ssa_3437_0.x;
-    while (true) {
-        r1.z = asuint((asfloat((((1.0f).xxxx < asfloat(r2.xxxx))) ? 0xffffffffu : 0u))).z;
-        if (asuint((r1.zzzz).x) != 0u) {
-            break;
-        }
-        r1.z = r1.yyyy.z;
-        r2.y = asuint(((-1.0f).xxxx)).y;
-        while (true) {
-            r1.w = asuint((asfloat((((1.0f).xxxx < asfloat(r2.yyyy))) ? 0xffffffffu : 0u))).w;
-            if (asuint((r1.wwww).x) != 0u) {
-                break;
+
+    float sum34 = 1.0 - value90;
+    float value100 = 10000.0;
+    float value101 = -1.0;
+
+    [loop]
+    while (!(1.0 < value101))
+    {
+        float value102 = -1.0;
+
+        [loop]
+        while (!(1.0 < value102))
+        {
+            float value103 = -1.0;
+
+            [loop]
+            while (!(1.0 < value103))
+            {
+                float product41 = (value.x + value101) * 0.015625;
+                float product42 = (value.y + value102) * 0.015625;
+                float product43 = (value.z + value103) * 0.015625;
+                float value104 = frac(abs(product41));
+                float value105 = frac(abs(product42));
+                float value106 = frac(abs(product43));
+                int value107 = int((product42 >= -product42 ? value105 : -value105) * 64.0);
+                int value108 = int((product43 >= -product43 ? value106 : -value106) * 64.0);
+                int value109 = int((product41 >= -product41 ? value104 : -value104) * 64.0) * 1597334673;
+                float3 product44 = (float3(uint3((value108 * -1496170881 ^ (value107 * -482951495 ^ value109))
+                    * int3(1597334673, -482951495, -1496170881))) * 4.656613e-10 - 1.0) * 0.5;
+                float sum35 = product44.x + value101 + 0.5;
+                float sum36 = product44.y + value102 + 0.5;
+                float sum37 = product44.z + value103 + 0.5;
+
+                value100 = min(value100, dot(float3(-sum35, -sum36, -sum37), float3(-sum35, -sum36, -sum37)));
+                value103 += 1.0;
             }
-            r1.w = r1.zzzz.w;
-            r2.z = asuint(((-1.0f).xxxx)).z;
-            while (true) {
-                r2.w = asuint((asfloat((((1.0f).xxxx < asfloat(r2.zzzz))) ? 0xffffffffu : 0u))).w;
-                if (asuint((r2.wwww).x) != 0u) {
-                    break;
-                }
-                precise float4 fxo_tmp_precise_s395 = (asfloat(r0.xyzx) + asfloat(r2.xyzx));
-                uint4 fxo_tmp_ssa_s396 = asuint((fxo_tmp_precise_s395));
-                r3.xyz = fxo_tmp_ssa_s396.xyz;
-                precise float4 fxo_tmp_precise_s397 = (asfloat(r3.xyzx) * float4(0.015625f, 0.015625f, 0.015625f, 0.0f));
-                uint4 fxo_tmp_ssa_s398 = asuint((fxo_tmp_precise_s397));
-                r3.xyz = fxo_tmp_ssa_s398.xyz;
-                r4.xyz = asuint((asfloat(((asfloat(r3.xyzx) >= (-asfloat(r3.xyzx)))) ? 0xffffffffu : 0u))).xyz;
-                r3.xyz = asuint((frac(abs(asfloat(r3.xyzx))))).xyz;
-                r3.xyz = asuint((asuint(asfloat(r4.xyzx)) != 0u ? asfloat(r3.xyzx) : (-asfloat(r3.xyzx)))).xyz;
-                precise float4 fxo_tmp_precise_s399 = (asfloat(r3.xyzx) * float4(64.0f, 64.0f, 64.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s400 = asuint((fxo_tmp_precise_s399));
-                r3.xyz = fxo_tmp_ssa_s400.xyz;
-                r3.xyz = asuint((asfloat(int4(asfloat(r3.xyzx))))).xyz;
-                r3.xyz = ((r3.xyzx * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r2.w = ((uint4)((asuint(r3.yyyy) ^ asuint(r3.xxxx)))).w;
-                r2.w = ((uint4)((asuint(r3.zzzz) ^ asuint(r2.wwww)))).w;
-                r3.xyz = ((r2.wwww * asuint(float4(1.3070731e+19f, -3.3710504e+21f, -1.4588617e-15f, 0.0f)))).xyz;
-                r3.xyz = asuint((float4(r3.xyzx))).xyz;
-                precise float4 fxo_tmp_precise_s401 = mad(asfloat(r3.xyzx), float4(4.656613e-10f, 4.656613e-10f, 4.656613e-10f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s402 = asuint((fxo_tmp_precise_s401));
-                r3.xyz = fxo_tmp_ssa_s402.xyz;
-                precise float4 fxo_tmp_precise_s403 = mad(asfloat(r3.xyzx), float4(0.5f, 0.5f, 0.5f, 0.0f), asfloat(r2.xyzx));
-                uint4 fxo_tmp_ssa_s404 = asuint((fxo_tmp_precise_s403));
-                r3.xyz = fxo_tmp_ssa_s404.xyz;
-                precise float4 fxo_tmp_precise_s405 = (asfloat(r3.xyzx) + float4(0.5f, 0.5f, 0.5f, 0.0f));
-                uint4 fxo_tmp_ssa_s406 = asuint((fxo_tmp_precise_s405));
-                r3.xyz = fxo_tmp_ssa_s406.xyz;
-                r2.w = asuint((dot((-asfloat(r3.xyzx)).xyz, (-asfloat(r3.xyzx)).xyz).xxxx)).w;
-                r1.w = asuint((min(asfloat(r1.wwww), asfloat(r2.wwww)))).w;
-                precise float4 fxo_tmp_precise_s407 = (asfloat(r2.zzzz) + (1.0f).xxxx);
-                uint4 fxo_tmp_ssa_s408 = asuint((fxo_tmp_precise_s407));
-                r2.z = fxo_tmp_ssa_s408.z;
-            }
-            r1.z = r1.wwww.z;
-            precise float4 fxo_tmp_precise_s393 = (asfloat(r2.yyyy) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s394 = asuint((fxo_tmp_precise_s393));
-            r2.y = fxo_tmp_ssa_s394.y;
+
+            value102 += 1.0;
         }
-        r1.y = r1.zzzz.y;
-        precise float4 fxo_tmp_precise_s391 = (asfloat(r2.xxxx) + (1.0f).xxxx);
-        uint4 fxo_tmp_ssa_s392 = asuint((fxo_tmp_precise_s391));
-        r2.x = fxo_tmp_ssa_s392.x;
+
+        value101 += 1.0;
     }
-    precise float4 fxo_tmp_precise_s65 = ((-asfloat(r1.yyyy)) + (1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s66 = asuint((fxo_tmp_precise_s65));
-    uint fxo_tmp_expr_s67 = asuint(fxo_tmp_ssa_s66).x;
-    precise float4 fxo_tmp_precise_s68 = mad(asfloat(uint4(fxo_tmp_expr_s67, fxo_tmp_expr_s67, fxo_tmp_expr_s67, fxo_tmp_expr_s67)), (0.125f).xxxx, asfloat(r1.xxxx));
-    uint4 fxo_tmp_ssa_s69 = asuint((fxo_tmp_precise_s68));
-    precise float4 fxo_tmp_precise_s70 = ((-asfloat(r5.yyyy)) + (1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s71 = asuint((fxo_tmp_precise_s70));
-    uint fxo_tmp_expr_s72 = asuint(fxo_tmp_ssa_s71).y;
-    precise float4 fxo_tmp_precise_s73 = mad(abs(asfloat(uint4(r0.w, r0.w, r0.w, r0.w))), asfloat(uint4(fxo_tmp_expr_s72, fxo_tmp_expr_s72, fxo_tmp_expr_s72, fxo_tmp_expr_s72)), asfloat(r5.yyyy));
-    uint4 fxo_tmp_ssa_s74 = asuint((fxo_tmp_precise_s73));
-    uint fxo_tmp_expr_s75 = asuint(fxo_tmp_ssa_s69).x;
-    uint4 fxo_tmp_expr_s76 = uint4(r5.y, r5.z, r5.y, r5.y);
-    precise float4 fxo_tmp_expr_s77 = dot(asfloat(fxo_tmp_expr_s76).xy, float4(0.625f, 0.125f, 0.0f, 0.0f).xy).xxxx;
-    precise float4 fxo_tmp_precise_s78 = mad(asfloat(uint4(fxo_tmp_expr_s75, fxo_tmp_expr_s75, fxo_tmp_expr_s75, fxo_tmp_expr_s75)), (0.25f).xxxx, asfloat(uint4(asuint(fxo_tmp_expr_s77).y, asuint(fxo_tmp_expr_s77).y, asuint(fxo_tmp_expr_s77).y, asuint(fxo_tmp_expr_s77).y)));
-    uint4 fxo_tmp_ssa_s79 = asuint((fxo_tmp_precise_s78));
-    uint fxo_tmp_expr_s80 = asuint(fxo_tmp_ssa_s79).x;
-    precise float4 fxo_tmp_precise_s81 = (asfloat(uint4(fxo_tmp_expr_s80, fxo_tmp_expr_s80, fxo_tmp_expr_s80, fxo_tmp_expr_s80)) + (-1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-    uint fxo_expr_23 = asuint(fxo_tmp_ssa_s82).x;
-    uint fxo_tmp_expr_s84 = asuint(fxo_tmp_ssa_s74).x;
-    precise float4 fxo_precise_3740 = ((-asfloat(uint4(fxo_expr_23, fxo_expr_23, fxo_expr_23, fxo_expr_23))) + asfloat(uint4(fxo_tmp_expr_s84, fxo_tmp_expr_s84, fxo_tmp_expr_s84, fxo_tmp_expr_s84)));
-    uint4 fxo_ssa_3740_0 = asuint((fxo_precise_3740));
-    uint fxo_expr_25 = asuint(fxo_tmp_ssa_s82).x;
-    precise float4 fxo_precise_3748 = ((-asfloat(uint4(fxo_expr_25, fxo_expr_25, fxo_expr_25, fxo_expr_25))) + (1.0f).xxxx);
-    uint4 fxo_ssa_3748_0 = asuint((fxo_precise_3748));
-    uint fxo_expr_26 = asuint(fxo_ssa_3740_0).y;
-    uint fxo_expr_27 = asuint(fxo_ssa_3748_0).x;
-    precise float4 fxo_precise_3756 = (asfloat(uint4(fxo_expr_26, fxo_expr_26, fxo_expr_26, fxo_expr_26)) / asfloat(uint4(fxo_expr_27, fxo_expr_27, fxo_expr_27, fxo_expr_27)));
-    uint4 fxo_ssa_3756_0 = asuint((fxo_precise_3756));
-    g_noise3DTexture[uint3(dispatchThreadID.x, dispatchThreadID.y, dispatchThreadID.z)] = asfloat(uint4(asuint(fxo_tmp_ssa_s74).x, r5.y, r5.z, asuint(fxo_ssa_3756_0).w));
-    r0.x = asuint(fxo_ssa_3748_0).x;
-    r0.y = asuint(fxo_ssa_3740_0).y;
-    r5.x = asuint(fxo_tmp_ssa_s74).x;
-    r5.w = asuint(fxo_ssa_3756_0).w;
-    return;
+
+    float blended1 = lerp(sum16, 1.0, abs(((value1 - 1.0) * 0.5 + 1.0) * 2.0 - 1.0));
+    float sum38 = ((1.0 - value100) * 0.125 + (sum30 * 0.625 + sum34 * 0.25)) * 0.25
+        + dot(float2(sum16, sum26), float2(0.625, 0.125)) - 1.0;
+
+    g_noise3DTexture[dispatchThreadID] = float4(blended1, sum16, sum26, (blended1 - sum38) / (1.0 - sum38));
 }
 
 technique Generate3DNoiseTexture

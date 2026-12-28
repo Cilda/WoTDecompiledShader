@@ -324,9 +324,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -335,28 +337,35 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     PS_OUTPUT output;
     float2 sum = input.texcoord1 - g_invWidth.xy;
     bool value = true;
+
     [loop]
     for (int index = 0; index < 3; index++)
     {
         float value1 = float(index);
+
         [loop]
         for (int index1 = 0; index1 < 3; index1++)
         {
             float sum1 = value1 * g_invWidth.x + sum.x;
             float sum2 = float(index1) * g_invWidth.y + sum.y;
+
             value = tex2Dlod(g_depthMap1POINTSampler,
                 float4(float2(sum1, sum2), 0.0, 0.0)).x < tex2Dlod(g_depthMap2POINTSampler,
                 float4(float2(sum1, sum2), 0.0, 0.0)).x && value;
         }
     }
+
     output.sv_target0 = value ? 1.0 : 0.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_hardwareDepthMapPOINTSampler, float4(input.texcoord1, 0.0, 0.0)).x;
+
     return output;
 }
 

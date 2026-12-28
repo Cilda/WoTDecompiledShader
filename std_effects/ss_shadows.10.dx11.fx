@@ -304,11 +304,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -318,6 +320,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
     float2 product = saturate(input.texcoord1) * g_DRRParams.xy;
     float4 hierarchicalZMapSample = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
     float4 value16;
+
     if (1.0 / g_farPlane.x >= abs(hierarchicalZMapSample.x))
     {
         value16 = 1.0;
@@ -330,11 +333,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
         float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
         int value4 = int(value3 - float(int(value3) / 8) * 8.0);
         bool condition;
+
         if (EnableTAA)
         {
             condition = 0.0 < frac((input.sv_position0.y + input.sv_position0.x) * 0.5);
         }
+
         float value15;
+
         if (value4 != 3)
         {
             if (value4 != 5)
@@ -355,9 +361,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                 float product7 = g_jitteredProjMat[1].y * -0.5;
                 float sum3, value6;
                 float3 sum4;
+
                 if (EnableTAA)
                 {
                     float3 product5 = -abs((condition ? 1.0 : 0.0) - g_ssShadowsParams.y) * product3;
+
                     sum1 += product5.xy;
                     sum3 = product5.z + sum2;
                     sum4 = product3 * 2.0;
@@ -367,7 +375,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                 {
                     value6 = sum2;
                 }
+
                 float value7;
+
                 if (EnableTAA)
                 {
                     value7 = sum4.x;
@@ -376,7 +386,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                 {
                     value7 = product3.y;
                 }
+
                 float sum5;
+
                 if (EnableTAA)
                 {
                     sum5 = sum1.x;
@@ -385,7 +397,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                 {
                     sum5 = sum1.y;
                 }
+
                 int index = 0;
+
                 if (!EnableTAA)
                 {
                     sum3 = sum1.x;
@@ -394,9 +408,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                 {
                     sum2 = sum1.y;
                 }
+
                 float value14;
                 float2 value13;
                 int value11, value12;
+
                 [loop]
                 while (true)
                 {
@@ -408,8 +424,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                         value13 = 0.0;
                         break;
                     }
+
                     sum5 += value7;
+
                     float value8;
+
                     if (!EnableTAA)
                     {
                         sum3 += product3.x;
@@ -419,7 +438,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                     {
                         value8 = sum5;
                     }
+
                     float value9;
+
                     if (!EnableTAA)
                     {
                         value8 = sum3;
@@ -430,7 +451,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                         sum3 += sum4.z;
                         value9 = sum2;
                     }
+
                     float value10;
+
                     if (!EnableTAA)
                     {
                         value9 = sum5;
@@ -439,10 +462,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                     {
                         value10 = sum3;
                     }
+
                     if (!EnableTAA)
                     {
                         value10 = sum2;
                     }
+
                     float product8 = (product6 * value8 / value10 + 0.5) * g_DRRParams.x;
                     float product9 = (product7 * value9 / value10 + 0.5) * g_DRRParams.y;
                     float4 lowPrecisionDepthTextureSample = tex2Dlod(g_LowPrecisionDepthTexturePOINTSampler,
@@ -451,20 +476,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
                     bool condition1 = 1.0 < product9;
                     bool condition2 = 0.0 < -product9;
                     bool condition3 = 0.0 < -product8 || 1.0 < product8;
+
                     if (!(condition2 || condition1 || condition3) && value10 >= product10
                         && product2 >= abs(lowPrecisionDepthTextureSample.x * g_farPlane.x - value10))
                     {
                         float ratio1 = product10 / g_farPlane.x;
                         float4 blended1 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], product9 / g_DRRParams.y);
+
                         value11 = -1;
                         value12 = -1;
                         value14 = g_farPlane.x * ratio1;
                         value13 = lerp(blended1.xy, blended1.zw, product8 / g_DRRParams.x) * ratio1;
                         break;
                     }
+
                     index += 1;
                 }
+
                 bool condition4 = (value11 & value12) != 0;
+
                 value15 = condition4 ? pow(saturate(length(float3(value13 - sum1, value14 - value6)) / value5), sum)
                     : 1.0;
             }
@@ -477,9 +507,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableTAA, uniform bool LowQu
         {
             value15 = 1.0;
         }
+
         value16 = value15;
     }
+
     output.sv_target0 = value16;
+
     return output;
 }
 

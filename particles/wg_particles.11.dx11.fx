@@ -359,6 +359,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
@@ -368,6 +369,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         : product1, condition ? sum1 * g_localFogForwardParams.w : sum1);
     output.texcoord5 = g_mul_color;
     output.texcoord6 = g_lighting_params;
+
     return output;
 }
 
@@ -377,9 +379,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform int 
     float4 product = tex2D(diffuseSampler, input.texcoord0) * input.texcoord5;
     float3 direction = normalize(input.texcoord1);
     float2 factor = saturate(input.texcoord6.xw);
+
     output.sv_target0 = float4(((saturate(dot(-g_sunLight.m_dir, direction)) * g_sunLight.m_color.xyz
         + g_sunLight.m_ambient.xyz) * product.xyz * factor.x + product.xyz * factor.y) * input.texcoord3.w
         + input.texcoord3.xyz, product.w);
+
     if (AlphaTestEnable)
     {
         if (product.w - float(alphaReference) * 0.003921569 < 0.0)
@@ -387,6 +391,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform int 
             discard;
         }
     }
+
     return output;
 }
 
@@ -421,6 +426,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     float sum6 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(instancingStream1.xyz, float3(sum, sum1, sum2)),
@@ -430,6 +436,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
         : product1, condition ? sum6 * g_localFogForwardParams.w : sum6);
     output.texcoord5 = g_meshParticlesInstancingStream[value].mulColor;
     output.texcoord6 = g_meshParticlesInstancingStream[value].lightingParams;
+
     return output;
 }
 

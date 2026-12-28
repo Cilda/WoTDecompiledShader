@@ -367,18 +367,22 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = dot(float2(product2, product1), product) + g_world[3].x;
     float sum2 = (input.position0.y - 0.5) * g_sectorParams.w + g_world[3].y;
     float sum3 = dot(float2(product2, product1), float2(product.y, -product.x)) + g_world[3].z;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = float3(sum1, sum2, sum3);
     output.texcoord1 = input.texcoord0;
     output.texcoord2 = min(max(tex2Dlod(g_lastFrameAvgLumMapSampler, float4(float2(0.0, 0.0), 0.0, 0.0)).x, 0.02),
         50.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1()
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -393,11 +397,13 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
     float sum1 = dot(float2(product2, product1), product) + g_world[3].x;
     float sum2 = (input.position0.y - 0.5) * g_sectorParams.w + g_world[3].y;
     float sum3 = dot(float2(product2, product1), float2(product.y, -product.x)) + g_world[3].z;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = float3(sum1, sum2, sum3);
     output.texcoord1 = input.texcoord0;
     output.texcoord2 = min(max(tex2Dlod(g_lastFrameAvgLumMapSampler, float4(float2(0.0, 0.0), 0.0, 0.0)).x, 0.02),
         50.0);
+
     return output;
 }
 
@@ -410,10 +416,12 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     if (int(value3 - float(int(value3) / 8) * 8.0) == 5)
     {
         discard;
     }
+
     float2 value4 = dot(g_world[2].xz, g_world[2].xz) < 1e-06 ? g_world[1].xz : g_world[2].xz;
     float2 product1 = value4 * rsqrt(max(dot(value4, value4), 1e-12));
     float ratio = 1.0 / max(g_sectorParams.z, 0.0001);
@@ -444,12 +452,15 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     float factor2 = saturate((abs(dotProduct1) * ratio4 - sum4) * (1.0 / (g_lateralFade.x - sum4)));
     float product9 = factor2 * factor2 * (3.0 - factor2 * 2.0);
     float product10 = product8 * product9;
+
     if (min(min(product7, product10), 1.0) - 0.001 < 0.0)
     {
         discard;
     }
+
     float2 value7 = max(g_lineParams.xy, 0.0001);
     float2 value9;
+
     if (!EnableQuarterLines || !EnableStripes)
     {
         value9 = min(value7, value6);
@@ -458,6 +469,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     {
         value9 = min(value6, value7);
     }
+
     float2 ratio5 = 1.0 / value9;
     float factor3 = saturate((abs(abs(dotProduct1) - blended) * rsqrt(product4 * product4 + 1.0) - g_lineParams.x)
         * ratio5.x);
@@ -465,6 +477,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     float factor4 = saturate(ratio5.y * (abs(dotProduct1) - g_lineParams.y));
     float sum6 = 1.0 - (3.0 - factor4 * 2.0) * (factor4 * factor4);
     float product12 = saturate(g_quarterLineAlphaScale) * sum6;
+
     if (EnableQuarterLines)
     {
         float value5 = max(g_quarterLineHalfWidth, 0.0001);
@@ -473,20 +486,26 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         float factor5 = saturate((abs(abs(dotProduct1) - product5 * dotProduct) * rsqrt(sum) - g_quarterLineHalfWidth)
             * (1.0 / min(value5, value6)));
         float sum7 = 1.0 - (3.0 - factor5 * 2.0) * (factor5 * factor5);
+
         if (EnableStripes)
         {
             float2 value8 = max(g_lineParams.zw, float2(0.0001, 0.0));
             float ratio6 = 1.0 / (value8.y + value8.x);
+
             sum7 *= ratio6 * value8.x >= frac(ratio6 * dotProduct) ? 1.0 : 0.0;
         }
+
         sum6 = max(sum7, sum6);
         product12 = max(sum7, product12);
     }
+
     float product11;
+
     if (EnableRuler)
     {
         float4 value10 = max(g_rulerParams.xyzy, float4(0.0001, 0.0, 0.0001, 0.0001));
         float2 value11;
+
         if (!EnableQuarterLines)
         {
             value11 = min(value6, value10.zw);
@@ -495,39 +514,47 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         {
             value11 = min(value10.zw, value6);
         }
+
         float2 ratio7 = 1.0 / value11;
         float factor6 = saturate((abs(dotProduct1) - value10.y) * ratio7.y);
         float sum8 = 3.0 - factor6 * 2.0;
         float factor7 = saturate(ratio7.x
             * (abs(dotProduct - value10.x * floor(dotProduct * (1.0 / value10.x) + 0.5)) - value10.z));
         float value12 = dotProduct >= value10.x ? 1.0 : 0.0;
+
         product11 = (1.0 - sum8 * (factor6 * factor6)) * (1.0 - (3.0 - factor7 * 2.0) * (factor7 * factor7)) * value12;
     }
+
     if (!EnableQuarterLines || !EnableRuler)
     {
         sum6 = max(sum6, 0.0);
         product12 = max(product12, 0.0);
     }
+
     if (EnableRuler)
     {
         sum6 = max(product11, sum6);
         product12 = max(saturate(g_rulerParams.w) * product11, product12);
     }
+
     float3 sum9 = g_borderLineColor.xyz * g_borderLineColorMultiplier * sum5 + (1.0 - sum5)
         * (sum6 * g_centerLineColor.xyz);
     float factor8 = saturate(max(product12 * g_centerLineColor.w, sum5 * g_borderLineColor.w));
     float value14, value15;
     float3 value16;
     float4 value13;
+
     if (EnableOverlayTexture)
     {
         float2 product13 = g_time.x * g_overlayUV.zw;
         float4 overlayTexSample = tex2D(g_overlayTexSampler,
             float2(dotProduct1 * g_overlayUV.x + product13.x, dotProduct * g_overlayUV.y + product13.y));
         float4 product15, product16;
+
         if (EnableOverlaySecondTap)
         {
             float2 product14 = g_time.x * g_overlayUV2.zw;
+
             product15 = (tex2D(g_overlayTexSampler,
                 float2(dotProduct1 * g_overlayUV2.x + product14.x, dotProduct * g_overlayUV2.y + product14.y))
                 + overlayTexSample) * g_tintColor;
@@ -537,6 +564,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         {
             value13 = overlayTexSample * g_tintColor;
         }
+
         if (EnableOverlaySecondTap)
         {
             value13 = product15 * 0.5;
@@ -545,6 +573,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         {
             value14 = -g_tintColor.w * overlayTexSample.w;
         }
+
         if (EnableOverlaySecondTap)
         {
             value14 = product16.w;
@@ -553,6 +582,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         {
             value16 = -g_tintColor.xyz * overlayTexSample.xyz;
         }
+
         if (EnableOverlaySecondTap)
         {
             value16 = product16.xyz;
@@ -562,7 +592,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     {
         value15 = lerp(g_tintColor.w, 1.0, factor8);
     }
+
     float3 value17;
+
     if (EnableOverlayTexture)
     {
         value15 = factor8 * (value14 + 1.0) + value13.w;
@@ -571,12 +603,15 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     {
         value17 = lerp(g_tintColor.xyz, sum9, factor8);
     }
+
     if (EnableOverlayTexture)
     {
         value17 = factor8 * (value16 + sum9) + value13.xyz;
     }
+
     output.sv_target0 = float4(value17 * g_colorMultiplier * input.texcoord2,
         (sum5 * (1.0 - product9 * product8) + product10) * (product7 * value15));
+
     return output;
 }
 
@@ -589,10 +624,12 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     if (int(value3 - float(int(value3) / 8) * 8.0) == 5)
     {
         discard;
     }
+
     float2 value4 = dot(g_world[2].xz, g_world[2].xz) < 1e-06 ? g_world[1].xz : g_world[2].xz;
     float2 product1 = value4 * rsqrt(max(dot(value4, value4), 1e-12));
     float ratio = 1.0 / max(g_sectorParams.z, 0.0001);
@@ -633,6 +670,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     float sum6 = 1.0 - (3.0 - factor5 * 2.0) * (factor5 * factor5);
     float product13 = saturate(g_quarterLineAlphaScale) * sum6;
     float sum7;
+
     if (EnableQuarterLines)
     {
         float value5 = max(g_quarterLineHalfWidth, 0.0001);
@@ -640,20 +678,27 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         float sum = product5 * product5 + 1.0;
         float factor6 = saturate(1.0 / min(value5, value6)
             * (abs(abs(dotProduct1) - product5 * dotProduct) * rsqrt(sum) - g_quarterLineHalfWidth));
+
         sum7 = 1.0 - (3.0 - factor6 * 2.0) * (factor6 * factor6);
+
         if (EnableStripes)
         {
             float2 value7 = max(g_lineParams.zw, float2(0.0001, 0.0));
             float ratio6 = 1.0 / (value7.y + value7.x);
+
             sum7 *= ratio6 * value7.x >= frac(dotProduct * ratio6) ? 1.0 : 0.0;
         }
+
         product13 = max(sum7, product13);
+
         if (!EnableOverlayTexture || !EnableRuler)
         {
             sum6 = max(sum7, sum6);
         }
     }
+
     float4 overlayTexSample, product16, product17;
+
     if (!EnableOverlayTexture)
     {
         if (min(product11, min(product10, product7)) - 0.001 < 0.0)
@@ -667,12 +712,16 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         {
             discard;
         }
+
         float2 product14 = g_time.x * g_overlayUV.zw;
+
         overlayTexSample = tex2D(g_overlayTexSampler,
             float2(dotProduct1 * g_overlayUV.x + product14.x, dotProduct * g_overlayUV.y + product14.y));
+
         if (EnableOverlaySecondTap)
         {
             float2 product15 = g_time.x * g_overlayUV2.zw;
+
             product16 = (overlayTexSample
                 + tex2D(g_overlayTexSampler,
                 float2(dotProduct1 * g_overlayUV2.x + product15.x, dotProduct * g_overlayUV2.y + product15.y)))
@@ -680,18 +729,22 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
             product17 = -product16 * 0.5;
         }
     }
+
     if (!EnableQuarterLines || !EnableRuler)
     {
         sum7 = 0.0;
     }
+
     if (EnableOverlayTexture || !EnableQuarterLines || !EnableRuler)
     {
         sum6 = max(sum6, sum7);
+
         if (!EnableQuarterLines || !EnableRuler)
         {
             product13 = max(product13, 0.0);
         }
     }
+
     if (EnableRuler)
     {
         float4 value8 = max(g_rulerParams.xyzy, float4(0.0001, 0.0, 0.0001, 0.0001));
@@ -702,15 +755,18 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
             * (abs(dotProduct - value8.x * floor(dotProduct * (1.0 / value8.x) + 0.5)) - value8.z));
         float product12 = (dotProduct >= value8.x ? 1.0 : 0.0)
             * (sum8 * (1.0 - (3.0 - factor8 * 2.0) * (factor8 * factor8)));
+
         sum6 = max(product12, sum6);
         product13 = max(saturate(g_rulerParams.w) * product12, product13);
     }
+
     float3 sum9 = g_borderLineColor.xyz * g_borderLineColorMultiplier * sum5 + (1.0 - sum5)
         * (sum6 * g_centerLineColor.xyz);
     float factor9 = saturate(max(product13 * g_centerLineColor.w, sum5 * g_borderLineColor.w));
     float value10, value11;
     float3 value12;
     float4 value9;
+
     if (EnableOverlayTexture)
     {
         if (!EnableOverlaySecondTap)
@@ -721,6 +777,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         {
             value9 = product16 * 0.5;
         }
+
         if (!EnableOverlaySecondTap)
         {
             value10 = -g_tintColor.w * overlayTexSample.w;
@@ -729,6 +786,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
         {
             value10 = product17.w;
         }
+
         if (!EnableOverlaySecondTap)
         {
             value12 = -g_tintColor.xyz * overlayTexSample.xyz;
@@ -742,7 +800,9 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     {
         value11 = lerp(g_tintColor.w, 1.0, factor9);
     }
+
     float3 value13;
+
     if (EnableOverlayTexture)
     {
         value11 = factor9 * (value10 + 1.0) + value9.w;
@@ -751,12 +811,15 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input, uniform bool EnableOverlaySecondTap, uni
     {
         value13 = lerp(g_tintColor.xyz, sum9, factor9);
     }
+
     if (EnableOverlayTexture)
     {
         value13 = factor9 * (value12 + sum9) + value9.xyz;
     }
+
     output.sv_target0 = float4(value13 * g_colorMultiplier * input.texcoord2,
         (sum5 * (1.0 - product9 * product8) + product10) * (product11 * (product7 * value11)));
+
     return output;
 }
 

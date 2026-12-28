@@ -352,8 +352,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz;
+
     output.sv_position0 = mul(float4(sum, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = sum;
+
     return output;
 }
 
@@ -361,6 +363,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float value, value1;
+
     if (!g_valid)
     {
         value = 0.0;
@@ -373,15 +376,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float2 product = sum * 0.5;
         float sum2 = sum1.x + product.x;
         float sum3 = product.y - sum1.y * 1.0;
+
         if (0.0 < tex2Dlod(g_exclusionMapSampler,
             float4(float2(saturate(sum2 / sum.x), saturate(sum3 / sum.y)), 0.0, 0.0)).x)
         {
             discard;
         }
+
         value = 1.0;
         value1 = tex2D(g_debugExcludedMapSampler, input.texcoord0.zx * 0.5).x < 0.9 ? 0.5 : 0.0;
     }
+
     output.sv_target0 = float4(value, 0.0, 0.0, value1);
+
     return output;
 }
 

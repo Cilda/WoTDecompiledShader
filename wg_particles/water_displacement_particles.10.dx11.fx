@@ -434,11 +434,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float3 sum = (input.binormal0 * input.color1.y + (input.normal0 * input.color1.x + input.texcoord6))
         * abs(input.texcoord0.x) + (normalize(input.position0 - g_cameraPos.xyz) * input.texcoord1.y + input.position0);
+
     output.sv_position0 = mul(float4(sum, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = input.tangent0.xyxy * input.color1.xyxy + input.texcoord7;
     output.color0 = input.color0;
     output.texcoord1 = sum;
     output.texcoord2 = input.texcoord2.y;
+
     return output;
 }
 
@@ -450,9 +452,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode)
     float value1 = max(min(sum.y, 1.0) - value, 0.00001);
     float2 product = input.texcoord1.xz * 0.25;
     float product1 = (tex2D(ColorSampler, input.texcoord0.xy).w * 1.9921875 - 1.0) * input.color0.w;
+
     output.sv_target0 = float4(product1 * input.texcoord2,
         saturate(abs(product1 * 0.5) * tex2Dlod(foamTiledSampler, float4(product, 0.0, 0.0)).x - value) / value1, 0.0,
         0.0);
+
     return output;
 }
 
@@ -464,9 +468,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float value1 = max(min(sum.y, 1.0) - value, 0.00001);
     float2 product = input.texcoord1.xz * 0.25;
     float product1 = (tex2D(ColorSampler, input.texcoord0.xy).w * 1.9921875 - 1.0) * input.color0.w;
+
     output.sv_target0 = float4(product1 * input.texcoord2,
         saturate(abs(product1 * 0.5) * tex2Dlod(foamTiledSampler, float4(product, 0.0, 0.0)).x - value) / value1, 0.0,
         0.0);
+
     return output;
 }
 

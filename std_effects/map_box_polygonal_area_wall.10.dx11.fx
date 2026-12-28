@@ -420,10 +420,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum5 = product2 + tex2Dlod(atlasTilesHMSampler,
         float4(float2(lerp(product, (sum3 - 0.5) * g_atlasDescHM.tex.x, sum2.x),
         lerp(product1, (sum4 - 0.5) * g_atlasDescHM.tex.y, sum2.y)), 0.0, 0.0)).x;
+
     output.sv_position0 = input.position0.w * g_viewProjMat[3]
         + mul(float3(sum.x, g_groundAttached ? sum5 - 0.1 : product2 + g_height + g_transform.y - 0.1, sum.y),
         (float3x4)g_viewProjMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -445,8 +447,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float product1 = pow(1.0 - min(max(sum4, 0.0) / max(sum3, 0.001), 1.0), g_wallDissolvePower) * value.w;
     float value1 = frac(input.texcoord0.y * (g_wallHeight / g_wallStripeWidth)
         + floor(g_wallLength / g_wallStripeWidth) * input.texcoord0.x);
+
     output.sv_target0 = float4(sum, sum1, sum2, g_stripesEnabled
         ? saturate(round(abs(value1 * 2.0 - 1.0) + (g_wallStripeFillRatio - 0.5))) * product1 : product1);
+
     return output;
 }
 

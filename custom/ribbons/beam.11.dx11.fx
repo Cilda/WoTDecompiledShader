@@ -451,12 +451,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum16 = 1.0 - blended4 * g_fogParams.m_scatterStartEnabled.y;
     float3 product20 = blended4 * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition2 = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = sum14;
     output.texcoord0 = input.texcoord0;
     output.texcoord2 = sum14.w;
     output.texcoord1 = float4(condition2 ? product20 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product20, condition2 ? sum16 * g_localFogForwardParams.w : sum16);
     output.texcoord3 = value1;
+
     return output;
 }
 
@@ -482,13 +484,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float4 product3 = g_fifthTexture.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, float2(sum1 / sum6, input.texcoord0.y))
         * (firstTextureSample * g_secondTexture.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared,
         float2(ratio1, input.texcoord0.y)));
+
     if (g_check)
     {
         float4 sixthTextureSample = tex2D(g_sixthTextureSampler, float2(product3.w, 0.5));
+
         product3 = float4(product3.xyz * sixthTextureSample.xyz, sixthTextureSample.w);
     }
+
     output.sv_target0 = float4(product3.w
         * (product3.xyz * g_customParams[6].x * input.texcoord1.w + input.texcoord1.xyz), product3.w);
+
     return output;
 }
 

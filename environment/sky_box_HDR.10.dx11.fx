@@ -342,32 +342,41 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
     float3 sum = transformed.w * g_environmentMat[3].xyw + mul(transformed.xyz, (float3x4)g_environmentMat).xyw;
     float value5, sum6, value19, value21, value24, value25, value2, value18, value20, value22, ratio, value3, value4;
     float2 value23;
+
     if (dot(direction, g_cameraDir) < 0.0)
     {
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value5 = 0.0;
         }
+
         sum6 = 0.0;
         value19 = 0.0;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value21 = 0.0;
             value23 = 0.0;
         }
+
         value24 = 0.0;
         value25 = 0.0;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value2 = 0.0;
             value18 = 0.0;
         }
+
         value20 = 0.0;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value22 = 0.0;
         }
+
         ratio = 0.0;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value3 = 0.0;
@@ -386,8 +395,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
         float sum4 = ((0.074261 - abs(g_world[2].z) * 0.0187293) * abs(g_world[2].z) - 0.2121144) * abs(g_world[2].z)
             + 1.5707288;
         float sum5 = sum4 * value1 + (g_world[2].z < -g_world[2].z ? 3.1415927 - value1 * sum4 * 2.0 : 0.0);
+
         ratio = g_world[3].y / length(float3(product1.x, product2, product1.y));
         sum6 = product * 0.2 + 1.0;
+
         float sum9 = direction.y * sum6 - ratio;
         float product19 = 1.0 / max(abs(direction1.x), abs(direction1.y)) * min(abs(direction1.x), abs(direction1.y));
         float product20 = product19 * product19;
@@ -401,24 +412,31 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
         float sum12, sum15, sum16, sum26, value8, sum28, value9, value10, sum31, value11, value13, sum13, value12,
             value14, sum11, sum17, sum18, sum32;
         float2 product7;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             float product4 = g_direction * 0.017453294;
+
             value2 = sin(product4);
             value3 = cos(product4);
             value4 = frac(g_frequency * g_time.x);
             value5 = frac(g_time.x * g_frequency + 0.5);
+
             float factor = saturate(direction.y - g_horizon);
             float product5 = (factor * pow(factor, 0.125) - factor * 0.5) * g_speed;
             float product6 = product5 * 0.5;
             float sum7 = product5 * value4 - product6;
             float sum8 = product5 * value5 - product6;
+
             sum11 = value3 * sum7 + direction.x;
             sum12 = 0.0 * sum7 + sum9;
             sum13 = value2 * sum7 + direction.z;
+
             float2 sum14 = sum11 * direction1 + sum12 * 0.0;
+
             sum16 = sum14.x - sum13 * sum1;
             sum18 = sum14.y - sum13 * sum3;
+
             float sum19 = value3 * sum8 + direction.x;
             float sum20 = 0.0 * sum8 + sum9;
             float sum21 = value2 * sum8 + direction.z;
@@ -430,8 +448,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
             float product9 = product8 * product8;
             float sum25 = product9 * (product9 * (product9 * (product9 * 0.0208351 - 0.085133) + 0.180141) - 0.3302995)
                 + 0.999866;
+
             sum26 = product8 * sum25 + (1.0 < abs(ratio1) ? 1.5707964 - product8 * sum25 * 2.0 : 0.0);
             value8 = min(ratio1, 1.0);
+
             float product13 = min(abs(sum16), abs(sum18)) * (1.0 / max(abs(sum16), abs(sum18)));
             float product14 = min(abs(sum23), abs(sum24)) * (1.0 / max(abs(sum23), abs(sum24)));
             float product15 = product13 * product13;
@@ -442,6 +462,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
                 - 0.3302995) + 0.999866;
             float product17 = product13 * sum29;
             float product18 = product14 * sum30;
+
             sum31 = product13 * sum29 + (abs(sum16) < abs(sum18) ? 1.5707964 - product17 * 2.0 : 0.0)
                 + (sum16 < -sum16 ? -3.1415927 : 0.0);
             sum32 = product14 * sum30 + (abs(sum23) < abs(sum24) ? 1.5707964 - product18 * 2.0 : 0.0)
@@ -454,20 +475,26 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
         else
         {
             product7 = sum9 * float2(0.0, 1.0);
+
             float2 sum10 = product7.x + direction.x * direction1;
+
             sum15 = sum10.x - direction.z * sum1;
             sum17 = sum10.y - direction.z * sum3;
+
             float product10 = min(abs(sum15), abs(sum17)) * (1.0 / max(abs(sum15), abs(sum17)));
             float product11 = product10 * product10;
             float sum27 = product11 * (product11 * (product11 * (product11 * 0.0208351 - 0.085133) + 0.180141)
                 - 0.3302995) + 0.999866;
             float product12 = product10 * sum27;
+
             sum28 = product10 * sum27 + (abs(sum15) < abs(sum17) ? 1.5707964 - product12 * 2.0 : 0.0)
                 + (sum15 < -sum15 ? -3.1415927 : 0.0);
             value9 = min(sum15, sum17);
             value10 = max(sum15, sum17);
         }
+
         float value6;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value6 = length(float2(sum16, sum18)) / (sum11 * product3 + sum12 - sum13 * sum2);
@@ -476,8 +503,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
         {
             value6 = length(float2(sum15, sum17)) / (product7.y + 0.0 - direction.z * sum2);
         }
+
         float value7 = min(value6, 1.0);
         float value15;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value15 = value13 >= -value13 && value11 < -value11 ? -sum31 : sum31;
@@ -486,32 +515,41 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
         {
             value15 = value9 < -value9 && value10 >= -value10 ? -sum28 : sum28;
         }
+
         float product22 = min(abs(value6), 1.0) * (1.0 / max(abs(value6), 1.0));
         float product23 = product22 * product22;
         float sum35 = product23 * (product23 * (product23 * (product23 * 0.0208351 - 0.085133) + 0.180141) - 0.3302995)
             + 0.999866;
         float sum36 = product22 * sum35 + (1.0 < abs(value6) ? 1.5707964 - product22 * sum35 * 2.0 : 0.0);
+
         value19 = frac((value15 + 3.1415925) * 0.15915494);
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value21 = frac(((value14 >= -value14 && value12 < -value12 ? -sum32 : sum32) + 3.1415925) * 0.15915494);
             value23 = 1.0;
         }
+
         value24 = (value17 >= -value17 && value16 < -value16 ? -sum34 : sum34) * -0.15915494;
         value25 = g_world[2].x < 0.0 ? 1.0 - sum5 * 0.15915494 : sum5 * 0.15915494;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value18 = 0.5 - cos(value5 * 6.2831855) * 0.5;
         }
+
         value20 = frac((value7 < -value7 ? -sum36 : sum36) * 0.3183099);
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value22 = frac((value8 < -value8 ? -sum26 : sum26) * 0.3183099);
         }
     }
+
     output.sv_position0 = float4(sum.xy, 0.0, sum.z);
     output.texcoord0 = float4(transformed.xyz + g_cameraPos.xyz, normalize(input.position0.xyz).y);
     output.texcoord1 = input.texcoord0;
+
     if (EnableAnimatedSkybox && SkyAnimationEnable)
     {
         output.texcoord2.xyz = float3(value4, value5, value18);
@@ -520,8 +558,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
     {
         output.texcoord2.xyz = 0.0;
     }
+
     output.texcoord2.w = sum6;
     output.texcoord3.xy = float2(value19, value20);
+
     if (EnableAnimatedSkybox && SkyAnimationEnable)
     {
         output.texcoord3.zw = float2(value21, value22);
@@ -531,12 +571,15 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
         output.texcoord3.zw = 0.0;
         output.texcoord4.xy = 0.0;
     }
+
     if (EnableAnimatedSkybox && SkyAnimationEnable)
     {
         output.texcoord4.xy = value23;
     }
+
     output.texcoord4.zw = float2(value24, 0.0);
     output.texcoord5 = float4(value25, ratio, 0.0, 0.0);
+
     if (EnableAnimatedSkybox && SkyAnimationEnable)
     {
         output.texcoord6.xz = float2(value3, value2);
@@ -545,7 +588,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
     {
         output.texcoord6.xz = 0.0;
     }
+
     output.texcoord6.yw = 0.0;
+
     return output;
 }
 
@@ -555,18 +600,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
     PS_OUTPUT output;
     float value14, factor2, factor3, blended;
     float4 diffuseMapSample, diffuseMapSample1, diffuseMapSample2;
+
     if (!OcclusionTest)
     {
         float3 direction = normalize(input.texcoord0.xyz - g_cameraPos.xyz);
         float sum23 = g_xBias - input.texcoord5.x;
+
         value14 = max(g_fogParams.m_scatterColorSunExp.w, 0.0001);
         factor2 = saturate(dot(direction, -g_sunLight.m_dir));
         factor3 = saturate((g_fogParams.m_scatterStartEnabled.z - input.texcoord0.w)
             * g_fogParams.m_scatterStartEnabled.w);
+
         float value7, product15, value9;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             float value8, value10;
+
             if (0.69 < direction.y)
             {
                 float value = rsqrt(dot(g_cameraDir.xz, g_cameraDir.xz));
@@ -626,6 +676,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
                 bool condition = value3 < -value3;
                 bool condition1 = value4 < -value4;
                 float factor1 = saturate((direction.y - 0.69) * 100.0001);
+
                 value8 = lerp(input.texcoord3.z,
                     frac(((value6 >= -value6 && condition1 ? -sum22 : sum22) + 3.1415925) * 0.15915494), factor1);
                 value10 = lerp(input.texcoord3.w, frac((value2 < -value2 ? -sum18 : sum18) * 0.3183099), factor1);
@@ -640,8 +691,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
                 value9 = input.texcoord3.y;
                 value7 = input.texcoord3.x;
             }
+
             float value13 = frac((frac(1.0 - value8 - input.texcoord4.z) - sum23) * g_flip + g_secondLDir
                 * 0.017453294);
+
             diffuseMapSample = tex2Dlod(diffuseSampler,
                 float4(float2(g_horizontalFlip * (1.0 - value13 * 2.0) + value13, frac(g_yBias * frac(value10))), 0.0,
                 0.0));
@@ -651,7 +704,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
         {
             value7 = input.texcoord3.x;
         }
+
         float value11;
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             value11 = frac(value9);
@@ -660,13 +715,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
         {
             value11 = frac(input.texcoord3.y);
         }
+
         float value12 = frac(value11 * g_yBias + -0.0);
         float value15 = frac(frac(1.0 - value7 - input.texcoord4.z) - sum23);
         float sum24 = g_horizontalFlip * (1.0 - value15 * 2.0) + value15;
+
         diffuseMapSample2 = tex2Dlod(diffuseSampler, float4(float2(sum24, value12), 0.0, 0.0));
+
         if (EnableAnimatedSkybox && SkyAnimationEnable)
         {
             float product14 = value12 * 10.0;
+
             blended = lerp(saturate(input.texcoord2.z * 2.0
                 + tex2Dlod(g_maskMapSmlSampler, float4(float2(sum24 * 27.0, product14), 0.0, 0.0)).y - 1.0),
                 input.texcoord2.z, product15);
@@ -675,16 +734,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
     else
     {
         diffuseMapSample1 = tex2D(diffuseSampler, input.texcoord1);
+
         if (diffuseMapSample1.w - float(occlusionAlphaRef) * 0.003921569 < 0.0)
         {
             discard;
         }
+
         output.sv_target0.w = diffuseMapSample1.w;
     }
+
     if (!OcclusionTest)
     {
         output.sv_target0.w = 1.0;
+
         float3 diffuseMapXyz;
+
         if (!UseUncompressedSkybox)
         {
             diffuseMapXyz = exp2(diffuseMapSample2.w * 9.0) * (diffuseMapSample2.xyz * diffuseMapSample2.xyz) * 0.125;
@@ -693,6 +757,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
         {
             diffuseMapXyz = lerp(diffuseMapSample2.xyz, diffuseMapSample.xyz, blended);
         }
+
         if (EnableAnimatedSkybox && SkyAnimationEnable && !UseUncompressedSkybox)
         {
             diffuseMapXyz = lerp(diffuseMapXyz, exp2(diffuseMapSample.w * 9.0)
@@ -702,9 +767,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
         {
             diffuseMapXyz = diffuseMapSample2.xyz;
         }
+
         float3 sum25 = factor3 * factor3 * g_fogParams.m_scatterStartEnabled.y
             * (g_fogParams.m_scatterColorSunExp.xyz * pow(factor2, value14) + g_fogParams.m_colorEdgeFog.xyz
             - diffuseMapXyz * g_HDRParams.z) + diffuseMapXyz * g_HDRParams.z;
+
         output.sv_target0.xyz = 0.0 != g_localFogForwardEnable.x ? sum25 * g_localFogForwardParams.w
             + g_localFogForwardParams.xyz : sum25;
     }
@@ -717,6 +784,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
         output.sv_target0.xyz = exp2(diffuseMapSample1.w * 9.0) * (diffuseMapSample1.xyz * diffuseMapSample1.xyz)
             * 0.125;
     }
+
     return output;
 }
 

@@ -408,6 +408,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum12 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dotProduct * sum + sum7, dot(world7.xyz, float3(sum4, sum5, sum6)) * sum
@@ -415,6 +416,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord2 = float3(sum1, sum2, sum3);
     output.texcoord3 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum12 * g_localFogForwardParams.w : sum12);
+
     return output;
 }
 
@@ -464,8 +466,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float factor3 = saturate((g_gradientFactor * 4.0 + 1.0) * sum8);
     float3 product8 = (1.0 - (saturate(sum8 / g_softFactor) * (factor3 - 1.0) + 1.0)) * sum7 * g_visiblityFactor;
     float product9 = (g_gradientFactorAO * 4.0 + 1.0) * sum8;
+
     output.sv_target0 = float4(product8, (1.0 - (saturate(sum8 / g_softFactorAO) * (saturate(product9) - 1.0) + 1.0))
         * g_visiblityFactorAO);
+
     return output;
 }
 
@@ -482,16 +486,20 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

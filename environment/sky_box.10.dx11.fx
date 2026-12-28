@@ -327,6 +327,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
     float4 transformed = mul(float4(float3(product.x, (input.position0.y - g_cameraPos.y * parallax) * g_farPlane.x
         * 0.04, product.y), 1.0), g_world);
     float3 sum = transformed.w * g_environmentMat[3].xyw + mul(transformed.xyz, (float3x4)g_environmentMat).xyw;
+
     output.sv_position0 = float4(sum.xy, 0.0, sum.z);
     output.texcoord0 = float4(transformed.xyz + g_cameraPos.xyz, normalize(input.position0.xyz).y);
     output.texcoord1 = input.texcoord0;
@@ -335,6 +336,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
     output.texcoord4 = 0.0;
     output.texcoord5 = 0.0;
     output.texcoord6 = 0.0;
+
     return output;
 }
 
@@ -344,6 +346,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSampler, input.texcoord1);
     float3 sum;
+
     if (!OcclusionTest)
     {
         float factor = saturate(dot(normalize(input.texcoord0.xyz - g_cameraPos.xyz), -g_sunLight.m_dir));
@@ -352,11 +355,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
             / max(g_hdrWhitePoint - g_hdrBlackPoint, 0.0001));
         float factor2 = saturate((g_fogParams.m_scatterStartEnabled.z - (input.texcoord0.w - g_hdrFogElevation))
             * g_fogParams.m_scatterStartEnabled.w);
+
         if (HdrInvReinhard)
         {
             float3 value1 = sqrt(factor1);
+
             factor1 = min(value1 / max(1.0 - value1, 0.0001), g_hdrValueLimit);
         }
+
         sum = factor2 * factor2 * g_fogParams.m_scatterStartEnabled.y
             * (g_fogParams.m_scatterColorSunExp.xyz * pow(factor, value) + g_fogParams.m_colorEdgeFog.xyz - factor1
             * g_hdrExposure) + factor1 * g_hdrExposure;
@@ -367,13 +373,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
         {
             discard;
         }
+
         output.sv_target0 = diffuseMapSample;
     }
+
     if (!OcclusionTest)
     {
         output.sv_target0 = float4(0.0 != g_localFogForwardEnable.x ? sum * g_localFogForwardParams.w
             + g_localFogForwardParams.xyz : sum, 1.0);
     }
+
     return output;
 }
 

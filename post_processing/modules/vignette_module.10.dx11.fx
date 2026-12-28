@@ -297,11 +297,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -309,29 +311,37 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
 {
     PS_OUTPUT output;
     float product, ratio, product1;
+
     if (SdfShape == 3)
     {
         product = g_vignetteParams.x * 10.0;
         ratio = 1.0 / product;
         product1 = (input.texcoord1.y - ratio * 0.5) * ratio * 0.33333334;
     }
+
     float product17;
+
     if (SdfShape != 4)
     {
         float sum = input.texcoord1.x - g_vignetteParams.z;
         float value, sum8;
+
         if (SdfShape == 1 || SdfShape == 2)
         {
             value = max(g_vignetteParams.y, g_vignetteParams.x);
+
             if (SdfShape == 2)
             {
                 sum8 = abs(sum) - g_vignetteParams.x;
             }
         }
+
         float sum1, sum6, sum2, sum7;
+
         if (SdfShape <= 2)
         {
             sum1 = input.texcoord1.y - g_vignetteParams.w;
+
             if (SdfShape == 2)
             {
                 sum2 = abs(sum1) - g_vignetteParams.y;
@@ -356,10 +366,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
             float product7 = product2 * 0.25;
             float value4 = condition ? pow(product7 + value1, 0.33333334) - pow(abs(product7 - value1), 0.33333334)
                 * float(value3) : product6;
+
             sum6 = abs(sum) - value4;
             sum7 = input.texcoord1.y - product * (value4 * value4);
         }
+
         float value20;
+
         if (SdfShape == 0)
         {
             value20 = length(float2(sum, sum1));
@@ -369,7 +382,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
             value20 = length(float2(sum6, sum7)) * float((0.0 < sum6 ? 1 : 0) + (sum6 < 0.0 ? -1 : 0))
                 + g_vignetteParams.x;
         }
+
         float factor;
+
         if (SdfShape == 0 || SdfShape == 3)
         {
             factor = saturate(1.0 / g_vignetteParams.x * value20);
@@ -377,6 +392,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
         else
         {
             float value19;
+
             if (SdfShape == 1)
             {
                 if (abs(g_vignetteParams.y - g_vignetteParams.x) >= 0.00001)
@@ -399,6 +415,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
                     float sum12 = product11 * product10 + product13;
                     float sum13 = ratio1 * product9 + ratio1;
                     float value17;
+
                     if (sum12 < 0.0)
                     {
                         float ratio3 = sum11 / product12;
@@ -412,6 +429,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
                         float value11 = sqrt(product8 - product10 * (value10 - value9 * 1.7320508 + 2.0));
                         float value12 = sqrt(product8 - product10 * (value9 * 1.7320508 + value10 + 2.0));
                         int value13 = (0.0 < sum9 ? 1 : 0) + (sum9 < 0.0 ? -1 : 0);
+
                         value17 = (float(value13) * value12 + value11 + abs(sum13) / (value11 * value12) - ratio1)
                             * 0.5;
                     }
@@ -429,12 +447,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
                         float product16 = (value15 * power - product15) * 1.7320508;
                         float value16 = sqrt(sum17 * sum17 + product16 * product16);
                         float sum18 = value16 - sum17;
+
                         value17 = (product16 / sqrt(sum18) + sum13 * 2.0 / value16 - ratio1) * 0.5;
                     }
+
                     float value18 = sqrt(1.0 - value17 * value17);
                     float sum19 = value5.y * value17 - value6;
                     float sum20 = value5.x * value18 - value7;
                     float sum21 = value7 - value5.x * value18;
+
                     value19 = length(float2(sum19, sum20)) * float((0.0 < sum21 ? 1 : 0) + (sum21 < 0.0 ? -1 : 0));
                 }
                 else
@@ -446,11 +467,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
             {
                 value19 = min(max(sum2, sum8), 0.0) + length(float2(max(sum8, 0.0), max(sum2, 0.0)));
             }
+
             factor = saturate(1.0 / value * (value + value19));
         }
+
         float value21 = factor * factor;
+
         product17 = value21 * (3.0 - factor * 2.0) * g_tintColor.w;
     }
+
     if (BlendMode == 0)
     {
         output.sv_target0.xyz = g_tintColor.xyz;
@@ -471,6 +496,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
     {
         output.sv_target0.xyz = 1.0;
     }
+
     if (SdfShape == 4)
     {
         output.sv_target0.w = 0.0;
@@ -479,6 +505,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform uint BlendMode, uniform uint SdfSh
     {
         output.sv_target0.w = product17;
     }
+
     return output;
 }
 
@@ -492,6 +519,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint BlendMode)
         dot(g_vignetteParams.yx, product) + g_vignetteParams.w), 0.0, 0.0));
     float3 product1 = textureSample.xyz * g_tintColor.xyz;
     float product2 = textureSample.w * g_opacity * g_tintColor.w;
+
     if (BlendMode == 0)
     {
         output.sv_target0.xyz = product1;
@@ -504,7 +532,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint BlendMode)
     {
         output.sv_target0.xyz = product2 * (product1 - 1.0) + 1.0;
     }
+
     output.sv_target0.w = product2;
+
     return output;
 }
 

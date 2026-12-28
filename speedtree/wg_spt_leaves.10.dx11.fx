@@ -433,6 +433,8 @@ RWTexture3D g_windInputXRW;
 RWTexture3D g_windInputYRW;
 RWTexture3D g_windInputZRW;
 
+#define FXO_MIPLODBIAS(x0, x1) (x0 == 0) ? (x1 == 0) ? 0.0 : (x1 == 1) ? -0.1 : -1.0 : (x1 == 0) ? -0.5 : (x1 == 1) ? -0.6 : -1.5
+
 SamplerState g_windMapSampler_shared {
         AddressU = CLAMP;
         AddressV = CLAMP;
@@ -576,7 +578,7 @@ sampler diffuseSamplerLeavesSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
         MaxAnisotropy = (g_maxAnisotropy == 16) ? 8 : (g_maxAnisotropy == 8) ? 4 : (g_maxAnisotropy == 4) ? 2 : 1;
-        MipLODBias = (g_sptMipLodBias == 0) ? (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0 : (g_mipMapLodBias == 0) ? -0.5 : (g_mipMapLodBias == 1) ? -0.6 : -1.5;
+        MipLODBias = FXO_MIPLODBIAS(g_sptMipLodBias, g_mipMapLodBias);
     };
 };
 
@@ -636,7 +638,7 @@ sampler normalSamplerLeavesSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
         MaxAnisotropy = (g_maxAnisotropy == 16) ? 8 : (g_maxAnisotropy == 8) ? 4 : (g_maxAnisotropy == 4) ? 2 : 1;
-        MipLODBias = (g_sptMipLodBias == 0) ? (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0 : (g_mipMapLodBias == 0) ? -0.5 : (g_mipMapLodBias == 1) ? -0.6 : -1.5;
+        MipLODBias = FXO_MIPLODBIAS(g_sptMipLodBias, g_mipMapLodBias);
     };
 };
 
@@ -651,7 +653,7 @@ sampler specularSampler = sampler_state
         MagFilter = LINEAR;
         MipFilter = g_mipFilter;
         MaxAnisotropy = (g_maxAnisotropy == 16) ? 8 : (g_maxAnisotropy == 8) ? 4 : (g_maxAnisotropy == 4) ? 2 : 1;
-        MipLODBias = (g_sptMipLodBias == 0) ? (g_mipMapLodBias == 0) ? 0.0 : (g_mipMapLodBias == 1) ? -0.1 : -1.0 : (g_mipMapLodBias == 0) ? -0.5 : (g_mipMapLodBias == 1) ? -0.6 : -1.5;
+        MipLODBias = FXO_MIPLODBIAS(g_sptMipLodBias, g_mipMapLodBias);
     };
 };
 
@@ -803,11 +805,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(-0.025, 0.0, 0.0, 0.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -815,11 +819,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0);
+
     if (diffuseMapSample.w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = float4(diffuseMapSample.xyz, 1.0);
+
     return output;
 }
 
@@ -830,11 +837,13 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.025, 0.0, 0.0, 0.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -845,11 +854,13 @@ VS_OUTPUT fxo_entry3(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.0, -0.025, 0.0, 0.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -860,11 +871,13 @@ VS_OUTPUT fxo_entry4(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.0, 0.025, 0.0, 0.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -874,12 +887,14 @@ VS_OUTPUT fxo_entry5(VS_INPUT input)
     float3 blended = lerp(input.position0.xyz, input.position1.xyz, g_instances[0].right_lod.w
         - floor(g_instances[0].right_lod.w));
     float2 product = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx)
         + (product.x * g_instances[0].right_lod.xyz + blended.y * g_instances[0].up_opacity.xyz))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -958,6 +973,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     bool condition3 = condition2.y && condition2.x && condition1.y && condition1.x;
     float2 transformed1 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[0].textureMatrix).xy;
     int value16;
+
     if (!condition3)
     {
         float3 transformed2 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -965,6 +981,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool2 condition4 = ratio2 >= -1.0;
         bool2 condition5 = 1.0 >= ratio2;
         bool condition6 = condition5.y && condition5.x && condition4.y && condition4.x;
+
         transformed1 = condition6 ? mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[1].textureMatrix).xy
             : transformed1;
         value16 = condition6 ? 1 : -1;
@@ -973,8 +990,10 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         value16 = !condition3 ? -1 : 0;
     }
+
     bool condition7 = value16 >= 0;
     float afAtlasTexture0W;
+
     if (condition7)
     {
         afAtlasTexture0W = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).w;
@@ -983,10 +1002,12 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         afAtlasTexture0W = 0.0;
     }
+
     float value17 = condition7 ? afAtlasTexture0W : 0.0;
     float value18 = condition7 ? 1.0 : 0.0;
     bool condition8 = 0.0 != value18 * g_afElementsMask[3];
     float2 value22;
+
     if (g_forceFieldMode != 0)
     {
         float sum14 = dotProduct6 * value14 + sum;
@@ -999,6 +1020,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool condition18 = condition16.y && condition16.x && condition17.y && condition17.x;
         float2 transformed7 = mul(float4(float3(sum14, sum15, sum16), 1.0), g_afCascade0[0].textureMatrix).xy;
         int value20;
+
         if (!condition18)
         {
             float3 transformed8 = mul(float4(float3(sum14, sum15, sum16), 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -1006,6 +1028,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             bool2 condition19 = ratio6 >= -1.0;
             bool2 condition20 = 1.0 >= ratio6;
             bool condition21 = condition19.y && condition19.x && condition20.y && condition20.x;
+
             transformed7 = condition21
                 ? mul(float4(float3(sum14, sum15, sum16), 1.0), g_afCascade0[1].textureMatrix).xy : transformed7;
             value20 = condition21 ? 1 : -1;
@@ -1014,8 +1037,10 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             value20 = !condition18 ? -1 : 0;
         }
+
         bool condition22 = value20 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition22)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed7, 0.0, 0.0)).xy;
@@ -1024,6 +1049,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         float2 value21 = condition22 ? afAtlasTexture0Xy : 0.0;
         float product16 = (sum14 - g_worldCorner.x - g_worldCenter.x) * g_worldBoundsInv.x;
         float product17 = (sum15 - g_worldCorner.y - g_worldCenter.y) * g_worldBoundsInv.y;
@@ -1031,6 +1057,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool condition23 = 1.0 >= product18 && 1.0 >= product17 && 1.0 >= product16;
         bool condition24 = product18 >= 0.0;
         bool condition25 = product17 >= 0.0 && product16 >= 0.0;
+
         value22 = (condition23 && condition24 && condition25 ? 1.0 : 0.0)
             * g_windMap.SampleLevel(g_windMapSampler_shared, float3(product16, product17, product18), 0.0).xz
             * g_windGrassInfluence + value21;
@@ -1039,8 +1066,10 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         value22 = 0.0;
     }
+
     float product19, value30;
     float2 value29;
+
     if (DisplaceMapEnabled)
     {
         float3 transformed3 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[0].cullMatrix).xyw;
@@ -1050,6 +1079,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
         float2 transformed4 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[0].textureMatrix).xy;
         int value19;
+
         if (!condition11)
         {
             float3 transformed5 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[1].cullMatrix).xyw;
@@ -1057,6 +1087,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             bool2 condition12 = ratio4 >= -1.0;
             bool2 condition13 = 1.0 >= ratio4;
             bool condition14 = condition12.y && condition12.x && condition13.y && condition13.x;
+
             transformed4 = condition14
                 ? mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[1].textureMatrix).xy : transformed4;
             value19 = condition14 ? 1 : -1;
@@ -1065,8 +1096,10 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             value19 = !condition11 ? -1 : 0;
         }
+
         bool condition15 = value19 >= 0;
         float4 afAtlasTexture1Xyzw;
+
         if (condition15)
         {
             afAtlasTexture1Xyzw = tex2Dlod(g_afAtlasSampler1Sampler, float4(transformed4, 0.0, 0.0));
@@ -1075,10 +1108,13 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             afAtlasTexture1Xyzw = 0.0;
         }
+
         float sum17 = dotProduct6 * value14 + sum;
         float sum18 = dotProduct7 * value14 + input.texcoord3.y;
         float sum19 = dotProduct8 * value14 + sum1;
+
         product19 = value14 * g_modelHeightUnscaled;
+
         if (!(g_spaceBorder.w < sum19 || sum19 < g_spaceBorder.y || g_spaceBorder.z < sum17 || sum17 < g_spaceBorder.x))
         {
             float3 sum20 = afAtlasTexture1Xyzw.yzw * 2.0 - 1.0;
@@ -1096,6 +1132,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                 ? lerp(g_tessZoomThresholdAndScale.y, value26, g_tessZoomThresholdAndScale.w) : value26) : value23.z;
             float value28 = condition26 ? value27 * (condition15 ? sqrt(1.0 - min(dot(sum20.xy, sum20.xy), 1.0)) : 0.0)
                 : 0.0;
+
             value29 = condition27 ? (condition26 ? value27 * value23.xy : 0.0) : 0.0;
             value30 = condition27 ? (0.0 != product20
                 ? lerp(value28, -product19 * (g_windGrass.x * g_windGrass.x != 0.0 ? 1.0 : 0.0), value24) : value28)
@@ -1107,7 +1144,9 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             value30 = 0.0;
         }
     }
+
     float3 value36;
+
     if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
     {
         float2 sum21 = (sum11 - g_spaceBound.x) / g_spaceBound.z + g_windUV.xz;
@@ -1123,10 +1162,12 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         float product23 = (power * 2.0 - 1.0) * 3.1415925;
         float value32 = float((0.0 < g_windGrass.x ? 1 : 0) + (g_windGrass.x < 0.0 ? -1 : 0));
         float product24 = length(power * (g_windVector.w * g_windVector.xz)) * float(0.0 < power ? 1 : 0);
+
         if (!DisplaceMapEnabled)
         {
             product19 = value14 * g_modelHeightUnscaled;
         }
+
         float sum25 = dot(float3(product7, product8, product9), float3(sum2.x, value2, sum2.y))
             - dot(float3(product10, product11, product12), float3(sum2.x, value2, sum2.y));
         float factor = saturate(sum25 / product19);
@@ -1144,6 +1185,7 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         float product27 = value32 * power;
         float2 blended2 = lerp(float2(dotProduct, dotProduct2), product24 * g_windVector.xz * value35, product27);
         float value33;
+
         if (!DisplaceMapEnabled)
         {
             value33 = min(sum25, vectorLength2);
@@ -1152,7 +1194,9 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             value33 = min(vectorLength2, sum25);
         }
+
         float value34 = sin(-value33);
+
         product9 = product15 + value33 * (sum28 / sum29);
         value36 = normalize(float3(blended2.x, lerp(dotProduct1, product24 * -g_windGrass.x * value35, product27),
             blended2.y));
@@ -1163,20 +1207,24 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         value36 = float3(dotProduct, dotProduct1, dotProduct2);
     }
+
     float sum30 = (condition8 ? value17
         - (product8 + dot(float3(sum2.x, value2, sum2.y), float3(-product7, -product8, -product9)) / value2
         + input.texcoord3.y) : 0.0) + product8;
+
     if (DisplaceMapEnabled)
     {
         product7 += value29.x;
         sum30 += value30;
         product9 += value29.y;
     }
+
     float sum31 = sum + product7;
     float sum32 = input.texcoord3.y + sum30;
     float sum33 = sum1 + product9;
     float4 transformed9 = mul(float4(float3(sum31, sum32, sum33), 1.0), g_jitteredViewProjMat);
     float value37;
+
     if (DisplaceMapEnabled)
     {
         value37 = g_grassDegenDisplThreshold - value30;
@@ -1185,11 +1233,13 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         value37 = g_grassDegenDisplThreshold;
     }
+
     output.sv_position0 = float4(transformed9.xy, 0.0 < value15 + (0.0 < value37 ? 1.0 : 0.0) - 0.9375 ? -10000.0
         : transformed9.z, transformed9.w);
     output.texcoord0 = float4(input.texcoord0, value15, transformed9.w);
     output.texcoord1 = float3(sum31, sum32, sum33);
     output.texcoord2 = value36;
+
     return output;
 }
 
@@ -1199,6 +1249,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
     float sum = 1.0 - input.texcoord0.z;
     float4 noiseMapSample = tex2D(noiseMapSampler, input.sv_position0.xy * 0.0078125);
     float value;
+
     if (sum < 0.9375)
     {
         value = floor(sum + noiseMapSample.y);
@@ -1207,11 +1258,14 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
     {
         value = 1.0;
     }
+
     if (tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy).w * value - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -1291,6 +1345,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     bool condition3 = condition1.y && condition1.x && condition2.y && condition2.x;
     float2 transformed1 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[0].textureMatrix).xy;
     int value16;
+
     if (!condition3)
     {
         float3 transformed2 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -1298,6 +1353,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool2 condition4 = ratio2 >= -1.0;
         bool2 condition5 = 1.0 >= ratio2;
         bool condition6 = condition4.y && condition4.x && condition5.y && condition5.x;
+
         transformed1 = condition6 ? mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[1].textureMatrix).xy
             : transformed1;
         value16 = condition6 ? 1 : -1;
@@ -1306,8 +1362,10 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         value16 = !condition3 ? -1 : 0;
     }
+
     bool condition7 = value16 >= 0;
     float afAtlasTexture0W;
+
     if (condition7)
     {
         afAtlasTexture0W = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).w;
@@ -1316,11 +1374,13 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         afAtlasTexture0W = 0.0;
     }
+
     float value17 = condition7 ? afAtlasTexture0W : 0.0;
     float value18 = condition7 ? 1.0 : 0.0;
     bool condition8 = 0.0 != value18 * g_afElementsMask[3];
     bool condition19 = g_forceFieldMode != 0;
     float2 value26;
+
     if (condition19)
     {
         float sum15 = dotProduct6 * value14 + sum;
@@ -1333,6 +1393,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool condition22 = condition20.y && condition20.x && condition21.y && condition21.x;
         float2 transformed7 = mul(float4(float3(sum15, sum16, sum17), 1.0), g_afCascade0[0].textureMatrix).xy;
         int value24;
+
         if (!condition22)
         {
             float3 transformed8 = mul(float4(float3(sum15, sum16, sum17), 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -1340,6 +1401,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             bool2 condition23 = ratio6 >= -1.0;
             bool2 condition24 = 1.0 >= ratio6;
             bool condition25 = condition23.y && condition23.x && condition24.y && condition24.x;
+
             transformed7 = condition25
                 ? mul(float4(float3(sum15, sum16, sum17), 1.0), g_afCascade0[1].textureMatrix).xy : transformed7;
             value24 = condition25 ? 1 : -1;
@@ -1348,8 +1410,10 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             value24 = !condition22 ? -1 : 0;
         }
+
         bool condition26 = value24 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition26)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed7, 0.0, 0.0)).xy;
@@ -1358,6 +1422,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         float2 value25 = condition26 ? afAtlasTexture0Xy : 0.0;
         float product16 = (sum15 - g_worldCorner.x - g_worldCenter.x) * g_worldBoundsInv.x;
         float product17 = (sum16 - g_worldCorner.y - g_worldCenter.y) * g_worldBoundsInv.y;
@@ -1365,6 +1430,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool condition27 = 1.0 >= product18 && 1.0 >= product17 && 1.0 >= product16;
         bool condition28 = product18 >= 0.0;
         bool condition29 = product17 >= 0.0 && product16 >= 0.0;
+
         value26 = (condition27 && condition28 && condition29 ? 1.0 : 0.0)
             * g_windMap.SampleLevel(g_windMapSampler_shared, float3(product16, product17, product18), 0.0).xz
             * g_windGrassInfluence + value25;
@@ -1373,10 +1439,12 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         value26 = 0.0;
     }
+
     bool condition32 = g_windQuality >= 3 || 0.0 >= g_windVector.w;
     float dotProduct10 = dot(input.tangent0.xyz, float3(sum4, sum2.x, sum8));
     float dotProduct11 = dot(input.tangent0.xyz, float3(sum5, value2, sum9));
     float dotProduct12 = dot(input.tangent0.xyz, float3(sum3, sum2.y, sum10));
+
     output.color0 = float4(g_tintMapEnabled ? sum : 1.0, g_tintMapEnabled ? input.texcoord3.y : 1.0, g_tintMapEnabled
         ? sum1 : 1.0, 1.0);
     output.texcoord0 = float3(input.texcoord0, value15);
@@ -1384,13 +1452,17 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     output.texcoord3 = float3(g_normalMapEnabled ? dotProduct10 : 0.0, g_normalMapEnabled ? dotProduct11 : 0.0,
         g_normalMapEnabled ? dotProduct12 : 0.0);
     output.texcoord7 = float3(sum2.x, value2, sum2.y);
+
     bool condition9;
+
     if (WriteGBufferVelocity)
     {
         condition9 = 0.0 != value18 * g_afElementsMask[0];
     }
+
     float sum18, product19, value32, sum19, value48, sum20;
     float2 value31, value47;
+
     if (DisplaceMapEnabled)
     {
         float3 transformed3 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[0].cullMatrix).xyw;
@@ -1400,6 +1472,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         bool condition12 = condition10.y && condition10.x && condition11.y && condition11.x;
         float2 transformed4 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[0].textureMatrix).xy;
         int value19;
+
         if (!condition12)
         {
             float3 transformed5 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[1].cullMatrix).xyw;
@@ -1407,6 +1480,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             bool2 condition13 = ratio4 >= -1.0;
             bool2 condition14 = 1.0 >= ratio4;
             bool condition15 = condition13.y && condition13.x && condition14.y && condition14.x;
+
             transformed4 = condition15
                 ? mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade1[1].textureMatrix).xy : transformed4;
             value19 = condition15 ? 1 : -1;
@@ -1415,8 +1489,10 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             value19 = !condition12 ? -1 : 0;
         }
+
         bool condition16 = value19 >= 0;
         float4 afAtlasTexture1Xyzw;
+
         if (condition16)
         {
             afAtlasTexture1Xyzw = tex2Dlod(g_afAtlasSampler1Sampler, float4(transformed4, 0.0, 0.0));
@@ -1425,24 +1501,31 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             afAtlasTexture1Xyzw = 0.0;
         }
+
         sum18 = dotProduct6 * value14 + sum;
         sum19 = dotProduct7 * value14 + input.texcoord3.y;
         sum20 = dotProduct8 * value14 + sum1;
         product19 = value14 * g_modelHeightUnscaled;
+
         bool condition30 = g_spaceBorder.w < sum20 || sum20 < g_spaceBorder.y || g_spaceBorder.z < sum18
             || sum18 < g_spaceBorder.x;
         bool condition17, condition18;
         float value22, value21;
         float3 value20;
+
         if (WriteGBufferVelocity)
         {
             float3 sum14 = afAtlasTexture1Xyzw.yzw * 2.0 - 1.0;
+
             value21 = condition16 ? sqrt(1.0 - min(dot(sum14.xy, sum14.xy), 1.0)) : 0.0;
             value20 = condition16 ? sum14 : 0.0;
             value22 = condition16 ? afAtlasTexture1Xyzw.x : 0.0;
+
             float value23 = condition16 ? 1.0 : 0.0;
+
             condition17 = 0.0 != value23 * g_afElementsMask[4];
             condition18 = 0.0 != value23 * g_afElementsMask[7];
+
             if (!condition30)
             {
                 bool condition48 = g_displaceDistance >= length(float3(sum18 - g_lodCameraPos.x, sum19
@@ -1454,6 +1537,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                     ? lerp(g_tessZoomThresholdAndScale.y, value44, g_tessZoomThresholdAndScale.w) : value44)
                     : value20.z;
                 float value46 = condition17 ? value45 * value21 : 0.0;
+
                 value47 = condition48 ? (condition17 ? value45 * value20.xy : 0.0) : 0.0;
                 value48 = condition48 ? (condition18
                     ? lerp(value46, -product19 * (g_windGrass.x * g_windGrass.x != 0.0 ? 1.0 : 0.0), value22)
@@ -1465,18 +1549,21 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                 value48 = 0.0;
             }
         }
+
         if (!condition30)
         {
             if (!WriteGBufferVelocity)
             {
                 float3 sum21 = afAtlasTexture1Xyzw.yzw * 2.0 - 1.0;
                 float value27 = condition16 ? 1.0 : 0.0;
+
                 value21 = condition16 ? sqrt(1.0 - min(dot(sum21.xy, sum21.xy), 1.0)) : 0.0;
                 value20 = condition16 ? sum21 : 0.0;
                 value22 = condition16 ? afAtlasTexture1Xyzw.x : 0.0;
                 condition17 = 0.0 != value27 * g_afElementsMask[4];
                 condition18 = 0.0 != value27 * g_afElementsMask[7];
             }
+
             bool condition31 = g_displaceDistance >= length(float3(sum18 - g_lodCameraPos.x, sum19 - g_lodCameraPos.y,
                 sum20 - g_lodCameraPos.z));
             float value28 = g_tessZoomThresholdAndScale.x < value20.z
@@ -1485,6 +1572,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                 ? (value28 < g_tessZoomThresholdAndScale.y
                 ? lerp(g_tessZoomThresholdAndScale.y, value28, g_tessZoomThresholdAndScale.w) : value28) : value20.z;
             float value30 = condition17 ? value29 * value21 : 0.0;
+
             value31 = condition31 ? (condition17 ? value29 * value20.xy : 0.0) : 0.0;
             value32 = condition31 ? (condition18
                 ? lerp(value30, -product19 * (g_windGrass.x * g_windGrass.x != 0.0 ? 1.0 : 0.0), value22) : value30)
@@ -1496,14 +1584,17 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             value32 = 0.0;
         }
     }
+
     float value41, value40, value39;
     float3 value38;
+
     if (!condition32)
     {
         if (!WriteGBufferVelocity)
         {
             condition9 = 0.0 != value18 * g_afElementsMask[0];
         }
+
         float2 sum22 = (sum11 - g_spaceBound.x) / g_spaceBound.z + g_windUV.xz;
         float2 sum23 = (sum13 - g_spaceBound.y) / g_spaceBound.w + g_windUV.yw;
         float power = pow(tex2Dlod(noiseMapSampler,
@@ -1517,10 +1608,12 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         float product22 = (power * 2.0 - 1.0) * 3.1415925;
         float value34 = float((0.0 < g_windGrass.x ? 1 : 0) + (g_windGrass.x < 0.0 ? -1 : 0));
         float product23 = float(0.0 < power ? 1 : 0) * length(power * (g_windVector.w * g_windVector.xz));
+
         if (!DisplaceMapEnabled)
         {
             product19 = value14 * g_modelHeightUnscaled;
         }
+
         float sum26 = dot(float3(product7, product8, product9), float3(sum2.x, value2, sum2.y))
             - dot(float3(product10, product11, product12), float3(sum2.x, value2, sum2.y));
         float factor = saturate(sum26 / product19);
@@ -1529,6 +1622,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         float product25 = value34 * vectorLength1;
         float product26 = vectorLength1 * value34;
         float value35;
+
         if (WriteGBufferVelocity)
         {
             value35 = product26;
@@ -1537,10 +1631,12 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         {
             value35 = product25;
         }
+
         if (WriteGBufferVelocity)
         {
             product26 = product25;
         }
+
         float2 product27 = product26 * (product24 / (value35 + 0.00001));
         float2 sum27 = g_windVector.xz
             * (value14 * (min(factor, pow(factor, g_windGrass.w) * product23) * g_windGrass.x)) + factor * product27;
@@ -1553,6 +1649,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         float value37 = float((0.0 < dotProduct9 ? 1 : 0) + (dotProduct9 < 0.0 ? -1 : 0));
         float product28 = power * value34;
         float2 blended2 = lerp(float2(dotProduct, dotProduct2), product23 * g_windVector.xz * value37, product28);
+
         value38 = normalize(float3(blended2.x, lerp(dotProduct1, product23 * -g_windGrass.x * value37, product28),
             blended2.y));
         value41 = product15 + value36 * (sum29 / sum30);
@@ -1566,20 +1663,24 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
         value39 = product7;
         value40 = product8;
     }
+
     float sum31 = (condition8 ? value17
         - (value40 + dot(float3(sum2.x, value2, sum2.y), float3(-value39, -value40, -value41)) / value2
         + input.texcoord3.y) : 0.0) + value40;
+
     if (DisplaceMapEnabled)
     {
         value39 += value31.x;
         sum31 += value32;
         value41 += value31.y;
     }
+
     float sum32 = sum + value39;
     float sum33 = input.texcoord3.y + sum31;
     float sum34 = sum1 + value41;
     float4 transformed9 = mul(float4(float3(sum32, sum33, sum34), 1.0), g_jitteredViewProjMat);
     float value42;
+
     if (DisplaceMapEnabled)
     {
         value42 = g_grassDegenDisplThreshold - value32;
@@ -1588,8 +1689,10 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         value42 = g_grassDegenDisplThreshold;
     }
+
     float product40 = dotProduct11 * value38.z;
     float product41 = dotProduct12 * value38.x;
+
     output.sv_position0 = float4(transformed9.xy, 0.0 < value15 + (0.0 < value42 ? 1.0 : 0.0) - 0.9375 ? -10000.0
         : transformed9.z, transformed9.w);
     output.texcoord1 = float4(value38, value6 * 0.5);
@@ -1597,26 +1700,32 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     output.texcoord4 = float3(g_normalMapEnabled ? value38.y * dotProduct12 - product40 : 0.0, g_normalMapEnabled
         ? value38.z * dotProduct10 - product41 : 0.0, g_normalMapEnabled ? value38.x * dotProduct11 - dotProduct10
         * value38.y : 0.0);
+
     if (WriteGBufferVelocity)
     {
         if (condition19)
         {
             bool condition35;
+
             if (!DisplaceMapEnabled)
             {
                 sum18 = dotProduct6 * value14 + sum;
                 sum19 = dotProduct7 * value14 + input.texcoord3.y;
                 sum20 = dotProduct8 * value14 + sum1;
+
                 float3 transformed10 = mul(float4(float3(sum18, sum19, sum20), 1.0),
                     g_afCascadeHistory0[0].cullMatrix).xyw;
                 float2 ratio7 = transformed10.xy / transformed10.z;
                 bool2 condition33 = ratio7 >= -1.0;
                 bool2 condition34 = 1.0 >= ratio7;
+
                 condition35 = condition33.y && condition33.x && condition34.y && condition34.x;
             }
+
             float2 transformed11 = mul(float4(float3(sum18, sum19, sum20), 1.0),
                 g_afCascadeHistory0[0].textureMatrix).xy;
             int value43;
+
             if (!DisplaceMapEnabled)
             {
                 if (!condition35)
@@ -1627,6 +1736,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                     bool2 condition36 = ratio8 >= -1.0;
                     bool2 condition37 = 1.0 >= ratio8;
                     bool condition38 = condition36.y && condition36.x && condition37.y && condition37.x;
+
                     transformed11 = condition38
                         ? mul(float4(float3(sum18, sum19, sum20), 1.0), g_afCascadeHistory0[1].textureMatrix).xy
                         : transformed11;
@@ -1637,11 +1747,13 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                     value43 = !condition35 ? -1 : 0;
                 }
             }
+
             float product29 = (sum18 - g_worldCorner.x - g_worldCenter.x) * g_worldBoundsInv.x;
             float product30 = (sum19 - g_worldCorner.y - g_worldCenter.y) * g_worldBoundsInv.y;
             float product31 = (sum20 - g_worldCorner.z - g_worldCenter.z) * g_worldBoundsInv.z;
             bool condition46 = 1.0 >= product31 && 1.0 >= product30 && 1.0 >= product29;
             bool condition47 = product31 >= 0.0 && product30 >= 0.0 && product29 >= 0.0;
+
             if (DisplaceMapEnabled)
             {
                 float3 transformed13 = mul(float4(float3(sum18, sum19, sum20), 1.0),
@@ -1650,6 +1762,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                 bool2 condition39 = ratio9 >= -1.0;
                 bool2 condition40 = 1.0 >= ratio9;
                 bool condition41 = condition39.y && condition39.x && condition40.y && condition40.x;
+
                 if (!condition41)
                 {
                     float3 transformed14 = mul(float4(float3(sum18, sum19, sum20), 1.0),
@@ -1658,6 +1771,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                     bool2 condition42 = ratio10 >= -1.0;
                     bool2 condition43 = 1.0 >= ratio10;
                     bool condition44 = condition42.y && condition42.x && condition43.y && condition43.x;
+
                     transformed11 = condition44
                         ? mul(float4(float3(sum18, sum19, sum20), 1.0), g_afCascadeHistory0[1].textureMatrix).xy
                         : transformed11;
@@ -1668,8 +1782,10 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                     value43 = !condition41 ? -1 : 0;
                 }
             }
+
             bool condition45 = value43 >= 0;
             float2 afAtlasTexturePrevFrame0Xy;
+
             if (condition45)
             {
                 afAtlasTexturePrevFrame0Xy = tex2Dlod(g_afAtlasSamplerPrevFrame0Sampler,
@@ -1679,10 +1795,12 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             {
                 afAtlasTexturePrevFrame0Xy = 0.0;
             }
+
             value26 = (condition46 && condition47 ? 1.0 : 0.0)
                 * g_windMap.SampleLevel(g_windMapSampler_shared, float3(product29, product30, product31), 0.0).xz
                 * g_windGrassInfluence + (condition45 ? afAtlasTexturePrevFrame0Xy : 0.0);
         }
+
         if (!condition32)
         {
             float2 sum35 = (sum11 - g_spaceBound.x) / g_spaceBound.z + g_windUVPrev.xz;
@@ -1698,10 +1816,12 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             float product34 = (power1 * 2.0 - 1.0) * 3.1415925;
             float value50 = float((0.0 < g_windGrass.x ? 1 : 0) + (g_windGrass.x < 0.0 ? -1 : 0));
             float product35 = float(0.0 < power1 ? 1 : 0) * length(power1 * (g_windVector.w * g_windVector.xz));
+
             if (!DisplaceMapEnabled)
             {
                 product19 = value14 * g_modelHeightUnscaled;
             }
+
             float sum39 = dot(float3(product7, product8, product9), float3(sum2.x, value2, sum2.y))
                 - dot(float3(product10, product11, product12), float3(sum2.x, value2, sum2.y));
             float factor1 = saturate(sum39 / product19);
@@ -1710,6 +1830,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             float product37 = value50 * vectorLength3;
             float product38 = vectorLength3 * value50;
             float value51;
+
             if (DisplaceMapEnabled)
             {
                 value51 = product38;
@@ -1719,6 +1840,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
                 value51 = product37;
                 product37 = product38;
             }
+
             float2 product39 = product37 * (product36 / (value51 + 0.00001));
             float2 sum40 = g_windVector.xz
                 * (value14 * (min(factor1, product35 * pow(factor1, g_windGrass.w)) * g_windGrass.x)) + factor1
@@ -1728,19 +1850,23 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
             float vectorLength4 = length(float2(sum41, sum42));
             float sum43 = vectorLength4 + 0.00001;
             float value52 = min(vectorLength4, sum39);
+
             product9 = product15 + value52 * (sum42 / sum43);
             product7 = product13 + value52 * (sum41 / sum43);
             product8 = product14 + sin(-value52);
         }
+
         float sum44 = (condition8 ? value17
             - (product8 + dot(float3(sum2.x, value2, sum2.y), float3(-product7, -product8, -product9)) / value2
             + input.texcoord3.y) : 0.0) + product8;
+
         if (DisplaceMapEnabled)
         {
             product7 += value47.x;
             sum44 += value48;
             product9 += value47.y;
         }
+
         output.texcoord5 = mul(float4(float3(sum + product7, input.texcoord3.y + sum44, sum1 + product9), 1.0),
             g_reprojectionMat).xyw;
     }
@@ -1748,6 +1874,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_1 input, uniform bool DisplaceMapEnabled, unifor
     {
         output.texcoord5 = 0.0;
     }
+
     return output;
 }
 
@@ -1759,6 +1886,7 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, uniform
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
     float value1;
     float2 sum;
+
     if (g_normalMapEnabled)
     {
         sum = tex2D(normalSamplerLeavesSampler, input.texcoord0.xy).yw * 2.0 - 1.0;
@@ -1769,15 +1897,18 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, uniform
         value1 = 0.0;
         sum = 0.0;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
     float3 product = specularMapSample.yzw * g_materialUsage.xxw;
     float3 value2;
+
     if (g_tintMapEnabled)
     {
         float product1 = (1.0 - saturate(input.color1.x)) * g_tintParams.x;
         float2 sum1 = input.color0.xz * g_tintProj + 0.5;
         float3 product2 = diffuseMapSample.xyz * (tex2D(tintSampler, float2(sum1.x, 1.0 - sum1.y)).xyz + 0.5);
         float2 sum2 = input.color0.xz - g_spaceBound.xy;
+
         value2 = lerp(diffuseMapSample.xyz, g_tintMapType != 0
             ? tex2D(tintSampler, float2(sum2.x * g_tintProj.x, 1.0 - sum2.y * g_tintProj.y)).xyz : product2, product1);
     }
@@ -1785,10 +1916,13 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, uniform
     {
         value2 = diffuseMapSample.xyz * input.color0.xyz;
     }
+
     float3 value3 = g_normalMapEnabled ? value1 * value + (sum.y * input.texcoord3 + sum.x * input.texcoord4) : value;
     float sum3 = 1.0 - input.texcoord2.w * specularMapSample.x;
+
     output.sv_target0.w = 0.007843138;
     output.sv_target2 = float4(value2, g_materialUsage.w * g_materialUsage.y);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -1797,15 +1931,19 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, uniform
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     float value5;
+
     if (GrassBlendToTerrain)
     {
         float factor = saturate(g_terrainBlendMaterial.y * 3.0 - 2.0);
         float sum4 = length(g_lodCameraPos.xyz - input.texcoord2.xyz) - g_terrainBlendParams.x;
         float value4 = frac(frac(dot(input.sv_position0.xy, float2(0.06711056, 0.00583715))) * 52.982918);
         float factor1 = saturate((sum4 - g_terrainBlendParams.z) / g_terrainBlendParams.y);
+
         value5 = value4 + saturate(sum4 / g_terrainBlendParams.y) >= 1.0 ? 1.0 : 0.0;
         value3 = lerp(value3, input.texcoord7, value5);
         output.sv_target0.xyz = float3(lerp(product.y, factor * 0.23, value5), value5
@@ -1816,7 +1954,9 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, uniform
     {
         output.sv_target0.xyz = product.yxz;
     }
+
     output.sv_target1.xyz = value3 * 0.5 + 0.5;
+
     if (GrassBlendToTerrain)
     {
         output.sv_target1.w = lerp(sum3, 1.0 - g_terrainBlendMaterial.y, value5);
@@ -1825,6 +1965,7 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, uniform
     {
         output.sv_target1.w = sum3;
     }
+
     return output;
 }
 
@@ -1839,9 +1980,11 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
     float2 product = ratio * blended.xz;
     float3 sum2 = product.y * sum + (product.x * input.texcoord4.zxy + blended.y * input.texcoord5.zxy);
     bool condition = g_windQuality >= 3;
+
     if (!(condition || 0.0 >= g_windVector.w))
     {
         float3 value13;
+
         if (input.texcoord4.w >= 2.0 || g_windQuality >= 2)
         {
             float product1 = max(sum2.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -1853,6 +1996,7 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
             float sum5 = abs(sum3) * abs(sum3) * (3.0 - abs(sum3) * 2.0) - 0.5;
             float sum6 = abs(sum4) * abs(sum4) * (3.0 - abs(sum4) * 2.0) - 0.5;
             float sum7 = sum6 * 2.0;
+
             value13 = float3(g_windVector.xz
                 * ((condition1 ? power : product1)
                 * (g_windAnimationParams.global.y * (sum7 * sum7 + sum5 * 2.0)
@@ -1861,6 +2005,7 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
         else
         {
             float3 value12;
+
             if (g_windQuality == 0)
             {
                 float sum8 = frac(sum2.z + sum2.y + g_windAnimationParams.leaf1Ripple.x + 0.5) * 2.0 - 1.0;
@@ -1971,6 +2116,7 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
                     * ((condition3 ? power1 : product20)
                     * (g_windAnimationParams.global.y * (sum54 * sum54 + sum52 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                 value12 = length(blended3.yzx) * normalize(float3(sum55.x, blended3.z, sum55.y));
                 sum1 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum1.yzx),
                     dot(float3(dotProduct, dotProduct1, dotProduct2), sum1.yzx),
@@ -2017,16 +2163,21 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
                     * ((condition5 ? power2 : product24)
                     * (g_windAnimationParams.global.y * (sum74 * sum74 + sum72 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                 value12 = length(blended4.yzx) * normalize(float3(sum75.x, blended4.z, sum75.y));
             }
+
             value13 = value12.xzy;
         }
+
         sum2 = lerp(sum2, value13.yxz, input.texcoord5.y * input.texcoord5.y);
     }
+
     if (!(condition || g_forceFieldMode < 2))
     {
         float2 product25 = ratio * input.position2.xz;
         float value15, value14;
+
         if (g_modelType == 0)
         {
             value15 = 1.0 - saturate(sum2.z * input.texcoord6.y * 0.1);
@@ -2037,6 +2188,7 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
             value15 = 1.0;
             value14 = g_forceFactor;
         }
+
         float3 sum76 = (1 < g_forceAnimationType ? 0.0 : product25.y * sum
             + (product25.x * input.texcoord4.zxy + input.position2.y * input.texcoord5.zxy)) + input.texcoord3.zxy;
         float3 transformed = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].cullMatrix).xyw;
@@ -2046,6 +2198,7 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
         bool condition8 = condition6.y && condition6.x && condition7.y && condition7.x;
         float2 transformed1 = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
         int value16;
+
         if (!condition8)
         {
             float3 transformed2 = mul(float4(sum76.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -2053,6 +2206,7 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
             bool2 condition9 = ratio2 >= -1.0;
             bool2 condition10 = 1.0 >= ratio2;
             bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
+
             transformed1 = condition11 ? mul(float4(sum76.yzx, 1.0), g_afCascade0[1].textureMatrix).xy : transformed1;
             value16 = condition11 ? 1 : -1;
         }
@@ -2060,8 +2214,10 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
         {
             value16 = !condition8 ? -1 : 0;
         }
+
         bool condition12 = value16 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition12)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -2070,6 +2226,7 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         bool condition13 = 0.0 != (condition12 ? 1.0 : 0.0) * g_afElementsMask[0];
         float2 product26 = value14 * value15 * 0.04 * (condition12 ? afAtlasTexture0Xy : 0.0);
         float vectorLength = length(product26);
@@ -2079,18 +2236,22 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
         float value18 = sqrt(1.0 - value17 * value17);
         float product27 = ratio3.y * value17;
         float product28 = -(ratio3.x * -value17) * sum2.z;
+
         sum2 = condition13 ? (condition14
             ? float3(sum2.x + product27 * sum2.z, sum2.y + product28, 0.0 + value18 * sum2.z) : sum2) : sum2;
     }
+
     float3 product29 = sum2 * input.texcoord6.y;
     float sum77 = product29.y + input.texcoord3.x;
     float sum78 = product29.z + input.texcoord3.y;
     float sum79 = product29.x + input.texcoord3.z;
     float4 transformed3 = mul(float4(float3(sum77, sum78, sum79), 1.0), g_jitteredViewProjMat);
+
     output.sv_position0 = transformed3;
     output.texcoord0 = float4(input.texcoord0, saturate(input.texcoord4.w - 2.0), transformed3.w);
     output.texcoord1 = float3(sum77, sum78, sum79);
     output.texcoord2 = sum1.yzx;
+
     return output;
 }
 
@@ -2107,9 +2268,11 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
     float2 product1 = ratio * input.position2.xz;
     bool condition = g_windQuality >= 3;
     bool condition1 = condition || 0.0 >= g_windVector.w;
+
     if (!condition1)
     {
         float3 value13;
+
         if (input.texcoord4.w >= 2.0 || g_windQuality >= 2)
         {
             float product2 = max(sum2.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -2121,6 +2284,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
             float sum5 = abs(sum3) * abs(sum3) * (3.0 - abs(sum3) * 2.0) - 0.5;
             float sum6 = abs(sum4) * abs(sum4) * (3.0 - abs(sum4) * 2.0) - 0.5;
             float sum7 = sum6 * 2.0;
+
             value13 = float3(g_windVector.xz
                 * ((condition2 ? power : product2)
                 * (g_windAnimationParams.global.y * (sum7 * sum7 + sum5 * 2.0)
@@ -2129,6 +2293,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         else
         {
             float3 value12;
+
             if (g_windQuality == 0)
             {
                 float sum8 = frac(sum2.z + sum2.y + g_windAnimationParams.leaf1Ripple.x + 0.5) * 2.0 - 1.0;
@@ -2239,6 +2404,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
                     * ((condition4 ? power1 : product21)
                     * (g_windAnimationParams.global.y * (sum54 * sum54 + sum52 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                 sum1 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum1.yzx),
                     dot(float3(dotProduct, dotProduct1, dotProduct2), sum1.yzx),
                     dot(float3(dotProduct3, dotProduct4, dotProduct5), sum1.yzx));
@@ -2285,16 +2451,22 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
                     * ((condition6 ? power2 : product25)
                     * (g_windAnimationParams.global.y * (sum74 * sum74 + sum72 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                 value12 = length(blended4.yzx) * normalize(float3(sum75.x, blended4.z, sum75.y));
             }
+
             value13 = value12.xzy;
         }
+
         sum2 = lerp(sum2, value13.yxz, input.texcoord5.y * input.texcoord5.y);
     }
+
     bool condition7 = condition || g_forceFieldMode < 2;
+
     if (!condition7)
     {
         float value15, value14;
+
         if (g_modelType == 0)
         {
             value15 = 1.0 - saturate(sum2.z * input.texcoord6.y * 0.1);
@@ -2305,6 +2477,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
             value15 = 1.0;
             value14 = g_forceFactor;
         }
+
         float3 sum76 = (1 < g_forceAnimationType ? 0.0 : product1.y * sum
             + (product1.x * input.texcoord4.zxy + input.position2.y * input.texcoord5.zxy)) + input.texcoord3.zxy;
         float3 transformed = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].cullMatrix).xyw;
@@ -2314,6 +2487,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         bool condition10 = condition9.y && condition9.x && condition8.y && condition8.x;
         float2 transformed1 = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
         int value16;
+
         if (!condition10)
         {
             float3 transformed2 = mul(float4(sum76.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -2321,6 +2495,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
             bool2 condition11 = ratio2 >= -1.0;
             bool2 condition12 = 1.0 >= ratio2;
             bool condition13 = condition12.y && condition12.x && condition11.y && condition11.x;
+
             transformed1 = condition13 ? mul(float4(sum76.yzx, 1.0), g_afCascade0[1].textureMatrix).xy : transformed1;
             value16 = condition13 ? 1 : -1;
         }
@@ -2328,8 +2503,10 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         {
             value16 = !condition10 ? -1 : 0;
         }
+
         bool condition14 = value16 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition14)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -2338,6 +2515,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         bool condition15 = 0.0 != (condition14 ? 1.0 : 0.0) * g_afElementsMask[0];
         float2 product26 = value14 * value15 * 0.04 * (condition14 ? afAtlasTexture0Xy : 0.0);
         float vectorLength = length(product26);
@@ -2347,18 +2525,22 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         float value18 = sqrt(1.0 - value17 * value17);
         float product27 = ratio3.y * value17;
         float product28 = sum2.z * -(ratio3.x * -value17);
+
         sum2 = condition15 ? (condition16
             ? float3(sum2.x + sum2.z * product27, sum2.y + product28, 0.0 + sum2.z * value18) : sum2) : sum2;
     }
+
     float3 product29 = sum2 * input.texcoord6.y;
     float sum77 = product29.y + input.texcoord3.x;
     float sum78 = product29.z + input.texcoord3.y;
     float sum79 = product29.x + input.texcoord3.z;
     float3 sum80 = input.texcoord8.xyz * input.texcoord9.yzx - input.texcoord8.yzx * input.texcoord9.xyz;
     float3 sum81 = product.y * sum80 + (product.x * input.texcoord8.zxy + blended.y * input.texcoord9.zxy);
+
     if (!condition1)
     {
         float3 value32;
+
         if (input.texcoord4.w >= 2.0 || g_windQuality >= 2)
         {
             float product30 = max(sum81.z - 1.0 / g_prevWindAnimationParams.global.z * 0.25, 0.0)
@@ -2370,6 +2552,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
             float sum84 = abs(sum82) * abs(sum82) * (3.0 - abs(sum82) * 2.0) - 0.5;
             float sum85 = abs(sum83) * abs(sum83) * (3.0 - abs(sum83) * 2.0) - 0.5;
             float sum86 = sum85 * 2.0;
+
             value32 = float3(g_windVector.xz
                 * ((condition17 ? power3 : product30)
                 * (g_prevWindAnimationParams.global.y * (sum86 * sum86 + sum84 * 2.0)
@@ -2379,6 +2562,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         else
         {
             float3 value31;
+
             if (g_windQuality == 0)
             {
                 float3 sum87 = input.normal0.z * sum80
@@ -2494,6 +2678,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
                     * ((condition19 ? power4 : product49)
                     * (g_prevWindAnimationParams.global.y * (sum134 * sum134 + sum132 * 2.0)
                     + g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z)) + blended7.yx;
+
                 value31 = length(blended7.yzx) * normalize(float3(sum135.x, blended7.z, sum135.y));
             }
             else
@@ -2538,15 +2723,20 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
                     * ((condition21 ? power5 : product53)
                     * (g_prevWindAnimationParams.global.y * (sum154 * sum154 + sum152 * 2.0)
                     + g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z)) + blended8.yx;
+
                 value31 = length(blended8.yzx) * normalize(float3(sum155.x, blended8.z, sum155.y));
             }
+
             value32 = value31.xzy;
         }
+
         sum81 = lerp(sum81, value32.yxz, input.texcoord9.y * input.texcoord9.y);
     }
+
     if (!condition7)
     {
         float value34, value33;
+
         if (g_modelType == 0)
         {
             value34 = 1.0 - saturate(sum81.z * input.texcoord6.y * 0.1);
@@ -2557,6 +2747,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
             value34 = 1.0;
             value33 = g_forceFactor;
         }
+
         float3 sum156 = (1 < g_forceAnimationType ? 0.0 : product1.y * sum80
             + (product1.x * input.texcoord8.zxy + input.position2.y * input.texcoord9.zxy)) + input.texcoord3.zxy;
         float3 transformed3 = mul(float4(sum156.yzx, 1.0), g_afCascadeHistory0[0].cullMatrix).xyw;
@@ -2566,6 +2757,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         bool condition24 = condition22.y && condition22.x && condition23.y && condition23.x;
         float2 transformed4 = mul(float4(sum156.yzx, 1.0), g_afCascadeHistory0[0].textureMatrix).xy;
         int value35;
+
         if (!condition24)
         {
             float3 transformed5 = mul(float4(sum156.yzx, 1.0), g_afCascadeHistory0[1].cullMatrix).xyw;
@@ -2573,6 +2765,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
             bool2 condition25 = ratio5 >= -1.0;
             bool2 condition26 = 1.0 >= ratio5;
             bool condition27 = condition25.y && condition25.x && condition26.y && condition26.x;
+
             transformed4 = condition27 ? mul(float4(sum156.yzx, 1.0), g_afCascadeHistory0[1].textureMatrix).xy
                 : transformed4;
             value35 = condition27 ? 1 : -1;
@@ -2581,8 +2774,10 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         {
             value35 = !condition24 ? -1 : 0;
         }
+
         bool condition28 = value35 >= 0;
         float2 afAtlasTexturePrevFrame0Xy;
+
         if (condition28)
         {
             afAtlasTexturePrevFrame0Xy = tex2Dlod(g_afAtlasSamplerPrevFrame0Sampler, float4(transformed4, 0.0, 0.0)).xy;
@@ -2591,6 +2786,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         {
             afAtlasTexturePrevFrame0Xy = 0.0;
         }
+
         bool condition29 = 0.0 != (condition28 ? 1.0 : 0.0) * g_afElementsMask[0];
         float2 product54 = value33 * value34 * 0.04 * (condition28 ? afAtlasTexturePrevFrame0Xy : 0.0);
         float vectorLength2 = length(product54);
@@ -2600,14 +2796,17 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
         float value37 = sqrt(1.0 - value36 * value36);
         float product55 = ratio6.y * value36;
         float product56 = -(ratio6.x * -value36) * sum81.z;
+
         sum81 = condition29 ? (condition30
             ? float3(sum81.x + product55 * sum81.z, sum81.y + product56, 0.0 + value37 * sum81.z) : sum81) : sum81;
     }
+
     float3 product57 = sum81 * input.texcoord6.y;
     float sum157 = input.texcoord7.w * 5.0 - 4.0;
     float sum158 = 0.5 - input.texcoord7.w;
     float3 sum159 = input.tangent0.z * sum
         + (input.tangent0.x * input.texcoord4.zxy + input.tangent0.y * input.texcoord5.zxy);
+
     output.sv_position0 = mul(float4(float3(sum77, sum78, sum79), 1.0), g_jitteredViewProjMat);
     output.color0 = float4(input.texcoord7.xyz, input.texcoord5.w);
     output.texcoord0 = float3(input.texcoord0, saturate(input.texcoord4.w - 2.0));
@@ -2620,6 +2819,7 @@ VS_OUTPUT_2 fxo_entry11(VS_INPUT_3 input)
     output.texcoord5 = mul(float4(float3(product57.y + input.texcoord3.x, product57.z + input.texcoord3.y, product57.x
         + input.texcoord3.z), 1.0), g_reprojectionMat).xyw;
     output.texcoord7 = input.texcoord5.xyz;
+
     return output;
 }
 
@@ -2630,6 +2830,7 @@ PS_OUTPUT_1 fxo_entry12(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
     float value1;
     float2 sum;
+
     if (g_normalMapEnabled)
     {
         sum = tex2D(normalSamplerLeavesSampler, input.texcoord0.xy).yw * 2.0 - 1.0;
@@ -2640,9 +2841,11 @@ PS_OUTPUT_1 fxo_entry12(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
         value1 = 0.0;
         sum = 0.0;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
     float3 product = specularMapSample.yzw * g_materialUsage.xxw;
     float product1 = specularMapSample.x * input.texcoord2.w;
+
     output.sv_target0 = float4(product.yxz, 0.011764707);
     output.sv_target1 = float4((g_normalMapEnabled ? value1 * value
         + (sum.y * input.texcoord3 + sum.x * input.texcoord4) : value) * 0.5 + 0.5, 1.0 - input.texcoord2.w
@@ -2650,6 +2853,7 @@ PS_OUTPUT_1 fxo_entry12(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
     output.sv_target2 = float4(lerp(diffuseMapSample.xyz, diffuseMapSample.xyz * input.color0.xyz * 2.0,
         lerp(product1 * product1 * product.z, specularMapSample.w * g_materialUsage.w, input.color1.x)
         * input.color1.y), g_materialUsage.w * g_materialUsage.y);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -2658,8 +2862,10 @@ PS_OUTPUT_1 fxo_entry12(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -2677,9 +2883,11 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
     float3 sum2 = product.y * sum
         + (product.x * g_instances[0].right_lod.zxy + blended.y * g_instances[0].up_opacity.zxy);
     bool condition = g_windQuality >= 3;
+
     if (!(condition || 0.0 >= g_windVector.w))
     {
         float3 value13;
+
         if (g_instances[0].right_lod.w >= 2.0 || g_windQuality >= 2)
         {
             float product1 = max(sum2.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -2691,6 +2899,7 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
             float sum5 = abs(sum3) * abs(sum3) * (3.0 - abs(sum3) * 2.0) - 0.5;
             float sum6 = abs(sum4) * abs(sum4) * (3.0 - abs(sum4) * 2.0) - 0.5;
             float sum7 = sum6 * 2.0;
+
             value13 = float3(g_windVector.xz
                 * ((condition1 ? power : product1)
                 * (g_windAnimationParams.global.y * (sum7 * sum7 + sum5 * 2.0)
@@ -2699,6 +2908,7 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
         else
         {
             float3 value12;
+
             if (g_windQuality == 0)
             {
                 float sum8 = frac(sum2.z + sum2.y + g_windAnimationParams.leaf1Ripple.x + 0.5) * 2.0 - 1.0;
@@ -2809,6 +3019,7 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
                     * ((condition3 ? power1 : product20)
                     * (g_windAnimationParams.global.y * (sum54 * sum54 + sum52 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                 value12 = length(blended3.yzx) * normalize(float3(sum55.x, blended3.z, sum55.y));
                 sum1 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum1.yzx),
                     dot(float3(dotProduct, dotProduct1, dotProduct2), sum1.yzx),
@@ -2855,16 +3066,21 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
                     * ((condition5 ? power2 : product24)
                     * (g_windAnimationParams.global.y * (sum74 * sum74 + sum72 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                 value12 = length(blended4.yzx) * normalize(float3(sum75.x, blended4.z, sum75.y));
             }
+
             value13 = value12.xzy;
         }
+
         sum2 = lerp(sum2, value13.yxz, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
     }
+
     if (!(condition || g_forceFieldMode < 2))
     {
         float2 product25 = ratio * input.position2.xz;
         float value15, value14;
+
         if (g_modelType == 0)
         {
             value15 = 1.0 - saturate(sum2.z * g_instances[0].scale_ndist.y * 0.1);
@@ -2875,6 +3091,7 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
             value15 = 1.0;
             value14 = g_forceFactor;
         }
+
         float3 sum76 = (1 < g_forceAnimationType ? 0.0 : product25.y * sum
             + (product25.x * g_instances[0].right_lod.zxy + input.position2.y * g_instances[0].up_opacity.zxy))
             + g_instances[0].pos.zxy;
@@ -2885,6 +3102,7 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
         bool condition8 = condition6.y && condition6.x && condition7.y && condition7.x;
         float2 transformed1 = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
         int value16;
+
         if (!condition8)
         {
             float3 transformed2 = mul(float4(sum76.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -2892,6 +3110,7 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
             bool2 condition9 = ratio2 >= -1.0;
             bool2 condition10 = 1.0 >= ratio2;
             bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
+
             transformed1 = condition11 ? mul(float4(sum76.yzx, 1.0), g_afCascade0[1].textureMatrix).xy : transformed1;
             value16 = condition11 ? 1 : -1;
         }
@@ -2899,8 +3118,10 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
         {
             value16 = !condition8 ? -1 : 0;
         }
+
         bool condition12 = value16 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition12)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -2909,6 +3130,7 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         bool condition13 = 0.0 != (condition12 ? 1.0 : 0.0) * g_afElementsMask[0];
         float2 product26 = value14 * value15 * 0.04 * (condition12 ? afAtlasTexture0Xy : 0.0);
         float vectorLength = length(product26);
@@ -2918,22 +3140,28 @@ VS_OUTPUT_1 fxo_entry13(VS_INPUT input)
         float value18 = sqrt(1.0 - value17 * value17);
         float product27 = ratio3.y * value17;
         float product28 = -(ratio3.x * -value17) * sum2.z;
+
         sum2 = condition13 ? (condition14
             ? float3(sum2.x + product27 * sum2.z, sum2.y + product28, 0.0 + value18 * sum2.z) : sum2) : sum2;
     }
+
     float3 sum77 = sum2 * g_instances[0].scale_ndist.y + g_instances[0].pos.zxy;
     float4 transformed3 = mul(float4(sum77.yzx, 1.0), g_jitteredViewProjMat);
+
     output.sv_position0 = transformed3;
     output.texcoord0 = float4(input.texcoord0, saturate(g_instances[0].right_lod.w - 2.0), transformed3.w);
     output.texcoord1 = sum77.yzx;
     output.texcoord2 = sum1.yzx;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry14(VS_OUTPUT_1 input, uniform bool GbufferDepthClip)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     if (GbufferDepthClip)
     {
         if (abs(tex2Dlod(g_hierarchicalZMapSampler, float4(input.sv_position0.xy * g_screen.zw, 0.0, 1.0)).x)
@@ -2942,10 +3170,12 @@ PS_OUTPUT fxo_entry14(VS_OUTPUT_1 input, uniform bool GbufferDepthClip)
             discard;
         }
     }
+
     if (tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy).w * (1.0 - input.texcoord0.z) - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     return output;
 }
 
@@ -2964,9 +3194,11 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
         + (product.x * g_instances[0].right_lod.zxy + blended.y * g_instances[0].up_opacity.zxy);
     bool condition = g_windQuality >= 3;
     float3 value14;
+
     if (!(condition || 0.0 >= g_windVector.w))
     {
         float3 value13;
+
         if (g_instances[0].right_lod.w >= 2.0 || g_windQuality >= 2)
         {
             float product1 = max(sum2.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -2978,6 +3210,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
             float sum5 = abs(sum3) * abs(sum3) * (3.0 - abs(sum3) * 2.0) - 0.5;
             float sum6 = abs(sum4) * abs(sum4) * (3.0 - abs(sum4) * 2.0) - 0.5;
             float sum7 = sum6 * 2.0;
+
             value13 = float3(g_windVector.xz
                 * ((condition1 ? power : product1)
                 * (g_windAnimationParams.global.y * (sum7 * sum7 + sum5 * 2.0)
@@ -2986,6 +3219,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
         else
         {
             float3 value12;
+
             if (g_windQuality == 0)
             {
                 float sum8 = frac(sum2.z + sum2.y + g_windAnimationParams.leaf1Ripple.x + 0.5) * 2.0 - 1.0;
@@ -3096,6 +3330,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
                     * ((condition3 ? power1 : product20)
                     * (g_windAnimationParams.global.y * (sum54 * sum54 + sum52 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                 sum1 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum1.yzx),
                     dot(float3(dotProduct, dotProduct1, dotProduct2), sum1.yzx),
                     dot(float3(dotProduct3, dotProduct4, dotProduct5), sum1.yzx));
@@ -3142,20 +3377,25 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
                     * ((condition5 ? power2 : product24)
                     * (g_windAnimationParams.global.y * (sum74 * sum74 + sum72 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                 value12 = length(blended4.yzx) * normalize(float3(sum75.x, blended4.z, sum75.y));
             }
+
             value13 = value12.xzy;
         }
+
         value14 = lerp(sum2, value13.yxz, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
     }
     else
     {
         value14 = sum2;
     }
+
     if (!(condition || g_forceFieldMode < 2))
     {
         float2 product25 = ratio * input.position2.xz;
         float value16, value15;
+
         if (g_modelType == 0)
         {
             value16 = 1.0 - saturate(value14.z * g_instances[0].scale_ndist.y * 0.1);
@@ -3166,6 +3406,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
             value16 = 1.0;
             value15 = g_forceFactor;
         }
+
         float3 sum76 = (1 < g_forceAnimationType ? 0.0 : product25.y * sum
             + (product25.x * g_instances[0].right_lod.zxy + input.position2.y * g_instances[0].up_opacity.zxy))
             + g_instances[0].pos.zxy;
@@ -3176,6 +3417,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
         bool condition8 = condition6.y && condition6.x && condition7.y && condition7.x;
         float2 transformed1 = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
         int value17;
+
         if (!condition8)
         {
             float3 transformed2 = mul(float4(sum76.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -3183,6 +3425,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
             bool2 condition9 = ratio2 >= -1.0;
             bool2 condition10 = 1.0 >= ratio2;
             bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
+
             transformed1 = condition11 ? mul(float4(sum76.yzx, 1.0), g_afCascade0[1].textureMatrix).xy : transformed1;
             value17 = condition11 ? 1 : -1;
         }
@@ -3190,8 +3433,10 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
         {
             value17 = !condition8 ? -1 : 0;
         }
+
         bool condition12 = value17 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition12)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -3200,6 +3445,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         bool condition13 = 0.0 != (condition12 ? 1.0 : 0.0) * g_afElementsMask[0];
         float2 product26 = value15 * value16 * 0.04 * (condition12 ? afAtlasTexture0Xy : 0.0);
         float vectorLength = length(product26);
@@ -3209,10 +3455,12 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
         float value19 = sqrt(1.0 - value18 * value18);
         float product27 = ratio3.y * value18;
         float product28 = value14.z * -(ratio3.x * -value18);
+
         value14 = condition13 ? (condition14
             ? float3(value14.x + product27 * value14.z, value14.y + product28, 0.0 + value14.z * value19) : value14)
             : value14;
     }
+
     float3 sum77 = value14 * g_instances[0].scale_ndist.y + g_instances[0].pos.zxy;
     float3 sum78 = sum2 * g_instances[0].scale_ndist.y + g_instances[0].pos.zxy;
     float sum79 = g_instances[0].tint.w * 5.0 - 4.0;
@@ -3220,12 +3468,14 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
     float3 sum81 = input.tangent0.z * sum
         + (input.tangent0.x * g_instances[0].right_lod.zxy + input.tangent0.y * g_instances[0].up_opacity.zxy);
     float value20;
+
     if (g_asmParams.x != 0.0)
     {
         float3 transformed3 = mul(float4(sum78.yzx, 1.0), g_asmDistantIndexTexMat).xyz;
         float4 asmDistantIndexTextureSample = tex2Dlod(g_asmDistantIndexSampler, float4(transformed3.xy, 0.0, 0.0));
         bool condition15 = asmDistantIndexTextureSample.w != 0.0;
         float2 product29 = floor(abs(asmDistantIndexTextureSample.w)) * g_asmParams.xy;
+
         value20 = condition15 ? (transformed3.z
             + asmDistantIndexTextureSample.z < tex2Dlod(g_asmDepthAtlasSamplerPointSampler,
             float4(product29 * transformed3.xy + asmDistantIndexTextureSample.xy, 0.0, 0.0)).x ? 1.0 : 0.0) : 1.0;
@@ -3234,6 +3484,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
     {
         value20 = 1.0;
     }
+
     output.sv_position0 = mul(float4(sum77.yzx, 1.0), g_jitteredViewProjMat);
     output.color0 = float4(g_instances[0].tint.xyz, g_instances[0].up_opacity.w);
     output.texcoord0 = float3(input.texcoord0, saturate(g_instances[0].right_lod.w - 2.0));
@@ -3245,6 +3496,7 @@ VS_OUTPUT_2 fxo_entry15(VS_INPUT input)
     output.texcoord4 = g_normalMapEnabled ? sum1.zxy * sum81 - sum81.zxy * sum1 : 0.0;
     output.texcoord5 = sum78.yzx;
     output.texcoord7 = g_instances[0].up_opacity.xyz;
+
     return output;
 }
 
@@ -3303,8 +3555,10 @@ PS_OUTPUT fxo_entry16(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace)
     float3 product15 = g_HDRParams.y * g_sunLight.m_color.xyz;
     float2 product16 = (product14.yz + (product13 + product6 * product9 * factor2 * 0.47746485) * product11)
         * product15.yz * input.texcoord1.w;
+
     output.sv_target0 = float4((product14.x + (product13 + product12) * product10) * product15.x * input.texcoord1.w
         + sum7, product16.x + sum8, product16.y + sum9, input.color0.w);
+
     return output;
 }
 
@@ -3324,9 +3578,11 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
     bool condition = g_windQuality >= 3;
     bool condition1 = condition || 0.0 >= g_windVector.w;
     float3 value13, value15;
+
     if (!condition1)
     {
         float3 value14;
+
         if (g_windQuality >= 2 || g_instances[0].right_lod.w >= 2.0)
         {
             float product2 = max(sum2.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -3338,6 +3594,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             float sum6 = abs(sum4) * abs(sum4) * (3.0 - abs(sum4) * 2.0) - 0.5;
             float sum7 = abs(sum5) * abs(sum5) * (3.0 - abs(sum5) * 2.0) - 0.5;
             float sum8 = sum7 * 2.0;
+
             value13 = sum1;
             value14 = float3(g_windVector.xz
                 * ((condition2 ? power : product2)
@@ -3347,6 +3604,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
         else
         {
             float3 value12;
+
             if (g_windQuality == 0)
             {
                 float sum9 = frac(sum2.z + sum2.y + g_windAnimationParams.leaf1Ripple.x + 0.5) * 2.0 - 1.0;
@@ -3457,6 +3715,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
                     * ((condition4 ? power1 : product21)
                     * (g_windAnimationParams.global.y * (sum55 * sum55 + sum53 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                 value12 = length(blended3.yzx) * normalize(float3(sum56.x, blended3.z, sum56.y));
                 value13 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum1.yzx),
                     dot(float3(dotProduct, dotProduct1, dotProduct2), sum1.yzx),
@@ -3503,11 +3762,14 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
                     * ((condition6 ? power2 : product25)
                     * (g_windAnimationParams.global.y * (sum75 * sum75 + sum73 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                 value12 = length(blended4.yzx) * normalize(float3(sum76.x, blended4.z, sum76.y));
                 value13 = sum1;
             }
+
             value14 = value12.xzy;
         }
+
         value15 = lerp(sum2, value14.yxz, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
     }
     else
@@ -3515,11 +3777,13 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
         value13 = sum1;
         value15 = sum2;
     }
+
     bool condition7 = condition || g_forceFieldMode < 2;
     float sum153 = g_instances[0].tint.w * 5.0 - 4.0;
     float sum154 = 0.5 - g_instances[0].tint.w;
     float3 sum155 = input.tangent0.z * sum
         + (input.tangent0.x * g_instances[0].right_lod.zxy + input.tangent0.y * g_instances[0].up_opacity.zxy);
+
     output.color0 = float4(g_instances[0].tint.xyz, g_instances[0].up_opacity.w);
     output.texcoord0 = float3(input.texcoord0, saturate(g_instances[0].right_lod.w - 2.0));
     output.texcoord1 = float4(value13.yzx, g_instances[0].right_lod.w * 0.5);
@@ -3528,15 +3792,20 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
     output.texcoord3 = g_normalMapEnabled ? sum155.yzx : 0.0;
     output.texcoord4 = g_normalMapEnabled ? value13.zxy * sum155 - sum155.zxy * value13 : 0.0;
     output.texcoord7 = g_instances[0].up_opacity.xyz;
+
     float3 sum3;
+
     if (WriteGBufferVelocity)
     {
         float2 product1 = ratio * input.position2.xz;
+
         sum3 = product1.y * sum + (product1.x * g_instances[0].right_lod.zxy + input.position2.y
             * g_instances[0].up_opacity.zxy);
+
         if (!condition1)
         {
             float3 value34;
+
             if (g_windQuality >= 2 || g_instances[0].right_lod.w >= 2.0)
             {
                 float product30 = max(sum2.z - 1.0 / g_prevWindAnimationParams.global.z * 0.25, 0.0)
@@ -3548,6 +3817,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 float sum81 = abs(sum79) * abs(sum79) * (3.0 - abs(sum79) * 2.0) - 0.5;
                 float sum82 = abs(sum80) * abs(sum80) * (3.0 - abs(sum80) * 2.0) - 0.5;
                 float sum83 = sum82 * 2.0;
+
                 value34 = float3(g_windVector.xz
                     * ((condition17 ? power3 : product30)
                     * (g_prevWindAnimationParams.global.y * (sum83 * sum83 + sum81 * 2.0)
@@ -3557,6 +3827,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             else
             {
                 float3 value33;
+
                 if (g_windQuality == 0)
                 {
                     float sum84 = frac(sum2.z + sum2.y + g_prevWindAnimationParams.leaf1Ripple.x + 0.5) * 2.0 - 1.0;
@@ -3673,6 +3944,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
                         * (g_prevWindAnimationParams.global.y * (sum130 * sum130 + sum128 * 2.0)
                         + g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z))
                         + blended7.yx;
+
                     value33 = length(blended7.yzx) * normalize(float3(sum131.x, blended7.z, sum131.y));
                 }
                 else
@@ -3719,15 +3991,20 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
                         * (g_prevWindAnimationParams.global.y * (sum150 * sum150 + sum148 * 2.0)
                         + g_prevWindAnimationParams.branchAdherences.x / g_prevWindAnimationParams.global.z))
                         + blended8.yx;
+
                     value33 = length(blended8.yzx) * normalize(float3(sum151.x, blended8.z, sum151.y));
                 }
+
                 value34 = value33.xzy;
             }
+
             sum2 = lerp(sum2, value34.yxz, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
         }
+
         if (!condition7)
         {
             float value36, value35;
+
             if (g_modelType == 0)
             {
                 value36 = 1.0 - saturate(sum2.z * g_instances[0].scale_ndist.y * 0.1);
@@ -3738,6 +4015,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 value36 = 1.0;
                 value35 = g_forceFactor;
             }
+
             float3 sum152 = (1 < g_forceAnimationType ? 0.0 : sum3) + g_instances[0].pos.zxy;
             float3 transformed3 = mul(float4(sum152.yzx, 1.0), g_afCascadeHistory0[0].cullMatrix).xyw;
             float2 ratio4 = transformed3.xy / transformed3.z;
@@ -3746,6 +4024,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             bool condition24 = condition22.y && condition22.x && condition23.y && condition23.x;
             float2 transformed4 = mul(float4(sum152.yzx, 1.0), g_afCascadeHistory0[0].textureMatrix).xy;
             int value37;
+
             if (!condition24)
             {
                 float3 transformed5 = mul(float4(sum152.yzx, 1.0), g_afCascadeHistory0[1].cullMatrix).xyw;
@@ -3753,6 +4032,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
                 bool2 condition25 = ratio5 >= -1.0;
                 bool2 condition26 = 1.0 >= ratio5;
                 bool condition27 = condition25.y && condition25.x && condition26.y && condition26.x;
+
                 transformed4 = condition27 ? mul(float4(sum152.yzx, 1.0), g_afCascadeHistory0[1].textureMatrix).xy
                     : transformed4;
                 value37 = condition27 ? 1 : -1;
@@ -3761,8 +4041,10 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             {
                 value37 = !condition24 ? -1 : 0;
             }
+
             bool condition28 = value37 >= 0;
             float2 afAtlasTexturePrevFrame0Xy;
+
             if (condition28)
             {
                 afAtlasTexturePrevFrame0Xy = tex2Dlod(g_afAtlasSamplerPrevFrame0Sampler,
@@ -3772,6 +4054,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             {
                 afAtlasTexturePrevFrame0Xy = 0.0;
             }
+
             bool condition29 = 0.0 != (condition28 ? 1.0 : 0.0) * g_afElementsMask[0];
             float2 product54 = value35 * value36 * 0.04 * (condition28 ? afAtlasTexturePrevFrame0Xy : 0.0);
             float vectorLength2 = length(product54);
@@ -3781,13 +4064,16 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             float value39 = sqrt(1.0 - value38 * value38);
             float product55 = ratio6.y * value38;
             float product56 = -(ratio6.x * -value38) * sum2.z;
+
             sum2 = condition29 ? (condition30
                 ? float3(sum2.x + product55 * sum2.z, sum2.y + product56, 0.0 + sum2.z * value39) : sum2) : sum2;
         }
     }
+
     if (!condition7)
     {
         float value17, value16;
+
         if (g_modelType == 0)
         {
             value17 = 1.0 - saturate(value15.z * g_instances[0].scale_ndist.y * 0.1);
@@ -3798,12 +4084,15 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             value17 = 1.0;
             value16 = g_forceFactor;
         }
+
         if (!WriteGBufferVelocity)
         {
             float2 product26 = ratio * input.position2.xz;
+
             sum3 = product26.y * sum
                 + (product26.x * g_instances[0].right_lod.zxy + input.position2.y * g_instances[0].up_opacity.zxy);
         }
+
         float3 sum77 = (1 < g_forceAnimationType ? 0.0 : sum3) + g_instances[0].pos.zxy;
         float3 transformed = mul(float4(sum77.yzx, 1.0), g_afCascade0[0].cullMatrix).xyw;
         float2 ratio1 = transformed.xy / transformed.z;
@@ -3812,6 +4101,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
         bool condition10 = condition8.y && condition8.x && condition9.y && condition9.x;
         float2 transformed1 = mul(float4(sum77.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
         int value18;
+
         if (!condition10)
         {
             float3 transformed2 = mul(float4(sum77.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -3819,6 +4109,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
             bool2 condition11 = ratio2 >= -1.0;
             bool2 condition12 = 1.0 >= ratio2;
             bool condition13 = condition11.y && condition11.x && condition12.y && condition12.x;
+
             transformed1 = condition13 ? mul(float4(sum77.yzx, 1.0), g_afCascade0[1].textureMatrix).xy : transformed1;
             value18 = condition13 ? 1 : -1;
         }
@@ -3826,8 +4117,10 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
         {
             value18 = !condition10 ? -1 : 0;
         }
+
         bool condition14 = value18 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition14)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -3836,6 +4129,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         bool condition15 = 0.0 != (condition14 ? 1.0 : 0.0) * g_afElementsMask[0];
         float2 product27 = value16 * value17 * 0.04 * (condition14 ? afAtlasTexture0Xy : 0.0);
         float vectorLength = length(product27);
@@ -3845,13 +4139,17 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
         float value20 = sqrt(1.0 - value19 * value19);
         float product28 = ratio3.y * value19;
         float product29 = value15.z * -(ratio3.x * -value19);
+
         value15 = condition15 ? (condition16
             ? float3(value15.x + value15.z * product28, value15.y + product29, 0.0 + value15.z * value20) : value15)
             : value15;
     }
+
     float3 sum78 = value15 * g_instances[0].scale_ndist.y + g_instances[0].pos.zxy;
+
     output.sv_position0 = mul(float4(sum78.yzx, 1.0), g_jitteredViewProjMat);
     output.texcoord2 = float4(sum78.yzx, input.normal0.w);
+
     if (WriteGBufferVelocity)
     {
         output.texcoord5 = mul(float4(sum2.yzx * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0),
@@ -3861,6 +4159,7 @@ VS_OUTPUT_2 fxo_entry17(VS_INPUT input, uniform bool WriteGBufferVelocity)
     {
         output.texcoord5 = 0.0;
     }
+
     return output;
 }
 
@@ -3871,6 +4170,7 @@ PS_OUTPUT_1 fxo_entry18(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
     float value1;
     float2 sum;
+
     if (g_normalMapEnabled)
     {
         sum = tex2D(normalSamplerLeavesSampler, input.texcoord0.xy).yw * 2.0 - 1.0;
@@ -3881,11 +4181,13 @@ PS_OUTPUT_1 fxo_entry18(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
         value1 = 0.0;
         sum = 0.0;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
     float3 product = specularMapSample.yzw * g_materialUsage.xxw;
     float sum1 = 1.0 - input.texcoord0.z;
     float4 noiseMapSample = tex2D(noiseMapSampler, input.sv_position0.xy * 0.0078125);
     float value2;
+
     if (sum1 < 0.9375)
     {
         value2 = floor(sum1 + noiseMapSample.y);
@@ -3894,11 +4196,14 @@ PS_OUTPUT_1 fxo_entry18(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
     {
         value2 = 1.0;
     }
+
     if (diffuseMapSample.w * value2 - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     float product1 = specularMapSample.x * input.texcoord2.w;
+
     output.sv_target0 = float4(product.yxz, 0.011764707);
     output.sv_target1 = float4((g_normalMapEnabled ? value1 * value
         + (sum.y * input.texcoord3 + sum.x * input.texcoord4) : value) * 0.5 + 0.5, 1.0 - input.texcoord2.w
@@ -3906,6 +4211,7 @@ PS_OUTPUT_1 fxo_entry18(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
     output.sv_target2 = float4(lerp(diffuseMapSample.xyz, diffuseMapSample.xyz * input.color0.xyz * 2.0,
         lerp(product1 * product1 * product.z, specularMapSample.w * g_materialUsage.w, input.color1.x)
         * input.color1.y), g_materialUsage.w * g_materialUsage.y);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -3914,8 +4220,10 @@ PS_OUTPUT_1 fxo_entry18(VS_OUTPUT_2 input, bool input10 : SV_IsFrontFace, unifor
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -3930,9 +4238,11 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
     float2 product = ratio * blended.xz;
     float3 sum2 = product.y * sum + (product.x * input.texcoord4.zxy + blended.y * input.texcoord5.zxy);
     bool condition = g_windQuality >= 3;
+
     if (!(0.0 >= g_windVector.w || condition))
     {
         float3 value13;
+
         if (input.texcoord4.w >= 2.0 || g_windQuality >= 2)
         {
             float product1 = max(sum2.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -3944,6 +4254,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
             float sum5 = abs(sum3) * abs(sum3) * (3.0 - abs(sum3) * 2.0) - 0.5;
             float sum6 = abs(sum4) * abs(sum4) * (3.0 - abs(sum4) * 2.0) - 0.5;
             float sum7 = sum6 * 2.0;
+
             value13 = float3(g_windVector.xz
                 * ((condition1 ? power : product1)
                 * (g_windAnimationParams.global.y * (sum7 * sum7 + sum5 * 2.0)
@@ -3952,6 +4263,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
         else
         {
             float3 value12;
+
             if (g_windQuality == 0)
             {
                 float sum8 = frac(sum2.z + sum2.y + g_windAnimationParams.leaf1Ripple.x + 0.5) * 2.0 - 1.0;
@@ -4062,6 +4374,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
                     * ((condition3 ? power1 : product20)
                     * (g_windAnimationParams.global.y * (sum54 * sum54 + sum52 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                 sum1 = float3(dot(float3(dotProduct6, dotProduct7, dotProduct8), sum1.yzx),
                     dot(float3(dotProduct, dotProduct1, dotProduct2), sum1.yzx),
                     dot(float3(dotProduct3, dotProduct4, dotProduct5), sum1.yzx));
@@ -4108,16 +4421,21 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
                     * ((condition5 ? power2 : product24)
                     * (g_windAnimationParams.global.y * (sum74 * sum74 + sum72 * 2.0)
                     + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                 value12 = length(blended4.yzx) * normalize(float3(sum75.x, blended4.z, sum75.y));
             }
+
             value13 = value12.xzy;
         }
+
         sum2 = lerp(sum2, value13.yxz, input.texcoord5.y * input.texcoord5.y);
     }
+
     if (!(condition || g_forceFieldMode < 2))
     {
         float2 product25 = ratio * input.position2.xz;
         float value15, value14;
+
         if (g_modelType == 0)
         {
             value15 = 1.0 - saturate(sum2.z * input.texcoord6.y * 0.1);
@@ -4128,6 +4446,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
             value15 = 1.0;
             value14 = g_forceFactor;
         }
+
         float3 sum76 = (1 < g_forceAnimationType ? 0.0 : product25.y * sum
             + (product25.x * input.texcoord4.zxy + input.position2.y * input.texcoord5.zxy)) + input.texcoord3.zxy;
         float3 transformed = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].cullMatrix).xyw;
@@ -4137,6 +4456,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
         bool condition8 = condition6.y && condition6.x && condition7.y && condition7.x;
         float2 transformed1 = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
         int value16;
+
         if (!condition8)
         {
             float3 transformed2 = mul(float4(sum76.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -4144,6 +4464,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
             bool2 condition9 = ratio2 >= -1.0;
             bool2 condition10 = 1.0 >= ratio2;
             bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
+
             transformed1 = condition11 ? mul(float4(sum76.yzx, 1.0), g_afCascade0[1].textureMatrix).xy : transformed1;
             value16 = condition11 ? 1 : -1;
         }
@@ -4151,8 +4472,10 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
         {
             value16 = !condition8 ? -1 : 0;
         }
+
         bool condition12 = value16 >= 0;
         float2 afAtlasTexture0Xy;
+
         if (condition12)
         {
             afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -4161,6 +4484,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
         {
             afAtlasTexture0Xy = 0.0;
         }
+
         bool condition13 = 0.0 != (condition12 ? 1.0 : 0.0) * g_afElementsMask[0];
         float2 product26 = value14 * value15 * 0.04 * (condition12 ? afAtlasTexture0Xy : 0.0);
         float vectorLength = length(product26);
@@ -4170,9 +4494,11 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
         float value18 = sqrt(1.0 - value17 * value17);
         float product27 = ratio3.y * value17;
         float product28 = sum2.z * -(ratio3.x * -value17);
+
         sum2 = condition13 ? (condition14
             ? float3(sum2.x + sum2.z * product27, sum2.y + product28, 0.0 + sum2.z * value18) : sum2) : sum2;
     }
+
     float3 product29 = sum2 * input.texcoord6.y;
     float sum77 = product29.y + input.texcoord3.x;
     float sum78 = product29.z + input.texcoord3.y;
@@ -4181,6 +4507,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
     float sum81 = 0.5 - input.texcoord7.w;
     float3 sum82 = input.tangent0.z * sum
         + (input.tangent0.x * input.texcoord4.zxy + input.tangent0.y * input.texcoord5.zxy);
+
     output.sv_position0 = mul(float4(float3(sum77, sum78, sum79), 1.0), g_jitteredViewProjMat);
     output.color0 = float4(input.texcoord7.xyz, input.texcoord5.w);
     output.texcoord0 = float3(input.texcoord0, saturate(input.texcoord4.w - 2.0));
@@ -4192,6 +4519,7 @@ VS_OUTPUT_2 fxo_entry19(VS_INPUT_2 input)
     output.texcoord4 = g_normalMapEnabled ? sum1.zxy * sum82 - sum82.zxy * sum1 : 0.0;
     output.texcoord5 = 0.0;
     output.texcoord7 = input.texcoord5.xyz;
+
     return output;
 }
 
@@ -4210,28 +4538,34 @@ VS_OUTPUT_3 fxo_entry20(VS_INPUT input)
         + (input.normal0.x * g_instances[0].right_lod.zxy + input.normal0.y * g_instances[0].up_opacity.zxy);
     float3 sum3 = input.tangent0.z * sum
         + (input.tangent0.x * g_instances[0].right_lod.zxy + input.tangent0.y * g_instances[0].up_opacity.zxy);
+
     output.sv_position0 = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = float4(sum2.yzx,
         (min(max(dot(g_instances[0].pos.xyz - sum1.yzx, g_invViewMat[2].xyz), -10.0), 10.0) + 10.0) * 0.05);
     output.texcoord2 = sum3.yzx;
     output.texcoord3 = sum2.zxy * sum3 - sum2 * sum3.zxy;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry21(VS_OUTPUT_3 input, bool input5 : SV_IsFrontFace)
 {
     PS_OUTPUT output;
+
     if (tex2D(diffuseSamplerLeavesSampler, input.texcoord0).w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     float3 value = g_mirrorFaceNormal ? (input5 ? -1.0 : 1.0) * input.texcoord1.xyz : input.texcoord1.xyz;
     float2 sum = tex2D(normalSamplerLeavesSampler, input.texcoord0).yw * 2.0 - 1.0;
     float3 product = sum.x * input.texcoord3;
     float3 transformed = mul(sqrt(1.0 - min(dot(sum.yx, sum.yx), 1.0)) * value + (sum.y * input.texcoord2 + product),
         (float3x3)g_viewMat);
+
     output.sv_target0 = float4((transformed.xy + 1.0) * 0.5, (1.0 - transformed.z) * 0.5, input.texcoord1.w);
+
     return output;
 }
 
@@ -4300,6 +4634,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
     bool condition3 = condition2.y && condition2.x && condition1.y && condition1.x;
     float2 transformed1 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[0].textureMatrix).xy;
     int value16;
+
     if (!condition3)
     {
         float3 transformed2 = mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -4307,6 +4642,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
         bool2 condition4 = ratio2 >= -1.0;
         bool2 condition5 = 1.0 >= ratio2;
         bool condition6 = condition5.y && condition5.x && condition4.y && condition4.x;
+
         transformed1 = condition6 ? mul(float4(float3(sum11, sum12, sum13), 1.0), g_afCascade0[1].textureMatrix).xy
             : transformed1;
         value16 = condition6 ? 1 : -1;
@@ -4315,8 +4651,10 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         value16 = !condition3 ? -1 : 0;
     }
+
     bool condition7 = value16 >= 0;
     float afAtlasTexture0W;
+
     if (condition7)
     {
         afAtlasTexture0W = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).w;
@@ -4325,10 +4663,13 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         afAtlasTexture0W = 0.0;
     }
+
     float value17 = condition7 ? afAtlasTexture0W : 0.0;
     float value18 = condition7 ? 1.0 : 0.0;
     bool condition8 = 0.0 != value18 * g_afElementsMask[3];
+
     output.texcoord0 = float3(input.texcoord0, value15);
+
     if (ShadowAlgo <= 1)
     {
         float2 product6 = ratio * input.position2.xz;
@@ -4339,6 +4680,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
         float product11 = value14 * dotProduct4;
         float product12 = value14 * dotProduct5;
         float2 value21;
+
         if (g_forceFieldMode != 0)
         {
             float sum14 = dotProduct3 * value14 + sum;
@@ -4351,6 +4693,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
             bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
             float2 transformed4 = mul(float4(float3(sum14, sum15, sum16), 1.0), g_afCascade0[0].textureMatrix).xy;
             int value19;
+
             if (!condition11)
             {
                 float3 transformed5 = mul(float4(float3(sum14, sum15, sum16), 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -4358,6 +4701,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
                 bool2 condition12 = ratio4 >= -1.0;
                 bool2 condition13 = 1.0 >= ratio4;
                 bool condition14 = condition12.y && condition12.x && condition13.y && condition13.x;
+
                 transformed4 = condition14
                     ? mul(float4(float3(sum14, sum15, sum16), 1.0), g_afCascade0[1].textureMatrix).xy : transformed4;
                 value19 = condition14 ? 1 : -1;
@@ -4366,8 +4710,10 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
             {
                 value19 = !condition11 ? -1 : 0;
             }
+
             bool condition15 = value19 >= 0;
             float2 afAtlasTexture0Xy;
+
             if (condition15)
             {
                 afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed4, 0.0, 0.0)).xy;
@@ -4376,6 +4722,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
             {
                 afAtlasTexture0Xy = 0.0;
             }
+
             float2 value20 = condition15 ? afAtlasTexture0Xy : 0.0;
             float product16 = (sum14 - g_worldCorner.x - g_worldCenter.x) * g_worldBoundsInv.x;
             float product17 = (sum15 - g_worldCorner.y - g_worldCenter.y) * g_worldBoundsInv.y;
@@ -4383,6 +4730,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
             bool condition16 = 1.0 >= product18 && 1.0 >= product17 && 1.0 >= product16;
             bool condition17 = product18 >= 0.0;
             bool condition18 = product17 >= 0.0 && product16 >= 0.0;
+
             value21 = (condition16 && condition17 && condition18 ? 1.0 : 0.0)
                 * g_windMap.SampleLevel(g_windMapSampler_shared, float3(product16, product17, product18), 0.0).xz
                 * g_windGrassInfluence + value20;
@@ -4391,6 +4739,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
         {
             value21 = 0.0;
         }
+
         if (!(g_windQuality >= 3 || 0.0 >= g_windVector.w))
         {
             float2 sum17 = (sum11 - g_spaceBound.x) / g_spaceBound.z + g_windUV.xz;
@@ -4421,12 +4770,15 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
             float vectorLength2 = length(float2(sum23, sum24));
             float sum25 = vectorLength2 + 0.00001;
             float value24 = min(vectorLength2, sum21);
+
             product9 = product15 + value24 * (sum24 / sum25);
             product7 = product13 + value24 * (sum23 / sum25);
             product8 = product14 + sin(-value24);
         }
+
         product14 = product8;
     }
+
     float sum26 = sum + product7;
     float sum27 = sum1 + product9;
     float dotProduct6 = dot(float3(sum2.x, value2, sum2.y), float3(-product7, -product8, -product9));
@@ -4434,6 +4786,7 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
         + ((condition8 ? value17 - (product14 + dotProduct6 / value2 + input.texcoord3.y) : 0.0) + product14);
     float4 transformed6 = mul(float4(float3(sum26, sum28, sum27), 1.0), g_viewProjMat);
     float value25 = 0.0 < (0.0 < g_grassDegenDisplThreshold ? 1.0 : 0.0) + value15 - 0.9375 ? -10000.0 : transformed6.z;
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed6.w + value25;
@@ -4442,7 +4795,9 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = value25;
     }
+
     output.sv_position0.xyw = transformed6.xyw;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -4451,13 +4806,16 @@ VS_OUTPUT_4 fxo_entry22(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum26, sum28, sum27), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = value25;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry23(VS_OUTPUT_4 input, uniform int ShadowAlgo)
 {
     PS_OUTPUT output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -4466,6 +4824,7 @@ PS_OUTPUT fxo_entry23(VS_OUTPUT_4 input, uniform int ShadowAlgo)
     {
         output.sv_target0 = 0.0;
     }
+
     if (ShadowAlgo <= 1)
     {
         if (tex2D(depthSampler, input.texcoord0.xy).w - g_alphaThreshold < 0.0)
@@ -4479,12 +4838,14 @@ PS_OUTPUT fxo_entry23(VS_OUTPUT_4 input, uniform int ShadowAlgo)
         {
             discard;
         }
+
         if (ShadowAlgo == 3)
         {
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
             float2 sum = g_asmParams.xy * 0.5
                 + (floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
                 + asmIndexTextureSample.xy);
+
             if (asmIndexTextureSample.z + input.texcoord1.z < tex2Dlod(g_asmDemSampler, float4(sum, 0.0, 0.0)).x
                 + 0.004 && 0.0 < asmIndexTextureSample.w)
             {
@@ -4492,6 +4853,7 @@ PS_OUTPUT fxo_entry23(VS_OUTPUT_4 input, uniform int ShadowAlgo)
             }
         }
     }
+
     return output;
 }
 
@@ -4502,24 +4864,30 @@ VS_OUTPUT_5 fxo_entry24(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(-0.025, 0.0, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry25(VS_OUTPUT_5 input)
 {
     PS_OUTPUT output;
+
     if (tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy).w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     float4 specularMapSample = tex2D(specularSampler, input.texcoord0.xy);
+
     output.sv_target0 = float4(min(specularMapSample.x, input.texcoord0.z), specularMapSample.yzw
         * g_materialUsage.xxw);
+
     return output;
 }
 
@@ -4530,11 +4898,13 @@ VS_OUTPUT_5 fxo_entry26(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.025, 0.0, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -4545,11 +4915,13 @@ VS_OUTPUT_5 fxo_entry27(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.0, -0.025, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -4560,11 +4932,13 @@ VS_OUTPUT_5 fxo_entry28(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.0, 0.025, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -4574,12 +4948,14 @@ VS_OUTPUT_5 fxo_entry29(VS_INPUT input)
     float3 blended = lerp(input.position0.xyz, input.position1.xyz, g_instances[0].right_lod.w
         - floor(g_instances[0].right_lod.w));
     float2 product = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx)
         + (product.x * g_instances[0].right_lod.xyz + blended.y * g_instances[0].up_opacity.xyz))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -4594,13 +4970,17 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
     float2 product = ratio * blended.xz;
     float3 sum1 = product.y * sum
         + (product.x * g_instances[0].right_lod.zxy + blended.y * g_instances[0].up_opacity.zxy);
+
     output.texcoord0 = float3(input.texcoord0, saturate(g_instances[0].right_lod.w - 2.0));
+
     if (ShadowAlgo <= 1)
     {
         bool condition = g_windQuality >= 3;
+
         if (!(0.0 >= g_windVector.w || condition))
         {
             float3 value13;
+
             if (g_instances[0].right_lod.w >= 2.0 || g_windQuality >= 2)
             {
                 float product1 = max(sum1.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -4612,6 +4992,7 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
                 float sum4 = abs(sum2) * abs(sum2) * (3.0 - abs(sum2) * 2.0) - 0.5;
                 float sum5 = abs(sum3) * abs(sum3) * (3.0 - abs(sum3) * 2.0) - 0.5;
                 float sum6 = sum5 * 2.0;
+
                 value13 = float3(g_windVector.xz
                     * ((condition1 ? power : product1)
                     * (g_windAnimationParams.global.y * (sum6 * sum6 + sum4 * 2.0)
@@ -4620,6 +5001,7 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
             else
             {
                 float3 value12;
+
                 if (g_windQuality == 0)
                 {
                     float3 sum7 = input.normal0.z * sum
@@ -4735,6 +5117,7 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
                         * ((condition3 ? power1 : product20)
                         * (g_windAnimationParams.global.y * (sum54 * sum54 + sum52 * 2.0)
                         + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                     value12 = length(blended3.yzx) * normalize(float3(sum55.x, blended3.z, sum55.y));
                 }
                 else
@@ -4779,16 +5162,21 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
                         * ((condition5 ? power2 : product24)
                         * (g_windAnimationParams.global.y * (sum74 * sum74 + sum72 * 2.0)
                         + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                     value12 = length(blended4.yzx) * normalize(float3(sum75.x, blended4.z, sum75.y));
                 }
+
                 value13 = value12.xzy;
             }
+
             sum1 = lerp(sum1, value13.yxz, g_instances[0].up_opacity.y * g_instances[0].up_opacity.y);
         }
+
         if (!(condition || g_forceFieldMode < 2))
         {
             float2 product25 = ratio * input.position2.xz;
             float value15, value14;
+
             if (g_modelType == 0)
             {
                 value15 = 1.0 - saturate(sum1.z * g_instances[0].scale_ndist.y * 0.1);
@@ -4799,6 +5187,7 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
                 value15 = 1.0;
                 value14 = g_forceFactor;
             }
+
             float3 sum76 = (1 < g_forceAnimationType ? 0.0 : product25.y * sum
                 + (product25.x * g_instances[0].right_lod.zxy + input.position2.y * g_instances[0].up_opacity.zxy))
                 + g_instances[0].pos.zxy;
@@ -4809,6 +5198,7 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
             bool condition8 = condition6.y && condition6.x && condition7.y && condition7.x;
             float2 transformed1 = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
             int value16;
+
             if (!condition8)
             {
                 float3 transformed2 = mul(float4(sum76.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -4816,6 +5206,7 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
                 bool2 condition9 = ratio2 >= -1.0;
                 bool2 condition10 = 1.0 >= ratio2;
                 bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
+
                 transformed1 = condition11 ? mul(float4(sum76.yzx, 1.0), g_afCascade0[1].textureMatrix).xy
                     : transformed1;
                 value16 = condition11 ? 1 : -1;
@@ -4824,8 +5215,10 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
             {
                 value16 = !condition8 ? -1 : 0;
             }
+
             bool condition12 = value16 >= 0;
             float2 afAtlasTexture0Xy;
+
             if (condition12)
             {
                 afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -4834,6 +5227,7 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
             {
                 afAtlasTexture0Xy = 0.0;
             }
+
             bool condition13 = 0.0 != (condition12 ? 1.0 : 0.0) * g_afElementsMask[0];
             float2 product26 = value14 * value15 * 0.04 * (condition12 ? afAtlasTexture0Xy : 0.0);
             float vectorLength1 = length(product26);
@@ -4843,12 +5237,15 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
             float value18 = sqrt(1.0 - value17 * value17);
             float product27 = ratio3.y * value17;
             float product28 = -(ratio3.x * -value17) * sum1.z;
+
             sum1 = condition13 ? (condition14
                 ? float3(sum1.x + product27 * sum1.z, sum1.y + product28, 0.0 + sum1.z * value18) : sum1) : sum1;
         }
     }
+
     float3 sum77 = sum1 * g_instances[0].scale_ndist.y + g_instances[0].pos.zxy;
     float4 transformed3 = mul(float4(sum77.yzx, 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed3.w + transformed3.z;
@@ -4857,7 +5254,9 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed3.z;
     }
+
     output.sv_position0.xyw = transformed3.xyw;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -4866,7 +5265,9 @@ VS_OUTPUT_4 fxo_entry30(VS_INPUT input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(sum77.yzx, 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed3.z;
+
     return output;
 }
 
@@ -4878,13 +5279,17 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
     float ratio = input.texcoord6.x / input.texcoord6.y;
     float2 product = ratio * blended.xz;
     float3 sum1 = product.y * sum + (product.x * input.texcoord4.zxy + blended.y * input.texcoord5.zxy);
+
     output.texcoord0 = float3(input.texcoord0, saturate(input.texcoord4.w - 2.0));
+
     if (ShadowAlgo <= 1)
     {
         bool condition = g_windQuality >= 3;
+
         if (!(0.0 >= g_windVector.w || condition))
         {
             float3 value13;
+
             if (input.texcoord4.w >= 2.0 || g_windQuality >= 2)
             {
                 float product1 = max(sum1.z - 1.0 / g_windAnimationParams.global.z * 0.25, 0.0)
@@ -4896,6 +5301,7 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
                 float sum4 = abs(sum2) * abs(sum2) * (3.0 - abs(sum2) * 2.0) - 0.5;
                 float sum5 = abs(sum3) * abs(sum3) * (3.0 - abs(sum3) * 2.0) - 0.5;
                 float sum6 = sum5 * 2.0;
+
                 value13 = float3(g_windVector.xz
                     * ((condition1 ? power : product1)
                     * (g_windAnimationParams.global.y * (sum6 * sum6 + sum4 * 2.0)
@@ -4904,6 +5310,7 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
             else
             {
                 float3 value12;
+
                 if (g_windQuality == 0)
                 {
                     float3 sum7 = input.normal0.z * sum
@@ -5018,6 +5425,7 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
                         * ((condition3 ? power1 : product20)
                         * (g_windAnimationParams.global.y * (sum54 * sum54 + sum52 * 2.0)
                         + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended3.yx;
+
                     value12 = length(blended3.yzx) * normalize(float3(sum55.x, blended3.z, sum55.y));
                 }
                 else
@@ -5062,16 +5470,21 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
                         * ((condition5 ? power2 : product24)
                         * (g_windAnimationParams.global.y * (sum74 * sum74 + sum72 * 2.0)
                         + g_windAnimationParams.branchAdherences.x / g_windAnimationParams.global.z)) + blended4.yx;
+
                     value12 = length(blended4.yzx) * normalize(float3(sum75.x, blended4.z, sum75.y));
                 }
+
                 value13 = value12.xzy;
             }
+
             sum1 = lerp(sum1, value13.yxz, input.texcoord5.y * input.texcoord5.y);
         }
+
         if (!(condition || g_forceFieldMode < 2))
         {
             float2 product25 = ratio * input.position2.xz;
             float value15, value14;
+
             if (g_modelType == 0)
             {
                 value15 = 1.0 - saturate(sum1.z * input.texcoord6.y * 0.1);
@@ -5082,6 +5495,7 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
                 value15 = 1.0;
                 value14 = g_forceFactor;
             }
+
             float3 sum76 = (1 < g_forceAnimationType ? 0.0 : product25.y * sum
                 + (product25.x * input.texcoord4.zxy + input.position2.y * input.texcoord5.zxy)) + input.texcoord3.zxy;
             float3 transformed = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].cullMatrix).xyw;
@@ -5091,6 +5505,7 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
             bool condition8 = condition6.y && condition6.x && condition7.y && condition7.x;
             float2 transformed1 = mul(float4(sum76.yzx, 1.0), g_afCascade0[0].textureMatrix).xy;
             int value16;
+
             if (!condition8)
             {
                 float3 transformed2 = mul(float4(sum76.yzx, 1.0), g_afCascade0[1].cullMatrix).xyw;
@@ -5098,6 +5513,7 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
                 bool2 condition9 = ratio2 >= -1.0;
                 bool2 condition10 = 1.0 >= ratio2;
                 bool condition11 = condition9.y && condition9.x && condition10.y && condition10.x;
+
                 transformed1 = condition11 ? mul(float4(sum76.yzx, 1.0), g_afCascade0[1].textureMatrix).xy
                     : transformed1;
                 value16 = condition11 ? 1 : -1;
@@ -5106,8 +5522,10 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
             {
                 value16 = !condition8 ? -1 : 0;
             }
+
             bool condition12 = value16 >= 0;
             float2 afAtlasTexture0Xy;
+
             if (condition12)
             {
                 afAtlasTexture0Xy = tex2Dlod(g_afAtlasSampler0Sampler, float4(transformed1, 0.0, 0.0)).xy;
@@ -5116,6 +5534,7 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
             {
                 afAtlasTexture0Xy = 0.0;
             }
+
             bool condition13 = 0.0 != (condition12 ? 1.0 : 0.0) * g_afElementsMask[0];
             float2 product26 = value14 * value15 * 0.04 * (condition12 ? afAtlasTexture0Xy : 0.0);
             float vectorLength1 = length(product26);
@@ -5125,15 +5544,18 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
             float value18 = sqrt(1.0 - value17 * value17);
             float product27 = ratio3.y * value17;
             float product28 = -(ratio3.x * -value17) * sum1.z;
+
             sum1 = condition13 ? (condition14
                 ? float3(sum1.x + product27 * sum1.z, sum1.y + product28, 0.0 + sum1.z * value18) : sum1) : sum1;
         }
     }
+
     float3 product29 = sum1 * input.texcoord6.y;
     float sum77 = product29.y + input.texcoord3.x;
     float sum78 = product29.z + input.texcoord3.y;
     float sum79 = product29.x + input.texcoord3.z;
     float4 transformed3 = mul(float4(float3(sum77, sum78, sum79), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed3.w + transformed3.z;
@@ -5142,7 +5564,9 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed3.z;
     }
+
     output.sv_position0.xyw = transformed3.xyw;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -5151,7 +5575,9 @@ VS_OUTPUT_4 fxo_entry31(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum77, sum78, sum79), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed3.z;
+
     return output;
 }
 

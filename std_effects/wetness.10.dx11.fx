@@ -392,11 +392,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -416,6 +418,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool HighQuality)
     float sum6 = 1.0 - sum1 * 0.3;
     float factor3 = saturate(max(sum1, wetnessMapSample.x) * 2.0 - 1.0);
     float value1;
+
     if (HighQuality)
     {
         value1 = min(sum6, sum5);
@@ -424,12 +427,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool HighQuality)
     {
         value1 = min(sum5, sum6);
     }
+
     float sum7 = 1.0 - lerp(value1, 1.0, wetnessMapSample.z) * (1.0 - factor3 * g_waterColor.w);
+
     output.sv_target0 = float4(lerp(lerp(lerp(wetnessMapSample.w, 0.17, saturate(sum)), 0.17, sum1), factor.y, sum2),
         sum2 * (blended - blended1) * 0.5 + blended1, 0.0, 1.0);
     output.sv_target1.w = saturate(dotProduct - 0.2);
     output.sv_target2 = float4((0.0 < sum7 ? factor3 * g_waterColor.w / sum7 : 0.0) * g_waterColor.xyz, sum7);
     output.sv_target4 = 0.0;
+
     if (HighQuality)
     {
         float factor1 = saturate(wetnessMapSample.x - 0.75);
@@ -449,6 +455,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool HighQuality)
         float2 product3 = factor2 * (tex2D(g_waveSampler0Sampler, float2(dotProduct1, dotProduct2)).yw * 2.0 - 1.0);
         float value = sqrt(1.0 - min(dot(product2.yx, product2.yx), 1.0));
         float2 blended2 = lerp(product3, product2, g_waveParams.w);
+
         output.sv_target1.xyz = normalize(float3(blended2.y,
             lerp(sqrt(1.0 - min(dot(product3.yx, product3.yx), 1.0)), value, g_waveParams.w), blended2.x)) * 0.5 + 0.5;
     }
@@ -456,6 +463,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool HighQuality)
     {
         output.sv_target1.xyz = float3(0.5, 1.0, 0.5);
     }
+
     return output;
 }
 
@@ -469,10 +477,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool HighQuality)
     float factor = saturate(max(sum, wetnessMapSample.x) * 2.0 - 1.0);
     float sum1 = 1.0 - lerp(min(1.0 - saturate(product) * 0.3, 1.0 - sum * 0.3), 1.0, wetnessMapSample.z)
         * (1.0 - factor * g_waterColor.w);
+
     output.sv_target0 = 0.0;
     output.sv_target1 = float4(0.5, 0.5, 0.5, 0.0);
     output.sv_target2 = float4((0.0 < sum1 ? factor * g_waterColor.w / sum1 : 0.0) * g_waterColor.xyz, sum1);
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -480,15 +490,20 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input, uniform bool IsGlobalWetnessEnabled)
 {
     PS_OUTPUT_1 output;
     float2 product = saturate(input.texcoord1) * g_DRRParams.xy;
+
     output.sv_target0.y = 0.0;
+
     bool condition;
     float value2;
     float4 gBufferChannel0Sample;
+
     if (!IsGlobalWetnessEnabled)
     {
         gBufferChannel0Sample = tex2Dlod(g_GBufferChannel0Sampler, float4(product, 0.0, 0.0));
+
         float value = ceil(gBufferChannel0Sample.w * 255.0);
         float value1 = value >= 128.0 ? value - 128.0 : value;
+
         value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
         condition = value2 >= 32.0;
     }
@@ -501,22 +516,27 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input, uniform bool IsGlobalWetnessEnabled)
         float value4 = value3 >= 128.0 ? value3 - 128.0 : value3;
         float value5 = value4 >= 64.0 ? value4 - 64.0 : value4;
         float value6 = float(int(value5 >= 32.0 ? value5 - 32.0 : value5) / 8);
+
         output.sv_target0.xzw = float3(saturate(lerp(g_globalWetnessParams.x, g_globalWetnessParams.y,
             min(abs(normalize(sum).y), 1.0)) + (value6 == 2.0 ? gBufferChannel0Sample1.z : 0.0)),
             gBufferChannel0Sample1.yx);
     }
+
     if (!IsGlobalWetnessEnabled)
     {
         output.sv_target0.xzw = float3(float(int(condition ? value2 - 32.0 : value2) / 8) == 2.0
             ? gBufferChannel0Sample.z : 0.0, gBufferChannel0Sample.yx);
     }
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform bool IsGlobalWetnessEnabled)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = 0.0;
+
     if (!IsGlobalWetnessEnabled)
     {
         float2 product = saturate(input.texcoord1) * g_DRRParams.xy;
@@ -526,12 +546,14 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform bool IsGlobalWetnessEnabled)
         float value1 = value >= 128.0 ? value - 128.0 : value;
         float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
         float value3 = float(int(value2 >= 32.0 ? value2 - 32.0 : value2) / 8);
+
         if (wetnessMapSample.y >= 1.0
             && saturate((value3 == 2.0 ? gBufferChannel0Sample.z : 0.0) + wetnessMapSample.x) < 0.001)
         {
             discard;
         }
     }
+
     return output;
 }
 

@@ -433,6 +433,8 @@ Texture2D g_cascadeTM0;
 Texture2D g_cascadeTM1;
 Texture2D g_outlandTileAtlas;
 
+#define FXO_MAXANISOTROPY(x0) (x0 == 1) ? 1 : (x0 == 6) ? 2 : (x0 == 7) ? 4 : (x0 == 8) ? 8 : 16
+
 SamplerState SS_FILTER_POINT_ADDRESS_CLAMP_shared {
         AddressU = CLAMP;
         AddressV = CLAMP;
@@ -498,7 +500,7 @@ sampler g_vtAtlas0TextureSmlOrigSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -513,7 +515,7 @@ sampler g_vtAtlas0TextureSmlShiftSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -528,7 +530,7 @@ sampler g_vtAtlas1TextureSmlOrigSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -543,7 +545,7 @@ sampler g_vtAtlas1TextureSmlShiftSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -588,7 +590,7 @@ sampler g_vtHeightMapAtlas0TextureSmlOrigSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -618,7 +620,7 @@ sampler g_vtSlowCacheAtlas0TextureSmlOrigSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -633,7 +635,7 @@ sampler g_vtSlowCacheAtlas1TextureSmlOrigSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -660,11 +662,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -678,19 +682,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
         g_worldReconstructionMat);
     float3 ratio = transformed.xyz / transformed.w;
     bool2 condition = ratio.xz < g_vtSpaceSize.xy || g_vtSpaceSize.zw < ratio.xz;
+
     if (condition.y || condition.x)
     {
         discard;
     }
+
     float value = ceil(g_GBufferChannel0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).w * 255.0);
     float value1 = value >= 128.0 ? value - 128.0 : value;
     bool condition1 = value1 >= 64.0;
     float value2 = condition1 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     if (value3 - float(int(value3) / 8) * 8.0 == 5.0)
     {
         discard;
     }
+
     float3 gradientX = ddx(ratio);
     float3 gradientY = ddy(ratio);
     float3 direction = normalize(gradientX.yzx * gradientY.zxy - gradientX.zxy * gradientY.yzx);
@@ -717,12 +725,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
     float value11 = rsqrt(dot(float2(sum7, direction.z), float2(sum7, direction.z + 0.0)));
     float sum9 = 1.0 - abs(direction.y) * abs(direction.y);
     float sum5, value10, atlasTilesHMX;
+
     if (TesselationEnabled)
     {
         float4 transformed1 = mul(float4(ratio, 1.0), g_vtHeightMapFrustum0IndirectionTexMat);
         float2 sum4 = transformed1.xy - floor(transformed1.xy);
         bool2 condition2 = saturate(transformed1.zw) == transformed1.zw;
         float4 vtHeightMapFrustum0IndirectionTextureXyzw;
+
         if (condition2.y && condition2.x)
         {
             vtHeightMapFrustum0IndirectionTextureXyzw = tex2Dlod(g_vtHeightMapIndirectionTexture0Sampler,
@@ -732,11 +742,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
         {
             vtHeightMapFrustum0IndirectionTextureXyzw = 0.0;
         }
+
         float value9;
+
         if (vtHeightMapFrustum0IndirectionTextureXyzw.w != 0.0)
         {
             float factor = saturate(frac((g_vtParams.x + 65536.0 - vtHeightMapFrustum0IndirectionTextureXyzw.z)
                 * 0.000015259022) * g_vtParams.z * 300000.0);
+
             value9 = factor * (tex2Dlod(g_vtHeightMapAtlas0TextureSmlOrigSampler,
                 float4(floor(abs(vtHeightMapFrustum0IndirectionTextureXyzw.w)) * g_vtHeightMapAtlas0Params.xy * sum4
                 + vtHeightMapFrustum0IndirectionTextureXyzw.xy, 0.0, 0.0)).w - 0.5) + 0.5;
@@ -745,6 +758,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
         {
             value9 = 0.5;
         }
+
         sum5 = lerp(value9, 0.5, saturate(length(ratio - g_cameraPos.xyz) / g_vtDisplacementFadeParams.w)) * 2.0 - 1.0;
         value10 = g_tessZoomThresholdAndScale.x < sum5
             ? lerp(g_tessZoomThresholdAndScale.x, sum5, g_tessZoomThresholdAndScale.z) : sum5;
@@ -753,6 +767,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
     {
         atlasTilesHMX = atlasTilesHMSample.x;
     }
+
     if (TesselationEnabled)
     {
         atlasTilesHMX = (g_zoomEnabled
@@ -760,27 +775,36 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
             ? lerp(g_tessZoomThresholdAndScale.y, value10, g_tessZoomThresholdAndScale.w) : value10) : sum5)
             + atlasTilesHMSample.x;
     }
+
     float factor1 = saturate((value4 + (atlasTilesHMX - ratio.y)) / value4);
     float sum6 = (factor1 - 0.5) * 2.0
         + tex2D(g_globalDirtNormalSmlSampler, (ratio.zy * value5.x + (product1.zw + product1.xy)) * 0.33).w;
+
     if (sum6 < 0.0001)
     {
         discard;
     }
+
     float sum8 = 1.0 - factor1;
     float sum10 = ratio.x - value4 * (sum8 * (value11 * sum7)) * sum9;
     float sum11 = value4 * (sum8 * -0.0) * sum9 + ratio.y;
     float sum12 = ratio.z - value4 * (sum8 * (value11 * direction.z)) * sum9;
     float product13 = (condition1 ? 1.0 : max((1.0 - abs(direction.y)) * value4, 0.7)) * sum6;
+
     output.sv_target1.w = product13;
+
     bool2 condition3;
     float dotProduct, dotProduct1, dotProduct2, dotProduct3, value13;
     float2 sum13, gradientY1, gradientX1, sum14;
+
     if (VtSingleIndirectionTex)
     {
         float2 transformed2 = mul(float4(float3(sum10, sum11, sum12), 1.0), g_vtFrustum0IndirectionTexMat).xy;
+
         sum13 = transformed2 - floor(transformed2);
+
         float2 product4 = transformed2 * g_vtFrustum0Params.x;
+
         gradientX1 = ddx(product4);
         gradientY1 = ddy(product4);
         dotProduct = dot(gradientX1, gradientX1);
@@ -789,19 +813,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
     else
     {
         float4 transformed3 = mul(float4(float3(sum10, sum11, sum12), 1.0), g_vtFrustum1IndirectionTexMat);
+
         sum14 = transformed3.xy - floor(transformed3.xy);
+
         float2 product5 = transformed3.xy * g_vtFrustum1Params.x;
+
         gradientY1 = ddx(product5);
         gradientX1 = ddy(product5);
         dotProduct2 = dot(gradientY1, gradientY1);
         dotProduct3 = dot(gradientX1, gradientX1);
         condition3 = saturate(transformed3.zw) == transformed3.zw;
+
         if (VtColorPassFilter != 1)
         {
             value13 = log2(min(dotProduct2, dotProduct3));
         }
     }
+
     float value12;
+
     if (VtColorPassFilter != 1 && VtSingleIndirectionTex)
     {
         value13 = log2(min(dotProduct1, dotProduct));
@@ -810,37 +840,47 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
     {
         value12 = log2(max(dotProduct2, dotProduct3));
     }
+
     if (VtSingleIndirectionTex)
     {
         value12 = log2(max(dotProduct1, dotProduct));
     }
+
     float sum15 = max(value12 * 0.5, 0.0);
+
     if (VtColorPassFilter != 1)
     {
         sum15 -= min(sum15 - max(value13 * 0.5, 0.0), VtColorPassFilter == 6 ? 1.0 : VtColorPassFilter == 7 ? 2.0
             : VtColorPassFilter == 8 ? 3.0 : 4.0);
     }
+
     float value15, value17, value18;
     float4 vtFrustum0IndirectionTextureSample, vtFrustum1IndirectionTextureXyzw;
+
     if (!VtSingleIndirectionTex)
     {
         if (condition3.y && condition3.x && sum15 < g_vtFrustum1Params.y)
         {
             float value16 = floor(sum15);
+
             vtFrustum1IndirectionTextureXyzw = tex2Dlod(g_vtIndirectionTexture1Sampler, float4(sum14, 0.0, value16));
         }
         else
         {
             vtFrustum1IndirectionTextureXyzw = 0.0;
         }
+
         if (vtFrustum1IndirectionTextureXyzw.w == 0.0)
         {
             float2 transformed4 = mul(float4(float3(sum10, sum11, sum12), 1.0), g_vtFrustum0IndirectionTexMat).xy;
+
             sum14 = transformed4 - floor(transformed4);
             vtFrustum1IndirectionTextureXyzw = tex2Dlod(g_vtIndirectionTexture0Sampler,
                 float4(sum14, 0.0, floor(sum15 - g_vtFrustum1Params.y)));
         }
+
         value15 = frac(abs(vtFrustum1IndirectionTextureXyzw.w));
+
         if (!VtUseSlowAndFastCaches)
         {
             value18 = floor(abs(vtFrustum1IndirectionTextureXyzw.w));
@@ -849,24 +889,31 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
     else
     {
         float value14 = floor(sum15);
+
         vtFrustum0IndirectionTextureSample = tex2Dlod(g_vtIndirectionTexture0Sampler, float4(sum13, 0.0, value14));
         value15 = frac(abs(vtFrustum0IndirectionTextureSample.w));
+
         if (!VtUseSlowAndFastCaches)
         {
             value17 = floor(abs(vtFrustum0IndirectionTextureSample.w));
         }
     }
+
     float product6;
     float2 value21, value23, product9, product12;
+
     if (VtColorPassFilter != 1)
     {
         product6 = value15 * 16.0;
+
         if (!VtUseSlowAndFastCaches)
         {
             float value20 = exp2(-product6);
             float2 product7 = value20 * g_vtAtlas0Params.xy;
             float2 product8 = gradientY1 * product7;
+
             product9 = gradientX1 * product7;
+
             if (!VtSingleIndirectionTex)
             {
                 value21 = product8;
@@ -876,9 +923,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
                 value21 = product9;
                 product9 = product8;
             }
+
             float2 product10 = value20 * g_vtAtlas1Params.xy;
             float2 product11 = gradientY1 * product10;
+
             product12 = gradientX1 * product10;
+
             if (!VtSingleIndirectionTex)
             {
                 value23 = product11;
@@ -890,7 +940,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
             }
         }
     }
+
     float2 value19, value22;
+
     if (!VtUseSlowAndFastCaches)
     {
         if (!VtSingleIndirectionTex)
@@ -901,6 +953,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
         {
             value19 = value17 * g_vtAtlas0Params.xy * sum13 + vtFrustum0IndirectionTextureSample.xy;
         }
+
         if (!VtSingleIndirectionTex)
         {
             value22 = value18 * g_vtAtlas1Params.xy * sum14 + vtFrustum1IndirectionTextureXyzw.xy;
@@ -910,7 +963,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
             value22 = value17 * g_vtAtlas1Params.xy * sum13 + vtFrustum0IndirectionTextureSample.xy;
         }
     }
+
     float vtFrustum0IndirectionTextureZ;
+
     if (!VtSingleIndirectionTex)
     {
         vtFrustum0IndirectionTextureZ = vtFrustum1IndirectionTextureXyzw.z;
@@ -919,11 +974,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
     {
         vtFrustum0IndirectionTextureZ = vtFrustum0IndirectionTextureSample.z;
     }
+
     float factor2 = saturate(frac((g_vtParams.x + 65536.0 - vtFrustum0IndirectionTextureZ) * 0.000015259022)
         * g_vtParams.y * g_vtParams.z);
     float value34;
     float2 vtAtlas1TextureYw;
     float3 vtSlowCacheAtlas0TextureXyz, vtSlowCacheAtlas0TextureXyz1;
+
     if (VtUseSlowAndFastCaches)
     {
         if (VtSingleIndirectionTex)
@@ -932,6 +989,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
             {
                 float value24 = floor(abs(vtFrustum0IndirectionTextureSample.w));
                 float value25 = min(1.0 - factor2 + max(sum15 - value15 * 16.0, 0.0), 1.0);
+
                 vtSlowCacheAtlas0TextureXyz = tex2Dlod(g_vtSlowCacheAtlas0TextureSmlOrigSampler,
                     float4(value24 * g_vtSlowCacheAtlas0Params.xy * sum13 + vtFrustum0IndirectionTextureSample.xy, 0.0,
                     value25)).xyz;
@@ -946,13 +1004,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
                 float2 sum17 = value26 * g_vtAtlas1Params.xy * sum13 + vtFrustum0IndirectionTextureSample.xy;
                 float value28;
                 float2 product15, product16, product18, product19;
+
                 if (VtColorPassFilter != 1)
                 {
                     float value27 = exp2(-product6);
                     float2 product14 = value27 * g_vtAtlas0Params.xy;
+
                     product15 = gradientX1 * product14;
                     product16 = gradientY1 * product14;
+
                     float2 product17 = value27 * g_vtAtlas1Params.xy;
+
                     product18 = gradientX1 * product17;
                     product19 = gradientY1 * product17;
                 }
@@ -962,6 +1024,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
                     vtSlowCacheAtlas0TextureXyz = tex2Dlod(g_vtAtlas0TextureSmlOrigSampler,
                         float4(sum16, 0.0, value28)).xyz;
                 }
+
                 if (VtColorPassFilter != 1)
                 {
                     vtSlowCacheAtlas0TextureXyz = lerp(tex2Dgrad(g_vtAtlas0TextureSmlOrigSampler, sum16, product15,
@@ -972,6 +1035,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
                 {
                     vtAtlas1TextureYw = tex2Dlod(g_vtAtlas1TextureSmlOrigSampler, float4(sum17, 0.0, value28)).yw;
                 }
+
                 if (VtColorPassFilter != 1)
                 {
                     vtAtlas1TextureYw = lerp(tex2Dgrad(g_vtAtlas1TextureSmlOrigSampler, sum17, product18,
@@ -984,6 +1048,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
         {
             float value29 = floor(abs(vtFrustum1IndirectionTextureXyzw.w));
             float value30 = min(1.0 - factor2 + max(sum15 - value15 * 16.0, 0.0), 1.0);
+
             vtSlowCacheAtlas0TextureXyz1 = tex2Dlod(g_vtSlowCacheAtlas0TextureSmlOrigSampler,
                 float4(value29 * g_vtSlowCacheAtlas0Params.xy * sum14 + vtFrustum1IndirectionTextureXyzw.xy, 0.0,
                 value30)).xyz;
@@ -998,13 +1063,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
             float2 sum19 = value31 * g_vtAtlas1Params.xy * sum14 + vtFrustum1IndirectionTextureXyzw.xy;
             float value33;
             float2 product21, product22, product24, product25;
+
             if (VtColorPassFilter != 1)
             {
                 float value32 = exp2(-product6);
                 float2 product20 = value32 * g_vtAtlas0Params.xy;
+
                 product21 = gradientY1 * product20;
                 product22 = gradientX1 * product20;
+
                 float2 product23 = value32 * g_vtAtlas1Params.xy;
+
                 product24 = gradientY1 * product23;
                 product25 = gradientX1 * product23;
             }
@@ -1014,6 +1083,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
                 vtSlowCacheAtlas0TextureXyz1 = tex2Dlod(g_vtAtlas0TextureSmlOrigSampler,
                     float4(sum18, 0.0, value33)).xyz;
             }
+
             if (VtColorPassFilter != 1)
             {
                 vtSlowCacheAtlas0TextureXyz1 = lerp(tex2Dgrad(g_vtAtlas0TextureSmlOrigSampler, sum18, product21,
@@ -1024,6 +1094,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
             {
                 vtAtlas1TextureYw = tex2Dlod(g_vtAtlas1TextureSmlOrigSampler, float4(sum19, 0.0, value33)).yw;
             }
+
             if (VtColorPassFilter != 1)
             {
                 vtAtlas1TextureYw = lerp(tex2Dgrad(g_vtAtlas1TextureSmlOrigSampler, sum19, product24, product25).yw,
@@ -1041,10 +1112,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
         vtAtlas1TextureYw = lerp(tex2Dgrad(g_vtAtlas1TextureSmlOrigSampler, value22, value23, product12).yw,
             tex2Dgrad(g_vtAtlas1TextureSmlShiftSampler, value22, value23, product12).yw, factor2);
     }
+
     float2 sum20 = vtAtlas1TextureYw * 2.0 - 1.0;
     float dotProduct4 = dot(float3(sum20.yx, 1.0), float3(-sum20.yx, 1.0));
     float2 sum21 = sqrt(max(dotProduct4, 0.0001)) * sum20 * 2.0 + 0.0;
+
     output.sv_target0 = float4(normalize(float3(sum21.y, dotProduct4 * 2.0 - 1.0, sum21.x)) * 0.5 + 0.5, product13);
+
     if (!VtUseSlowAndFastCaches)
     {
         if (VtColorPassFilter == 1)
@@ -1065,6 +1139,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool TesselationEnabled, uniform i
     {
         output.sv_target1.xyz = vtSlowCacheAtlas0TextureXyz;
     }
+
     return output;
 }
 

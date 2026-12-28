@@ -419,6 +419,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool ReverseDepthEnable)
     float value4 = float(input.binormal0 >> 8u & 255u);
     float value5 = float(input.binormal0 >> 16u & 255u);
     float3 value6;
+
     if (g_writeGBufferVelocityBranch)
     {
         value6 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
@@ -427,7 +428,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool ReverseDepthEnable)
     {
         value6 = 0.0;
     }
+
     float4 transformed1 = mul(float4(transformed, 1.0), g_viewMat);
+
     output.sv_position0 = float4(dot(transformed1,
         float4(g_jitteredProjMat[0].x, g_jitteredProjMat[1].x, g_jitteredProjMat[2].x, g_jitteredProjMat[3].x)),
         dot(transformed1, float4(g_jitteredProjMat[0].y, g_jitteredProjMat[1].y, g_jitteredProjMat[2].y,
@@ -446,6 +449,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool ReverseDepthEnable)
     output.texcoord4 = float4(transformed, mul(float4(transformed, 1.0), g_jitteredViewProjMat).w);
     output.texcoord5 = float4(value6, 0.0);
     output.texcoord7 = input.color0;
+
     return output;
 }
 
@@ -455,6 +459,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     PS_OUTPUT output;
     float2 product = input.sv_position0.xy * g_screen.zw;
     float hierarchicalZMapX;
+
     if (LodQuality >= 3 || Type == 0)
     {
         hierarchicalZMapX = tex2Dlod(g_hierarchicalZMapSampler, float4(product, 0.0, 0.0)).x;
@@ -463,6 +468,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         hierarchicalZMapX = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).x;
     }
+
     float sum = 1.0 - g_distanceFade;
     float2 sum1 = 1.0 - input.texcoord0;
     float value = g_flipHor ? sum1.x : input.texcoord0.x;
@@ -472,6 +478,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float4 normalMapSample = tex2D(normalSmlSampler, float2(value, value1));
     float3 value2 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
     float value3;
+
     if (VertexColorMode == 0 || VertexColorMode == 2)
     {
         value3 = value2.x;
@@ -480,27 +487,35 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value3 = min(value2.x, input.texcoord7.w);
     }
+
     float sum2 = 1.0 - normalMapSample.y;
     float2 value4 = g_useNormalPackDXT1 ? normalMapSample.xz : normalMapSample.wx;
     float3 direction = normalize(float3((g_flipHor ? 1.0 - value4.x : value4.x) * 2.0 - 1.0,
         (g_flipVert ? sum2 : normalMapSample.y) * 2.0 - 1.0, value4.y * 2.0 - 1.0));
     float4 emissionTextureSample = tex2D(g_emissionTextureSampler, input.texcoord0);
+
     output.sv_target4 = float4(emissionTextureSample.xyz * g_emissionParams.x, emissionTextureSample.w);
+
     float4 transformed = mul(float4(float3(product / g_DRRParams.xy - g_TAAParams.xy, 1.0 / abs(hierarchicalZMapX)),
         1.0), g_worldReconstructionMat);
     float product1 = saturate((sum * 0.1 - length(input.texcoord4.xyz - transformed.xyz / transformed.w)) * 100.0)
         * diffuseMapSample.w;
+
     if (VertexColorMode >= 2)
     {
         product1 *= 1.0 - input.texcoord7.x;
     }
+
     float product2 = product1 * g_alphaMulShading;
+
     output.sv_target0 = float4(value2.zy, 0.0, product2);
     output.sv_target2 = float4(diffuseMapSample.xyz, product1 * g_alphaMulAlbedo);
     output.sv_target3.yzw = float3(0.0, 0.0, product2);
+
     float sum3 = 1.0 - value3;
     float3 value5;
     float4 gBufferChannel1Sample;
+
     if (LodQuality <= 2 && Type == 1)
     {
         gBufferChannel1Sample = g_GBufferChannel1.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
@@ -509,12 +524,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value5 = (input8 ? 1.0 : -1.0) * input.texcoord1;
     }
+
     if (LodQuality <= 2 && Type == 1)
     {
         value5 = normalize(gBufferChannel1Sample.xyz * 2.0 - 1.0);
     }
+
     output.sv_target1 = float4(normalize(direction.z * value5
         + (direction.x * input.texcoord2 + direction.y * input.texcoord3)) * 0.5 + 0.5, product1 * g_alphaMulNormal);
+
     if (LodQuality >= 3 || Type == 0)
     {
         output.sv_target3.x = max(sum3, 0.0);
@@ -523,6 +541,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.x = max(gBufferChannel1Sample.w, sum3);
     }
+
     return output;
 }
 
@@ -546,6 +565,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform bool ReverseDepthEnable)
     float sum7 = float(input.binormal0 >> 8u & 255u) * 0.007874016 - 1.0;
     float sum8 = float(input.binormal0 >> 16u & 255u) * 0.007874016 - 1.0;
     float3 value1;
+
     if (g_writeGBufferVelocityBranch)
     {
         value1 = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_reprojectionMat).xyw;
@@ -554,7 +574,9 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform bool ReverseDepthEnable)
     {
         value1 = 0.0;
     }
+
     float4 transformed = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_viewMat);
+
     output.sv_position0 = float4(dot(transformed,
         float4(g_jitteredProjMat[0].x, g_jitteredProjMat[1].x, g_jitteredProjMat[2].x, g_jitteredProjMat[3].x)),
         dot(transformed, float4(g_jitteredProjMat[0].y, g_jitteredProjMat[1].y, g_jitteredProjMat[2].y,
@@ -574,6 +596,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform bool ReverseDepthEnable)
         mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_jitteredViewProjMat).w);
     output.texcoord5 = float4(value1, 0.5 == g_instancingStream[value][3].w ? 1.0 : 0.0);
     output.texcoord7 = input.color0;
+
     return output;
 }
 

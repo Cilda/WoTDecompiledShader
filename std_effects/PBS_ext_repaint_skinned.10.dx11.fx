@@ -498,6 +498,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
     float sum21 = dot(world2.xyz, float3(sum16, sum17, sum18)) * input.blendweight0.x
         + dot(world5.xyz, float3(sum16, sum17, sum18)) * input.blendweight0.y;
     float3 value6;
+
     if (g_writeGBufferVelocityBranch)
     {
         int3 value3 = int3(input.blendindices0 * 255.0 + g_prevWorldOffset);
@@ -509,6 +510,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
             + dot(g_world[value4.z], input.position0) * input.blendweight0.y;
         float sum24 = dot(g_world[value4.y], input.position0) * input.blendweight0.x
             + dot(g_world[value4.w], input.position0) * input.blendweight0.y;
+
         value6 = -mul(float4(float3(dot(g_world[value3.z], input.position0) * sum + sum22,
             dot(g_world[value5.x], input.position0) * sum + sum23, dot(g_world[value5.y], input.position0) * sum
             + sum24), 1.0), g_reprojectionMat).xyw;
@@ -517,6 +519,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
     {
         value6 = 0.0;
     }
+
     output.sv_position0 = transformed;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
         dot(world7.xyz, float3(sum4, sum5, sum6)) * sum + sum8, dot(world8.xyz, float3(sum4, sum5, sum6)) * sum
@@ -531,67 +534,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
     output.texcoord4 = float4(sum1, sum2, sum3, transformed.w);
     output.texcoord5 = float4(value6, 0.0);
     output.texcoord7 = 0.0;
+
     return output;
 }
 
-static const float2 fxo_table1_0_0_0[4] = {
+static const float2 fxo_table1_0[4] = {
     float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
 };
-static const float fxo_table1_0_0_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_0_1_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_0_1_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_0_2_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_0_2_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_0_3_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_0_3_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_0_4_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_0_4_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_1_0_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_1_0_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_1_1_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_1_1_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_1_2_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_1_2_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_1_3_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_1_3_1[4] = {
-    0.0, 1.0, 0.0, -1.0
-};
-static const float2 fxo_table1_1_4_0[4] = {
-    float2(1.0, 0.0), float2(0.0, -1.0), float2(-1.0, 0.0), float2(0.0, 1.0)
-};
-static const float fxo_table1_1_4_1[4] = {
+static const float fxo_table1_1[4] = {
     0.0, 1.0, 0.0, -1.0
 };
 
@@ -599,1227 +549,156 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     uniform bool DitherTestEnable, uniform int VertexColorMode, uniform bool WriteGBufferVelocity)
 {
     PS_OUTPUT output;
-    if (WriteGBufferVelocity)
+    float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
+    float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
+    float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
+    float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
+    float value22;
+
+    if (VertexColorMode != 3)
     {
-        if (VertexColorMode == 0)
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = float4(input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z,
-                0.0, 0.0);
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_0_0_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_0_0_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else if (VertexColorMode == 1)
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = float4(input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z,
-                0.0, 0.0);
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_0_1_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_0_1_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else if (VertexColorMode == 2)
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = float4(input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z,
-                0.0, 0.0);
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_0_2_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_0_2_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (diffuseMapSample.w + input.texcoord7.x - 1.0 < 0.0)
-            {
-                discard;
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else if (VertexColorMode == 3)
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float value22 = min(value21.x, input.texcoord7.w);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value23 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value24 = input8 ? 1.0 : -1.0;
-            float value25 = min(diffuseMapSample.w, 0.9999);
-            float2 value26 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value26.x + value25, 0.0) / value26.y;
-            float sum4 = 1.0 - value25;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value25) / sum4;
-            float2 value27 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value28 = applyOverlay ? value27.y : value27.x;
-            float value29 = g_enableTerrainBlending ? value28 + 64.0 : value28;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value29 + 32.0 : value29)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value23 * (value24 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value22);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value25 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = float4(input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z,
-                0.0, 0.0);
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_0_3_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_0_3_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = float4(input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z,
-                0.0, 0.0);
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_0_4_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_0_4_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
+        value22 = value21.x;
     }
     else
     {
-        if (VertexColorMode == 0)
+        value22 = min(value21.x, input.texcoord7.w);
+    }
+
+    float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
+    float sum3 = normalMapSample.y * 2.0 - 1.0;
+    float value23 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
+    float value24 = input8 ? 1.0 : -1.0;
+    float value25 = min(diffuseMapSample.w, 0.9999);
+    float2 value26 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
+    float ratio1 = max(value26.x + value25, 0.0) / value26.y;
+    float sum4 = 1.0 - value25;
+    float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value25) / sum4;
+    float2 value27 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
+    float value28 = applyOverlay ? value27.y : value27.x;
+    float value29 = g_enableTerrainBlending ? value28 + 64.0 : value28;
+
+    output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1), g_enableTransmission
+        ? metallicGlossMapSample.z : 0.0,
+        ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value29 + 32.0 : value29) * 0.003921569);
+    output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value25 * g_baseColor.xyz) / sum4, g_repaintColor.xyz,
+        ratio1), 0.0);
+
+    if (WriteGBufferVelocity)
+    {
+        output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
+    }
+    else
+    {
+        output.sv_target3.xy = 0.0;
+    }
+
+    output.sv_target3.zw = 0.0;
+    output.sv_target4 = 0.0;
+    output.sv_target1 = float4(normalize(value23 * (value24 * input.texcoord1)
+        + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value22);
+
+    if (DitherTestEnable)
+    {
+        float2 product = input.sv_position0.xy * 8.0;
+        float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
+            : float4(-8.0, -0.125, -8.0, -0.125);
+        uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
+        uint value2 = value1.x + (value1.y << 3u);
+        float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
+        bool condition = value2 == 61u;
+        float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616 : condition
+            ? 0.46153846 : value3;
+        bool condition1 = value2 == 57u;
+        float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154 : condition1
+            ? 0.4923077 : value4;
+        bool condition2 = value2 == 53u;
+        float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
+            : condition2 ? 0.7076923 : value5;
+        bool condition3 = value2 == 49u;
+        float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385 : condition3
+            ? 0.73846155 : value6;
+        bool condition4 = value2 == 45u;
+        float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308 : condition4
+            ? 0.2769231 : value7;
+        bool condition5 = value2 == 41u;
+        float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8 : condition5
+            ? 0.30769232 : value8;
+        bool condition6 = value2 == 37u;
+        float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
+            : condition6 ? 0.52307695 : value9;
+        bool condition7 = value2 == 33u;
+        float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
+            : condition7 ? 0.5538462 : value10;
+        bool condition8 = value2 == 29u;
+        float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308 : condition8
+            ? 0.47692308 : value11;
+        bool condition9 = value2 == 25u;
+        float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154 : condition9
+            ? 0.44615385 : value12;
+        bool condition10 = value2 == 21u;
+        float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
+            : condition10 ? 0.72307694 : value13;
+        bool condition11 = value2 == 17u;
+        float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2 : condition11
+            ? 0.6923077 : value14;
+        bool condition12 = value2 == 13u;
+        float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154 : condition12
+            ? 0.2923077 : value15;
+        bool condition13 = value2 == 9u;
+        float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617 : condition13
+            ? 0.26153848 : value16;
+        bool condition14 = value2 == 5u;
+        float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
+            : condition14 ? 0.53846157 : value17;
+
+        if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = 0.0;
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_1_0_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_1_0_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else if (VertexColorMode == 1)
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = 0.0;
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_1_1_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_1_1_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else if (VertexColorMode == 2)
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = 0.0;
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_1_2_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_1_2_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (diffuseMapSample.w + input.texcoord7.x - 1.0 < 0.0)
-            {
-                discard;
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else if (VertexColorMode == 3)
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float value22 = min(value21.x, input.texcoord7.w);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value23 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value24 = input8 ? 1.0 : -1.0;
-            float value25 = min(diffuseMapSample.w, 0.9999);
-            float2 value26 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value26.x + value25, 0.0) / value26.y;
-            float sum4 = 1.0 - value25;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value25) / sum4;
-            float2 value27 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value28 = applyOverlay ? value27.y : value27.x;
-            float value29 = g_enableTerrainBlending ? value28 + 64.0 : value28;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value29 + 32.0 : value29)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value23 * (value24 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value22);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value25 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = 0.0;
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_1_3_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_1_3_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
-        }
-        else
-        {
-            float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
-            float4 metallicGlossMapSample = tex2D(metallicGlossSmlSampler, input.texcoord0);
-            float4 diffuseMapSample = tex2D(albedoSmlSampler, input.texcoord0);
-            float3 value21 = g_enableAO ? metallicGlossMapSample.xyz : float3(1.0, metallicGlossMapSample.xy);
-            float sum2 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
-            float sum3 = normalMapSample.y * 2.0 - 1.0;
-            float value22 = sqrt(1.0 - min(dot(float2(sum2, sum3), float2(sum2, sum3)), 1.0));
-            float value23 = input8 ? 1.0 : -1.0;
-            float value24 = min(diffuseMapSample.w, 0.9999);
-            float2 value25 = 0.0 != g_aging ? float2(-1.0, 0.0001) : float2(-0.0, 1.0);
-            float ratio1 = max(value25.x + value24, 0.0) / value25.y;
-            float sum4 = 1.0 - value24;
-            float ratio2 = (value21.y - g_baseColor.w * 0.003921569 * value24) / sum4;
-            float2 value26 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
-            float value27 = applyOverlay ? value26.y : value26.x;
-            float value28 = g_enableTerrainBlending ? value27 + 64.0 : value27;
-            output.sv_target0 = float4(value21.z, lerp(ratio2, g_repaintColor.w * 0.003921569, ratio1),
-                g_enableTransmission ? metallicGlossMapSample.z : 0.0,
-                ((g_applyScreenSpaceMorphing ? 0.0 < input.texcoord5.w : false) ? value28 + 32.0 : value28)
-                * 0.003921569);
-            output.sv_target1 = float4(normalize(value22 * (value23 * input.texcoord1)
-                + (sum2 * input.texcoord2 + sum3 * input.texcoord3)) * 0.5 + 0.5, 1.0 - value21.x);
-            output.sv_target2 = float4(lerp((diffuseMapSample.xyz - value24 * g_baseColor.xyz) / sum4,
-                g_repaintColor.xyz, ratio1), 0.0);
-            output.sv_target3 = 0.0;
-            output.sv_target4 = 0.0;
-            if (DitherTestEnable)
-            {
-                float2 product = input.sv_position0.xy * 8.0;
-                float4 value = product.yyxx >= -product.yyxx ? float4(8.0, 0.125, 8.0, 0.125)
-                    : float4(-8.0, -0.125, -8.0, -0.125);
-                uint2 value1 = uint2(frac(value.yw * input.sv_position0.yx) * value.xz);
-                uint value2 = value1.x + (value1.y << 3u);
-                float value3 = value2 == 62u ? 0.83076924 : 0.33846155;
-                bool condition = value2 == 61u;
-                float value4 = value2 == 58u ? 0.86153847 : value2 == 59u ? 0.36923078 : value2 == 60u ? 0.95384616
-                    : condition ? 0.46153846 : value3;
-                bool condition1 = value2 == 57u;
-                float value5 = value2 == 54u ? 0.092307694 : value2 == 55u ? 0.5846154 : value2 == 56u ? 0.9846154
-                    : condition1 ? 0.4923077 : value4;
-                bool condition2 = value2 == 53u;
-                float value6 = value2 == 50u ? 0.12307692 : value2 == 51u ? 0.61538464 : value2 == 52u ? 0.21538462
-                    : condition2 ? 0.7076923 : value5;
-                bool condition3 = value2 == 49u;
-                float value7 = value2 == 46u ? 0.8923077 : value2 == 47u ? 0.4 : value2 == 48u ? 0.24615385
-                    : condition3 ? 0.73846155 : value6;
-                bool condition4 = value2 == 45u;
-                float value8 = value2 == 42u ? 0.9230769 : value2 == 43u ? 0.43076923 : value2 == 44u ? 0.7692308
-                    : condition4 ? 0.2769231 : value7;
-                bool condition5 = value2 == 41u;
-                float value9 = value2 == 38u ? 0.15384616 : value2 == 39u ? 0.64615387 : value2 == 40u ? 0.8
-                    : condition5 ? 0.30769232 : value8;
-                bool condition6 = value2 == 37u;
-                float value10 = value2 == 34u ? 0.18461539 : value2 == 35u ? 0.6769231 : value2 == 36u ? 0.03076923
-                    : condition6 ? 0.52307695 : value9;
-                bool condition7 = value2 == 33u;
-                float value11 = value2 == 30u ? 0.84615386 : value2 == 31u ? 0.35384616 : value2 == 32u ? 0.06153846
-                    : condition7 ? 0.5538462 : value10;
-                bool condition8 = value2 == 29u;
-                float value12 = value2 == 26u ? 0.8153846 : value2 == 27u ? 0.32307693 : value2 == 28u ? 0.9692308
-                    : condition8 ? 0.47692308 : value11;
-                bool condition9 = value2 == 25u;
-                float value13 = value2 == 22u ? 0.10769231 : value2 == 23u ? 0.6 : value2 == 24u ? 0.93846154
-                    : condition9 ? 0.44615385 : value12;
-                bool condition10 = value2 == 21u;
-                float value14 = value2 == 18u ? 0.07692308 : value2 == 19u ? 0.5692308 : value2 == 20u ? 0.23076923
-                    : condition10 ? 0.72307694 : value13;
-                bool condition11 = value2 == 17u;
-                float value15 = value2 == 14u ? 0.9076923 : value2 == 15u ? 0.41538462 : value2 == 16u ? 0.2
-                    : condition11 ? 0.6923077 : value14;
-                bool condition12 = value2 == 13u;
-                float value16 = value2 == 10u ? 0.8769231 : value2 == 11u ? 0.3846154 : value2 == 12u ? 0.7846154
-                    : condition12 ? 0.2923077 : value15;
-                bool condition13 = value2 == 9u;
-                float value17 = value2 == 6u ? 0.16923077 : value2 == 7u ? 0.6615385 : value2 == 8u ? 0.75384617
-                    : condition13 ? 0.26153848 : value16;
-                bool condition14 = value2 == 5u;
-                float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
-                    : condition14 ? 0.53846157 : value17;
-                if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18)
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
-            {
-                float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
-                    / g_visTunnelObjectsParams.workingDistance);
-                float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
-                    / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower)
-                    * g_visTunnelObjectsParams.nearConeRadius + g_visTunnelObjectsParams.farConeRadius);
-                float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
-                float sum1 = ratio.y + 0.5;
-                float value19 = max(factor,
-                    max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
-                    min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w,
-                    g_visTunnelObjectsParams.screenSpaceFactor), 1.0)));
-                float product1 = g_time.z * g_TAAParams2.y;
-                uint value20 = uint(product1) & 3u;
-                float2 tableValue = fxo_table1_1_4_0[value20];
-                float dotProduct = dot(tableValue, input.sv_position0.xy);
-                float dotProduct1 = dot(float2(fxo_table1_1_4_1[value20], tableValue.x), input.sv_position0.xy);
-                if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403))
-                    - 0.0001 < 0.0)
-                {
-                    discard;
-                }
-            }
-            if (AlphaTestEnable)
-            {
-                if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference)
-                    * 0.003921569 - 1e-08 < 0.0)
-                {
-                    discard;
-                }
-            }
+            discard;
         }
     }
+
+    if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
+    {
+        float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
+            / g_visTunnelObjectsParams.workingDistance);
+        float2 ratio = (input.sv_position0.xy * g_screen.zw / g_DRRParams.xy - 0.5)
+            / (pow(1.0 - factor, g_visTunnelObjectsParams.opacityPower) * g_visTunnelObjectsParams.nearConeRadius
+            + g_visTunnelObjectsParams.farConeRadius);
+        float sum = min(g_screen.w * g_screen.x, g_visTunnelObjectsParams.maxAspectRatio) * ratio.x + 0.5;
+        float sum1 = ratio.y + 0.5;
+        float value19 = max(factor,
+            max(max(g_visTunnelObjectsParams.minimumFade, 0.1),
+            min(pow(tex2D(g_visTunnelObjectsSampler, float2(sum, sum1)).w, g_visTunnelObjectsParams.screenSpaceFactor),
+            1.0)));
+        float product1 = g_time.z * g_TAAParams2.y;
+        uint value20 = uint(product1) & 3u;
+        float2 tableValue = fxo_table1_0[value20];
+        float dotProduct = dot(tableValue, input.sv_position0.xy);
+        float dotProduct1 = dot(float2(fxo_table1_1[value20], tableValue.x), input.sv_position0.xy);
+
+        if (value19 - frac(product1 * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403)) - 0.0001 < 0.0)
+        {
+            discard;
+        }
+    }
+
+    if (VertexColorMode == 2)
+    {
+        if (diffuseMapSample.w + input.texcoord7.x - 1.0 < 0.0)
+        {
+            discard;
+        }
+    }
+
+    if (AlphaTestEnable)
+    {
+        if (min(g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x, 1.0) - float(alphaReference) * 0.003921569
+            - 1e-08 < 0.0)
+        {
+            discard;
+        }
+    }
+
     return output;
 }
 
@@ -1836,16 +715,20 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input, uniform int VertexColorMode)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 
@@ -1866,6 +749,7 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo, uniform int Ver
         + (dot(g_world[value1.y], input.position0) * input.blendweight0.x + dot(g_world[value1.w], input.position0)
         * input.blendweight0.y);
     float4 transformed = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -1874,8 +758,10 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo, uniform int Ver
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = input.texcoord0;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -1884,13 +770,16 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo, uniform int Ver
     {
         output.texcoord1.xyz = mul(float4(float3(sum1, sum2, sum3), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_2 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -1899,27 +788,32 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (AlphaTestEnable)
     {
         float4 normalMapSample = tex2D(normalSmlSampler, input.texcoord0);
+
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569
             - 1e-08 < 0.0)
         {
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

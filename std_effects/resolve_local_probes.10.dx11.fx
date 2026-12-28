@@ -315,8 +315,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float4 transformed = mul(float4(input.position0, 1.0), g_worldTransform);
+
     output.sv_position0 = transformed.w * g_viewProjMat[3] + mul(transformed.xyz, (float3x4)g_viewProjMat);
     output.texcoord0 = transformed.xyz;
+
     return output;
 }
 
@@ -356,28 +358,36 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseCubeMapMask)
     float3 transformed1 = mul(float4(ratio, 1.0), g_innerTransformInverted).xyz;
     bool3 condition = abs(transformed1) >= 0.5;
     float value2;
+
     if (condition.x)
     {
         float sum9 = 1.0 - saturate((abs(transformed1.x) - 0.5) * g_attenMultipliers.x);
+
         value2 = sum9 * sum9 * (3.0 - sum9 * 2.0);
     }
     else
     {
         value2 = 1.0;
     }
+
     if (condition.y)
     {
         float sum10 = 1.0 - saturate((abs(transformed1.y) - 0.5) * g_attenMultipliers.y);
+
         value2 *= sum10 * sum10 * (3.0 - sum10 * 2.0);
     }
+
     if (condition.z)
     {
         float sum11 = 1.0 - saturate((abs(transformed1.z) - 0.5) * g_attenMultipliers.z);
+
         value2 *= sum11 * sum11 * (3.0 - sum11 * 2.0);
     }
+
     output.sv_target0 = float4(max(sum4 + sum7, 0.0001), max(sum5 + sum8, 0.0001),
         max(sum6 + (dotProduct3 + g_localProbeSH[2].x), 0.0001), value2);
     output.sv_target1.xyz = product2.xyz / max(product2.w, 0.0001) * 0.25;
+
     if (UseCubeMapMask)
     {
         output.sv_target1.w = g_reflectionCubeMapMask.SampleLevel(reflectionCubeMaskSampler_shared, sum3, 0.0).x
@@ -387,6 +397,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseCubeMapMask)
     {
         output.sv_target1.w = value2;
     }
+
     return output;
 }
 

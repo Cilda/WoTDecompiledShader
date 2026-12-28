@@ -351,6 +351,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum12 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world.xyz, float3(sum, sum1, sum2)),
@@ -362,6 +363,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(dotProduct, dotProduct1, dotProduct2);
     output.texcoord5 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum12 * g_localFogForwardParams.w : sum12);
+
     return output;
 }
 
@@ -371,6 +373,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float4 dirtAlbedoMapSample = tex2D(dirtAlbedoSampler, input.texcoord0);
     float sum = dirtAlbedoMapSample.w * 0.6 + 0.4;
     float3 product = (dot(-g_sunLight.m_dir, input.texcoord1) * 0.5 + 0.5) * dirtAlbedoMapSample.xyz;
+
     if (ApplyFog)
     {
         output.sv_target0.xyz = product * input.texcoord5.w + input.texcoord5.xyz;
@@ -379,7 +382,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         output.sv_target0.xyz = product;
     }
+
     output.sv_target0.w = sum;
+
     if (AlphaTestEnable)
     {
         if (sum - float(alphaReference) * 0.003921569 < 0.0)
@@ -387,6 +392,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
             discard;
         }
     }
+
     return output;
 }
 

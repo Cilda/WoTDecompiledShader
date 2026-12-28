@@ -320,11 +320,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -338,6 +340,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int Quality)
     float4 hdrInputTextureSample = tex2Dlod(g_hdrInputTexturePOINTSampler,
         float4(saturate(input.texcoord1) * g_hdrInputTextureDRRParams.xy, 0.0, 0.0));
     float3 hdrInputTextureXyz1;
+
     if (dot(product, product) < g_motionBlurParams.w)
     {
         hdrInputTextureXyz1 = hdrInputTextureSample.xyz;
@@ -348,6 +351,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int Quality)
         bool condition = prePassInputTextureSample.z < 0.0;
         float value = 1.0;
         float value1;
+
         if (Quality == 0)
         {
             value1 = -0.875;
@@ -356,6 +360,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int Quality)
         {
             value1 = -0.75;
         }
+
         [loop]
         while (!(value1 >= 1.0))
         {
@@ -366,18 +371,24 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int Quality)
                 min(sum, sum1) * g_prePassInputTextureDRRParams.xy);
             bool4 condition1 = prePassInputTextureSample1 < 0.0;
             bool2 condition2 = condition1.zw || condition1.xy;
+
             condition = condition || condition2.y || condition2.x;
+
             float value2 = (-prePassInputTextureSample.z >= prePassInputTextureSample1.y || !condition)
                 && prePassInputTextureSample1.y >= 0.0 ? 1.0 : 0.0;
             float sum2 = (rcp(max(hdrInputTextureSample1.x, max(hdrInputTextureSample1.z, hdrInputTextureSample1.y))
                 + 1.0) - 1.0) * 0.75 + 1.0;
+
             hdrInputTextureXyz += hdrInputTextureSample1.xyz * (value2 * sum2);
             value += sum2 * value2;
             value1 += Quality == 0 ? 0.25 : 0.5;
         }
+
         hdrInputTextureXyz1 = hdrInputTextureXyz / value;
     }
+
     output.sv_target0 = float4(hdrInputTextureXyz1, 1.0);
+
     return output;
 }
 
@@ -388,6 +399,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Quality)
     float4 prePassInputTextureSample = tex2Dlod(g_prePassInputTexturePOINTSampler,
         float4(min(sum, input.texcoord1) * g_prePassInputTextureDRRParams.xy, 0.0, 0.0));
     float2 product = prePassInputTextureSample.xy * g_motionBlurParams.z;
+
     if (dot(product, product) < g_motionBlurParams.w)
     {
         if (-1 != 0)
@@ -395,11 +407,13 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Quality)
             discard;
         }
     }
+
     bool condition = prePassInputTextureSample.z < 0.0;
     float3 hdrInputTextureXyz = tex2Dlod(g_hdrInputTexturePOINTSampler,
         float4(saturate(input.texcoord1) * g_hdrInputTextureDRRParams.xy, 0.0, 0.0)).xyz;
     float value = 1.0;
     float value1;
+
     if (Quality == 0)
     {
         value1 = -0.875;
@@ -408,6 +422,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Quality)
     {
         value1 = -0.75;
     }
+
     [loop]
     while (!(value1 >= 1.0))
     {
@@ -418,16 +433,21 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Quality)
             min(sum, sum1) * g_prePassInputTextureDRRParams.xy);
         bool4 condition1 = prePassInputTextureSample1 < 0.0;
         bool2 condition2 = condition1.zw || condition1.xy;
+
         condition = condition || condition2.y || condition2.x;
+
         float value2 = (-prePassInputTextureSample.z >= prePassInputTextureSample1.y || !condition)
             && prePassInputTextureSample1.y >= 0.0 ? 1.0 : 0.0;
         float sum2 = (rcp(max(hdrInputTextureSample.x, max(hdrInputTextureSample.z, hdrInputTextureSample.y)) + 1.0)
             - 1.0) * 0.75 + 1.0;
+
         hdrInputTextureXyz += hdrInputTextureSample.xyz * (value2 * sum2);
         value += sum2 * value2;
         value1 += Quality == 0 ? 0.25 : 0.5;
     }
+
     output.sv_target0 = float4(hdrInputTextureXyz / value, 1.0);
+
     return output;
 }
 
@@ -435,6 +455,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float value8, value5, value7, value6;
+
     if (g_motionBlurParams.y < 0.001)
     {
         value8 = 0.0;
@@ -462,12 +483,15 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
         float value2 = value1 >= 128.0 ? value1 - 128.0 : value1;
         float value3 = value2 >= 64.0 ? value2 - 64.0 : value2;
         float value4 = value3 >= 32.0 ? value3 - 32.0 : value3;
+
         value8 = 1.0;
         value5 = sum1 * value.x;
         value7 = value4 - float(int(value4) / 8) * 8.0 == 5.0 ? -factor : factor;
         value6 = sum1 * -value.y;
     }
+
     output.sv_target0 = float4(value5, value6, value7, value8);
+
     return output;
 }
 

@@ -338,10 +338,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = float3(length(g_world[0].xyz), length(g_world[1].xyz), length(g_world[2].xyz));
     output.texcoord1 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -367,6 +369,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
     float product10 = product1 * product1;
     float sum5, value2, sum32;
     float3 sum4, product5;
+
     if (TextureMode != 0)
     {
         value2 = min(product3, vectorLength);
@@ -376,15 +379,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
     else
     {
         float value3 = min(vectorLength, product3);
+
         sum5 = value3 - value1;
         sum32 = product1 * 2.0;
         value2 = lerp(value1, value3, 0.5);
     }
+
     float3 sum6 = direction * value2 + g_cameraPos.xyz;
     float4 maskTextureSample, maskTextureSample1, maskTextureSample2, maskTextureSample3, maskTextureSample4,
         maskTextureSample5, maskTextureSample6, maskTextureSample7, maskTextureSample8, maskTextureSample9,
         maskTextureSample10, maskTextureSample11, maskTextureSample13, maskTextureSample14, maskTextureSample15,
         maskTextureSample16, maskTextureSample17, maskTextureSample18, maskTextureSample19;
+
     if (TextureMode != 0)
     {
         float vectorLength1 = length(sum6 - sum4);
@@ -395,124 +401,163 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
         float ratio = dot(g_world[1].xyz, sum8) / product5.y;
         float value4 = sqrt(1.0 - ratio * ratio);
         float ratio1 = dot(g_world[0].xyz, sum8) / product5.x / value4;
+
         maskTextureSample = tex2D(g_maskTextureSampler,
             float2(ratio1 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum8) / product5.z / value4 * 0.5));
+
         float3 sum9 = direction * product4.z + sum4 - g_world[3].xyz;
         float ratio2 = dot(g_world[1].xyz, sum9) / product5.y;
         float value5 = sqrt(1.0 - ratio2 * ratio2);
         float ratio3 = dot(g_world[0].xyz, sum9) / product5.x / value5;
+
         maskTextureSample1 = tex2D(g_maskTextureSampler,
             float2(ratio3 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum9) / product5.z / value5 * 0.5));
+
         float3 sum10 = direction * product4.w + sum4 - g_world[3].xyz;
         float ratio4 = dot(g_world[1].xyz, sum10) / product5.y;
         float value6 = sqrt(1.0 - ratio4 * ratio4);
         float ratio5 = dot(g_world[0].xyz, sum10) / product5.x / value6;
+
         maskTextureSample2 = tex2D(g_maskTextureSampler,
             float2(ratio5 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum10) / product5.z / value6 * 0.5));
+
         float4 product6 = vectorLength1 * float4(0.22500001, 0.275, 0.32500002, 0.375);
         float3 sum11 = direction * product6.x + sum4 - g_world[3].xyz;
         float ratio6 = dot(g_world[1].xyz, sum11) / product5.y;
         float value7 = sqrt(1.0 - ratio6 * ratio6);
         float ratio7 = dot(g_world[0].xyz, sum11) / product5.x / value7;
+
         maskTextureSample3 = tex2D(g_maskTextureSampler,
             float2(ratio7 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum11) / product5.z / value7 * 0.5));
+
         float3 sum12 = direction * product6.y + sum4 - g_world[3].xyz;
         float ratio8 = dot(g_world[1].xyz, sum12) / product5.y;
         float value8 = sqrt(1.0 - ratio8 * ratio8);
         float ratio9 = dot(g_world[0].xyz, sum12) / product5.x / value8;
+
         maskTextureSample4 = tex2D(g_maskTextureSampler,
             float2(ratio9 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum12) / product5.z / value8 * 0.5));
+
         float3 sum13 = direction * product6.z + sum4 - g_world[3].xyz;
         float ratio10 = dot(g_world[1].xyz, sum13) / product5.y;
         float value9 = sqrt(1.0 - ratio10 * ratio10);
         float ratio11 = dot(g_world[0].xyz, sum13) / product5.x / value9;
+
         maskTextureSample5 = tex2D(g_maskTextureSampler,
             float2(ratio11 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum13) / product5.z / value9 * 0.5));
+
         float3 sum14 = direction * product6.w + sum4 - g_world[3].xyz;
         float ratio12 = dot(g_world[1].xyz, sum14) / product5.y;
         float value10 = sqrt(1.0 - ratio12 * ratio12);
         float ratio13 = dot(g_world[0].xyz, sum14) / product5.x / value10;
+
         maskTextureSample6 = tex2D(g_maskTextureSampler,
             float2(ratio13 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum14) / product5.z / value10 * 0.5));
+
         float4 product7 = vectorLength1 * float4(0.425, 0.475, 0.52500004, 0.575);
         float3 sum15 = direction * product7.x + sum4 - g_world[3].xyz;
         float ratio14 = dot(g_world[1].xyz, sum15) / product5.y;
         float value11 = sqrt(1.0 - ratio14 * ratio14);
         float ratio15 = dot(g_world[0].xyz, sum15) / product5.x / value11;
+
         maskTextureSample7 = tex2D(g_maskTextureSampler,
             float2(ratio15 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum15) / product5.z / value11 * 0.5));
+
         float3 sum16 = direction * product7.y + sum4 - g_world[3].xyz;
         float ratio16 = dot(g_world[1].xyz, sum16) / product5.y;
         float value12 = sqrt(1.0 - ratio16 * ratio16);
         float ratio17 = dot(g_world[0].xyz, sum16) / product5.x / value12;
+
         maskTextureSample8 = tex2D(g_maskTextureSampler,
             float2(ratio17 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum16) / product5.z / value12 * 0.5));
+
         float3 sum17 = direction * product7.z + sum4 - g_world[3].xyz;
         float ratio18 = dot(g_world[1].xyz, sum17) / product5.y;
         float value13 = sqrt(1.0 - ratio18 * ratio18);
         float ratio19 = dot(g_world[0].xyz, sum17) / product5.x / value13;
+
         maskTextureSample9 = tex2D(g_maskTextureSampler,
             float2(ratio19 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum17) / product5.z / value13 * 0.5));
+
         float3 sum18 = direction * product7.w + sum4 - g_world[3].xyz;
         float ratio20 = dot(g_world[1].xyz, sum18) / product5.y;
         float value14 = sqrt(1.0 - ratio20 * ratio20);
         float ratio21 = dot(g_world[0].xyz, sum18) / product5.x / value14;
+
         maskTextureSample10 = tex2D(g_maskTextureSampler,
             float2(ratio21 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum18) / product5.z / value14 * 0.5));
+
         float4 product8 = vectorLength1 * float4(0.625, 0.675, 0.725, 0.77500004);
         float3 sum19 = direction * product8.x + sum4 - g_world[3].xyz;
         float ratio22 = dot(g_world[1].xyz, sum19) / product5.y;
         float value15 = sqrt(1.0 - ratio22 * ratio22);
         float ratio23 = dot(g_world[0].xyz, sum19) / product5.x / value15;
+
         maskTextureSample11 = tex2D(g_maskTextureSampler,
             float2(ratio23 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum19) / product5.z / value15 * 0.5));
+
         float3 sum21 = direction * product8.z + sum4 - g_world[3].xyz;
         float ratio26 = dot(g_world[1].xyz, sum21) / product5.y;
         float value17 = sqrt(1.0 - ratio26 * ratio26);
         float ratio27 = dot(g_world[0].xyz, sum21) / product5.x / value17;
+
         maskTextureSample13 = tex2D(g_maskTextureSampler,
             float2(ratio27 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum21) / product5.z / value17 * 0.5));
+
         float3 sum22 = direction * product8.w + sum4 - g_world[3].xyz;
         float ratio28 = dot(g_world[1].xyz, sum22) / product5.y;
         float value18 = sqrt(1.0 - ratio28 * ratio28);
         float ratio29 = dot(g_world[0].xyz, sum22) / product5.x / value18;
+
         maskTextureSample14 = tex2D(g_maskTextureSampler,
             float2(ratio29 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum22) / product5.z / value18 * 0.5));
+
         float4 product9 = vectorLength1 * float4(0.825, 0.875, 0.925, 0.975);
         float3 sum23 = direction * product9.x + sum4 - g_world[3].xyz;
         float ratio30 = dot(g_world[1].xyz, sum23) / product5.y;
         float value19 = sqrt(1.0 - ratio30 * ratio30);
         float ratio31 = dot(g_world[0].xyz, sum23) / product5.x / value19;
+
         maskTextureSample15 = tex2D(g_maskTextureSampler,
             float2(ratio31 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum23) / product5.z / value19 * 0.5));
+
         float3 sum24 = direction * product9.y + sum4 - g_world[3].xyz;
         float ratio32 = dot(g_world[1].xyz, sum24) / product5.y;
         float value20 = sqrt(1.0 - ratio32 * ratio32);
         float ratio33 = dot(g_world[0].xyz, sum24) / product5.x / value20;
+
         maskTextureSample16 = tex2D(g_maskTextureSampler,
             float2(ratio33 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum24) / product5.z / value20 * 0.5));
+
         float3 sum25 = direction * product9.z + sum4 - g_world[3].xyz;
         float ratio34 = dot(g_world[1].xyz, sum25) / product5.y;
         float value21 = sqrt(1.0 - ratio34 * ratio34);
         float ratio35 = dot(g_world[0].xyz, sum25) / product5.x / value21;
+
         maskTextureSample17 = tex2D(g_maskTextureSampler,
             float2(ratio35 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum25) / product5.z / value21 * 0.5));
+
         float3 sum26 = direction * product9.w + sum4 - g_world[3].xyz;
         float ratio36 = dot(g_world[1].xyz, sum26) / product5.y;
         float value22 = sqrt(1.0 - ratio36 * ratio36);
         float ratio37 = dot(g_world[0].xyz, sum26) / product5.x / value22;
+
         maskTextureSample18 = tex2D(g_maskTextureSampler,
             float2(ratio37 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum26) / product5.z / value22 * 0.5));
+
         float ratio38 = dot(g_world[0].xyz, sum7) / product5.x;
         float ratio39 = dot(g_world[1].xyz, sum7) / product5.y;
         float value23 = sqrt(1.0 - ratio39 * ratio39);
+
         maskTextureSample19 = tex2D(g_maskTextureSampler,
             float2(ratio38 / value23 * 0.5 + 0.5, 0.5 - dotProduct1 / product5.z / value23 * 0.5));
         sum6 = direction * product8.y + sum4;
     }
+
     float3 sum20 = sum6 - g_world[3].xyz;
     float product11, value24;
     float3 power;
+
     if (TextureMode != 0)
     {
         float ratio24 = dot(g_world[1].xyz, sum20) / product5.y;
@@ -521,6 +566,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
         float4 maskTextureSample12 = tex2D(g_maskTextureSampler,
             float2(ratio25 * 0.5 + 0.5, 0.5 - dot(g_world[2].xyz, sum20) / product5.z / value16 * 0.5));
         float3 value25;
+
         if (condition)
         {
             float3 sum27 = direction * lerp(value1, value2, 0.5) + g_cameraPos.xyz - g_world[3].xyz;
@@ -534,10 +580,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
                 + (maskTextureSample10.x
                 + (maskTextureSample9.x + (maskTextureSample8.x
                 + (maskTextureSample7.x + (maskTextureSample6.x + sum28))))));
+
             product11 = (maskTextureSample18.x
                 + (maskTextureSample17.x
                 + (maskTextureSample16.x
                 + (maskTextureSample15.x + (maskTextureSample14.x + (maskTextureSample13.x + sum30)))))) * 0.05;
+
             if (TextureMode == 2)
             {
                 float3 sum29 = maskTextureSample5.yzw
@@ -555,27 +603,34 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
                     + (maskTextureSample16.yzw
                     + (maskTextureSample15.yzw + (maskTextureSample14.yzw + (maskTextureSample13.yzw + sum31))))))
                     * 0.05;
+
                 value25 = float3(product11, product12.xy);
                 product11 = product12.z;
             }
+
             value24 = (g_intersectionVolumetricParam.z - (3.0 - factor * 2.0) * (factor * factor)) * (value2 - value1)
                 / (product1 * 2.0);
         }
         else
         {
             product11 = 1.0;
+
             if (TextureMode == 2)
             {
                 value25 = g_maskColor.xyz;
             }
+
             value24 = 0.0;
         }
+
         if (TextureMode == 2)
         {
             power = pow(value25 * (value24 * product11), g_gammaCorrection.x);
         }
     }
+
     float value26;
+
     if (TextureMode != 2)
     {
         value26 = g_maskColor.x;
@@ -584,7 +639,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
     {
         value26 = power.x;
     }
+
     float2 value27;
+
     if (TextureMode != 2)
     {
         value27 = g_maskColor.yz;
@@ -593,11 +650,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
     {
         value27 = power.yz;
     }
+
     float value28;
+
     if (TextureMode == 0)
     {
         float factor1 = saturate(1.0 / (product1 * product1 - product10 * g_intersectionVolumetricParam.w)
             * (dot(sum20, sum20) - g_intersectionVolumetricParam.w * product10));
+
         value28 = (condition ? (g_intersectionVolumetricParam.z - (3.0 - factor1 * 2.0) * (factor1 * factor1)) * sum5
             / sum32 : 0.0) * g_intersectionVolumetricParam.y;
     }
@@ -605,8 +665,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
     {
         value28 = value24 * (product11 * g_intersectionVolumetricParam.y);
     }
+
     output.sv_target0 = float4(value26 * input.texcoord1.w + input.texcoord1.x, value27 * input.texcoord1.w
         + input.texcoord1.yz, saturate(value28 * g_maskColor.w));
+
     return output;
 }
 

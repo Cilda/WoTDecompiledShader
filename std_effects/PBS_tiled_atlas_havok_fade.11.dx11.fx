@@ -425,6 +425,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 product6 = input.texcoord1 * ratio1.zw;
     float2 product4 = ratio1.xz * value14.xw;
     float2 product5 = ratio1.yw * value15.xw;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = dotProduct * g_sunLight.m_color.xyz;
@@ -438,6 +439,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord6 = float4(ratio1.x * value14.z, ratio1.y * value15.z, product6.x + product4.y, product6.y
         + product5.y);
     output.texcoord7 = input.texcoord0 * g_fadeParams.w;
+
     return output;
 }
 
@@ -479,9 +481,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input9 : SV_IsFrontFace, uniform bool
         saturate((sum2 * sum2 - blended) * (g_dirtColor.w * 6.0) + sum2 * sum2) * dirtMapSample.w);
     float3 blended2 = lerp(blended1, blended1 * 0.24 / (max(blended1.x, 0.05) + 0.01), 0.24);
     float value1 = input9 ? 1.0 : -1.0;
+
     output.sv_target0 = float4((blended2
         * (saturate(value1 * input.texcoord1) * (atlasBlendSample.w * 0.5 + 0.5) + atlasBlendSample.w
         * input.texcoord3.xyz) + input.texcoord2) * input.texcoord4.w + input.texcoord4.xyz, 0.0);
+
     if (AlphaTestEnable)
     {
         if (saturate(tex2D(smpRandomSampler, input.texcoord7).x + g_fadeParams.z) - float(alphaReference)
@@ -490,6 +494,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input9 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     return output;
 }
 
@@ -550,6 +555,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     float2 product6 = input.texcoord1 * ratio1.zw;
     float2 product4 = ratio1.xz * value13.xw;
     float2 product5 = ratio1.yw * value14.xw;
+
     output.sv_position0 = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_viewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = dotProduct3 * g_sunLight.m_color.xyz;
@@ -562,6 +568,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     output.texcoord6 = float4(ratio1.x * value13.z, ratio1.y * value14.z, product6.x + product4.y, product6.y
         + product5.y);
     output.texcoord7 = input.texcoord0 * g_fadeParams.w;
+
     return output;
 }
 

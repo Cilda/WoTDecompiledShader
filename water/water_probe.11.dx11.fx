@@ -385,10 +385,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float3(g_worldTransform[0].x, g_worldTransform[2].x, g_worldTransform[3].x));
     float dotProduct2 = dot(float3(input.position0.xz, 1.0),
         float3(g_worldTransform[0].z, g_worldTransform[2].z, g_worldTransform[3].z));
+
     output.sv_position0 = dot(float3(input.position0.xz, 1.0),
         float3(g_worldTransform[0].w, g_worldTransform[2].w, g_worldTransform[3].w)) * g_jitteredViewProjMat[3]
         + mul(float3(dotProduct1, dotProduct, dotProduct2), (float3x4)g_jitteredViewProjMat);
     output.texcoord0 = float3(dotProduct1, dotProduct, dotProduct2);
+
     return output;
 }
 
@@ -397,10 +399,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseCubeMapMask)
     PS_OUTPUT output;
     bool2 condition = -g_waterBBPoints.xy < input.texcoord0.xz * -1.0;
     bool2 condition1 = g_waterBBPoints.zw < input.texcoord0.xz;
+
     if (condition1.y || condition1.x || condition.y || condition.x)
     {
         discard;
     }
+
     float3 direction = normalize(g_cameraPos.xyz - input.texcoord0);
     float dotProduct = dot(g_waterPlane.xyz, direction);
     float3 sum = direction * ((dot(g_waterPlane.xyz, g_waterPlane.w * g_waterPlane.xyz)
@@ -415,27 +419,35 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseCubeMapMask)
     float3 transformed = mul(float4(sum, 1.0), g_innerTransformInverted).xyz;
     bool3 condition2 = abs(transformed) >= 0.5;
     float value1;
+
     if (condition2.x)
     {
         float sum2 = 1.0 - saturate((abs(transformed.x) - 0.5) * g_attenMultipliers.x);
+
         value1 = sum2 * sum2 * (3.0 - sum2 * 2.0);
     }
     else
     {
         value1 = 1.0;
     }
+
     if (condition2.y)
     {
         float sum3 = 1.0 - saturate((abs(transformed.y) - 0.5) * g_attenMultipliers.y);
+
         value1 *= sum3 * sum3 * (3.0 - sum3 * 2.0);
     }
+
     if (condition2.z)
     {
         float sum4 = 1.0 - saturate((abs(transformed.z) - 0.5) * g_attenMultipliers.z);
+
         value1 *= sum4 * sum4 * (3.0 - sum4 * 2.0);
     }
+
     output.sv_target0.xyz = exp2(reflectionCubeMapSample.w * 9.0)
         * (reflectionCubeMapSample.xyz * reflectionCubeMapSample.xyz) * 0.125;
+
     if (UseCubeMapMask)
     {
         output.sv_target0.w = g_reflectionCubeMapMask.SampleLevel(reflectionCubeMaskSampler_shared, sum1, 0.0).x
@@ -445,21 +457,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseCubeMapMask)
     {
         output.sv_target0.w = value1;
     }
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_SSRtextureSmlSampler, float4(saturate(input.texcoord0) * g_DRRParams.xy, 0.0, 0.0));
+
     return output;
 }
 

@@ -325,6 +325,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
@@ -332,6 +333,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord2 = transformed;
     output.texcoord3 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -339,13 +341,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSampler, input.texcoord0);
+
     if (diffuseMapSample.w - float(alphaReference) * 0.003921569 < 0.0)
     {
         discard;
     }
+
     float4 product = diffuseMapSample * g_color;
+
     output.sv_target0 = float4((saturate(dot(-g_sunLight.m_dir, normalize(input.texcoord1))) * g_sunLight.m_color.xyz
         + g_sunLight.m_ambient.xyz) * product.xyz * input.texcoord3.w + input.texcoord3.xyz, product.w);
+
     return output;
 }
 

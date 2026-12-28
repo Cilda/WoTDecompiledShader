@@ -483,6 +483,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value7)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float3 transformed1 = mul(float4(transformed, 1.0), g_jitteredViewProjMat).xyw;
@@ -491,10 +492,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float sum2 = length(sum) / g_volumetricFogParams.fogDistance * value8 / g_volumetricFogParams.curveCConst + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor1, saturate(log2(sum2) * g_volumetricFogParams.curvePConst * 1.0000002 / value8)), 0.0);
+
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum1 *= volumetricFogTextureSample.w;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
@@ -506,6 +510,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = transformed;
     output.texcoord5 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -521,6 +526,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     float3 power = pow(tex2D(albedoSampler, input.texcoord0).xyz, g_gammaCorrection.x);
     float2 product = glossMapSample.x * float2(5.0, 0.1);
     float value3;
+
     if (g_asmParams.x != 0.0)
     {
         float3 transformed = mul(float4(input.texcoord4, 1.0), g_asmDistantIndexTexMat).xyz;
@@ -537,6 +543,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
             + g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2, sum3, int2(-1, 1));
         float asmDepthAtlasTextureSample = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2, sum3, int2(1, -1));
         float asmDepthAtlasTextureSample1 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2, sum3, int2(-1, -1));
+
         value3 = condition ? (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum2,
             sum3, int2(1, 1)) + (sum4 + asmDepthAtlasTextureSample + asmDepthAtlasTextureSample1)) * 0.2 : 1.0;
     }
@@ -544,6 +551,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     {
         value3 = 1.0;
     }
+
     float3 product1 = g_HDRParams.y * g_sunLight.m_color.xyz;
     float3 direction2 = normalize(g_cameraPos.xyz - input.texcoord4);
     float3 direction3 = normalize(direction2 - g_sunLight.m_dir);
@@ -599,9 +607,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     float sum18 = product13.y
         + (power.y * (max(sum9 + (dotProduct4 + g_sh9[1].x), 0.0001) * g_sunLight.m_ambientTint.y) * factor2
         + product6.y);
+
     output.sv_target0 = float4((sum17 * input.texcoord5.w + input.texcoord5.x) * g_specMult,
         (sum18 * input.texcoord5.w + input.texcoord5.y) * g_specMult,
         ((product13.z + sum11) * input.texcoord5.w + input.texcoord5.z) * g_specMult, 1.0);
+
     return output;
 }
 
@@ -621,19 +631,24 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool AlphaTestEnable)
     float product2 = dotProduct1 * g_thikness2 * 0.025;
     float2 value = 0.0;
     int index = 4;
+
     [loop]
     while (index >= 1)
     {
         float value1 = float(index);
+
         value += tex2D(advancedDataSampler,
             float2(input.texcoord0.x - value1 * product1 - -dotProduct * g_depth2, input.texcoord0.y - value1
             * product2 - dotProduct1 * g_depth2)).zy;
         index = int(value1 - 1.0);
     }
+
     float product3 = value.x * (1.0 - (sin(g_time.x * g_layer2MaskSpeed + value.y * 5.0) + 1.0) * 0.5);
     float sum3 = 1.0 - (1.0 - input.texcoord5.w);
+
     output.sv_target0 = float4(product * (sum3 * g_filterColor.xyz) * g_filterMult + sum3
         * (product3 * 0.25 * g_filterColor2.xyz) * g_filterMult2, 1.0);
+
     return output;
 }
 

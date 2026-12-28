@@ -261,6 +261,9 @@ shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
 shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 Texture2D diffuseMap < bool exposed = true; string name = "Albedo Map"; string desc = "The albedo map for the material"; string groupName = "Texture Maps"; string fileFilter = "*_AM.png;*_AM.tga;*_AM.dds;*_BAM.dds"; >;
 
+#define FXO_BLEND(x0) (x0 < 6) ? (x0 < 3) ? (x0 < 2) ? ZERO : ONE : (x0 < 4) ? SRC_COLOR : (x0 < 5) ? INV_SRC_COLOR : SRC_ALPHA : (x0 < 9) ? (x0 < 7) ? INV_SRC_ALPHA : (x0 < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (x0 < 10) ? DEST_COLOR : (x0 < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT
+#define FXO_BLENDALPHA(x0) (x0 < 6) ? (x0 < 3) ? (x0 < 2) ? ZERO : ONE : (x0 < 4) ? SRC_ALPHA : (x0 < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (x0 < 9) ? (x0 < 7) ? INV_SRC_ALPHA : (x0 < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (x0 < 10) ? DEST_ALPHA : (x0 < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT
+
 SamplerState SS_FILTER_LINEAR_ADDRESS_CLAMP_shared {
         AddressU = CLAMP;
         AddressV = CLAMP;
@@ -344,6 +347,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value1)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float2 factor1 = saturate(transformed1.xy / transformed1.w * float2(0.5, -0.5) + 0.5);
@@ -351,14 +355,18 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float sum2 = length(sum) / g_volumetricFogParams.fogDistance * value2 / g_volumetricFogParams.curveCConst + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor1, saturate(log2(sum2) * g_volumetricFogParams.curvePConst * 1.0000002 / value2)), 0.0);
+
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum1 *= volumetricFogTextureSample.w;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -371,8 +379,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     output.sv_target0 = float4(pow(diffuseMapSample.xyz, g_gammaCorrection.x) * input.texcoord1.w
         + input.texcoord1.xyz, diffuseMapSample.w);
+
     if (AlphaTestEnable)
     {
         if (diffuseMapSample.w - float(alphaReference) * 0.003921569 < 0.0)
@@ -380,10 +390,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
             discard;
         }
     }
+
     if (int(value3 - float(int(value3) / 8) * 8.0) == 5)
     {
         discard;
     }
+
     return output;
 }
 
@@ -394,11 +406,11 @@ technique ColorTransparent < int renderType = 0; int channelType = 1; bool skinn
         RenderState = RenderState
         {
             BlendEnable = true;
-            SrcBlend = (srcBlend < 6) ? (srcBlend < 3) ? (srcBlend < 2) ? ZERO : ONE : (srcBlend < 4) ? SRC_COLOR : (srcBlend < 5) ? INV_SRC_COLOR : SRC_ALPHA : (srcBlend < 9) ? (srcBlend < 7) ? INV_SRC_ALPHA : (srcBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (srcBlend < 10) ? DEST_COLOR : (srcBlend < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT;
-            DestBlend = (destBlend < 6) ? (destBlend < 3) ? (destBlend < 2) ? ZERO : ONE : (destBlend < 4) ? SRC_COLOR : (destBlend < 5) ? INV_SRC_COLOR : SRC_ALPHA : (destBlend < 9) ? (destBlend < 7) ? INV_SRC_ALPHA : (destBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (destBlend < 10) ? DEST_COLOR : (destBlend < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT;
+            SrcBlend = FXO_BLEND(srcBlend);
+            DestBlend = FXO_BLEND(destBlend);
             BlendOp = ADD;
-            SrcBlendAlpha = (srcBlend < 6) ? (srcBlend < 3) ? (srcBlend < 2) ? ZERO : ONE : (srcBlend < 4) ? SRC_ALPHA : (srcBlend < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (srcBlend < 9) ? (srcBlend < 7) ? INV_SRC_ALPHA : (srcBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (srcBlend < 10) ? DEST_ALPHA : (srcBlend < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT;
-            DestBlendAlpha = (destBlend < 6) ? (destBlend < 3) ? (destBlend < 2) ? ZERO : ONE : (destBlend < 4) ? SRC_ALPHA : (destBlend < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (destBlend < 9) ? (destBlend < 7) ? INV_SRC_ALPHA : (destBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (destBlend < 10) ? DEST_ALPHA : (destBlend < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT;
+            SrcBlendAlpha = FXO_BLENDALPHA(srcBlend);
+            DestBlendAlpha = FXO_BLENDALPHA(destBlend);
             BlendOpAlpha = ADD;
             DepthAccess = READ;
             DepthBias = 0.0;

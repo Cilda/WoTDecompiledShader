@@ -400,9 +400,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -411,8 +413,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     PS_OUTPUT output;
     float4 srcBufferSample = tex2Dlod(g_srcBufferSampler, float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
     float3 ratio = srcBufferSample.xyz / (1.0 - dot(srcBufferSample.xyz, float3(0.299, 0.587, 0.114)));
+
     output.sv_target0 = float4(tex2Dlod(g_avgLumBufferSampler, float4(float2(0.0, 0.0), 0.0, 0.0)).x
         / g_toneMapperParams.x * (ratio * ratio), 0.0);
+
     return output;
 }
 
@@ -423,7 +427,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
         float4(saturate(input.sv_position0.xy * g_TAAParams.zw) * g_DRRParams.xy, 0.0, 0.0));
     float3 ratio = 1.0 / rsqrt(g_toneMapperParams.x
         / tex2Dlod(g_avgLumBufferSampler, float4(float2(0.0, 0.0), 0.0, 0.0)).x * srcBufferSample.xyz);
+
     output.sv_target0 = float4(ratio / (dot(ratio, float3(0.299, 0.587, 0.114)) + 1.0), 1.0);
+
     return output;
 }
 
@@ -481,6 +487,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool OitParticles)
     float4 gBufferChannel3Sample = g_GBufferChannel3.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
         saturate(condition3 ? float2(sum5.x, sum6.y) : condition2 ? sum6 : condition1 ? float2(sum6.x, sum5.y)
         : value1) * g_DRRParams.xy, 0.0);
+
     if (g_farNearPlane.z * 1.0001
         / g_farPlane.x < abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1
         - gBufferChannel3Sample.xy, 0.0).x))
@@ -534,6 +541,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool OitParticles)
         float factor1 = saturate(max(value17.z, max(value17.y, value17.x)));
         bool condition4;
         float4 offscreenParticlesColorBufferSample;
+
         if (!OitParticles)
         {
             offscreenParticlesColorBufferSample = tex2Dlod(g_offscreenParticlesColorSampler, float4(product, 0.0, 0.0));
@@ -542,16 +550,21 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool OitParticles)
         {
             condition4 = (g_stencilBuffer.Load(int3(int2(product * g_screen.xy), 0)).y & 15u) == 11u;
         }
+
         if (!OitParticles)
         {
             condition4 = 13.0 < max(max(max(offscreenParticlesColorBufferSample.z,
                 offscreenParticlesColorBufferSample.y), offscreenParticlesColorBufferSample.x), 0.0);
         }
+
         float value5 = condition4 ? 0.35 : 0.0;
+
         sum4 = float4(-min(-lerp(lerp(value11.xyz, sum8, condition6 ? 1.0 : (condition4 ? 1.0 : value15) * factor1),
             blended, lerp(value14, 1.0, value5)), 0.0), 1.0);
     }
+
     output.sv_target0 = sum4;
+
     return output;
 }
 
@@ -609,6 +622,7 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform bool OitParticles)
     float4 gBufferChannel3Sample = g_GBufferChannel3.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
         saturate(condition3 ? float2(sum5.x, sum6.y) : condition2 ? sum6 : condition1 ? float2(sum6.x, sum5.y)
         : value1) * g_DRRParams.xy, 0.0);
+
     if (g_farNearPlane.z * 1.0001
         / g_farPlane.x < abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1
         - gBufferChannel3Sample.xy, 0.0).x))
@@ -662,6 +676,7 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform bool OitParticles)
         float factor1 = saturate(max(value17.z, max(value17.y, value17.x)));
         bool condition4;
         float4 offscreenParticlesColorBufferSample;
+
         if (!OitParticles)
         {
             offscreenParticlesColorBufferSample = tex2Dlod(g_offscreenParticlesColorSampler, float4(product, 0.0, 0.0));
@@ -670,17 +685,22 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input, uniform bool OitParticles)
         {
             condition4 = (g_stencilBuffer.Load(int3(int2(product * g_screen.xy), 0)).y & 15u) == 11u;
         }
+
         if (!OitParticles)
         {
             condition4 = 13.0 < max(max(max(offscreenParticlesColorBufferSample.z,
                 offscreenParticlesColorBufferSample.y), offscreenParticlesColorBufferSample.x), 0.0);
         }
+
         float value5 = condition4 ? 0.35 : 0.0;
+
         sum4 = float4(-min(-lerp(lerp(value11.xyz, sum8, condition6 ? 1.0 : (condition4 ? 1.0 : value15) * factor1),
             blended, lerp(value14, 1.0, value5)), 0.0), 1.0);
     }
+
     output.sv_target0 = sum4;
     output.sv_target1 = 0.0;
+
     return output;
 }
 
@@ -691,6 +711,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int ScalarDownsampleLevel)
     float4 downsampledVelocityBufferSample = tex2Dlod(g_downsampledVelocitySampler,
         float4(factor * g_downsampledVelocityBufferDRRParams.xy, 0.0, 0.0));
     float2 value;
+
     if (ScalarDownsampleLevel == 0)
     {
         value = g_screen.xy;
@@ -703,6 +724,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int ScalarDownsampleLevel)
     {
         value = g_screen.xy * 4.0;
     }
+
     float2 sum = input.texcoord1 - downsampledVelocityBufferSample.xy;
     bool2 condition = sum == saturate(sum);
     float2 product = downsampledVelocityBufferSample.xy * value;
@@ -714,6 +736,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int ScalarDownsampleLevel)
     bool condition2 = condition1.y && condition1.x;
     float2 sum3 = 1.0 - g_prevDownsampledVelocityBufferDRRParams.zw;
     float2 value2;
+
     if (ScalarDownsampleLevel == 0)
     {
         value2 = min(sum3, sum1);
@@ -722,12 +745,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int ScalarDownsampleLevel)
     {
         value2 = min(sum1, sum3);
     }
+
     float2 product1 = value2 * g_prevDownsampledVelocityBufferDRRParams.xy;
     float sum4 = vectorLength * 2.0;
     float value3 = max(sum4,
         length((condition2 ? tex2Dlod(g_prevDownsampledVelocitySampler, float4(product1, 0.0, 0.0)).xy : 0.0) * value)
         * 0.5);
     float value4;
+
     if (ScalarDownsampleLevel == 0)
     {
         value4 = max(value3, vectorLength);
@@ -736,11 +761,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int ScalarDownsampleLevel)
     {
         value4 = max(vectorLength, value3);
     }
+
     float product2 = abs(vectorLength - value3) / max(value4, 1.0) * 0.125;
+
     if (ScalarDownsampleLevel != 0)
     {
         factor = saturate(g_TAAParams.zw * (ScalarDownsampleLevel == 1 ? -0.5 : -1.5) + input.texcoord1);
     }
+
     float2 product3 = factor * g_DRRParams.xy;
     float4 srcBufferSample = tex2Dlod(g_srcBufferSampler,
         float4(product3 + g_neighborhoodSampleOffsets[0].zw, 0.0, 0.0));
@@ -782,6 +810,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int ScalarDownsampleLevel)
     float4 sum11 = sum10 * 16.0 + 1.0;
     float4 factor1 = saturate((value1 * sum2 * 4.0 + 1.0) * (product4 * sum2) / (sum10 * 4.0 + product4));
     float4 value11;
+
     if (ScalarDownsampleLevel == 0)
     {
         value11 = max(factor1, product2);
@@ -790,16 +819,20 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int ScalarDownsampleLevel)
     {
         value11 = max(product2, factor1);
     }
+
     output.sv_target0 = -min(-lerp(value10, lerp(sum9, srcBufferSample1, saturate(value1 * 0.5 + 1.0 / sum11)),
         min(value11, 0.1)), 0.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry6(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(tex2Dlod(g_srcBufferSampler,
         float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0)).xyz, g_accAlpha);
+
     return output;
 }
 

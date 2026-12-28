@@ -364,6 +364,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord6 = input.texcoord0 * g_fadeParams.w;
@@ -376,6 +377,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = transformed;
     output.texcoord5 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -385,6 +387,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     float4 dirtAlbedoMapSample = tex2D(dirtAlbedoSampler, input.texcoord0);
     float sum = dirtAlbedoMapSample.w * 0.6 + 0.4;
     float3 product1 = (dot(-g_sunLight.m_dir, input.texcoord1) * 0.5 + 0.5) * dirtAlbedoMapSample.xyz;
+
     if (ApplyFog)
     {
         output.sv_target0.xyz = product1 * input.texcoord5.w + input.texcoord5.xyz;
@@ -393,33 +396,41 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
     {
         output.sv_target0.xyz = product1;
     }
+
     if (AlphaTestEnable)
     {
         float product = saturate(tex2D(smpRandomSampler, input.texcoord6).x + g_fadeParams.z) * sum;
+
         if (product - float(alphaReference) * 0.003921569 < 0.0)
         {
             discard;
         }
+
         output.sv_target0.w = product;
     }
     else
     {
         output.sv_target0.w = sum;
     }
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

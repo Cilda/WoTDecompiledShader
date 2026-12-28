@@ -314,8 +314,10 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -325,16 +327,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float2 product = input.texcoord0 * float2(6.283185, 3.1415925);
     float value = sin(product.y);
     float2 value1 = cos(product);
+
     output.sv_target0 = texCUBElod(g_envMapDownSampleSampler,
         float4(float3(value * sin(-product.x), value1.y, value * -value1.x), 0.0));
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(tex2Dlod(g_envMapDownSampleSampler, float4(input.texcoord0, 0.0, 0.0)).xyz,
         abs(tex2Dlod(g_hierarchicalZMapSampler, float4(input.texcoord0, 0.0, 0.0)).x) * g_farPlane.x);
+
     return output;
 }
 

@@ -431,16 +431,20 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz;
     float4 transformed = mul(float4(sum, 1.0), g_jitteredViewProjMat);
+
     output.sv_position0 = transformed;
     output.texcoord0 = sum;
     output.texcoord1 = transformed.w;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = input.texcoord1 / g_farPlane.x;
+
     return output;
 }
 
@@ -456,33 +460,41 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
         tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum1.x, sum.y), 0.0, 0.0)).x),
         tex2Dlod(g_prevMipMapPOINTSampler, float4(sum, 0.0, 0.0)).x);
     float2 ratio = g_farNearPlane.xz / (g_farNearPlane.xz - g_farNearPlane.zx);
+
     output.sv_target0 = value;
     output.sv_depth0 = ratio.x + ratio.y / value;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT_2 output;
+
     if (input.sv_position0.z
         - tex2Dlod(g_deviceDepthSRVSampler, float4(input.sv_position0.xy * g_screen.zw, 0.0, 0.0)).x < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = float2(-(g_farNearPlane.z
         / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0 - input.sv_position0.z)), -input.sv_position0.z);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry4(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     if (abs(tex2Dlod(g_hierarchicalZMapSampler, float4(input.sv_position0.xy * g_screen.zw, 0.0, 1.0)).x)
         * g_farPlane.x - input.texcoord1 < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = -(input.texcoord1 * g_farPlane.y);
+
     return output;
 }
 

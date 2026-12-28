@@ -392,6 +392,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum3 = g_spotLight.orientation.y * sum1 - sum * g_spotLight.orientation.z;
     float sum4 = g_spotLight.orientation.z * sum2 - sum1 * g_spotLight.orientation.x;
     float sum5 = g_spotLight.orientation.x * sum - sum2 * g_spotLight.orientation.y;
+
     output.sv_position0 = mul(float4(float3(sum3 * 2.0 + product.x + g_spotLight.position.x, sum4 * 2.0 + product.y
         + g_spotLight.position.y, sum5 * 2.0 + product1 + g_spotLight.position.z), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = g_spotLight.position;
@@ -399,13 +400,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord2 = g_spotLight.attenuation;
     output.texcoord3 = g_spotLight.orientation;
     output.texcoord4 = g_spotLight.lightmaskParams;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -442,6 +446,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         / (1.0 - input.texcoord2.z)) * saturate(value6);
     uint value7 = asuint(input.texcoord4.x) >> 16u;
     uint value8 = asuint(input.texcoord4.x) & 65535u;
+
     if (value7 != 65535u)
     {
         float3 sum11 = input.texcoord3.w * sum4 + (-input.texcoord3.yzx * sum4.zxy - sum4.yzx * -input.texcoord3.zxy);
@@ -458,9 +463,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         float2 value12 = condition.y ? float2(3.1415925, 1.5707963) : float2(-3.1415925, -1.5707963);
         float sum14 = value11 * sum13 + (direction3.z < 0.0 ? value12.x : 0.0);
         float sum15 = value12.y - value11 * sum13;
+
         product8 *= g_lightMaskTexture2DArray.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(1.0 - value10 * 0.3183099, (condition1 ? sum14 : sum15) * 0.15915495 + 0.5, float(value7)), 0.0).x;
     }
+
     if (value8 != 65535u)
     {
         float product10 = input.texcoord2.w * 1.1;
@@ -469,10 +476,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         float2 sum18 = 0.5 - 1.0 / (1.0 / input.texcoord2.y * sum17.x) * (1.0 / product10 * sum17.yz) * 0.5;
         float value13 = float(asuint(input.texcoord4.y) & 65535u);
         float product11 = sum18.x * float(asuint(input.texcoord4.y) >> 16u);
+
         product8 *= g_lightMaskTexture2DArray.SampleLevel(SS_FILTER_LINEAR_ADDRESS_WRAP_shared,
             float3(product11 * 0.01 + input.texcoord4.z, sum18.y * value13 * 0.01 + input.texcoord4.w, float(value8)),
             0.0).x;
     }
+
     float3 direction4 = normalize(g_cameraPos.xyz - ratio);
     float value14 = ceil(gBufferChannel0Sample.w * 255.0);
     float value15 = value14 >= 128.0 ? value14 - 128.0 : value14;
@@ -481,24 +490,32 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
     bool condition2 = value17 - float(int(value17) / 8) * 8.0 == 6.0;
     bool condition4 = condition2 && abs(0.011764707 - gBufferChannel2Sample.w) < 0.00001;
     float value20 = condition4 ? gBufferChannel0Sample.z : 0.0;
+
     output.sv_target0.w = 0.0;
+
     float3 product1;
+
     if (!EnableSSAO && Shadow != 0)
     {
         product1 = log2(gBufferChannel2Sample.xyz) * g_gammaCorrection.x;
     }
+
     bool condition3;
     float value19, value21, sum52, value61;
     float2 sum51;
+
     if (Shadow != 0)
     {
         condition3 = gBufferChannel2Sample.w == 0.007843138 && condition2;
         value19 = condition3 ? gBufferChannel0Sample.z : 0.0;
         value21 = float(condition4 ? 2 : condition3 ? 1 : 0);
+
         float4 transformed1 = mul(float4(ratio, 1.0), g_shadowMatrix);
         float3 ratio8 = transformed1.xyz / transformed1.w;
+
         sum51 = ratio8.xy * float2(0.5, -0.5) + 0.5;
         sum52 = ratio8.z - g_shadowBias;
+
         if (Shadow >= 2)
         {
             float2 blended = lerp(g_dynamicShadowAtlasUVRanges.xz, g_dynamicShadowAtlasUVRanges.yw, sum51);
@@ -512,9 +529,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float sum54, dynamicShadowAtlasSample, value58, dynamicShadowAtlasSample3, dynamicShadowAtlasSample5,
                 dynamicShadowAtlasSample6;
             float2 factor9;
+
             if (!LowQuality)
             {
                 float2 factor4 = saturate(g_kernelSize.z * float2(1.2, -1.2) + blended.x);
+
                 sum54 = g_dynamicShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared, saturate(blended), sum52)
                     * 0.120892 + g_dynamicShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared,
                     float2(factor4.x, factor5), sum52) * 0.110858;
@@ -533,14 +552,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value58 = factor12.z;
             }
+
             float dynamicShadowAtlasSample1 = g_dynamicShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared,
                 float2(value58, factor5), sum52);
+
             if (!LowQuality)
             {
                 factor14 = factor9.y;
             }
+
             float dynamicShadowAtlasSample4 = g_dynamicShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared,
                 float2(factor8, factor14), sum52);
+
             if (!LowQuality)
             {
                 value61 = dynamicShadowAtlasSample6 * 0.11105
@@ -557,10 +580,13 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             }
         }
     }
+
     float product2;
+
     if (EnableStochasticFlakes)
     {
         product2 = gBufferChannel0Sample.y * gBufferChannel0Sample.y;
+
         if (g_lightingQuality == 0 && g_writeGBufferVelocityBranch)
         {
             float3 sum = g_cameraPos.xyz - ratio;
@@ -575,16 +601,20 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float value3 = max(value2 * (0.0025000002 / (1.0 - dotProduct * dotProduct * 0.9975)) - g_flakesParams.x,
                 0.0);
             float value4 = value3 * value3 != 0.0 ? 1.0 : 0.0;
+
             product2 = lerp(product2, g_flakesParams.z * sum1, value4);
             direction = lerp(lerp(direction, direction1, value4), direction1, value2 * (sum1 * g_flakesParams.w));
         }
     }
+
     float value;
     float3 product3, product4;
+
     if (EnableSSAO)
     {
         value = min(g_SSAOParams[0].z
             * (tex2Dlod(g_depthBasedEffectsTextureLinearSmlSampler, float4(product, 0.0, 0.0)).x - 1.0) + 1.0, 1.0);
+
         if (Shadow == 0)
         {
             product3 = value * power;
@@ -595,9 +625,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
     {
         product4 = power.xzy;
     }
+
     float value53, value57, product42, product44, sum57, value63, sum58, sum59;
     float2 value5;
     float3 direction7, value56;
+
     if (Shadow == 0)
     {
         if (EnableSSAO)
@@ -608,9 +640,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         {
             value5 = power.yz;
         }
+
         direction7 = normalize(direction2 + direction4);
+
         float dotProduct5 = dot(direction2, direction7);
         float value51;
+
         if (EnableStochasticFlakes)
         {
             value51 = -product2;
@@ -619,8 +654,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         {
             value51 = -gBufferChannel0Sample.y * gBufferChannel0Sample.y;
         }
+
         float sum47 = value51 + 1.0;
         float value52;
+
         if (EnableStochasticFlakes)
         {
             value52 = sqrt(product2);
@@ -629,15 +666,20 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         {
             value52 = abs(gBufferChannel0Sample.y);
         }
+
         value53 = min(power1 * power1 * 3.2, 1.0);
+
         float value54 = exp2(dotProduct5 * (dotProduct5 * -5.55473 - 6.98316));
+
         if (EnableSSAO)
         {
             power = product3 * value;
         }
+
         float3 sum48 = value53 * (product4 / (power.x + 0.004) - 1.0) + 1.0;
         float3 sum49 = (1.0 - power1 * sum48) * value54 + sum48 * power1;
         float2 value55;
+
         if (!EnableSSAO)
         {
             value55 = sum49.yz;
@@ -646,23 +688,30 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         {
             value55 = sum49.zy;
         }
+
         value56 = condition4 ? lerp(lerp(power1, power, power1), 1.0, value54) : float3(sum49.x, value55.yx);
         value57 = min(power1 * 50.0, 1.0);
+
         float sum55 = sum47 * sum47 + max(0.3 - value52 * 1.3, 0.0);
         float value62 = max(sum55, 0.01597927);
         float product41 = value62 * value62;
+
         product42 = product41 * product41;
+
         float product43 = sum55 * sum55;
+
         product44 = product43 * 0.5;
         sum57 = 1.0 - product43 * 0.5;
         value63 = max(1.0 - sum55 * sum55, 0.001);
         sum58 = value63 * 4.0 + 1.0;
         sum59 = sum55 * (dotProduct5 * dotProduct5) * 2.5 - 1.0;
     }
+
     float dotProduct1 = dot(direction, direction2);
     float dotProduct2 = dot(direction, direction4);
     float value60, value65;
     float3 product45, value50;
+
     if (Shadow == 0)
     {
         float factor = saturate(dotProduct1);
@@ -678,6 +727,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         float sum60 = sum59 * exp2(factor * (factor * -5.55473 - 6.98316)) + 1.0;
         float sum61 = sum59 * exp2(abs(dotProduct2) * (abs(dotProduct2) * -5.55473 - 6.98316)) + 1.0;
         float value64;
+
         if (!EnableStochasticFlakes)
         {
             value64 = sum61;
@@ -687,6 +737,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             value64 = sum60;
             sum60 = sum61;
         }
+
         value65 = max(factor * ((1.0 - (condition4 ? power1 : value53)) * (value64 * sum60 * 0.3183099)), 0.0);
         product45 = factor * (value57
             * ((condition4 ? lerp(ratio10, ratio7, value20) : ratio10) * (condition4 ? blended2 : ratio9)) * value56);
@@ -695,6 +746,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
     {
         float value18;
         float3 product12, product13;
+
         if (EnableSSAO)
         {
             value18 = condition3 ? 1.0 : value;
@@ -705,19 +757,24 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
         {
             product13 = power.zxy;
         }
+
         if (EnableSSAO)
         {
             power = product13;
         }
+
         if (value21 == 1.0)
         {
             float sum25, product16;
+
             if (!EnableStochasticFlakes)
             {
                 float value22 = max(1.0 - gBufferChannel0Sample.y * gBufferChannel0Sample.y, 0.003921569);
+
                 product16 = value22 * value22;
                 sum25 = product16 * 2.0;
             }
+
             float dotProduct3 = dot(direction4, direction2);
             float sum19 = 1.5707963 - abs(dotProduct2) * 0.156583;
             float value24 = sqrt(1.0 - abs(dotProduct2));
@@ -747,6 +804,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float product25 = ratio2 * product22;
             float ratio3 = sqrt(1.0 - product25 * product25) * 0.5 / value27;
             float3 value31;
+
             if (EnableSSAO)
             {
                 value31 = pow(product13, ratio3);
@@ -755,6 +813,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value31 = exp2(product1 * ratio3);
             }
+
             float2 value32 = exp2(sum24.yz * 1.442695);
             float sum30 = 1.0 - (sum29 * (product24 * product24) * 0.9534794 + 0.04652057);
             float product26 = sum30 * sum30;
@@ -765,6 +824,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float product29 = sum34 * sum34;
             float3 direction5 = normalize(sum23);
             float3 value37;
+
             if (EnableSSAO)
             {
                 value37 = sqrt(product13);
@@ -773,15 +833,19 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value37 = sqrt(power);
             }
+
             float3 product31 = value37
                 * (power1 * (lerp(saturate((dot(direction5, direction2) + 1.0) * 0.25), sum21, 0.33) * 0.3183099));
             float sum26;
+
             if (EnableStochasticFlakes)
             {
                 float value23 = min(max(1.0 - product2, 0.003921569), 1.0);
+
                 product16 = value23 * value23;
                 sum26 = product16 * 2.0;
             }
+
             float value30 = product16 * product16;
             float4 product18 = product16 * float4(0.5, 2.5066283, 1.2533141, 5.0132565);
             float product21 = value28 * (exp2(product17.x / value30 * 1.442695) / product18.y)
@@ -790,6 +854,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float3 product27 = value32.x
                 * (exp2(product17.y / product23 * 1.442695) / product18.z * (value31 * product26));
             float value33;
+
             if (EnableStochasticFlakes)
             {
                 value33 = sum26 * sum26;
@@ -798,14 +863,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value33 = sum25 * sum25;
             }
+
             if (Shadow == 1)
             {
                 float value29 = condition3 ? saturate(dotProduct3 + 1.0) : 1.0;
+
                 product21 *= value29;
                 product27 *= value29 * value29;
             }
+
             float3 sum31 = product21 * 0.25 + value19 * product27;
             float3 value34, value35;
+
             if (!EnableSSAO)
             {
                 value34 = exp2(product1 * ratio1.y);
@@ -813,15 +882,19 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             else
             {
                 float3 power2 = pow(product13, ratio1.y);
+
                 value35 = power2 * power2;
             }
+
             if (!EnableSSAO)
             {
                 value35 = value34.zyx * value34.zyx;
             }
+
             float3 product30 = exp2(product17.z / value33 * 1.442695) / product18.w * (sum33 * product29 * value35)
                 * value32.y;
             float2 value36;
+
             if (EnableSSAO)
             {
                 value36 = product30.xz;
@@ -830,7 +903,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value36 = product30.zx;
             }
+
             float2 value38 = min(-(product31.xz + (value36 + sum31.xz)), 0.0);
+
             value50 = float3(-value38.x, -min(-(product31.y + (product30.y + sum31.y)), 0.0), -value38.y);
         }
         else
@@ -840,6 +915,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float factor2 = saturate(dot(direction, direction6));
             float dotProduct4 = dot(direction2, direction6);
             float value39;
+
             if (EnableStochasticFlakes)
             {
                 value39 = -product2;
@@ -848,8 +924,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value39 = -gBufferChannel0Sample.y * gBufferChannel0Sample.y;
             }
+
             float sum35 = value39 + 1.0;
             float value40;
+
             if (EnableStochasticFlakes)
             {
                 value40 = sqrt(product2);
@@ -858,10 +936,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value40 = abs(gBufferChannel0Sample.y);
             }
+
             float value41 = min(power1 * power1 * 3.2, 1.0);
             float value43 = exp2(dotProduct4 * (dotProduct4 * -5.55473 - 6.98316));
             bool condition6 = value21 == 2.0;
             float3 value42;
+
             if (EnableSSAO)
             {
                 value42 = product12 * value18;
@@ -870,10 +950,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value42 = power;
             }
+
             float3 sum36 = value41 * (product13 / (value42.x + 0.004) - 1.0) + 1.0;
             float3 sum37 = (1.0 - power1 * sum36) * value43 + sum36 * power1;
             float value45;
             float2 value44;
+
             if (!EnableSSAO)
             {
                 value45 = sum37.z;
@@ -883,10 +965,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
                 value45 = sum37.y;
                 value44 = sum37.xz;
             }
+
             if (!EnableSSAO)
             {
                 value44 = sum37.yx;
             }
+
             float product32 = factor2 * factor2;
             float sum38 = 1.0001 - factor2 * factor2;
             float product33 = sum38 * sum38;
@@ -909,6 +993,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float sum45 = sum44 * exp2(factor1 * (factor1 * -5.55473 - 6.98316)) + 1.0;
             float sum46 = sum44 * exp2(abs(dotProduct2) * (abs(dotProduct2) * -5.55473 - 6.98316)) + 1.0;
             float value49;
+
             if (!EnableStochasticFlakes)
             {
                 value49 = sum46;
@@ -918,18 +1003,22 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
                 value49 = sum45;
                 sum45 = sum46;
             }
+
             float product38 = value46
                 * ((condition6 ? lerp(ratio6, ratio4, value20) : ratio6)
                 * (condition6 ? lerp(ratio5, sum42 / sum43, value20) : ratio5));
             float product39 = factor1 * ((1.0 - (condition6 ? power1 : value41)) * (value49 * sum45 * 0.3183099));
+
             if (EnableSSAO)
             {
                 value18 = 1.0;
             }
+
             value50 = power * max(product39, 0.0) + factor1
                 * (product38 * (condition6 ? lerp(lerp(power1, value42, power1), 1.0, value43)
                 : float3(value44.x, value45, value44.y)));
         }
+
         if (Shadow == 1 || Shadow == 3)
         {
             float2 blended1 = lerp(g_staticShadowAtlasUVRanges.xz, g_staticShadowAtlasUVRanges.yw, sum51);
@@ -943,9 +1032,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             float sum53, staticShadowAtlasSample, value59, staticShadowAtlasSample2, staticShadowAtlasSample5,
                 staticShadowAtlasSample6;
             float2 factor11;
+
             if (!LowQuality)
             {
                 float2 factor6 = saturate(g_kernelSize.x * float2(1.2, -1.2) + blended1.x);
+
                 sum53 = g_staticShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared, saturate(blended1), sum52)
                     * 0.120892 + g_staticShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared,
                     float2(factor6.x, factor7), sum52) * 0.110858;
@@ -964,14 +1055,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
             {
                 value59 = factor13.z;
             }
+
             float staticShadowAtlasSample1 = g_staticShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared,
                 float2(value59, factor7), sum52);
+
             if (!LowQuality)
             {
                 factor15 = factor11.y;
             }
+
             float staticShadowAtlasSample4 = g_staticShadowAtlas.SampleCmpLevelZero(SS_SHADOW_MAP_shared,
                 float2(factor10, factor15), sum52);
+
             if (!LowQuality)
             {
                 value60 = staticShadowAtlasSample2 * 0.11105
@@ -987,12 +1082,15 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
                     * 0.33333334;
             }
         }
+
         if (EnableSSAO)
         {
             product8 *= value18;
         }
     }
+
     float value66;
+
     if (Shadow == 0)
     {
         value66 = product4.x * value65 + product45.x;
@@ -1001,7 +1099,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
     {
         value66 = value50.x;
     }
+
     float2 value67;
+
     if (Shadow == 0)
     {
         value67 = value5 * value65 + product45.yz;
@@ -1010,15 +1110,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
     {
         value67 = value50.yz;
     }
+
     float product46 = product8 * (value66 * input.texcoord1.x);
     float product47 = product8 * (value67.x * input.texcoord1.y);
     float product48 = product8 * (value67.y * input.texcoord1.z);
+
     if (Shadow == 1 || Shadow == 3)
     {
         product46 *= value60;
         product47 *= value60;
         product48 *= value60;
     }
+
     if (Shadow <= 1)
     {
         output.sv_target0.xyz = float3(product46, product47, product48);
@@ -1027,6 +1130,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool EnableSSAO, uniform bool Enab
     {
         output.sv_target0.xyz = float3(value61 * product46, value61 * product47, value61 * product48);
     }
+
     return output;
 }
 
@@ -1044,6 +1148,7 @@ VS_OUTPUT fxo_entry3(VS_INPUT_1 input)
     float sum3 = input.texcoord8.y * sum1 - sum * input.texcoord8.z;
     float sum4 = input.texcoord8.z * sum2 - sum1 * input.texcoord8.x;
     float sum5 = input.texcoord8.x * sum - sum2 * input.texcoord8.y;
+
     output.sv_position0 = mul(float4(float3(sum3 * 2.0 + product.x + input.texcoord5.x, sum4 * 2.0 + product.y
         + input.texcoord5.y, sum5 * 2.0 + product1 + input.texcoord5.z), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = input.texcoord5;
@@ -1051,6 +1156,7 @@ VS_OUTPUT fxo_entry3(VS_INPUT_1 input)
     output.texcoord2 = input.texcoord7;
     output.texcoord3 = input.texcoord8;
     output.texcoord4 = input.texcoord9;
+
     return output;
 }
 

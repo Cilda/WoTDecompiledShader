@@ -291,8 +291,10 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -302,8 +304,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float value = frac(sin(dot(input.texcoord0, float2(12.9898, 78.233))) * 43758.547);
     float value1 = frac(sin(dot(input.texcoord0.yx, float2(12.9898, 78.233))) * 43758.547);
     float dotProduct = dot(-input.texcoord0, float2(12.9898, 78.233));
+
     output.sv_target0 = float4(value, value1, frac(sin(dotProduct) * 43758.547),
         frac(sin(dot(-input.texcoord0.yx, float2(12.9898, 78.233))) * 43758.547));
+
     return output;
 }
 
@@ -314,6 +318,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         value22, sum33, value23, sum2, product3;
     float2 value, product, sum, sum1, product2, sum8, sum12, sum16, sum21, sum25, sum29, product4;
     float3 ratio, ratio1;
+
     if (Ps_method == 4)
     {
         value = frac(input.sv_position0.xy * g_resolution * 0.0625);
@@ -327,16 +332,20 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             sum = frac(input.sv_position0.xy * 0.0078125) * 128.0 + float2(-64.34062, -72.46562);
         }
+
         float sum6;
+
         if (Ps_method <= 1)
         {
             sum2 = input.sv_position0.y + 0.0;
+
             if (Ps_method == 0)
             {
                 sum6 = frac(sum2 * 0.0078125) * 128.0 - 72.46562;
                 product3 = sum6 * sum6;
             }
         }
+
         if (Ps_method == 0 || Ps_method == 2)
         {
             sum1 = input.sv_position0.x + float2(0.001, 0.002);
@@ -347,49 +356,65 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
             sum25 = input.sv_position0.x + float2(0.011000001, 0.012);
             sum29 = input.sv_position0.x + float2(0.013, 0.014);
             sum33 = input.sv_position0.x + 0.015000001;
+
             if (Ps_method == 0)
             {
                 float2 sum5 = frac(sum1 * 0.0078125) * 128.0 - 64.34062;
+
                 product2 = sum5 * sum5;
                 product4 = sum6 * sum5;
                 value3 = frac(dot(float3(product2.y, product3, product4.y), float3(20.390625, 60.703125, 2.4281209)));
+
                 float2 sum11 = frac(sum8 * 0.0078125) * 128.0 - 64.34062;
                 float2 product5 = sum11 * sum11;
                 float2 product6 = sum6 * sum11;
+
                 value5 = frac(dot(float3(product5.y, product3, product6.y), float3(20.390625, 60.703125, 2.4281209)));
                 value6 = frac(dot(float3(product5.x, product3, product6.x), float3(20.390625, 60.703125, 2.4281209)));
+
                 float2 sum15 = frac(sum12 * 0.0078125) * 128.0 - 64.34062;
                 float2 product7 = sum15 * sum15;
                 float2 product8 = sum6 * sum15;
+
                 value9 = frac(dot(float3(product7.y, product3, product8.y), float3(20.390625, 60.703125, 2.4281209)));
                 value10 = frac(dot(float3(product7.x, product3, product8.x), float3(20.390625, 60.703125, 2.4281209)));
+
                 float2 sum19 = frac(sum16 * 0.0078125) * 128.0 - 64.34062;
                 float2 product9 = sum19 * sum19;
                 float2 product10 = sum6 * sum19;
+
                 value12 = frac(dot(float3(product9.y, product3, product10.y), float3(20.390625, 60.703125, 2.4281209)));
                 value13 = frac(dot(float3(product9.x, product3, product10.x), float3(20.390625, 60.703125, 2.4281209)));
+
                 float2 sum24 = frac(sum21 * 0.0078125) * 128.0 - 64.34062;
                 float2 product11 = sum24 * sum24;
                 float2 product12 = sum6 * sum24;
+
                 value16 = frac(dot(float3(product11.y, product3, product12.y),
                     float3(20.390625, 60.703125, 2.4281209)));
                 value17 = frac(dot(float3(product11.x, product3, product12.x),
                     float3(20.390625, 60.703125, 2.4281209)));
+
                 float2 sum28 = frac(sum25 * 0.0078125) * 128.0 - 64.34062;
                 float2 product13 = sum28 * sum28;
                 float2 product14 = sum6 * sum28;
+
                 value19 = frac(dot(float3(product13.y, product3, product14.y),
                     float3(20.390625, 60.703125, 2.4281209)));
                 value20 = frac(dot(float3(product13.x, product3, product14.x),
                     float3(20.390625, 60.703125, 2.4281209)));
+
                 float2 sum32 = frac(sum29 * 0.0078125) * 128.0 - 64.34062;
                 float2 product15 = sum32 * sum32;
                 float2 product16 = sum6 * sum32;
+
                 value21 = frac(dot(float3(product15.y, product3, product16.y),
                     float3(20.390625, 60.703125, 2.4281209)));
                 value22 = frac(dot(float3(product15.x, product3, product16.x),
                     float3(20.390625, 60.703125, 2.4281209)));
+
                 float sum34 = frac(sum33 * 0.0078125) * 128.0 - 64.34062;
+
                 value23 = frac(dot(float3(sum34 * sum34, product3, sum6 * sum34),
                     float3(20.390625, 60.703125, 2.4281209)));
             }
@@ -399,6 +424,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
             sum1 = input.sv_position0.x + float2(0.0001, 0.0002);
         }
     }
+
     if (Ps_method == 4)
     {
         sum1 = ratio.xz;
@@ -407,6 +433,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum8 = input.sv_position0.x + float2(0.00029999999, 0.0004);
     }
+
     if (Ps_method == 4)
     {
         sum8 = ratio1.xy;
@@ -415,6 +442,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum12 = input.sv_position0.x + float2(0.00049999997, 0.00059999997);
     }
+
     if (Ps_method == 4)
     {
         sum12 = ratio.xz;
@@ -423,6 +451,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum16 = input.sv_position0.x + float2(0.0007, 0.0008);
     }
+
     if (Ps_method == 4)
     {
         sum16 = ratio1.xy;
@@ -431,6 +460,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum21 = input.sv_position0.x + float2(0.0009, 0.0009999999);
     }
+
     if (Ps_method == 4)
     {
         sum21 = ratio.xz;
@@ -439,6 +469,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum25 = input.sv_position0.x + float2(0.0011, 0.0011999999);
     }
+
     if (Ps_method == 4)
     {
         sum25 = ratio1.xy;
@@ -447,6 +478,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum29 = input.sv_position0.x + float2(0.0013, 0.0014);
     }
+
     if (Ps_method == 4)
     {
         sum29 = ratio.xz;
@@ -455,7 +487,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum33 = input.sv_position0.x + 0.0015;
     }
+
     float2 value1;
+
     if (Ps_method == 4)
     {
         sum33 = ratio1.x;
@@ -464,11 +498,14 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         value1 = input.sv_position0.xy;
     }
+
     if (Ps_method == 4)
     {
         value1 = value * 256.0 / g_resolution;
     }
+
     float4 textureSample = tex2D(g_samplerSampler, value1);
+
     if (Ps_method == 0 || Ps_method == 3)
     {
         output.sv_target0.yzw = textureSample.yzw * 0.99;
@@ -477,14 +514,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         output.sv_target0.yzw = 0.0;
     }
+
     float product1, sum20;
+
     if (Ps_method == 0 || Ps_method == 2 || Ps_method == 3)
     {
         product1 = textureSample.x * (Ps_method == 2 ? 0.001 : 0.99);
+
         if (Ps_method == 0)
         {
             float sum7 = frac(dot(float3(product2.x, product3, product4.x), float3(20.390625, 60.703125, 2.4281209)))
                 + (product1 + frac(dot(sum.xyy * sum.xyx, float3(20.390625, 60.703125, 2.4281209))));
+
             sum20 = value12 + (value13 + (value9 + (value10 + (value5 + (value6 + (value3 + sum7))))));
         }
         else if (Ps_method == 2)
@@ -496,10 +537,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         sum2 = ratio.y;
     }
+
     if (Ps_method == 1 || Ps_method == 2 || Ps_method == 4)
     {
         float sum3 = textureSample.x + tex2D(g_samplerSampler, float2(sum1.x, sum2)).x;
         float value2;
+
         if (Ps_method == 2)
         {
             value2 = sum3 * 0.001 + input.sv_position0.y;
@@ -508,8 +551,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value2 = sum2;
         }
+
         float sum4 = tex2D(g_samplerSampler, float2(sum1.y, value2)).x + sum3;
         float value4;
+
         if (Ps_method == 2)
         {
             value4 = sum4 * 0.001 + input.sv_position0.y;
@@ -518,7 +563,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value4 = sum2;
         }
+
         float sum9 = sum4 + tex2D(g_samplerSampler, float2(sum8.x, value4)).x;
+
         if (Ps_method == 2)
         {
             sum2 = sum9 * 0.001 + input.sv_position0.y;
@@ -527,8 +574,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             sum2 = ratio1.z;
         }
+
         float sum10 = tex2D(g_samplerSampler, float2(sum8.y, sum2)).x + sum9;
         float value7;
+
         if (Ps_method == 2)
         {
             value7 = sum10 * 0.001 + input.sv_position0.y;
@@ -537,8 +586,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value7 = sum2;
         }
+
         float sum13 = sum10 + tex2D(g_samplerSampler, float2(sum12.x, value7)).x;
         float value8;
+
         if (Ps_method == 2)
         {
             value8 = sum13 * 0.001 + input.sv_position0.y;
@@ -547,8 +598,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value8 = sum2;
         }
+
         float sum14 = tex2D(g_samplerSampler, float2(sum12.y, value8)).x + sum13;
         float value11;
+
         if (Ps_method == 2)
         {
             value11 = sum14 * 0.001 + input.sv_position0.y;
@@ -557,7 +610,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value11 = sum2;
         }
+
         float sum17 = sum14 + tex2D(g_samplerSampler, float2(sum16.x, value11)).x;
+
         if (Ps_method == 2)
         {
             sum2 = sum17 * 0.001 + input.sv_position0.y;
@@ -566,8 +621,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             sum2 = (product.y + 2.0) * 16.0 / g_resolution;
         }
+
         float sum18 = tex2D(g_samplerSampler, float2(sum16.y, sum2)).x + sum17;
         float value14;
+
         if (Ps_method == 2)
         {
             value14 = sum18 * 0.001 + input.sv_position0.y;
@@ -576,8 +633,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value14 = sum2;
         }
+
         float sum22 = sum18 + tex2D(g_samplerSampler, float2(sum21.x, value14)).x;
         float value15;
+
         if (Ps_method == 2)
         {
             value15 = sum22 * 0.001 + input.sv_position0.y;
@@ -586,8 +645,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value15 = sum2;
         }
+
         float sum23 = tex2D(g_samplerSampler, float2(sum21.y, value15)).x + sum22;
         float value18;
+
         if (Ps_method == 2)
         {
             value18 = sum23 * 0.001 + input.sv_position0.y;
@@ -596,7 +657,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             value18 = sum2;
         }
+
         float sum26 = sum23 + tex2D(g_samplerSampler, float2(sum25.x, value18)).x;
+
         if (Ps_method == 2)
         {
             sum2 = sum26 * 0.001 + input.sv_position0.y;
@@ -605,21 +668,28 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
         {
             sum2 = (product.y + 3.0) * 16.0 / g_resolution;
         }
+
         float sum27 = tex2D(g_samplerSampler, float2(sum25.y, sum2)).x + sum26;
+
         if (Ps_method == 2)
         {
             sum2 = sum27 * 0.001 + input.sv_position0.y;
         }
+
         float sum30 = sum27 + tex2D(g_samplerSampler, float2(sum29.x, sum2)).x;
+
         if (Ps_method == 2)
         {
             sum2 = sum30 * 0.001 + input.sv_position0.y;
         }
+
         float sum31 = tex2D(g_samplerSampler, float2(sum29.y, sum2)).x + sum30;
+
         if (Ps_method == 2)
         {
             sum2 = sum31 * 0.001 + input.sv_position0.y;
         }
+
         output.sv_target0.x = sum31 + tex2D(g_samplerSampler, float2(sum33, sum2)).x;
     }
     else if (Ps_method == 0)
@@ -630,6 +700,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Ps_method)
     {
         output.sv_target0.x = product1;
     }
+
     return output;
 }
 

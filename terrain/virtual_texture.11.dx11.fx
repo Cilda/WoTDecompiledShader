@@ -664,9 +664,11 @@ struct VS_INPUT_2
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -680,15 +682,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SharpenEnabled)
     float3 sum, sum3, vtChannel1TextureXyz;
     float4 vtChannel1TextureSample1, vtChannel1TextureSample2, factor, vtChannel0TextureSample1,
         vtChannel1TextureSample3, vtChannel1TextureSample4;
+
     if (SharpenEnabled)
     {
         sum = input.texcoord1.xyx + float3(0.0015625, 0.0015625, -0.0015625);
+
         float4 sum1 = gbChannel0TextureSample - tex2Dlod(g_gbChannel0Sampler, float4(sum.xy, 0.0, 0.0)) * 0.25;
         float4 gbChannel0TextureSample1 = tex2Dlod(g_gbChannel0Sampler, float4(sum.zy, 0.0, 0.0));
+
         sum2 = input.texcoord1.y - 0.0015625;
         vtChannel1TextureSample1 = tex2Dlod(g_vtChannel1Sampler, float4(float2(sum.x, sum2), 0.0, 0.0));
         vtChannel1TextureSample2 = tex2Dlod(g_vtChannel1Sampler, float4(float2(sum.z, sum2), 0.0, 0.0));
+
         float4 gbChannel0TextureSample2 = tex2Dlod(g_gbChannel0Sampler, float4(float2(sum.x, sum2), 0.0, 0.0));
+
         factor = saturate(gbChannel0TextureSample
             + (sum1 - gbChannel0TextureSample1 * 0.25 - gbChannel0TextureSample2 * 0.25
             - tex2Dlod(g_gbChannel0Sampler, float4(float2(sum.z, sum2), 0.0, 0.0)) * 0.25));
@@ -702,12 +709,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SharpenEnabled)
     {
         vtChannel1TextureXyz = vtChannel1TextureSample.xyz;
     }
+
     if (SharpenEnabled)
     {
         vtChannel1TextureXyz = saturate(vtChannel1TextureSample.xyz - vtChannel1TextureSample4.xyz * 0.25
             - vtChannel1TextureSample3.xyz * 0.25 - vtChannel1TextureSample1.xyz * 0.25 - vtChannel1TextureSample2.xyz
             * 0.25 + vtChannel1TextureSample.xyz);
     }
+
     float2 sum4 = vtChannel1TextureXyz.xy * 2.0 - 1.0;
     float value = sqrt(1.0 - min(dot(sum4.yx, sum4.yx), 1.0));
     float dotProduct = dot(g_sh9[2], float4(1.0, value, sum4.yx));
@@ -716,6 +725,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SharpenEnabled)
     float3 product = vtChannel1TextureXyz.z
         * (saturate(dot(-g_sunLight.m_dir.yzx, float3(value, sum4.yx))) * g_sunLight.m_color.xyz);
     float3 value3;
+
     if (!SharpenEnabled)
     {
         value3 = vtChannel0TextureSample.xyz * gbChannel0TextureSample.w + gbChannel0TextureSample.xyz;
@@ -726,8 +736,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SharpenEnabled)
             + (sum3 - vtChannel0TextureSample1.xyz * 0.25
             - tex2Dlod(g_vtChannel0Sampler, float4(float2(sum.z, sum2), 0.0, 0.0)).xyz * 0.25)) * factor.w + factor.xyz;
     }
+
     output.sv_target0 = float4((product.x + value1) * value3.x, (product.y + value2) * value3.y,
         (product.z + max(dotProduct, 0.0001)) * value3.z, 1.0);
+
     return output;
 }
 
@@ -743,6 +755,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     float vtChannel0TextureW, sum3;
     float3 factor1;
     float4 factor, gbChannel0TextureSample4, factor2, sum6, value, value1;
+
     if (SharpenEnabled)
     {
         float3 sum = input.texcoord1.xyx + float3(0.0015625, 0.0015625, -0.0015625);
@@ -750,28 +763,36 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
         float4 vtChannel0TextureSample1 = tex2Dlod(g_vtChannel0Sampler, float4(sum.zy, 0.0, 0.0));
         float sum2 = input.texcoord1.y - 0.0015625;
         float4 vtChannel0TextureSample2 = tex2Dlod(g_vtChannel0Sampler, float4(float2(sum.x, sum2), 0.0, 0.0));
+
         factor = saturate(vtChannel0TextureSample
             + (sum1 - vtChannel0TextureSample1 * 0.25 - vtChannel0TextureSample2 * 0.25
             - tex2Dlod(g_vtChannel0Sampler, float4(float2(sum.z, sum2), 0.0, 0.0)) * 0.25));
+
         float4 gbChannel0TextureSample1 = tex2Dlod(g_gbChannel0Sampler, float4(sum.xy, 0.0, 0.0));
         float4 gbChannel0TextureSample2 = tex2Dlod(g_gbChannel0Sampler, float4(sum.zy, 0.0, 0.0));
         float4 gbChannel0TextureSample3 = tex2Dlod(g_gbChannel0Sampler, float4(float2(sum.x, sum2), 0.0, 0.0));
+
         gbChannel0TextureSample4 = tex2Dlod(g_gbChannel0Sampler, float4(float2(sum.z, sum2), 0.0, 0.0));
         factor1 = saturate(gbChannel0TextureSample.xyw
             + (gbChannel0TextureSample.xyw - gbChannel0TextureSample1.xyw * 0.25 - gbChannel0TextureSample2.xyw * 0.25
             - gbChannel0TextureSample3.xyw * 0.25 - gbChannel0TextureSample4.xyw * 0.25));
+
         float4 vtChannel1TextureSample1 = tex2Dlod(g_vtChannel1Sampler, float4(float2(sum.x, sum2), 0.0, 0.0));
         float4 vtChannel1TextureSample2 = tex2Dlod(g_vtChannel1Sampler, float4(float2(sum.z, sum2), 0.0, 0.0));
         float4 sum5 = gbChannel1TextureSample - tex2Dlod(g_gbChannel1Sampler, float4(sum.xy, 0.0, 0.0)) * 0.25;
         float4 gbChannel1TextureSample1 = tex2Dlod(g_gbChannel1Sampler, float4(sum.zy, 0.0, 0.0));
         float4 gbChannel1TextureSample2 = tex2Dlod(g_gbChannel1Sampler, float4(float2(sum.x, sum2), 0.0, 0.0));
+
         factor2 = saturate(gbChannel1TextureSample
             + (sum5 - gbChannel1TextureSample1 * 0.25 - gbChannel1TextureSample2 * 0.25
             - tex2Dlod(g_gbChannel1Sampler, float4(float2(sum.z, sum2), 0.0, 0.0)) * 0.25));
+
         float4 vtChannel1TextureSample3 = tex2Dlod(g_vtChannel1Sampler, float4(sum.zy, 0.0, 0.0));
+
         sum6 = vtChannel1TextureSample - tex2Dlod(g_vtChannel1Sampler, float4(sum.xy, 0.0, 0.0)) * 0.25
             - vtChannel1TextureSample3 * 0.25 - vtChannel1TextureSample1 * 0.25 - vtChannel1TextureSample2 * 0.25
             + vtChannel1TextureSample;
+
         if (HeightMapEnabled)
         {
             sum3 = gbChannel0TextureSample.z - gbChannel0TextureSample1.z * 0.25 - gbChannel0TextureSample2.z * 0.25
@@ -784,8 +805,10 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         vtChannel0TextureW = vtChannel0TextureSample.w;
     }
+
     float vtChannel1TextureZ, vtChannel1TextureZ1, value4;
     float4 vtChannel3TextureSample, gbChannel3TextureSample;
+
     if (HeightMapEnabled)
     {
         if (SharpenEnabled)
@@ -796,6 +819,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
         {
             vtChannel1TextureZ = vtChannel1TextureSample.z;
         }
+
         if (SharpenEnabled)
         {
             vtChannel1TextureZ = value.z;
@@ -804,12 +828,16 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
         {
             vtChannel1TextureZ1 = vtChannel1TextureSample.z;
         }
+
         if (SharpenEnabled)
         {
             vtChannel1TextureZ1 = value1.z;
         }
+
         vtChannel3TextureSample = tex2Dlod(g_vtChannel3Sampler, float4(input.texcoord1, 0.0, 0.0));
+
         float sum8 = vtChannel3TextureSample.w * 2.0 - 1.0 - (vtChannel0TextureW * 2.0 - 1.0);
+
         if (!SharpenEnabled)
         {
             value4 = saturate((0.15 - max(gbChannel0TextureSample.z, sum8)) * 6.6666665);
@@ -819,9 +847,12 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
             value4 = max((0.15 - max(saturate(gbChannel0TextureSample.z + (sum3 - gbChannel0TextureSample4.z * 0.25)),
                 sum8)) * 6.6666665, 0.0);
         }
+
         gbChannel3TextureSample = tex2Dlod(g_gbChannel3Sampler, float4(input.texcoord1, 0.0, 0.0));
     }
+
     float3 vtChannel0TextureXyz;
+
     if (!SharpenEnabled)
     {
         vtChannel0TextureXyz = vtChannel0TextureSample.xyz;
@@ -830,7 +861,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         vtChannel0TextureXyz = factor.xyz;
     }
+
     float2 gbChannel0TextureYw;
+
     if (!SharpenEnabled)
     {
         gbChannel0TextureYw = gbChannel0TextureSample.yw;
@@ -839,7 +872,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         gbChannel0TextureYw = factor1.yz;
     }
+
     output.sv_target0.xyz = vtChannel0TextureXyz * gbChannel2TextureSample.w + gbChannel2TextureSample.xyz;
+
     if (!SharpenEnabled)
     {
         output.sv_target0.w = vtChannel0TextureSample.w * gbChannel0TextureSample.w + gbChannel0TextureSample.y;
@@ -848,8 +883,10 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         output.sv_target0.w = factor.w * factor1.z + factor1.y;
     }
+
     output.sv_target2 = float4(vtChannel2TextureSample.x, vtChannel2TextureSample.y * gbChannel0TextureYw.y
         + gbChannel0TextureYw.x, vtChannel2TextureSample.zw);
+
     if (!HeightMapEnabled)
     {
         output.sv_target3 = 0.0;
@@ -859,10 +896,12 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
         output.sv_target3 = float4(vtChannel3TextureSample.xyz, gbChannel3TextureSample.z
             + lerp(vtChannel3TextureSample.w, gbChannel3TextureSample.y, gbChannel3TextureSample.x));
     }
+
     float dotProduct, dotProduct1;
     float2 sum4, product;
     float3 value2;
     float4 factor3;
+
     if (!SharpenEnabled)
     {
         sum4 = vtChannel1TextureSample.yw * 2.0 - 1.0;
@@ -879,8 +918,10 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
         {
             value2 = value1.xwy;
         }
+
         float2 sum7 = value2.yz * 2.0 - 1.0;
         float2 value3;
+
         if (!HeightMapEnabled)
         {
             value3 = sum7;
@@ -889,13 +930,16 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
         {
             value3 = sum7.yx;
         }
+
         dotProduct1 = dot(float3(value3.yx, 1.0), float3(-value3.yx, 1.0));
         product = ((sqrt(max(dotProduct1, 0.0001)) * sum7 * 2.0 + 0.0) * 0.5 + 0.5) * factor2.w;
+
         if (HeightMapEnabled)
         {
             product = product.yx;
         }
     }
+
     if (HeightMapEnabled)
     {
         output.sv_target1.z = lerp(min(vtChannel1TextureZ, 0.6), vtChannel1TextureZ1, value4);
@@ -908,7 +952,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         output.sv_target1.z = factor3.z;
     }
+
     float value5;
+
     if (!SharpenEnabled)
     {
         value5 = ((dotProduct * 2.0 - 1.0) * 0.5 + 0.5) * gbChannel1TextureSample.w + gbChannel1TextureSample.y;
@@ -917,7 +963,9 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         value5 = ((dotProduct1 * 2.0 - 1.0) * 0.5 + 0.5) * factor2.w + factor2.y;
     }
+
     float2 value6;
+
     if (!SharpenEnabled)
     {
         value6 = ((sqrt(max(dotProduct, 0.0001)) * sum4 * 2.0 + 0.0) * 0.5 + 0.5) * gbChannel1TextureSample.w
@@ -927,14 +975,18 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         value6 = product + factor2.zx;
     }
+
     float2 sum9 = value6 * 2.0 - 1.0;
     bool condition = dot(sum9.yx, sum9.yx) == 0.0;
     float2 direction = normalize(sum9.yx);
+
     if (!SharpenEnabled)
     {
         direction = condition ? 0.0 : direction;
     }
+
     float2 sum10 = sqrt(saturate(0.5 - (value5 * 2.0 - 1.0) * 0.5)) * direction * 0.5 + 0.5;
+
     if (!SharpenEnabled)
     {
         output.sv_target1.xyw = float3(vtChannel1TextureSample.x * gbChannel0TextureSample.w
@@ -944,16 +996,19 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input, uniform bool HeightMapEnabled, uniform b
     {
         output.sv_target1.xyw = float3(value2.x * factor1.z + factor1.x, condition ? 0.5 : sum10.yx);
     }
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input, uniform bool HeightMapEnabled)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = float4(tex2Dlod(g_vtChannel0Sampler, float4(input.texcoord1, 0.0, 0.0)).xyz, 0.5);
     output.sv_target1 = float4(1.0, 0.5, 0.0, 0.5);
     output.sv_target2 = float4(0.0, 0.09803922, 1.0, 0.0);
     output.sv_target3.z = 0.0;
+
     if (!HeightMapEnabled)
     {
         output.sv_target3.xyw = 0.0;
@@ -962,13 +1017,16 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input, uniform bool HeightMapEnabled)
     {
         output.sv_target3.xyw = 0.5;
     }
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry4(VS_OUTPUT input)
 {
     PS_OUTPUT_2 output;
+
     output.sv_depth0 = tex2Dlod(g_srcTextureLinearSampler, float4(input.texcoord1, 0.0, 0.0)).w < 1.0 ? 1.0 : 0.0;
+
     return output;
 }
 
@@ -976,9 +1034,11 @@ VS_OUTPUT_1 fxo_entry5(VS_INPUT_1 input)
 {
     VS_OUTPUT_1 output;
     float2 sum = input.position0.xy * float2(0.5, -0.5) + 0.5;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = lerp(lerp(g_tileCornersWS[0].xyz, g_tileCornersWS[1].xyz, sum.y),
         lerp(g_tileCornersWS[2].xyz, g_tileCornersWS[3].xyz, sum.y), sum.x);
+
     return output;
 }
 
@@ -996,11 +1056,13 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input)
     float product1 = (value1 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
     float sum2 = (value2 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
     float sum3 = (value1 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+
     output.sv_target0 = mul(float4(float3(input.texcoord0.x,
         tex2Dlod(atlasTilesHMSampler,
         float4(float2(lerp(product, (sum2 - 0.5) * g_atlasDescHM.tex.x, sum1.x),
         lerp(product1, (sum3 - 0.5) * g_atlasDescHM.tex.y, sum1.y)), 0.0, 0.0)).x, input.texcoord0.z), 1.0),
         g_viewProjMat).z;
+
     return output;
 }
 
@@ -1021,19 +1083,23 @@ VS_OUTPUT_1 fxo_entry7(VS_INPUT_1 input)
     float product = (value2 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x;
     float product1 = (value1 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
     float sum4 = (value2 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = float3(blended.x,
         tex2Dlod(atlasTilesHMSampler,
         float4(float2(lerp(product, (sum4 - 0.5) * g_atlasDescHM.tex.x, sum2.x),
         lerp(product1, (sum3 * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5) * g_atlasDescHM.tex.y, sum2.y)), 0.0,
         0.0)).x, blended.y);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = mul(float4(input.texcoord0, 1.0), g_viewProjMat).z;
+
     return output;
 }
 
@@ -1041,15 +1107,19 @@ VS_OUTPUT_2 fxo_entry9(VS_INPUT_2 input)
 {
     VS_OUTPUT_2 output;
     uint value = uint(input.position0.z) << 1u;
+
     output.sv_position0 = float4(input.position0.xy * g_quadConstants[value].xy + g_quadConstants[value].zw, 0.0, 1.0);
     output.texcoord0 = g_quadConstants[value + 1u];
+
     return output;
 }
 
 PS_OUTPUT fxo_entry10(VS_OUTPUT_2 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = input.texcoord0;
+
     return output;
 }
 

@@ -469,10 +469,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum7 = float(input.binormal0 >> 8u & 255u) * 0.007874016 - 1.0;
     float sum8 = float(input.binormal0 >> 16u & 255u) * 0.007874016 - 1.0;
     float3 value4;
+
     if (g_writeGBufferVelocityBranch)
     {
         int value2 = int(input.blendindices0 + g_prevWorldOffset);
         int2 value3 = value2 + int2(1, 2);
+
         value4 = mul(float4(float3(dot(g_world[value2], input.position0), dot(g_world[value3.x], input.position0),
             dot(g_world[value3.y], input.position0)), 1.0), g_reprojectionMat).xyw;
     }
@@ -480,6 +482,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         value4 = 0.0;
     }
+
     float4 ratio = 1.0 / g_atlasSizes;
     int4 value5 = int4(g_atlasIndexes);
     int2 value6 = int2(g_atlasSizes.xz);
@@ -492,6 +495,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product = ratio.x * value11.xyz;
     float4 value12 = float4(value10);
     float3 product1 = ratio.y * value12.xyz;
+
     output.sv_position0 = transformed;
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = float4(product.x, product1.x, product.y, product1.y);
@@ -505,6 +509,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord6 = float4(dotProduct, dotProduct1, dotProduct2, transformed.w);
     output.texcoord7 = float4(value4, 0.0);
     output.texcoord8 = input.texcoord0 * g_fadeParams.w;
+
     return output;
 }
 
@@ -563,6 +568,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     float sum8 = 1.0 - atlasBlendSample.w * atlasMetallicAOSample.y;
     float3 sum9 = sum7.y * input.texcoord4 + sum7.x * input.texcoord5;
     float dotProduct1 = dot(float3(product14, product15, product16), float3(1.0, 1.0, 1.0));
+
     output.sv_target0 = float4(atlasMetallicAOSample.x,
         lerp(atlasNormalGlossSpecSample.x, g_dirtParams.x * atlasNormalGlossSpecSample.x, product17),
         0.0 < g_fakeShadowsParams.z ? saturate((atlasAlbedoHeightSample.w - value24) / g_fakeShadowsParams.y) : 0.0,
@@ -572,6 +578,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     output.sv_target2 = float4(lerp(product5.xyz * (product16 / dotProduct1)
         + (product6.xyz * (product14 / dotProduct1) + product15 / dotProduct1 * product7.xyz), dirtMapSample.xyz,
         product17), 0.0);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord7.xy / input.texcoord7.z;
@@ -580,8 +587,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (AlphaTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -635,11 +644,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         bool condition14 = value2 == 4u;
         float value18 = value2 == 1u ? 0.50769234 : value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : condition14
             ? 0.046153847 : value17;
+
         if (g_fadeParams.z + 1.0 - (value2 == 0u ? 0.015384615 : value18) - float(alphaReference) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     return output;
 }
 
@@ -652,6 +663,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     float dotProduct1 = dot(g_world[value1.x], input.position0);
     float dotProduct2 = dot(g_world[value1.y], input.position0);
     float4 transformed = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -660,8 +672,10 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -670,14 +684,17 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
     output.texcoord6 = input.texcoord0 * g_fadeParams.w;
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_1 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -685,12 +702,14 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
     else
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
+
         if (ShadowAlgo == 3)
         {
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
             float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
                 + asmIndexTextureSample.xy;
             float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
             if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
                 && 0.0 < asmIndexTextureSample.w)
             {
@@ -698,6 +717,7 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
             }
         }
     }
+
     return output;
 }
 

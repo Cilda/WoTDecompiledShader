@@ -377,12 +377,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum6 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
     output.texcoord0 = float3(input.texcoord1, 1.3294117 - (1.0 - g_instance.m_row3.z)
         * abs(dot(sum3.yzx / length(sum3.yzx), g_cameraDir)));
     output.texcoord1 = (g_instance.m_row0.yzx * sum4.zxy - sum4.yzx * g_instance.m_row0.zxy) * 2.0 + direction;
     output.texcoord2 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum6 * g_localFogForwardParams.w : sum6);
+
     return output;
 }
 
@@ -390,18 +392,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(speedTreeDiffuseSampler, input.texcoord0.xy);
+
     if (diffuseMapSample.w - input.texcoord0.z < 0.0)
     {
         discard;
     }
+
     float3 product = lerp(g_leafLightAdj, 1.0, saturate(dot(-g_sunLight.m_dir, input.texcoord1)))
         * g_sunLight.m_color.xyz * g_material[0].xyz;
     float sum = g_material[1].x * max(dot(g_sh9[0], float4(1.0, input.texcoord1.yzx)), 0.0001) + product.x;
     float sum1 = g_material[1].y * max(dot(g_sh9[1], float4(1.0, input.texcoord1.yzx)), 0.0001) + product.y;
     float sum2 = g_material[1].z * max(dot(g_sh9[2], float4(1.0, input.texcoord1.yzx)), 0.0001) + product.z;
+
     output.sv_target0 = float4(diffuseMapSample.x * sum * input.texcoord2.w + input.texcoord2.x, diffuseMapSample.y
         * sum1 * input.texcoord2.w + input.texcoord2.y, diffuseMapSample.z * sum2 * input.texcoord2.w
         + input.texcoord2.z, diffuseMapSample.w * g_instance.m_row3.y);
+
     return output;
 }
 
@@ -414,21 +420,26 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
     float3 sum1 = g_instance.m_row0.w * input.texcoord0
         + (g_instance.m_row0.yzx * input.texcoord0.zxy - input.texcoord0.yzx * g_instance.m_row0.zxy);
     float3 sum2 = (g_instance.m_row0.xyz * sum1.yzx - sum1 * g_instance.m_row0.yzx) * 2.0 + input.texcoord0.zxy;
+
     output.sv_position0 = mul(float4((g_instance.m_row0.yzx * sum.zxy - sum.yzx * g_instance.m_row0.zxy) * 2.0
         + product + g_instance.m_row1.xyz, 1.0), g_viewProjMat);
     output.texcoord0 = float3(input.texcoord1, 1.3294117 - (1.0 - g_instance.m_row3.z)
         * abs(dot(sum2.yzx / length(sum2.yzx), g_cameraDir)));
+
     return output;
 }
 
 PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     if (tex2D(speedTreeDiffuseSampler, input.texcoord0.xy).w - input.texcoord0.z < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -457,11 +468,13 @@ VS_OUTPUT fxo_entry4(VS_INPUT_1 input)
     float sum4 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
     output.texcoord0 = float3(input.texcoord0.xy, g_instance.m_row3.z);
     output.texcoord1 = (g_instance.m_row0.yzx * sum2.zxy - sum2.yzx * g_instance.m_row0.zxy) * 2.0 + input.normal0;
     output.texcoord2 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum4 * g_localFogForwardParams.w : sum4);
+
     return output;
 }
 
@@ -473,9 +486,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
     float sum1 = g_material[1].y * max(dot(g_sh9[1], float4(1.0, input.texcoord1.yzx)), 0.0001) + product.y;
     float sum2 = g_material[1].z * max(dot(g_sh9[2], float4(1.0, input.texcoord1.yzx)), 0.0001) + product.z;
     float4 diffuseMapSample = tex2D(speedTreeDiffuseSampler, input.texcoord0.xy);
+
     output.sv_target0 = float4(sum * diffuseMapSample.x * input.texcoord2.w + input.texcoord2.x, sum1
         * diffuseMapSample.y * input.texcoord2.w + input.texcoord2.y, sum2 * diffuseMapSample.z * input.texcoord2.w
         + input.texcoord2.z, diffuseMapSample.w * g_instance.m_row3.y);
+
     return output;
 }
 
@@ -485,20 +500,25 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input)
     float3 product = input.position0.xyz * g_instance.m_row2.xyz;
     float3 sum = g_instance.m_row0.w * product
         + (g_instance.m_row0.yzx * product.zxy - product.yzx * g_instance.m_row0.zxy);
+
     output.sv_position0 = mul(float4((g_instance.m_row0.yzx * sum.zxy - sum.yzx * g_instance.m_row0.zxy) * 2.0
         + product + g_instance.m_row1.xyz, 1.0), g_viewProjMat);
     output.texcoord0 = float3(input.texcoord0.xy, g_instance.m_row3.z);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     if (tex2D(speedTreeDiffuseSampler, input.texcoord0.xy).w - input.texcoord0.z < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -535,11 +555,13 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT_2 input)
     float sum4 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product4 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = float4(input.texcoord0.xy, input.texcoord2.z, g_instance.m_row3.z);
     output.texcoord1 = (g_instance.m_row0.yzx * sum1.zxy - sum1.yzx * g_instance.m_row0.zxy) * 2.0 + input.normal0;
     output.texcoord2 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum4 * g_localFogForwardParams.w : sum4);
+
     return output;
 }
 
@@ -553,9 +575,11 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT_2 input)
     float sum2 = g_material[1].z * max(dot(g_sh9[2], float4(1.0, input.texcoord1.yzx)), 0.0001) + product.z;
     float4 diffuseMapSample = tex2D(speedTreeDiffuseSampler, input.texcoord0.xy);
     float3 product1 = diffuseMapSample.xyz * input.texcoord0.z;
+
     output.sv_target0 = float4(sum * product1.x * input.texcoord2.w + input.texcoord2.x, sum1 * product1.y
         * input.texcoord2.w + input.texcoord2.y, sum2 * product1.z * input.texcoord2.w + input.texcoord2.z,
         diffuseMapSample.w * g_instance.m_row3.y);
+
     return output;
 }
 
@@ -571,20 +595,25 @@ VS_OUTPUT_1 fxo_entry10(VS_INPUT_2 input)
     float product1 = g_instance.m_row1.w * 7.0;
     float4 product2 = product1 * (input.binormal0.xyxy + g_leafUnitSquare[value].xyxy) * input.texcoord1.zwzw
         * g_billboardCameraRotation;
+
     output.sv_position0 = mul(float4(float3(transformed.xy + (product2.yw + product2.xz), transformed.z + product1
         * g_leafUnitSquare[value].z * input.texcoord1.z), 1.0), g_projMat);
     output.texcoord0 = float3(input.texcoord0.xy, g_instance.m_row3.z);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry11(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     if (tex2D(speedTreeDiffuseSampler, input.texcoord0.xy).w - input.texcoord0.z < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 

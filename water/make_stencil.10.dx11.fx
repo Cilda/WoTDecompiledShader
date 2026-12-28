@@ -398,18 +398,22 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -419,18 +423,23 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float2 transformed = mul(float4(float3(input.texcoord1 - g_TAAParams.xy, 1.0
         / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0)).x)),
         1.0), g_worldReconstructionMat).yw;
+
     if (g_waterLevel + 2.0 < transformed.x / transformed.y)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 1.0;
+
     return output;
 }
 
@@ -440,15 +449,19 @@ VS_OUTPUT_1 fxo_entry4(VS_INPUT_1 input)
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz
         + float3(0.0, 2.0, 0.0);
+
     output.sv_position0 = mul(float4(sum, 1.0), g_viewProjMat);
     output.texcoord0 = sum;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 

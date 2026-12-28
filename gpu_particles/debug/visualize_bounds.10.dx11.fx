@@ -292,24 +292,30 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float value = float(((input.sv_vertexid0 & 1u) << 1) | 0u);
     float value1 = float(input.sv_vertexid0 & 2u);
+
     output.sv_position0 = float4(value * 2.0 - 1.0, 1.0 - value1 * 2.0, 0.0, 1.0);
     output.texcoord0 = float2(value, value1);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
     output.sv_target1 = 1.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
     output.sv_target1 = 0.0;
+
     return output;
 }
 
@@ -318,13 +324,17 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input)
     PS_OUTPUT_1 output;
     float2 product = saturate(input.texcoord0) * g_DRRParams.xy;
     float4 revealageSample = g_revealage.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, product, 0.0);
+
     if (0.001 >= abs(revealageSample.x - 1.0))
     {
         discard;
     }
+
     float4 accumulatedColorSample = g_accumulatedColor.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, product, 0.0);
     float sum = 1.0 - revealageSample.x;
+
     output.sv_target0 = float4(sum * (accumulatedColorSample.xyz / max(accumulatedColorSample.w, 0.001)), sum);
+
     return output;
 }
 

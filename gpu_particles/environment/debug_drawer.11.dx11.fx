@@ -313,19 +313,23 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     uint value1 = (value & 63u) + g_sensorsBlocksIndirection[value >> 6u].x;
     float3 position = g_environmentSensors[value1].position;
     float3 transformed = mul(float4(position, 1.0), g_viewMat).xyz;
+
     output.sv_position0 = mul(float4(float3(fxo_table0_0[input.sv_vertexid0 % 6u] * 0.5 + transformed.xy, 0.0 * 0.5
         + transformed.z), 1.0), g_projMat);
     output.texcoord0 = position;
     output.texcoord1 = g_environmentSensors[value1].matKind;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = saturate(tex2Dlod(g_cooldownMapStaticSampler,
         float4(saturate((input.texcoord0.xz - g_cooldownMapCorner.xy) * g_cooldownMapBounds.zw), 0.0, 0.0)).x)
         * float4(1.0, -1.0, 0.0, 0.0) + float4(0.0, 1.0, 0.0, 1.0);
+
     return output;
 }
 

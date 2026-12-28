@@ -612,8 +612,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz;
+
     output.sv_position0 = mul(float4(sum, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = sum;
+
     return output;
 }
 
@@ -637,6 +639,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float3 gradientY2 = ddy(input.texcoord0);
     float3 direction7 = normalize(gradientX2.yzx * gradientY2.zxy - gradientX2.zxy * gradientY2.yzx);
     float value9;
+
     if (FoamEnabled)
     {
         value9 = dot(direction7, direction6);
@@ -645,6 +648,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value9 = dot(direction7.yxz, direction6.yxz);
     }
+
     float factor3 = saturate(value9);
     float product16 = g_scaleParameters.z * g_scaleParameters.x * 0.00390625;
     float product17 = product16 * product16;
@@ -676,11 +680,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float value28;
     float2 value29;
     int value30;
+
     if (!condition6)
     {
         float3 transformed3 = mul(float4(input.texcoord0, 1.0), g_afCascade3[2].cullMatrix).xyw;
         float2 ratio7 = transformed3.xy / transformed3.z;
         float3 transformed4 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
         if (0.0 < dot(normalize(transformed4.xy / transformed4.z), normalize(ratio7)))
         {
             value28 = 1.0;
@@ -688,11 +694,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         else
         {
             float2 factor5 = saturate((abs(ratio7) - 0.8) * 5.263158);
+
             value28 = 1.0 - max(factor5.y, factor5.x);
         }
+
         bool2 condition7 = ratio7 >= -1.0;
         bool2 condition8 = 1.0 >= ratio7;
         bool condition9 = condition8.y && condition8.x && condition7.y && condition7.x;
+
         value29 = condition9 ? mul(float4(input.texcoord0, 1.0), g_afCascade3[2].textureMatrix).xy : value26;
         value30 = condition9 ? 2 : value27;
     }
@@ -702,8 +711,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         value29 = value26;
         value30 = value27;
     }
+
     bool condition10 = value30 >= 0;
     float value31;
+
     if (condition10)
     {
         value31 = value28 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value29, 0.0, 0.0)).x;
@@ -712,6 +723,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value31 = 0.0;
     }
+
     bool condition11 = abs(condition10 ? value31 : 0.0) < 0.00001;
     float3 transformed25 = mul(float4(input.texcoord0, 1.0), g_jitteredViewProjMat).xyw;
     float2 sum55 = transformed25.xy / transformed25.z * float2(0.5, -0.5) + 0.5;
@@ -725,6 +737,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float product32 = factor11 * factor11 * (3.0 - factor11 * 2.0);
     float2 sum57 = 1.0 - g_DRRParams.zw;
     float2 value52;
+
     if (FoamEnabled || !UseAmplitudes || UseFlowmap || !UseWave2)
     {
         value52 = min(sum55, sum57);
@@ -733,6 +746,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value52 = min(sum57, sum55);
     }
+
     float2 product33 = value52 * g_DRRParams.xy;
     float4 underWaterSample = g_underWater.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, product33, 0.0);
     float3 product34 = g_HDRParams.y * g_sunLight.m_color.xyz;
@@ -751,9 +765,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float3 product41 = (underWaterSample.y * 0.75 + 0.25) * (saturate(-g_sunLight.m_dir.y) * product34);
     float sum64 = 0.5 - transformed25.y * 0.5 / transformed25.z * 0.5;
     float foamParticlesY;
+
     if (0.999 >= sum64)
     {
         float value63;
+
         if (FoamEnabled || !UseAmplitudes || UseFlowmap || !UseWave2)
         {
             value63 = min(sum57.x, sum55.x) * g_DRRParams.x;
@@ -762,6 +778,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value63 = product33.x;
         }
+
         foamParticlesY = tex2Dlod(g_foamParticlesSampler,
             float4(float2(value63, min(sum57.y, sum64) * g_DRRParams.y), 0.0, 0.0)).y;
     }
@@ -769,6 +786,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         foamParticlesY = 0.0;
     }
+
     float product42 = product39 * foamParticlesY;
     float3 direction11 = normalize(direction6 - g_sunLight.m_dir);
     float dotProduct16 = dot(-g_sunLight.m_dir, direction11);
@@ -792,6 +810,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float3 product52 = (g_fogParams.m_colorEdgeFog.xyz * blended2
         + lerp(1.0 - min(exp2(-product51), 1.0), 1.0, value67) * product50) * g_fogParams.m_scatterStartEnabled.y;
     float sum70 = 1.0 - blended2 * g_fogParams.m_scatterStartEnabled.y;
+
     if (condition57)
     {
         float value68 = float(g_volumetricFogParams.fogTextureDepth);
@@ -799,13 +818,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             / g_volumetricFogParams.curveCConst + 1.0);
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(saturate(sum55), saturate(value69 * g_volumetricFogParams.curvePConst * 1.0000002 / value68)), 0.0);
+
         product52 = product52 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum70 *= volumetricFogTextureSample.w;
     }
+
     float3 value70 = condition58 ? product52 * g_localFogForwardParams.w + g_localFogForwardParams.xyz : product52;
     float value71 = condition58 ? sum70 * g_localFogForwardParams.w : sum70;
     float product13, product14, product15, value32;
     float2 sum10, sum9;
+
     if (!UseWave2)
     {
         float2 product2 = product1 * float2(0.5, 0.4);
@@ -818,6 +840,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         float2 gradientX1 = ddx(product5);
         float2 gradientY1 = ddy(product5);
         float dotProduct1 = dot(gradientX1, gradientX1);
+
         sum9 = dotProduct6 * product2 + product11.x;
         sum10 = dotProduct7 * product2 + product11.y;
         product13 = log2(min(max(max(dot(gradientX.xy, gradientX.xy), dot(gradientY.xy, gradientY.xy)), 1.0), 65536.0))
@@ -826,6 +849,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             * 0.11111111;
         product15 = (log2(min(max(max(dot(gradientY1, gradientY1), dotProduct1), 1.0), 65536.0)) * 0.5 + 2.0)
             * 0.11111111;
+
         if (condition11)
         {
             value32 = 0.0;
@@ -835,21 +859,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             value32 = 1.0;
         }
     }
+
     float sum3, dotProduct3, dotProduct4, dotProduct5, value6, value8, value1;
     float2 sum, sum1, product6, sum14, sum21, sum22, sum26, sum27, sum15;
     float3 direction4;
     float4 flowMap1Sample;
+
     if (UseAmplitudes || UseFlowmap)
     {
         sum = g_spaceBounds.zw - g_spaceBounds.xy;
         sum1 = input.texcoord0.xz - (g_spaceBounds.xy + g_spaceBounds.zw) * 0.5;
         product6 = sum * 0.5;
+
         float2 factor = saturate((g_flowMapParameters.xy * sum1 + product6) / sum);
+
         if (UseAmplitudes)
         {
             flowMap1Sample = tex2D(g_flowMapAmplitudesSampler, factor);
             product19 *= flowMap1Sample.x;
         }
+
         if (UseFlowmap)
         {
             float2 product7 = (tex2D(g_flowMapDirectionsSampler, factor).yw * 2.0 - 1.0) * g_flowMapParameters.w;
@@ -857,33 +886,44 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             float2 sum2 = value + float2(0.5, -0.5);
             float2 product8 = -product7 * frac(sum2.x);
             float2 product9 = value * -product7;
+
             sum3 = abs(sum2.y) * 2.0;
+
             float dotProduct2 = dot(product8.yx, g_textureRotation.xy);
+
             dotProduct3 = dot(product8.yx, float2(product10, g_textureRotation.x));
             dotProduct4 = dot(product9.yx, g_textureRotation.xy);
             dotProduct5 = dot(product9.yx, float2(product10, g_textureRotation.x));
+
             if (!UseWave2)
             {
                 sum14 = dotProduct4 * float2(0.5, 0.4) + sum9;
                 sum15 = dotProduct5 * float2(0.5, 0.4) + sum10;
+
                 float2 sum19 = dotProduct2 * float2(0.5, 0.4) + sum9;
                 float2 sum20 = dotProduct3 * float2(0.5, 0.4) + sum10;
+
                 sum21 = tex2D(g_normalSampler1Sampler, float2(sum19.x, sum20.x)).yw * 2.0 - 1.0;
                 value6 = sqrt(1.0 - dot(sum21.yx, sum21.yx));
                 sum22 = tex2D(g_normalSampler2Sampler, float2(sum19.x, sum20.x)).yw * 2.0 - 1.0;
+
                 float2 sum23 = tex2D(g_normalSampler1Sampler, float2(sum14.y, sum15.y)).yw * 2.0 - 1.0;
                 float sum24 = 1.0 - dot(sum23.yx, sum23.yx);
                 float2 sum25 = tex2D(g_normalSampler2Sampler, float2(sum14.y, sum15.y)).yw * 2.0 - 1.0;
+
                 direction4 = normalize(float3(lerp(sum23.yx, sum25.yx, factor1),
                     lerp(sqrt(sum24), sqrt(1.0 - dot(sum25.yx, sum25.yx)), factor1)));
                 sum26 = tex2D(g_normalSampler1Sampler, float2(sum19.y, sum20.y)).yw * 2.0 - 1.0;
                 value8 = sqrt(1.0 - dot(sum26.yx, sum26.yx));
                 sum27 = tex2D(g_normalSampler2Sampler, float2(sum19.y, sum20.y)).yw * 2.0 - 1.0;
             }
+
             value1 = dotProduct2 + sum4;
         }
     }
+
     float value2;
+
     if (!UseFlowmap && !UseWave2)
     {
         value1 = sum9.x;
@@ -892,22 +932,28 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value2 = dotProduct3 + sum5;
     }
+
     if (!UseFlowmap && !UseWave2)
     {
         value2 = sum10.x;
     }
+
     float dotProduct10;
     float3 direction1, value7, direction5;
+
     if (UseFlowmap || !UseWave2)
     {
         float2 sum11 = tex2D(g_normalSampler1Sampler, float2(value1, value2)).yw * 2.0 - 1.0;
         float sum12 = 1.0 - dot(sum11.yx, sum11.yx);
         float2 sum13 = tex2D(g_normalSampler2Sampler, float2(value1, value2)).yw * 2.0 - 1.0;
+
         direction1 = normalize(float3(lerp(sum11.yx, sum13.yx, factor1),
             lerp(sqrt(sum12), sqrt(1.0 - dot(sum13.yx, sum13.yx)), factor1)));
+
         if (!UseWave2)
         {
             float value4;
+
             if (UseFlowmap)
             {
                 value4 = sum14.x;
@@ -916,7 +962,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             {
                 value4 = sum9.y;
             }
+
             float value5;
+
             if (UseFlowmap)
             {
                 value5 = sum15.x;
@@ -925,11 +973,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             {
                 value5 = sum10.y;
             }
+
             float2 sum16 = tex2D(g_normalSampler1Sampler, float2(value4, value5)).yw * 2.0 - 1.0;
             float sum17 = 1.0 - dot(sum16.yx, sum16.yx);
             float2 sum18 = tex2D(g_normalSampler2Sampler, float2(value4, value5)).yw * 2.0 - 1.0;
             float3 direction3 = normalize(float3(lerp(sum16.yx, sum18.yx, factor1),
                 lerp(sqrt(sum17), sqrt(1.0 - dot(sum18.yx, sum18.yx)), factor1)));
+
             if (UseFlowmap)
             {
                 value7 = lerp(direction3,
@@ -940,60 +990,77 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             {
                 value7 = direction1;
             }
+
             dotProduct10 = dot(float2(g_textureRotation.x, product10), value7.xy);
+
             if (UseFlowmap)
             {
                 direction3 = lerp(direction4,
                     normalize(float3(lerp(sum26.yx, sum27.yx, factor1),
                     lerp(value8, sqrt(1.0 - dot(sum27.yx, sum27.yx)), factor1))), sum3);
             }
+
             direction5 = normalize(float3(dot(float2(g_textureRotation.x, product10), direction3.xy), direction3.z,
                 dot(g_textureRotation.yx, direction3.xy)));
         }
     }
+
     float factor2, product25, sum35, product28, product29, sum34;
     float2 factor4;
     float4 flowMap1Sample1;
+
     if (UseWave2)
     {
         float2 product12 = g_scrollParameters.zw * g_time.x;
+
         factor2 = saturate(animationInterpolator2);
+
         float2 ratio2 = 1.0 / g_scaleParameters2.xz;
         float product21 = ratio2.y * ratio2.x;
+
         product25 = g_textureRotation.w * -1.0;
         sum34 = dot(input.texcoord0.xz, g_textureRotation.zw) * product21 + product12.x;
         sum35 = dot(input.texcoord0.xz, float2(product25, g_textureRotation.z)) * product21 + product12.y;
+
         float product26 = g_scaleParameters2.z * g_scaleParameters2.x * 0.00390625;
         float product27 = product26 * product26;
         float2 value19 = min(log2(max(sqrt(product18 / (factor3 * product27)), 1.0)) * float2(0.2, 0.25), 1.0);
+
         product28 = saturate(g_scaleParameters2.w) * value19.x;
         product29 = value19.y * value19.y;
+
         if (UseAmplitudes || UseFlowmap)
         {
             factor4 = saturate((g_flowMapParameters2.xy * sum1 + product6) / sum);
+
             if (UseAmplitudes)
             {
                 flowMap1Sample1 = tex2D(g_flowMapAmplitudesSampler, factor4);
             }
         }
     }
+
     if (UseFlowmap)
     {
         sum4 += dotProduct4;
         sum5 += dotProduct5;
     }
+
     float2 sum6 = tex2D(g_normalSampler1Sampler, float2(sum4, sum5)).yw * 2.0 - 1.0;
     float sum7 = 1.0 - dot(sum6.yx, sum6.yx);
     float2 sum8 = tex2D(g_normalSampler2Sampler, float2(sum4, sum5)).yw * 2.0 - 1.0;
     float3 direction = normalize(float3(lerp(sum6.yx, sum8.yx, factor1),
         lerp(sqrt(sum7), sqrt(1.0 - dot(sum8.yx, sum8.yx)), factor1)));
+
     if (UseFlowmap)
     {
         direction = lerp(direction, direction1, sum3);
     }
+
     float dotProduct8 = dot(float2(g_textureRotation.x, product10), direction.xy);
     float dotProduct9 = dot(g_textureRotation.yx, direction.xy);
     float3 direction2 = normalize(float3(dotProduct8, direction.z, dotProduct9));
+
     if (UseWave2)
     {
         if (UseAmplitudes)
@@ -1005,8 +1072,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             product19 = min(product19 + product28, 1.0);
         }
     }
+
     float value51;
     float2 value50;
+
     if (!condition11)
     {
         float ratio8 = length(sum28) / value10 / (value11 * 0.125);
@@ -1029,11 +1098,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             ? mul(float4(float3(sum47, sum48), 1.0), g_afCascade3[1].textureMatrix).xy : transformed6;
         int value35 = condition14 ? (!condition14 ? -1 : 0) : condition17 ? 1 : !condition14 ? -1 : 0;
         float value36;
+
         if (!(condition14 || condition17))
         {
             float3 transformed8 = mul(float4(float3(sum47, sum48), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio11 = transformed8.xy / transformed8.z;
             float3 transformed9 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed9.xy / transformed9.z), normalize(ratio11)))
             {
                 value36 = 1.0;
@@ -1041,11 +1112,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             else
             {
                 float2 factor6 = saturate((abs(ratio11) - 0.8) * 5.263158);
+
                 value36 = 1.0 - max(factor6.y, factor6.x);
             }
+
             bool2 condition18 = ratio11 >= -1.0;
             bool2 condition19 = 1.0 >= ratio11;
             bool condition20 = condition18.y && condition18.x && condition19.y && condition19.x;
+
             value34 = condition20 ? mul(float4(float3(sum47, sum48), 1.0), g_afCascade3[2].textureMatrix).xy : value34;
             value35 = condition20 ? 2 : value35;
         }
@@ -1053,8 +1127,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value36 = 1.0;
         }
+
         bool condition21 = value35 >= 0;
         float value37;
+
         if (condition21)
         {
             value37 = value36 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value34, 0.0, 0.0)).x;
@@ -1063,6 +1139,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value37 = 0.0;
         }
+
         float product31 = value33 * -1.0;
         float sum49 = product31 + input.texcoord0.x;
         float3 transformed10 = mul(float4(float3(sum49, sum48), 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -1080,11 +1157,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             ? mul(float4(float3(sum49, sum48), 1.0), g_afCascade3[1].textureMatrix).xy : transformed11;
         int value39 = condition24 ? (!condition24 ? -1 : 0) : condition27 ? 1 : !condition24 ? -1 : 0;
         float value40;
+
         if (!(condition24 || condition27))
         {
             float3 transformed13 = mul(float4(float3(sum49, sum48), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio14 = transformed13.xy / transformed13.z;
             float3 transformed14 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed14.xy / transformed14.z), normalize(ratio14)))
             {
                 value40 = 1.0;
@@ -1092,11 +1171,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             else
             {
                 float2 factor7 = saturate((abs(ratio14) - 0.8) * 5.263158);
+
                 value40 = 1.0 - max(factor7.y, factor7.x);
             }
+
             bool2 condition28 = ratio14 >= -1.0;
             bool2 condition29 = 1.0 >= ratio14;
             bool condition30 = condition28.y && condition28.x && condition29.y && condition29.x;
+
             value38 = condition30 ? mul(float4(float3(sum49, sum48), 1.0), g_afCascade3[2].textureMatrix).xy : value38;
             value39 = condition30 ? 2 : value39;
         }
@@ -1104,8 +1186,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value40 = 1.0;
         }
+
         bool condition31 = value39 >= 0;
         float value41;
+
         if (condition31)
         {
             value41 = value40 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value38, 0.0, 0.0)).x;
@@ -1114,6 +1198,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value41 = 0.0;
         }
+
         float sum50 = product30 + input.texcoord0.x;
         float sum51 = value33 + input.texcoord0.z;
         float3 transformed15 = mul(float4(float3(sum50, sum48.x, sum51), 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -1131,11 +1216,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             ? mul(float4(float3(sum50, sum48.x, sum51), 1.0), g_afCascade3[1].textureMatrix).xy : transformed16;
         int value43 = condition34 ? (!condition34 ? -1 : 0) : condition37 ? 1 : !condition34 ? -1 : 0;
         float value44;
+
         if (!(condition34 || condition37))
         {
             float3 transformed18 = mul(float4(float3(sum50, sum48.x, sum51), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio17 = transformed18.xy / transformed18.z;
             float3 transformed19 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed19.xy / transformed19.z), normalize(ratio17)))
             {
                 value44 = 1.0;
@@ -1143,11 +1230,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             else
             {
                 float2 factor8 = saturate((abs(ratio17) - 0.8) * 5.263158);
+
                 value44 = 1.0 - max(factor8.y, factor8.x);
             }
+
             bool2 condition38 = ratio17 >= -1.0;
             bool2 condition39 = 1.0 >= ratio17;
             bool condition40 = condition38.y && condition38.x && condition39.y && condition39.x;
+
             value42 = condition40 ? mul(float4(float3(sum50, sum48.x, sum51), 1.0), g_afCascade3[2].textureMatrix).xy
                 : value42;
             value43 = condition40 ? 2 : value43;
@@ -1156,8 +1246,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value44 = 1.0;
         }
+
         bool condition41 = value43 >= 0;
         float value45;
+
         if (condition41)
         {
             value45 = value44 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value42, 0.0, 0.0)).x;
@@ -1166,6 +1258,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value45 = 0.0;
         }
+
         float sum52 = product31 + input.texcoord0.z;
         float3 transformed20 = mul(float4(float3(sum50, sum48.x, sum52), 1.0), g_afCascade3[0].cullMatrix).xyw;
         float2 ratio18 = transformed20.xy / transformed20.z;
@@ -1182,11 +1275,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             ? mul(float4(float3(sum50, sum48.x, sum52), 1.0), g_afCascade3[1].textureMatrix).xy : transformed21;
         int value47 = condition44 ? (!condition44 ? -1 : 0) : condition47 ? 1 : !condition44 ? -1 : 0;
         float value48;
+
         if (!(condition44 || condition47))
         {
             float3 transformed23 = mul(float4(float3(sum50, sum48.x, sum52), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio20 = transformed23.xy / transformed23.z;
             float3 transformed24 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed24.xy / transformed24.z), normalize(ratio20)))
             {
                 value48 = 1.0;
@@ -1194,11 +1289,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             else
             {
                 float2 factor9 = saturate((abs(ratio20) - 0.8) * 5.263158);
+
                 value48 = 1.0 - max(factor9.y, factor9.x);
             }
+
             bool2 condition48 = ratio20 >= -1.0;
             bool2 condition49 = 1.0 >= ratio20;
             bool condition50 = condition48.y && condition48.x && condition49.y && condition49.x;
+
             value46 = condition50 ? mul(float4(float3(sum50, sum48.x, sum52), 1.0), g_afCascade3[2].textureMatrix).xy
                 : value46;
             value47 = condition50 ? 2 : value47;
@@ -1207,8 +1305,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value48 = 1.0;
         }
+
         bool condition51 = value47 >= 0;
         float value49;
+
         if (condition51)
         {
             value49 = value48 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value46, 0.0, 0.0)).x;
@@ -1217,11 +1317,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value49 = 0.0;
         }
+
         float sum53 = (condition21 ? value37 : 0.0) - (condition31 ? value41 : 0.0);
         float sum54 = (condition41 ? value45 : 0.0) - (condition51 ? value49 : 0.0);
         float3 direction10 = normalize(float3(0.0 * sum54 - value33 * sum53, 0.0 * sum53 - sum54 * value33, value33
             * value33 + -0.0));
         float dotProduct14 = dot(direction10.xy, direction10.xy);
+
         value50 = direction10.xy;
         value51 = (dotProduct14 < 0.1 ? dotProduct14 : 1.0) * direction10.z;
     }
@@ -1231,21 +1333,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value32 = 0.0;
         }
+
         value50 = 0.0;
         value51 = 0.0;
     }
+
     float factor10 = saturate(product19 + 0.0);
     float power = pow(1.0 - factor10 * 0.7, 0.75);
     float sum71, sum33, value14, value15, dotProduct12, dotProduct13, sum31, sum30;
     float2 sum41, sum42;
     float3 direction8, direction9;
+
     if (UseWave2)
     {
         float value3 = rsqrt(dot(float3(dotProduct8, direction.z, dotProduct9),
             float3(dotProduct8, direction.z, dotProduct9)));
+
         sum30 = product20 * (0.0 - dotProduct9 * value3) + direction2.z;
         sum31 = product20 * (0.0 - dotProduct8 * value3) + direction2.x;
         sum71 = product20 * (1.0 - direction.z * value3) + direction2.y;
+
         if (UseFlowmap)
         {
             float2 product22 = (tex2D(g_flowMapDirectionsSampler, factor4).yw * 2.0 - 1.0) * g_flowMapParameters2.w;
@@ -1253,20 +1360,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             float2 sum32 = value13 + float2(0.5, -0.5);
             float2 product23 = -product22 * frac(sum32.x);
             float2 product24 = value13 * -product22;
+
             sum33 = abs(sum32.y) * 2.0;
+
             float sum39 = dot(product23.yx, g_textureRotation.zw) + sum34;
             float sum40 = dot(product23.yx, float2(product25, g_textureRotation.z)) + sum35;
+
             sum41 = tex2D(g_normalSampler21Sampler, float2(sum39, sum40)).yw * 2.0 - 1.0;
             value15 = sqrt(1.0 - dot(sum41.yx, sum41.yx));
             sum42 = tex2D(g_normalSampler22Sampler, float2(sum39, sum40)).yw * 2.0 - 1.0;
             sum34 += dot(product24.yx, g_textureRotation.zw);
             sum35 += dot(product24.yx, float2(product25, g_textureRotation.z));
         }
+
         float2 sum36 = tex2D(g_normalSampler21Sampler, float2(sum34, sum35)).yw * 2.0 - 1.0;
         float sum37 = 1.0 - dot(sum36.yx, sum36.yx);
         float2 sum38 = tex2D(g_normalSampler22Sampler, float2(sum34, sum35)).yw * 2.0 - 1.0;
+
         direction9 = normalize(float3(lerp(sum36.yx, sum38.yx, factor2),
             lerp(sqrt(sum37), sqrt(1.0 - dot(sum38.yx, sum38.yx)), factor2)));
+
         if (!UseFlowmap)
         {
             dotProduct12 = dot(float2(g_textureRotation.z, product25), direction9.xy);
@@ -1281,12 +1394,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             normalize(float3(dotProduct10, value7.z, dot(g_textureRotation.yx, value7.xy))), product13), direction5,
             product14), float3(0.0, 1.0, 0.0), product15), float3(0.0, 1.0, 0.0), product20));
     }
+
     float ratio4;
     float2 ratio3, sum46;
+
     if (UseWave2)
     {
         float value16, value17;
         float3 blended;
+
         if (UseFlowmap)
         {
             blended = lerp(direction9,
@@ -1302,7 +1418,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value16 = direction9.z;
         }
+
         float2 value18;
+
         if (UseFlowmap)
         {
             value18 = normalize(float3(dotProduct12, blended.z, dotProduct13)).xz;
@@ -1311,7 +1429,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value18 = normalize(float3(dotProduct12, direction9.z, dotProduct13)).zx;
         }
+
         float value20;
+
         if (UseFlowmap)
         {
             value20 = -dotProduct12 * value17;
@@ -1320,7 +1440,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value20 = -dotProduct13 * value14;
         }
+
         float value21;
+
         if (UseFlowmap)
         {
             value21 = -dotProduct13 * value17;
@@ -1329,7 +1451,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value21 = -dotProduct12 * value14;
         }
+
         float value22;
+
         if (UseFlowmap)
         {
             value22 = -blended.z * value17;
@@ -1338,10 +1462,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value22 = -direction9.z * value14;
         }
+
         float sum43 = product29 * (value20 + 0.0) + value18.x;
         float sum44 = product29 * (value22 + 1.0) + normalize(float3(dotProduct12, value16, dotProduct13)).y;
         float sum45 = product29 * (value21 + 0.0) + value18.y;
         float value23;
+
         if (UseFlowmap)
         {
             value23 = sum43;
@@ -1350,7 +1476,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value23 = sum45;
         }
+
         float value24;
+
         if (UseFlowmap)
         {
             value24 = sum45;
@@ -1359,7 +1487,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value24 = sum43;
         }
+
         float2 value25;
+
         if (UseFlowmap)
         {
             value25 = normalize(float3(sum43, sum44, sum45)).xz;
@@ -1368,13 +1498,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value25 = normalize(float3(sum45, sum44, sum43)).xz;
         }
+
         ratio4 = normalize(float3(value23, sum44, value24)).y / max(g_scaleParameters2.w, 0.00001);
         ratio3 = value25 / 1.0;
+
         if (UseAmplitudes)
         {
             sum46 = flowMap1Sample1.y * (ratio3 + -0.0) + 0.0;
         }
     }
+
     if (FoamEnabled)
     {
         float2 sum58 = input.texcoord0.xz * g_foamContrastScale.y + g_foamScrollAndFlowParameters.xy * g_time.x;
@@ -1382,11 +1515,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         float2 product36 = factor14 * factor14 * (3.0 - factor14 * 2.0);
         float product37 = product36.y * product36.x;
         float value55;
+
         if (!condition6)
         {
             float3 transformed27 = mul(float4(input.texcoord0, 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio22 = transformed27.xy / transformed27.z;
             float3 transformed28 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed28.xy / transformed28.z), normalize(ratio22)))
             {
                 value55 = 1.0;
@@ -1394,11 +1529,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             else
             {
                 float2 factor15 = saturate((abs(ratio22) - 0.8) * 5.263158);
+
                 value55 = 1.0 - max(factor15.y, factor15.x);
             }
+
             bool2 condition52 = ratio22 >= -1.0;
             bool2 condition53 = 1.0 >= ratio22;
             bool condition54 = condition53.y && condition53.x && condition52.y && condition52.x;
+
             value26 = condition54 ? mul(float4(input.texcoord0, 1.0), g_afCascade3[2].textureMatrix).xy : value26;
             value27 = condition54 ? 2 : value27;
         }
@@ -1406,8 +1544,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value55 = 1.0;
         }
+
         bool condition55 = value27 >= 0;
         float value56;
+
         if (condition55)
         {
             value56 = value55 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value26, 0.0, 0.0)).y;
@@ -1416,27 +1556,34 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value56 = 0.0;
         }
+
         float value57 = condition55 ? value56 : 0.0;
         float factor16 = saturate(vectorLength1 * (1.0 / (g_softDepth + 0.3)));
         float product38 = factor16 * factor16 * (3.0 - factor16 * 2.0);
         float product40 = product39 * product38;
         float factor12, value53, value54, sum60, factor13;
         float2 product35;
+
         if (UseAmplitudes || UseFlowmap)
         {
             factor12 = saturate((sum1.x + product6.x) / sum.x);
             factor13 = saturate((product6.y - sum1.y * 1.0) / sum.y);
+
             if (UseFlowmap)
             {
                 product35 = (tex2D(g_flowMapDirectionsSampler, float2(factor12, factor13)).yw * 2.0 - 1.0)
                     * g_foamScrollAndFlowParameters.w;
                 value53 = frac(g_foamScrollAndFlowParameters.z * g_time.x);
+
                 float2 sum59 = value53 + float2(0.5, -0.5);
+
                 value54 = frac(sum59.x);
                 sum60 = abs(sum59.y) * 2.0;
             }
         }
+
         float flowMap1W;
+
         if (!UseAmplitudes)
         {
             flowMap1W = -1.0;
@@ -1445,7 +1592,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             flowMap1W = tex2D(g_flowMapAmplitudesSampler, float2(factor12, factor13)).w;
         }
+
         float coastFoamMapW;
+
         if (UseFlowmap)
         {
             coastFoamMapW = lerp(tex2D(coastFoamSampler, sum58 - product35.yx * value53).w,
@@ -1455,18 +1604,24 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             coastFoamMapW = tex2D(coastFoamSampler, sum58).w;
         }
+
         float sum61 = coastFoamMapW + flowMap1W;
+
         if (UseAmplitudes)
         {
             sum61 -= 1.0;
         }
+
         product42 += saturate(product37 * saturate(sum61 * g_foamContrastScale.x) * product38 + value57 * product40);
     }
+
     float2 ratio23;
+
     if (Quality == 0)
     {
         ratio23 = vectorLength1 * g_DRRParams.xy * float2(6.0, 18.0) / length(ratio21 - g_cameraPos.xyz);
     }
+
     float sum65 = 1.0 - ((0.01 < product42 ? 1.0 : 0.0) * (0.1 - power * 0.75) + power * 0.75);
     float product43 = sum65 * sum65;
     float product44 = product43 * product43;
@@ -1476,6 +1631,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float blended1 = lerp(factor10, 1.0, saturate(product42 * 50.0));
     float sum68 = blended1 * 2.0;
     float value65;
+
     if (FoamEnabled)
     {
         value65 = -product42;
@@ -1484,9 +1640,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value65 = -product39 * foamParticlesY;
     }
+
     float sum69 = value65 + 1.0;
     float product47 = sum69 * sum69;
     float value73;
+
     if (UseWave2)
     {
         value73 = normalize(float3(sum31, sum71, sum30)).y;
@@ -1495,7 +1653,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value73 = direction8.y;
     }
+
     float2 value72;
+
     if (UseWave2)
     {
         value72 = normalize(float3(sum31, sum71, sum30)).xz;
@@ -1504,20 +1664,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value72 = direction8.zx;
     }
+
     float ratio26 = value73 / max(g_scaleParameters.w, 0.00001);
     float2 ratio25 = value72 / 1.0;
     float4 outlandTintMapSample;
+
     if (UseOutlandTintMap)
     {
         outlandTintMapSample = tex2D(g_outlandTintMapSampler, (input.texcoord0.xz + abs(g_outlandCorners.xy))
             / (g_outlandCorners.zw - g_outlandCorners.xy));
     }
+
     float3 value75, product53;
+
     if (UseAmplitudes)
     {
         float sum73 = flowMap1Sample.x * (ratio26 - 1.0) + 1.0;
         float2 sum72 = flowMap1Sample.x * (ratio25 + -0.0) + 0.0;
         float3 value74;
+
         if (UseWave2)
         {
             value74 = normalize(float3(sum72.x, sum73, sum72.y));
@@ -1526,7 +1691,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             value74 = normalize(float3(sum72.y, sum73, sum72.x));
         }
+
         product53 = flowMap1Sample.x * value74;
+
         if (UseWave2)
         {
             value75 = product53 + normalize(float3(sum46.x, flowMap1Sample1.y * (ratio4 - 1.0) + 1.0, sum46.y))
@@ -1537,8 +1704,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value75 = normalize(float3(ratio25.x, ratio26, ratio25.y)) + normalize(float3(ratio3.x, ratio4, ratio3.y));
     }
+
     float2 sum75, sum74;
     float3 direction12;
+
     if (UseWave2)
     {
         direction12 = normalize(value75 + float3(0.0, 0.00001, 0.0));
@@ -1550,9 +1719,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         {
             product53 = normalize(float3(ratio25.y, ratio26, ratio25.x));
         }
+
         sum74 = product53.xz + value50 * value32 + 0.0;
     }
+
     float3 value76;
+
     if (UseWave2)
     {
         value76 = normalize(float3(sum75.x, direction12.y + value51, sum75.y));
@@ -1561,6 +1733,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value76 = normalize(float3(sum74.x, product53.y + value51 * value32 + 0.00001, sum74.y));
     }
+
     float dotProduct17 = dot(-g_sunLight.m_dir, value76);
     float3 product54 = underWaterSample.y * (saturate((dotProduct17 + 0.3) * 0.7692308) * product34);
     float sum76 = max(dot(g_sh9[0].wyz, value76) + g_sh9[0].x, 0.0001) * value76.y + product54.x;
@@ -1577,11 +1750,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float4 transformed31 = mul(float4(float3(value77 / g_DRRParams.xy - g_TAAParams.xy, 1.0
         / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(value77, 0.0, 0.0)).x)), 1.0), g_worldReconstructionMat);
     float3 ratio27 = transformed31.xyz / transformed31.w;
+
     if (input.texcoord0.y < ratio27.y)
     {
         value77 = product;
         ratio27 = ratio21;
     }
+
     float factor19 = saturate(dotProduct17);
     float factor20 = saturate(dot(value76, direction11));
     float sum87 = (factor20 * product45 - factor20) * factor20 + 1.0;
@@ -1594,12 +1769,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(saturate(value82) * g_DRRParams.xy, 0.0, 0.0)).x)), 1.0),
         g_worldReconstructionMat);
     float3 reflectionMapXyz;
+
     if (length(g_cameraPos.xyz - transformed34.xyz / transformed34.w) < vectorLength2)
     {
         float2 value83 = min(value61, max(product - ratio31 * 0.5, 0.0));
         float4 transformed35 = mul(float4(float3(value83 - g_TAAParams.xy, 1.0
             / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(saturate(value83) * g_DRRParams.xy, 0.0, 0.0)).x)), 1.0),
             g_worldReconstructionMat);
+
         if (length(g_cameraPos.xyz - transformed35.xyz / transformed35.w) < vectorLength2)
         {
             reflectionMapXyz = tex2Dlod(reflectionMapLINEARSampler, float4(product, 0.0, sum68)).xyz;
@@ -1613,8 +1790,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         reflectionMapXyz = tex2Dlod(reflectionMapLINEARSampler, float4(value82, 0.0, sum68)).xyz;
     }
+
     float3 product61 = underWaterSample.y
         * min(max(product34 * (factor19 * (0.25 / sum88 * ratio30 * sum67)), 0.0), 200000.0);
+
     if (Quality != 0)
     {
         if (!(input.texcoord0.y < ratio27.y))
@@ -1622,9 +1801,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             product = value77;
             ratio21 = ratio27;
         }
+
         value77 = product;
         ratio27 = ratio21;
     }
+
     float4 bbCopy2Sample = tex2Dlod(bbCopy2LINEARSampler, float4(value77, 0.0, 0.0));
     float value79 = max(bbCopy2Sample.w, 0.00001);
     float ratio28 = bbCopy2Sample.x / value79;
@@ -1652,6 +1833,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     float3 product62 = (g_fogParams.m_colorEdgeFog.xyz * blended3
         + lerp(1.0 - min(exp2(-product59), 1.0), 1.0, value84) * product58) * g_fogParams.m_scatterStartEnabled.y;
     float sum89 = 1.0 - blended3 * g_fogParams.m_scatterStartEnabled.y;
+
     if (condition57)
     {
         float value86 = float(g_volumetricFogParams.fogTextureDepth);
@@ -1659,6 +1841,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
             / g_volumetricFogParams.curveCConst + 1.0) * g_volumetricFogParams.curvePConst;
         float2 value85;
         float3 transformed36;
+
         if (Quality != 0)
         {
             transformed36 = mul(float4(ratio21, 1.0), g_jitteredViewProjMat).xyw;
@@ -1666,17 +1849,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         else
         {
             float3 transformed37 = mul(float4(ratio27, 1.0), g_jitteredViewProjMat).xyw;
+
             value85 = transformed37.xy / transformed37.z;
         }
+
         if (Quality != 0)
         {
             value85 = transformed36.xy / transformed36.z;
         }
+
         float4 volumetricFogTextureSample1 = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(saturate(value85 * float2(0.5, -0.5) + 0.5), saturate(product63 * 1.0000002 / value86)), 0.0);
+
         product62 = product62 * volumetricFogTextureSample1.w + volumetricFogTextureSample1.xyz;
         sum89 *= volumetricFogTextureSample1.w;
     }
+
     float3 value87 = condition58 ? product62 * g_localFogForwardParams.w + g_localFogForwardParams.xyz : product62;
     float value88 = condition58 ? sum89 * g_localFogForwardParams.w : sum89;
     bool condition59 = value88 >= 0.01;
@@ -1696,6 +1884,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         * underWaterParticlesSample.x, underWaterParticlesSample.w) * value59 + product65.x;
     float value80;
     float4 bbCopy2Sample1, bbCopy2Sample2;
+
     if (Quality == 0)
     {
         float2 sum81 = value77 - input.sv_position0.xy * g_screen.zw;
@@ -1710,6 +1899,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         float2 transformed33 = mul(float4(float3(sum82.zw, 1.0
             / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(value78.zw, 0.0, 0.0)).x)), 1.0),
             g_worldReconstructionMat).yw;
+
         bbCopy2Sample1 = tex2Dlod(bbCopy2LINEARSampler,
             float4(input.texcoord0.y < transformed32.x / transformed32.y ? value77 : value78.xy, 0.0, 0.0));
         bbCopy2Sample2 = tex2Dlod(bbCopy2LINEARSampler,
@@ -1721,7 +1911,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         value80 = value79;
     }
+
     float bbCopy2Y;
+
     if (Quality == 0)
     {
         bbCopy2Y = bbCopy2Sample1.y;
@@ -1730,8 +1922,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         bbCopy2Y = bbCopy2Sample.y;
     }
+
     float ratio32 = bbCopy2Y / value79;
     float bbCopy2Z;
+
     if (Quality == 0)
     {
         bbCopy2Z = bbCopy2Sample2.z;
@@ -1740,6 +1934,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         bbCopy2Z = bbCopy2Sample.z;
     }
+
     float ratio33 = bbCopy2Z / value80;
     float sum94 = lerp(sum92 * (condition59 ? (ratio32 - value87.y) / value88 : ratio32) * power1.y, sum77
         * underWaterParticlesSample.y, underWaterParticlesSample.w) * value59 + product65.y;
@@ -1754,6 +1949,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
         + value70.y, 0.0), 100.0);
     float value92 = min(max(lerp(sum95, lerp(sum96.z, product61.z + sum78, product42), product32) * value71
         + value70.z, 0.0), 100.0);
+
     if (UseOutlandTintMap)
     {
         output.sv_target0 = float4(lerp(float3(value90, value91, value92), outlandTintMapSample.xyz,
@@ -1763,6 +1959,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FoamEnabled, uniform int Qual
     {
         output.sv_target0 = float4(value90, value91, value92, min(0.0, 100.0));
     }
+
     return output;
 }
 

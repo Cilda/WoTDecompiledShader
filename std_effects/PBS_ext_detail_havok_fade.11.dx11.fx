@@ -413,6 +413,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
     float value5 = float(input.binormal0 >> 16u & 255u);
     bool condition = 0.0 != g_fogParams.m_colorEdgeFog.w;
     bool condition1 = 0.0 != g_localFogForwardEnable.x;
+
     output.texcoord0 = input.texcoord0;
     output.texcoord6 = input.texcoord0 * g_fadeParams.w;
     output.texcoord1 = direction;
@@ -420,9 +421,11 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
         - 1.0, value3 * 0.007874016 - 1.0), (float3x3)g_world));
     output.texcoord3 = normalize(mul(float3(float(input.binormal0 & 255u) * 0.007874016 - 1.0, value4 * 0.007874016
         - 1.0, value5 * 0.007874016 - 1.0), (float3x3)g_world));
+
     float sum6;
     float2 sum5;
     float3 transformed1;
+
     if (VertexColorMode == 4)
     {
         float3 transformed = mul(input.position0.xyz, (float3x3)g_world);
@@ -437,6 +440,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
         float2 product2 = (3.0 - abs(sum3) * 2.0) * (abs(sum3) * abs(sum3));
         float3 sum4 = (product1.y + product1.x) * (direction * (input.color0.x * g_vertexAnimationParams.y)) + sum;
         float product3 = saturate(1.0 - input.color0.z) * (product2.y + product2.x);
+
         sum6 = product3 * g_vertexAnimationParams.x + sum4.y;
         sum5 = product3 * g_windParams.p0.xy * g_vertexAnimationParams.x + sum4.xz;
     }
@@ -446,6 +450,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
         sum6 = transformed1.y;
         sum5 = transformed1.xz;
     }
+
     float4 factor = saturate((sum5.xyxy - g_fogParams.m_innerBB) * g_fogParams.m_outerBB);
     float2 value6 = max(factor.yw, factor.xz);
     float value7 = max(value6.y, value6.x);
@@ -456,6 +461,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
     float product5 = (1.0 - exp2(-product4)) * g_fogParamsView.x;
     float value8 = min(exp2(-(max(dotProduct1 * rsqrt(dotProduct1) - g_fogParams.m_densityHeightFalloffDistance.z, 0.0)
         * (product5 / product4))), 1.0);
+
     if (VertexColorMode != 4)
     {
         output.sv_position0 = mul(float4(transformed1, 1.0), g_viewProjMat);
@@ -465,16 +471,20 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int VertexColorMode)
         output.sv_position0 = mul(float4(float3(sum5.x, sum6, sum5.y), 1.0), g_viewProjMat);
         output.texcoord4 = float3(sum5.x, sum6, sum5.y);
     }
+
     if (VertexColorMode != 4)
     {
         output.texcoord4 = transformed1;
     }
+
     float blended = lerp(1.0 - value8, 1.0, condition ? value7
         * saturate((g_fogParams.m_scatterStartEnabled.z - sum6 * 0.001) * g_fogParams.m_scatterStartEnabled.w) : 0.0);
     float sum9 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product6 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
+
     output.texcoord5 = float4(condition1 ? product6 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product6, condition1 ? sum9 * g_localFogForwardParams.w : sum9);
+
     return output;
 }
 
@@ -499,9 +509,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float3 product2 = saturate(dot(-g_sunLight.m_dir.yzx, direction)) * blended1 * g_sunLight.m_color.xyz;
     float sum4 = product2.x + max(dot(g_sh9[0], float4(1.0, direction)), 0.0001) * blended1.x;
     float sum5 = product2.y + max(dot(g_sh9[1], float4(1.0, direction)), 0.0001) * blended1.y;
+
     output.sv_target0 = float4(value7.x * sum4 * input.texcoord5.w + input.texcoord5.x, value7.x * sum5
         * input.texcoord5.w + input.texcoord5.y, value7.x * (product2.z + product1) * input.texcoord5.w
         + input.texcoord5.z, 0.0);
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 4.0;
@@ -518,20 +530,24 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         bool condition2 = value2 == 5u;
         float value6 = value2 == 2u ? 0.1764706 : value2 == 3u ? 0.64705884 : value2 == 4u ? 0.7647059 : condition2
             ? 0.29411766 : value5;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.05882353 : value2 == 1u ? 0.5294118 : value6) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (AlphaTestEnable)
     {
         float sum = tex2D(smpRandomSampler, input.texcoord6).x + g_fadeParams.z;
+
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) * saturate(sum) - float(alphaReference)
             * 0.003921569 - 1e-08 < 0.0)
         {
             discard;
         }
     }
+
     return output;
 }
 
@@ -558,6 +574,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform int VertexColorMode)
     float sum17 = float(input.binormal0 >> 16u & 255u) * 0.007874016 - 1.0;
     bool condition = 0.0 != g_fogParams.m_colorEdgeFog.w;
     bool condition1 = 0.0 != g_localFogForwardEnable.x;
+
     output.texcoord0 = input.texcoord0;
     output.texcoord6 = input.texcoord0 * g_fadeParams.w;
     output.texcoord1 = direction;
@@ -567,6 +584,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform int VertexColorMode)
     output.texcoord3 = normalize(float3(dot(instancingStream1.xyz, float3(sum15, sum16, sum17)),
         dot(instancingStream.xyz, float3(sum15, sum16, sum17)),
         dot(instancingStream2.xyz, float3(sum15, sum16, sum17))));
+
     if (VertexColorMode == 4)
     {
         float sum = dotProduct1 - instancingStream1.w;
@@ -587,11 +605,15 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform int VertexColorMode)
         float2 product3 = (3.0 - abs(sum8) * 2.0) * (abs(sum8) * abs(sum8));
         float3 product4 = (product2.y + product2.x) * (direction * (input.color0.x * g_vertexAnimationParams.y));
         float product5 = (product3.y + product3.x) * saturate(1.0 - input.color0.z);
+
         dotProduct = product5 * g_vertexAnimationParams.x + (product4.y + sum4);
+
         float2 product6 = product5 * g_windParams.p0.xy * g_vertexAnimationParams.x;
+
         dotProduct1 = product6.x + (product4.x + sum3);
         dotProduct2 = product6.y + (product4.z + sum5);
     }
+
     float sum18 = dotProduct1 - g_cameraPos.x;
     float sum19 = dotProduct - g_cameraPos.y;
     float sum20 = dotProduct2 - g_cameraPos.z;
@@ -603,21 +625,26 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input, uniform int VertexColorMode)
     float product8 = (1.0 - exp2(-product7)) * g_fogParamsView.x;
     float value3 = min(exp2(-(max(dotProduct4 * rsqrt(dotProduct4) - g_fogParams.m_densityHeightFalloffDistance.z, 0.0)
         * (product8 / product7))), 1.0);
+
     output.sv_position0 = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_viewProjMat);
     output.texcoord4 = float3(dotProduct1, dotProduct, dotProduct2);
+
     float blended = lerp(1.0 - value3, 1.0, condition
         ? saturate((g_fogParams.m_scatterStartEnabled.z - dotProduct * 0.001) * g_fogParams.m_scatterStartEnabled.w)
         * value2 : 0.0);
     float sum21 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product9 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
+
     output.texcoord5 = float4(condition1 ? product9 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product9, condition1 ? sum21 * g_localFogForwardParams.w : sum21);
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry3(VS_INPUT input, uniform int VertexColorMode)
 {
     VS_OUTPUT_1 output;
+
     if (VertexColorMode == 4)
     {
         float2 value = float2(input.normal0 >> uint2(8u, 16u) & 255u);
@@ -637,6 +664,7 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT input, uniform int VertexColorMode)
             * (input.color0.x * g_vertexAnimationParams.y)) + sum1;
         float product3 = saturate(1.0 - input.color0.z) * (product2.y + product2.x);
         float2 sum6 = product3 * g_windParams.p0.xy * g_vertexAnimationParams.x + sum5.xz;
+
         output.sv_position0 = mul(float4(float3(sum6.x, product3 * g_vertexAnimationParams.x + sum5.y, sum6.y), 1.0),
             g_viewProjMat);
     }
@@ -644,13 +672,16 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT input, uniform int VertexColorMode)
     {
         output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_viewProjMat);
     }
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

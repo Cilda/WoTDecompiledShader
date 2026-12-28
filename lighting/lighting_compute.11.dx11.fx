@@ -274,7 +274,7 @@ shared Texture2D g_lastFrameAvgLumMap : LastFrameAvgLumMap;
 shared Texture2D g_visTunnelParticlesTex : VisibilityTunnelParticlesTexture;
 shared Texture2D g_visTunnelObjectsTex : VisibilityTunnelObjectsTexture;
 shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
-RWTexture3D g_frustumLights;
+RWTexture3D<uint> g_frustumLights;
 RWStructuredBuffer<uint> g_lightIndexListRW;
 RWTexture2D<uint> g_lightCountList;
 
@@ -301,6 +301,7 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
     uint4 r16 = 0u;
     uint4 r17 = 0u;
     float4 fxo_cb_4[1024];
+
     fxo_cb_4[0] = float4(g_globalOmniLights[0].position.x, g_globalOmniLights[0].position.y, g_globalOmniLights[0].position.z, g_globalOmniLights[0].position.w);
     fxo_cb_4[1] = float4(g_globalOmniLights[0].colour.x, g_globalOmniLights[0].colour.y, g_globalOmniLights[0].colour.z, g_globalOmniLights[0].colour.w);
     fxo_cb_4[2] = float4(g_globalOmniLights[0].lightmaskParams.x, g_globalOmniLights[0].lightmaskParams.y, g_globalOmniLights[0].lightmaskParams.z, g_globalOmniLights[0].lightmaskParams.w);
@@ -1327,25 +1328,33 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
     fxo_cb_4[1023] = float4(g_globalSpotLights[127].lightmaskParams.x, g_globalSpotLights[127].lightmaskParams.y, g_globalSpotLights[127].lightmaskParams.z, g_globalSpotLights[127].lightmaskParams.w);
 
     r0.x = asuint(((uint4(groupThreadID, 0u).xxxx * (4u).xxxx) + uint4(groupThreadID, 0u).yyyy)).x;
+
     if (asuint((groupIndex.xxxx).x) == 0u) {
         r0.yz = asuint((asfloat(((asint(uint4(groupID, 0u).xxyx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).yz;
         r0.y = ((r0.zzzz & r0.yyyy)).y;
+
         if (asuint((r0.yyyy).x) != 0u) {
             g_lightCountList[uint2(0u, 0u)] = (uint4(0u, 0u, 0u, 0u)).x;
         }
+
         r0.y = asuint(((0.0f).xxxx)).y;
+
         while (true) {
             r0.z = asuint((float4(asint(r0.yyyy)))).z;
             r0.z = asuint((asfloat(((asfloat(r0.zzzz) >= (16.0f).xxxx)) ? 0xffffffffu : 0u))).z;
+
             if (asuint((r0.zzzz).x) != 0u) {
                 break;
             }
+
             fxo_shared_0_2[asuint(r0.yyyy).x].words[(0u >> 2u) + 0u] = asuint((0u).xxxx).x;
             fxo_shared_0_4[asuint(r0.yyyy).x].words[(0u >> 2u) + 0u] = asuint((0u).xxxx).x;
             r0.y = (asint((r0.yyyy + (1u).xxxx))).y;
         }
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     precise float4 fxo_tmp_precise_s1 = mad(float4(g_clusterShadingParams.x, g_clusterShadingParams.y, g_clusterShadingParams.z, g_clusterShadingParams.w).zzzz, (0.06f).xxxx, (1.0f).xxxx);
     uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
     uint fxo_tmp_expr_s3 = asuint(fxo_tmp_ssa_s2).z;
@@ -1692,6 +1701,7 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
     uint4 fxo_ssa_1806_0 = asuint((fxo_precise_1806));
     uint4 fxo_expr_72 = asuint(fxo_ssa_1806_0);
     uint4 fxo_expr_73 = uint4(fxo_expr_72.x, fxo_expr_72.y, fxo_expr_72.z, fxo_expr_72.x);
+
     r0.y = fxo_ssa_1507_0.y;
     r0.zw = asuint(fxo_tmp_ssa_s271).zw;
     r1.xy = asuint(fxo_tmp_ssa_s279).xy;
@@ -1724,160 +1734,225 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
     r14.zw = asuint(fxo_tmp_ssa_s258).zw;
     r15.xyz = asuint(fxo_ssa_1806_0).xyz;
     r3.w = (uint4(groupThreadID, 0u).zzzz << ((2u).xxxx & 31u)).w;
+
     uint4 fxo_tmp_ssa_s345 = uint4(groupThreadID, 0u).zzzz;
     uint4 fxo_tmp_ssa_s346 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
+
     r15.x = fxo_tmp_ssa_s345.x;
     r15.y = fxo_tmp_ssa_s346.y;
     r15.z = fxo_tmp_ssa_s345.z;
     r15.w = fxo_tmp_ssa_s346.w;
     r4.w = r0.xxxx.w;
+
     while (true) {
         r5.w = asuint((asfloat(((asuint(r4.wwww) >= asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat((g_visualizeSplits) ? 0xffffffffu : 0u), asfloat(g_pointLightCount)).wwww)))) ? 0xffffffffu : 0u))).w;
+
         if (asuint((r5.wwww).x) != 0u) {
             break;
         }
+
         r5.w = ((r4.wwww * asuint((asfloat(3u)).xxxx))).w;
+
         precise float4 fxo_tmp_precise_s358 = (float4(g_viewMat[1][0], g_viewMat[1][1], g_viewMat[1][2], g_viewMat[1][3]).xyzx * fxo_cb_4[asuint((asfloat(r5.wwww)).x)].yyyy);
         uint4 fxo_tmp_ssa_s359 = asuint((fxo_tmp_precise_s358));
+
         r16.xyz = fxo_tmp_ssa_s359.xyz;
+
         precise float4 fxo_tmp_precise_s360 = mad(fxo_cb_4[asuint((asfloat(r5.wwww)).x)].xxxx, float4(g_viewMat[0][0], g_viewMat[0][1], g_viewMat[0][2], g_viewMat[0][3]).xyzx, asfloat(r16.xyzx));
         uint4 fxo_tmp_ssa_s361 = asuint((fxo_tmp_precise_s360));
+
         r16.xyz = fxo_tmp_ssa_s361.xyz;
+
         precise float4 fxo_tmp_precise_s362 = mad(fxo_cb_4[asuint((asfloat(r5.wwww)).x)].zzzz, float4(g_viewMat[2][0], g_viewMat[2][1], g_viewMat[2][2], g_viewMat[2][3]).xyzx, asfloat(r16.xyzx));
         uint4 fxo_tmp_ssa_s363 = asuint((fxo_tmp_precise_s362));
+
         r16.xyz = fxo_tmp_ssa_s363.xyz;
+
         precise float4 fxo_tmp_precise_s364 = (asfloat(r16.xyzx) + float4(g_viewMat[3][0], g_viewMat[3][1], g_viewMat[3][2], g_viewMat[3][3]).xyzx);
         uint4 fxo_tmp_ssa_s365 = asuint((fxo_tmp_precise_s364));
+
         r16.xyz = fxo_tmp_ssa_s365.xyz;
+
         precise float4 fxo_tmp_precise_s366 = ((1.001f).xxxx * fxo_cb_4[(1 + asuint((asfloat(r5.wwww)).x))].wwww);
         uint4 fxo_tmp_ssa_s367 = asuint((fxo_tmp_precise_s366));
+
         r5.w = fxo_tmp_ssa_s367.w;
+
         precise float4 fxo_tmp_precise_s368 = (asfloat(r6.xyzx) + (-asfloat(r16.xyzx)));
         uint4 fxo_tmp_ssa_s369 = asuint((fxo_tmp_precise_s368));
+
         r17.xyz = fxo_tmp_ssa_s369.xyz;
         r6.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r5.xyzx).xyz).xxxx)).w;
         r7.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r17.xyzx).xyz).xxxx)).w;
+
         precise float4 fxo_tmp_precise_s370 = mad((-asfloat(r5.wwww)), asfloat(r5.wwww), asfloat(r7.wwww));
         uint4 fxo_tmp_ssa_s371 = asuint((fxo_tmp_precise_s370));
+
         r7.w = fxo_tmp_ssa_s371.w;
         r8.w = asuint((asfloat((((0.0f).xxxx < asfloat(r7.wwww))) ? 0xffffffffu : 0u))).w;
         r9.w = asuint((asfloat((((0.0f).xxxx < asfloat(r6.wwww))) ? 0xffffffffu : 0u))).w;
         r8.w = ((r8.wwww & r9.wwww)).w;
+
         precise float4 fxo_tmp_precise_s372 = mad(asfloat(r6.wwww), asfloat(r6.wwww), (-asfloat(r7.wwww)));
         uint4 fxo_tmp_ssa_s373 = asuint((fxo_tmp_precise_s372));
+
         r7.w = fxo_tmp_ssa_s373.w;
         r9.w = asuint((asfloat(((asfloat(r7.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
         r7.w = asuint((sqrt(asfloat(r7.wwww)))).w;
+
         precise float4 fxo_tmp_precise_s374 = ((-asfloat(r6.wwww)) + (-asfloat(r7.wwww)));
         uint4 fxo_tmp_ssa_s375 = asuint((fxo_tmp_precise_s374));
+
         r6.w = fxo_tmp_ssa_s375.w;
         r6.w = asuint((max(asfloat(r6.wwww), (0.0f).xxxx))).w;
+
         precise float4 fxo_tmp_precise_s376 = (asfloat(r6.wwww) * asfloat(r6.wwww));
         uint4 fxo_tmp_ssa_s377 = asuint((fxo_tmp_precise_s376));
+
         r6.w = fxo_tmp_ssa_s377.w;
         r6.w = asuint((asfloat(((asfloat(r2.wwww) >= asfloat(r6.wwww))) ? 0xffffffffu : 0u))).w;
         r6.w = ((r6.wwww & r9.wwww)).w;
         r6.w = asuint((asuint(asfloat(r8.wwww)) != 0u ? (0.0f).xxxx : asfloat(r6.wwww))).w;
+
         precise float4 fxo_tmp_precise_s378 = (asfloat(r7.xyzx) + (-asfloat(r16.xyzx)));
         uint4 fxo_tmp_ssa_s379 = asuint((fxo_tmp_precise_s378));
+
         r17.xyz = fxo_tmp_ssa_s379.xyz;
         r7.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r4.xyzx).xyz).xxxx)).w;
         r8.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r17.xyzx).xyz).xxxx)).w;
+
         precise float4 fxo_tmp_precise_s380 = mad((-asfloat(r5.wwww)), asfloat(r5.wwww), asfloat(r8.wwww));
         uint4 fxo_tmp_ssa_s381 = asuint((fxo_tmp_precise_s380));
+
         r8.w = fxo_tmp_ssa_s381.w;
         r9.w = asuint((asfloat((((0.0f).xxxx < asfloat(r8.wwww))) ? 0xffffffffu : 0u))).w;
         r10.w = asuint((asfloat((((0.0f).xxxx < asfloat(r7.wwww))) ? 0xffffffffu : 0u))).w;
         r9.w = ((r9.wwww & r10.wwww)).w;
+
         precise float4 fxo_tmp_precise_s382 = mad(asfloat(r7.wwww), asfloat(r7.wwww), (-asfloat(r8.wwww)));
         uint4 fxo_tmp_ssa_s383 = asuint((fxo_tmp_precise_s382));
+
         r8.w = fxo_tmp_ssa_s383.w;
         r10.w = asuint((asfloat(((asfloat(r8.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
         r8.w = asuint((sqrt(asfloat(r8.wwww)))).w;
+
         precise float4 fxo_tmp_precise_s384 = ((-asfloat(r7.wwww)) + (-asfloat(r8.wwww)));
         uint4 fxo_tmp_ssa_s385 = asuint((fxo_tmp_precise_s384));
+
         r7.w = fxo_tmp_ssa_s385.w;
         r7.w = asuint((max(asfloat(r7.wwww), (0.0f).xxxx))).w;
+
         precise float4 fxo_tmp_precise_s386 = (asfloat(r7.wwww) * asfloat(r7.wwww));
         uint4 fxo_tmp_ssa_s387 = asuint((fxo_tmp_precise_s386));
+
         r7.w = fxo_tmp_ssa_s387.w;
         r7.w = asuint((asfloat(((asfloat(r2.wwww) >= asfloat(r7.wwww))) ? 0xffffffffu : 0u))).w;
         r7.w = ((r7.wwww & r10.wwww)).w;
         r7.w = asuint((asuint(asfloat(r9.wwww)) != 0u ? (0.0f).xxxx : asfloat(r7.wwww))).w;
+
         precise float4 fxo_tmp_precise_s388 = (asfloat(r9.xyzx) + (-asfloat(r16.xyzx)));
         uint4 fxo_tmp_ssa_s389 = asuint((fxo_tmp_precise_s388));
+
         r17.xyz = fxo_tmp_ssa_s389.xyz;
         r8.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r8.xyzx).xyz).xxxx)).w;
         r9.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r17.xyzx).xyz).xxxx)).w;
+
         precise float4 fxo_tmp_precise_s390 = mad((-asfloat(r5.wwww)), asfloat(r5.wwww), asfloat(r9.wwww));
         uint4 fxo_tmp_ssa_s391 = asuint((fxo_tmp_precise_s390));
+
         r9.w = fxo_tmp_ssa_s391.w;
         r10.w = asuint((asfloat((((0.0f).xxxx < asfloat(r9.wwww))) ? 0xffffffffu : 0u))).w;
         r11.w = asuint((asfloat((((0.0f).xxxx < asfloat(r8.wwww))) ? 0xffffffffu : 0u))).w;
         r10.w = ((r10.wwww & r11.wwww)).w;
+
         precise float4 fxo_tmp_precise_s392 = mad(asfloat(r8.wwww), asfloat(r8.wwww), (-asfloat(r9.wwww)));
         uint4 fxo_tmp_ssa_s393 = asuint((fxo_tmp_precise_s392));
+
         r9.w = fxo_tmp_ssa_s393.w;
         r11.w = asuint((asfloat(((asfloat(r9.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
         r9.w = asuint((sqrt(asfloat(r9.wwww)))).w;
+
         precise float4 fxo_tmp_precise_s394 = ((-asfloat(r8.wwww)) + (-asfloat(r9.wwww)));
         uint4 fxo_tmp_ssa_s395 = asuint((fxo_tmp_precise_s394));
+
         r8.w = fxo_tmp_ssa_s395.w;
         r8.w = asuint((max(asfloat(r8.wwww), (0.0f).xxxx))).w;
+
         precise float4 fxo_tmp_precise_s396 = (asfloat(r8.wwww) * asfloat(r8.wwww));
         uint4 fxo_tmp_ssa_s397 = asuint((fxo_tmp_precise_s396));
+
         r8.w = fxo_tmp_ssa_s397.w;
         r8.w = asuint((asfloat(((asfloat(r2.wwww) >= asfloat(r8.wwww))) ? 0xffffffffu : 0u))).w;
         r8.w = ((r8.wwww & r11.wwww)).w;
         r8.w = asuint((asuint(asfloat(r10.wwww)) != 0u ? (0.0f).xxxx : asfloat(r8.wwww))).w;
+
         precise float4 fxo_tmp_precise_s398 = (asfloat(r10.xyzx) + (-asfloat(r16.xyzx)));
         uint4 fxo_tmp_ssa_s399 = asuint((fxo_tmp_precise_s398));
+
         r17.xyz = fxo_tmp_ssa_s399.xyz;
         r9.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).w;
         r10.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r17.xyzx).xyz).xxxx)).w;
+
         precise float4 fxo_tmp_precise_s400 = mad((-asfloat(r5.wwww)), asfloat(r5.wwww), asfloat(r10.wwww));
         uint4 fxo_tmp_ssa_s401 = asuint((fxo_tmp_precise_s400));
+
         r10.w = fxo_tmp_ssa_s401.w;
         r11.w = asuint((asfloat((((0.0f).xxxx < asfloat(r10.wwww))) ? 0xffffffffu : 0u))).w;
         r12.w = asuint((asfloat((((0.0f).xxxx < asfloat(r9.wwww))) ? 0xffffffffu : 0u))).w;
         r11.w = ((r11.wwww & r12.wwww)).w;
+
         precise float4 fxo_tmp_precise_s402 = mad(asfloat(r9.wwww), asfloat(r9.wwww), (-asfloat(r10.wwww)));
         uint4 fxo_tmp_ssa_s403 = asuint((fxo_tmp_precise_s402));
+
         r10.w = fxo_tmp_ssa_s403.w;
         r12.w = asuint((asfloat(((asfloat(r10.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
         r10.w = asuint((sqrt(asfloat(r10.wwww)))).w;
+
         precise float4 fxo_tmp_precise_s404 = ((-asfloat(r9.wwww)) + (-asfloat(r10.wwww)));
         uint4 fxo_tmp_ssa_s405 = asuint((fxo_tmp_precise_s404));
+
         r9.w = fxo_tmp_ssa_s405.w;
         r9.w = asuint((max(asfloat(r9.wwww), (0.0f).xxxx))).w;
+
         precise float4 fxo_tmp_precise_s406 = (asfloat(r9.wwww) * asfloat(r9.wwww));
         uint4 fxo_tmp_ssa_s407 = asuint((fxo_tmp_precise_s406));
+
         r9.w = fxo_tmp_ssa_s407.w;
         r9.w = asuint((asfloat(((asfloat(r2.wwww) >= asfloat(r9.wwww))) ? 0xffffffffu : 0u))).w;
         r9.w = ((r9.wwww & r12.wwww)).w;
         r9.w = asuint((asuint(asfloat(r11.wwww)) != 0u ? (0.0f).xxxx : asfloat(r9.wwww))).w;
+
         precise float4 fxo_tmp_precise_s408 = (asfloat(r11.xyzx) + (-asfloat(r16.xyzx)));
         uint4 fxo_tmp_ssa_s409 = asuint((fxo_tmp_precise_s408));
+
         r17.xyz = fxo_tmp_ssa_s409.xyz;
         r10.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).w;
         r11.w = asuint((dot(asfloat(r17.xyzx).xyz, asfloat(r17.xyzx).xyz).xxxx)).w;
+
         precise float4 fxo_tmp_precise_s410 = mad((-asfloat(r5.wwww)), asfloat(r5.wwww), asfloat(r11.wwww));
         uint4 fxo_tmp_ssa_s411 = asuint((fxo_tmp_precise_s410));
+
         r11.w = fxo_tmp_ssa_s411.w;
         r12.w = asuint((asfloat((((0.0f).xxxx < asfloat(r11.wwww))) ? 0xffffffffu : 0u))).w;
         r13.w = asuint((asfloat((((0.0f).xxxx < asfloat(r10.wwww))) ? 0xffffffffu : 0u))).w;
         r12.w = ((r12.wwww & r13.wwww)).w;
+
         precise float4 fxo_tmp_precise_s412 = mad(asfloat(r10.wwww), asfloat(r10.wwww), (-asfloat(r11.wwww)));
         uint4 fxo_tmp_ssa_s413 = asuint((fxo_tmp_precise_s412));
+
         r11.w = fxo_tmp_ssa_s413.w;
         r13.w = asuint((asfloat(((asfloat(r11.wwww) >= (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
         r11.w = asuint((sqrt(asfloat(r11.wwww)))).w;
+
         precise float4 fxo_tmp_precise_s414 = ((-asfloat(r10.wwww)) + (-asfloat(r11.wwww)));
         uint4 fxo_tmp_ssa_s415 = asuint((fxo_tmp_precise_s414));
+
         r10.w = fxo_tmp_ssa_s415.w;
         r10.w = asuint((max(asfloat(r10.wwww), (0.0f).xxxx))).w;
+
         precise float4 fxo_tmp_precise_s416 = (asfloat(r10.wwww) * asfloat(r10.wwww));
         uint4 fxo_tmp_ssa_s417 = asuint((fxo_tmp_precise_s416));
+
         r10.w = fxo_tmp_ssa_s417.w;
         r10.w = asuint((asfloat(((asfloat(r2.wwww) >= asfloat(r10.wwww))) ? 0xffffffffu : 0u))).w;
         r10.w = ((r10.wwww & r13.wwww)).w;
@@ -1886,8 +1961,10 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
         r6.w = ((uint4)((asuint(r8.wwww) | asuint(r6.wwww)))).w;
         r6.w = ((uint4)((asuint(r9.wwww) | asuint(r6.wwww)))).w;
         r6.w = ((uint4)((asuint(r10.wwww) | asuint(r6.wwww)))).w;
+
         if (asuint((r6.wwww).x) == 0u) {
             r7.w = asuint((asfloat(((asfloat(r5.wwww) < asfloat(r0.yyyy))) ? 0xffffffffu : 0u))).w;
+
             if (asuint((r7.wwww).x) != 0u) {
                 r7.w = asuint((dot(asfloat(r0.zwzz).xy, asfloat(r16.xzxx).xy).xxxx)).w;
                 r7.w = asuint((asfloat(((asfloat(r7.wwww) >= (-asfloat(r5.wwww)))) ? 0xffffffffu : 0u))).w;
@@ -1900,13 +1977,17 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
                 r8.w = asuint((dot(asfloat(r14.xyxx).xy, asfloat(r16.yzyy).xy).xxxx)).w;
                 r8.w = asuint((asfloat(((asfloat(r8.wwww) >= (-asfloat(r5.wwww)))) ? 0xffffffffu : 0u))).w;
                 r7.w = ((r7.wwww & r8.wwww)).w;
+
                 precise float4 fxo_tmp_precise_s418 = ((-asfloat(r12.zzzz)) + asfloat(r16.zzzz));
                 uint4 fxo_tmp_ssa_s419 = asuint((fxo_tmp_precise_s418));
+
                 r8.w = fxo_tmp_ssa_s419.w;
                 r8.w = asuint((asfloat(((asfloat(r8.wwww) >= (-asfloat(r5.wwww)))) ? 0xffffffffu : 0u))).w;
                 r7.w = ((r7.wwww & r8.wwww)).w;
+
                 precise float4 fxo_tmp_precise_s420 = (asfloat(r13.zzzz) + (-asfloat(r16.zzzz)));
                 uint4 fxo_tmp_ssa_s421 = asuint((fxo_tmp_precise_s420));
+
                 r8.w = fxo_tmp_ssa_s421.w;
                 r5.w = asuint((asfloat(((asfloat(r8.wwww) >= (-asfloat(r5.wwww)))) ? 0xffffffffu : 0u))).w;
                 r6.w = ((r5.wwww & r7.wwww)).w;
@@ -1915,14 +1996,18 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
         else {
             r6.w = asuint(((asfloat(4294967295u)).xxxx)).w;
         }
+
         if (asuint((r6.wwww).x) != 0u) {
             uint fxo_atomic_previous_2700;
+
             InterlockedAdd(fxo_shared_0_2[asuint(r15.xyxx).x].words[asuint(r15.xyxx).y >> 2u], asuint((1u).xxxx).x, fxo_atomic_previous_2700);
             r16.x = (fxo_atomic_previous_2700.xxxx).x;
             fxo_shared_0_3[asuint(r16.xxxx).x].words[(asuint(r3.wwww).x >> 2) + 0u] = asuint(r4.wwww).x;
         }
+
         r4.w = (asint((r4.wwww + (16u).xxxx))).w;
     }
+
     precise float4 fxo_tmp_precise_s347 = (asfloat(r12.xxyz) + asfloat(r13.xxyz));
     uint4 fxo_tmp_ssa_s348 = asuint((fxo_tmp_precise_s347));
     precise float4 fxo_tmp_precise_s349 = (asfloat(r12.xyzx) + (-asfloat(r13.xyzx)));
@@ -1934,106 +2019,159 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
     uint4 fxo_tmp_ssa_s355 = asuint((sqrt(asfloat(uint4(asuint(fxo_tmp_expr_s354).x, asuint(fxo_tmp_expr_s354).x, asuint(fxo_tmp_expr_s354).x, asuint(fxo_tmp_expr_s354).x)))));
     precise float4 fxo_tmp_precise_s356 = (asfloat(uint4(fxo_tmp_ssa_s355.x, fxo_tmp_ssa_s355.x, fxo_tmp_ssa_s355.x, fxo_tmp_ssa_s355.x)) * (0.5f).xxxx);
     uint4 fxo_tmp_ssa_s357 = asuint((fxo_tmp_precise_s356));
+
     r0.yzw = asuint(fxo_tmp_ssa_s348).yzw;
     r1.x = asuint(fxo_tmp_ssa_s357).x;
     r1.yz = asuint(fxo_tmp_ssa_s350).yz;
     r1.y = r0.xxxx.y;
+
     while (true) {
         r1.z = asuint((asfloat(((asuint(r1.yyyy) >= asuint(asuint(float4(asfloat(g_spotLightCount), g_clusterScreenSizeW, g_clusterScreenSizeH, asfloat(g_numBlocksInRow)).xxxx)))) ? 0xffffffffu : 0u))).z;
+
         if (asuint((r1.zzzz).x) != 0u) {
             break;
         }
+
         r1.z = ((r1.yyyy * asuint((asfloat(5u)).xxxx))).z;
+
         precise float4 fxo_tmp_precise_s422 = (float4(g_viewMat[1][0], g_viewMat[1][1], g_viewMat[1][2], g_viewMat[1][3]).xyzx * fxo_cb_4[(384 + asuint((asfloat(r1.zzzz)).x))].yyyy);
         uint4 fxo_tmp_ssa_s423 = asuint((fxo_tmp_precise_s422));
+
         r2.xyz = fxo_tmp_ssa_s423.xyz;
+
         precise float4 fxo_tmp_precise_s424 = mad(fxo_cb_4[(384 + asuint((asfloat(r1.zzzz)).x))].xxxx, float4(g_viewMat[0][0], g_viewMat[0][1], g_viewMat[0][2], g_viewMat[0][3]).xyzx, asfloat(r2.xyzx));
         uint4 fxo_tmp_ssa_s425 = asuint((fxo_tmp_precise_s424));
+
         r2.xyz = fxo_tmp_ssa_s425.xyz;
+
         precise float4 fxo_tmp_precise_s426 = mad(fxo_cb_4[(384 + asuint((asfloat(r1.zzzz)).x))].zzzz, float4(g_viewMat[2][0], g_viewMat[2][1], g_viewMat[2][2], g_viewMat[2][3]).xyzx, asfloat(r2.xyzx));
         uint4 fxo_tmp_ssa_s427 = asuint((fxo_tmp_precise_s426));
+
         r2.xyz = fxo_tmp_ssa_s427.xyz;
+
         precise float4 fxo_tmp_precise_s428 = (asfloat(r2.xyzx) + float4(g_viewMat[3][0], g_viewMat[3][1], g_viewMat[3][2], g_viewMat[3][3]).xyzx);
         uint4 fxo_tmp_ssa_s429 = asuint((fxo_tmp_precise_s428));
+
         r2.xyz = fxo_tmp_ssa_s429.xyz;
+
         precise float4 fxo_tmp_precise_s430 = (float4(1.0f, 0.0f, 0.0f, 0.0f) * fxo_cb_4[(387 + asuint((asfloat(r1.zzzz)).x))].xyzx);
         uint4 fxo_tmp_ssa_s431 = asuint((fxo_tmp_precise_s430));
+
         r3.xyz = fxo_tmp_ssa_s431.xyz;
+
         precise float4 fxo_tmp_precise_s432 = mad(fxo_cb_4[(387 + asuint((asfloat(r1.zzzz)).x))].zxyz, float4(0.0f, 0.0f, 1.0f, 0.0f), (-asfloat(r3.xyzx)));
         uint4 fxo_tmp_ssa_s433 = asuint((fxo_tmp_precise_s432));
+
         r3.xyz = fxo_tmp_ssa_s433.xyz;
+
         precise float4 fxo_tmp_precise_s434 = mad(fxo_cb_4[(387 + asuint((asfloat(r1.zzzz)).x))].wwww, float4(0.0f, 1.0f, 0.0f, 0.0f), asfloat(r3.xyzx));
         uint4 fxo_tmp_ssa_s435 = asuint((fxo_tmp_precise_s434));
+
         r3.xyz = fxo_tmp_ssa_s435.xyz;
+
         precise float4 fxo_tmp_precise_s436 = (asfloat(r3.xyzx) * fxo_cb_4[(387 + asuint((asfloat(r1.zzzz)).x))].zxyz);
         uint4 fxo_tmp_ssa_s437 = asuint((fxo_tmp_precise_s436));
+
         r4.xyz = fxo_tmp_ssa_s437.xyz;
+
         precise float4 fxo_tmp_precise_s438 = mad(fxo_cb_4[(387 + asuint((asfloat(r1.zzzz)).x))].yzxy, asfloat(r3.yzxy), (-asfloat(r4.xyzx)));
         uint4 fxo_tmp_ssa_s439 = asuint((fxo_tmp_precise_s438));
+
         r3.xyz = fxo_tmp_ssa_s439.xyz;
+
         precise float4 fxo_tmp_precise_s440 = mad(asfloat(r3.xyzx), float4(2.0f, 2.0f, 2.0f, 0.0f), float4(0.0f, 0.0f, 1.0f, 0.0f));
         uint4 fxo_tmp_ssa_s441 = asuint((fxo_tmp_precise_s440));
+
         r3.xyz = fxo_tmp_ssa_s441.xyz;
+
         precise float4 fxo_tmp_precise_s442 = (asfloat(r3.yyyy) * float4(g_viewMat[1][0], g_viewMat[1][1], g_viewMat[1][2], g_viewMat[1][3]).xyzx);
         uint4 fxo_tmp_ssa_s443 = asuint((fxo_tmp_precise_s442));
+
         r4.xyz = fxo_tmp_ssa_s443.xyz;
+
         precise float4 fxo_tmp_precise_s444 = mad(asfloat(r3.xxxx), float4(g_viewMat[0][0], g_viewMat[0][1], g_viewMat[0][2], g_viewMat[0][3]).xyzx, asfloat(r4.xyzx));
         uint4 fxo_tmp_ssa_s445 = asuint((fxo_tmp_precise_s444));
+
         r4.xyz = fxo_tmp_ssa_s445.xyz;
+
         precise float4 fxo_tmp_precise_s446 = mad(asfloat(r3.zzzz), float4(g_viewMat[2][0], g_viewMat[2][1], g_viewMat[2][2], g_viewMat[2][3]).xyzx, asfloat(r4.xyzx));
         uint4 fxo_tmp_ssa_s447 = asuint((fxo_tmp_precise_s446));
+
         r3.xyz = fxo_tmp_ssa_s447.xyz;
+
         precise float4 fxo_tmp_precise_s448 = (fxo_cb_4[(386 + asuint((asfloat(r1.zzzz)).x))].wwww * fxo_cb_4[(386 + asuint((asfloat(r1.zzzz)).x))].zzzz);
         uint4 fxo_tmp_ssa_s449 = asuint((fxo_tmp_precise_s448));
+
         r1.w = fxo_tmp_ssa_s449.w;
+
         precise float4 fxo_tmp_precise_s450 = (asfloat(r1.wwww) / fxo_cb_4[(386 + asuint((asfloat(r1.zzzz)).x))].yyyy);
         uint4 fxo_tmp_ssa_s451 = asuint((fxo_tmp_precise_s450));
+
         r1.w = fxo_tmp_ssa_s451.w;
+
         precise float4 fxo_tmp_precise_s452 = mad(asfloat(r0.yzwy), float4(0.5f, 0.5f, 0.5f, 0.0f), (-asfloat(r2.xyzx)));
         uint4 fxo_tmp_ssa_s453 = asuint((fxo_tmp_precise_s452));
+
         r2.xyz = fxo_tmp_ssa_s453.xyz;
         r2.w = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r2.xyzx).xyz).xxxx)).w;
         r2.x = asuint((dot(asfloat(r2.xyzx).xyz, asfloat(r3.xyzx).xyz).xxxx)).x;
+
         precise float4 fxo_tmp_precise_s454 = mad((-asfloat(r2.xxxx)), asfloat(r2.xxxx), asfloat(r2.wwww));
         uint4 fxo_tmp_ssa_s455 = asuint((fxo_tmp_precise_s454));
+
         r2.y = fxo_tmp_ssa_s455.y;
         r2.y = asuint((sqrt(asfloat(r2.yyyy)))).y;
+
         precise float4 fxo_tmp_precise_s456 = (asfloat(r1.wwww) * asfloat(r2.xxxx));
         uint4 fxo_tmp_ssa_s457 = asuint((fxo_tmp_precise_s456));
+
         r1.w = fxo_tmp_ssa_s457.w;
+
         precise float4 fxo_tmp_precise_s458 = mad(fxo_cb_4[(386 + asuint((asfloat(r1.zzzz)).x))].zzzz, asfloat(r2.yyyy), (-asfloat(r1.wwww)));
         uint4 fxo_tmp_ssa_s459 = asuint((fxo_tmp_precise_s458));
+
         r1.w = fxo_tmp_ssa_s459.w;
         r1.w = asuint((asfloat(((asfloat(r1.xxxx) < asfloat(r1.wwww))) ? 0xffffffffu : 0u))).w;
+
         precise float4 fxo_tmp_precise_s460 = mad(fxo_cb_4[(386 + asuint((asfloat(r1.zzzz)).x))].yyyy, (1.001f).xxxx, asfloat(r1.xxxx));
         uint4 fxo_tmp_ssa_s461 = asuint((fxo_tmp_precise_s460));
+
         r1.z = fxo_tmp_ssa_s461.z;
         r1.z = asuint((asfloat(((asfloat(r1.zzzz) < asfloat(r2.xxxx))) ? 0xffffffffu : 0u))).z;
         r2.x = asuint((asfloat(((asfloat(r2.xxxx) < (-asfloat(r1.xxxx)))) ? 0xffffffffu : 0u))).x;
         r1.z = ((uint4)((asuint(r1.zzzz) | asuint(r1.wwww)))).z;
         r1.z = ((uint4)((asuint(r2.xxxx) | asuint(r1.zzzz)))).z;
+
         if (asuint((r1.zzzz).x) == 0u) {
             uint fxo_atomic_previous_3077;
+
             InterlockedAdd(fxo_shared_0_4[asuint(r15.zwzz).x].words[asuint(r15.zwzz).y >> 2u], asuint((1u).xxxx).x, fxo_atomic_previous_3077);
             r2.x = (fxo_atomic_previous_3077.xxxx).x;
             fxo_shared_0_5[asuint(r2.xxxx).x].words[(asuint(r3.wwww).x >> 2) + 0u] = asuint(r1.yyyy).x;
         }
+
         r1.y = (asint((r1.yyyy + (16u).xxxx))).y;
     }
+
     if (asuint((groupIndex.xxxx).x) == 0u) {
         fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint((0u).xxxx).x;
         fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint((0u).xxxx).x;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (asuint((r0.xxxx).x) == 0u) {
         r0.y = asuint((asfloat(uint4(fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u])))).y;
         r0.z = asuint((asfloat(((asuint((0u).xxxx) < asuint(r0.yyyy))) ? 0xffffffffu : 0u))).z;
         r0.w = asuint((asfloat(uint4(fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u])))).w;
         r1.x = asuint((asfloat(((asuint((0u).xxxx) < asuint(r0.wwww))) ? 0xffffffffu : 0u))).x;
         r0.z = ((uint4)((asuint(r0.zzzz) | asuint(r1.xxxx)))).z;
+
         if (asuint((r0.zzzz).x) != 0u) {
             r0.y = (asint((r0.wwww + r0.yyyy))).y;
+
             uint fxo_atomic_previous_3172;
+
             InterlockedAdd(fxo_shared_0_0[asuint((0u).xxxx).x >> 2u], asuint(r0.yyyy).x, fxo_atomic_previous_3172);
             r1.x = (fxo_atomic_previous_3172.xxxx).x;
         }
@@ -2044,48 +2182,63 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
     else {
         r1.x = asuint(((0.0f).xxxx)).x;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (asuint((groupIndex.xxxx).x) == 0u) {
         r0.y = asuint((asfloat(uint4(fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 0u])))).y;
+
         uint fxo_atomic_previous_3205;
+
         InterlockedAdd(g_lightCountList[asuint(uint4(0u, 0u, 0u, 0u)).xy], asuint(r0.yyyy).x, fxo_atomic_previous_3205);
         r2.x = (fxo_atomic_previous_3205.xxxx).x;
         fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r2.xxxx).x;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (asuint((r0.xxxx).x) == 0u) {
         r0.y = asuint((asfloat(uint4(fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u])))).y;
         r0.z = asuint((asfloat(uint4(fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u])))).z;
         r0.w = (asint((r1.xxxx + r0.zzzz))).w;
         r1.y = asuint(((0.0f).xxxx)).y;
+
         while (true) {
             r1.z = asuint((asfloat(((asuint(r1.yyyy) >= asuint(r0.yyyy))) ? 0xffffffffu : 0u))).z;
+
             if (asuint((r1.zzzz).x) != 0u) {
                 break;
             }
+
             r1.z = (asint((r0.wwww + r1.yyyy))).z;
             r1.w = asuint((asfloat(uint4(fxo_shared_0_3[asuint(r1.yyyy).x].words[(asuint(r3.wwww).x >> 2) + 0u], fxo_shared_0_3[asuint(r1.yyyy).x].words[(asuint(r3.wwww).x >> 2) + 0u], fxo_shared_0_3[asuint(r1.yyyy).x].words[(asuint(r3.wwww).x >> 2) + 0u], fxo_shared_0_3[asuint(r1.yyyy).x].words[(asuint(r3.wwww).x >> 2) + 0u])))).w;
             g_lightIndexListRW[asuint(r1.zzzz).x] = asuint(r1.wwww).x;
             r1.y = (asint((r1.yyyy + (1u).xxxx))).y;
         }
+
         r0.y = asuint((asfloat(uint4(fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_4[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u])))).y;
         r0.z = asuint((asfloat(uint4(fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u])))).z;
         r0.w = (asint((r1.xxxx + r0.zzzz))).w;
         r1.y = asuint((asfloat(uint4(fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_2[asuint(asuint(uint4(groupThreadID, 0u).zzzz)).x].words[(asuint((0u).xxxx).x >> 2) + 0u])))).y;
         r0.w = (asint((r0.wwww + r1.yyyy))).w;
         r1.z = asuint(((0.0f).xxxx)).z;
+
         while (true) {
             r1.w = asuint((asfloat(((asuint(r1.zzzz) >= asuint(r0.yyyy))) ? 0xffffffffu : 0u))).w;
+
             if (asuint((r1.wwww).x) != 0u) {
                 break;
             }
+
             r1.w = (asint((r0.wwww + r1.zzzz))).w;
             r2.x = asuint((asfloat(uint4(fxo_shared_0_5[asuint(r1.zzzz).x].words[(asuint(r3.wwww).x >> 2) + 0u], fxo_shared_0_5[asuint(r1.zzzz).x].words[(asuint(r3.wwww).x >> 2) + 0u], fxo_shared_0_5[asuint(r1.zzzz).x].words[(asuint(r3.wwww).x >> 2) + 0u], fxo_shared_0_5[asuint(r1.zzzz).x].words[(asuint(r3.wwww).x >> 2) + 0u])))).x;
             g_lightIndexListRW[asuint(r1.wwww).x] = asuint(r2.xxxx).x;
             r1.z = (asint((r1.zzzz + (1u).xxxx))).z;
         }
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (asuint((r0.xxxx).x) == 0u) {
         r0.x = asuint((asfloat(uint4(fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_1[(asuint((0u).xxxx).x >> 2u) + 0u])))).x;
         r0.x = (asint((r1.xxxx + r0.xxxx))).x;
@@ -2099,6 +2252,7 @@ void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint groupIndex : SV_Gro
         r1.zw = uint4(groupThreadID, 0u).zzzz.zw;
         g_frustumLights[asuint(r1.xyzw).xyz] = (r0.xxxx).x;
     }
+
     return;
 }
 

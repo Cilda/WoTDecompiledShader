@@ -355,24 +355,30 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
     float sum8 = product10.x + max(dot(g_sh9[0], float4(1.0, -g_cameraDir.yzx)), 0.0001) * input.texcoord3.x;
     float sum9 = product10.y + max(dot(g_sh9[1], float4(1.0, -g_cameraDir.yzx)), 0.0001) * input.texcoord3.x;
     float factor3 = saturate(input.texcoord3.w);
+
     output.texcoord0 = input.tangent0.xyxy * input.color1.xyxy + input.texcoord7;
     output.color0.xyz = float3((sum8 + factor3) * input.color0.x, (sum9 + factor3) * input.color0.y,
         (product10.z + product9 + factor3) * input.color0.z);
     output.texcoord3 = input.texcoord2.x;
     output.texcoord5 = input.texcoord1.zw;
+
     float product, sum1, value2;
     float2 product2, product1, product5, product6;
     float3 direction;
+
     if (ParticleTransformMode == 2)
     {
         bool condition = input.texcoord0.x < 0.0;
         int value = 0.0 < input.texcoord0.x ? 1 : 0;
+
         product = sqrt(1.0 - min(dot(input.texcoord0.yz, input.texcoord0.yz), 1.0))
             * float(value + (condition ? -1 : 0));
         product1 = input.texcoord0.yz * sum.y;
+
         float3 sum4 = sum3 - g_cameraPos.xyz;
         float dotProduct1 = dot(sum4, float3(product, input.texcoord0.yz));
         float2 sum5 = sum4.yz - dotProduct1 * input.texcoord0.yz;
+
         direction = normalize(float3(sum5.y, sum4.x - dotProduct1 * product, sum5.x));
         product5 = input.texcoord0.yz * direction.xy;
         product6 = direction.yz * input.texcoord0.yz;
@@ -380,13 +386,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
     else
     {
         sum1 = input.binormal0.z * input.color1.y + (input.normal0.z * input.color1.x + input.texcoord6.z);
+
         if (ParticleTransformMode == 1)
         {
             product2 = sum * abs(input.texcoord0.x);
             value2 = product2.x;
         }
     }
+
     float value3;
+
     if (ParticleTransformMode == 2)
     {
         value2 = (product6.y - product5.x) * sum.x + product * sum.y;
@@ -395,7 +404,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
     {
         value3 = product2.y;
     }
+
     float value4;
+
     if (ParticleTransformMode == 2)
     {
         value3 = (direction.x * product - product5.y) * sum.x + product1.x;
@@ -404,13 +415,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
     {
         value4 = sum1 * abs(input.texcoord0.x);
     }
+
     if (ParticleTransformMode == 2)
     {
         value4 = (product6.x - product * direction.z) * sum.x + product1.y;
     }
+
     float factor1, product4;
     float2 product3;
     float4 transformed, transformed1;
+
     if (ParticleTransformMode != 0)
     {
         transformed = mul(float4(float3(value2 + sum3.x, value3 + sum3.y, value4 + sum3.z), 1.0), g_viewProjMat);
@@ -418,14 +432,17 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
     else
     {
         float ratio = abs(input.texcoord0.x) / g_lodCameraPos.w;
+
         product3 = ratio * sum;
         product4 = ratio * sum1;
         transformed1 = mul(float4(sum3, 1.0), g_viewProjMat);
         factor1 = saturate((transformed1.w - input.texcoord1.z) / (input.texcoord1.w - input.texcoord1.z));
     }
+
     bool condition1;
     float sum7;
     float3 product8;
+
     if (ParticleQuality != 5)
     {
         float dotProduct = dot(sum2, sum2);
@@ -439,13 +456,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
         float blended = lerp(sum6, 1.0, 0.0 != g_fogParams.m_colorEdgeFog.w
             ? saturate((g_fogParams.m_scatterStartEnabled.z - input.position0.y * 0.001)
             * g_fogParams.m_scatterStartEnabled.w) * value7 : 0.0);
+
         sum7 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
         product8 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
         condition1 = 0.0 != g_localFogForwardEnable.x;
     }
+
     bool condition2;
     uint value14, value19, value20, value15;
     uint3 value17;
+
     if (ParticleTransparencyMode == 0)
     {
         float factor = saturate(length(sum3 - g_lodCameraPos.xyz) * g_lodCameraPos.w
@@ -457,18 +477,26 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
         uint value12 = 0x47ffe000u < value10.y ? 31743u : value10.y < 0x38800000u ? value11 >> 13u : value10.y
             + 0xc8000000u >> 13u;
         uint value13 = (asuint(factor) | (asuint(factor) >> 13u | asuint(factor) >> 3u)) & 1023u;
+
         value14 = value8 + ((value10.z == 0x7f800000u ? (value10.x != 0u ? value13 + 31744u : 31744u) : value12)
             & 32767u);
+
         float factor4 = saturate(input.texcoord2.y);
+
         value15 = asuint(factor4) >> 16u & 32768u;
+
         int value16 = 113 - int(asuint(factor4) >> 23u & 255u);
+
         value17 = asuint(factor4) & uint3(0x7fffffu, 0x7fffffffu, 0x7f800000u);
+
         uint value18 = value16 < 24 ? value17.x + 0x800000u >> uint(value16) : 0u;
+
         value19 = 0x47ffe000u < value17.y ? 31743u : value17.y < 0x38800000u ? value18 >> 13u : value17.y
             + 0xc8000000u >> 13u;
         value20 = ((asuint(factor4) | (asuint(factor4) >> 13u | asuint(factor4) >> 3u)) & 1023u) + 31744u;
         condition2 = value17.x != 0u;
     }
+
     if (ParticleTransformMode == 0)
     {
         output.sv_position0 = float4(product3.x * g_aspect_ratio + transformed1.x, product3.y + transformed1.y,
@@ -478,6 +506,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
     {
         output.sv_position0 = transformed;
     }
+
     if (ParticleQuality == 5)
     {
         output.texcoord1 = 0.0;
@@ -487,6 +516,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
         output.texcoord1 = float4(condition1 ? product8 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
             : product8, condition1 ? sum7 * g_localFogForwardParams.w : sum7);
     }
+
     if (ParticleTransformMode == 0)
     {
         output.color0.w = factor1 * input.color0.w;
@@ -496,10 +526,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
         output.color0.w = input.color0.w;
         output.texcoord2 = transformed.w;
     }
+
     if (ParticleTransformMode == 0)
     {
         output.texcoord2 = transformed1.w;
     }
+
     if (ParticleTransparencyMode == 0)
     {
         output.texcoord4 = asfloat((value15
@@ -509,6 +541,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int ParticleQuality, uniform int Pa
     {
         output.texcoord4 = input.texcoord2.y;
     }
+
     return output;
 }
 
@@ -518,6 +551,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode, uniform int
     PS_OUTPUT output;
     float4 product = tex2D(ColorSampler, input.texcoord0.xy) * input.color0;
     float product1;
+
     if (ParticleTransformMode == 2)
     {
         product1 = product.w * saturate((input.texcoord2 - input.texcoord5.x)
@@ -527,7 +561,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode, uniform int
     {
         product1 = product.w;
     }
+
     float product2;
+
     if (ParticleTransparencyMode == 0)
     {
         uint value = asuint(input.texcoord4) & 65535u;
@@ -582,9 +618,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode, uniform int
         float4 visTunnelParticlesTexSample = tex2D(g_visTunnelParticlesSampler,
             float2(min(g_screen.w * g_screen.x, g_visTunnelParticlesParams.maxAspectRatio) * ratio.x + 0.5, ratio.y
             + 0.5));
+
         product2 = product1 * max(saturate(asfloat(value32)),
             max(max(asfloat(value33), g_visTunnelParticlesParams.minimumFade),
             min(pow(visTunnelParticlesTexSample.w, g_visTunnelParticlesParams.screenSpaceFactor), 1.0)));
+
         if (product2 < 0.0001)
         {
             discard;
@@ -603,8 +641,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode, uniform int
         {
             discard;
         }
+
         output.sv_target0.xyz = product.xyz;
     }
+
     if (ParticleTransparencyMode == 0)
     {
         output.sv_target0.xyz = product.xyz * product2;
@@ -618,6 +658,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode, uniform int
     {
         output.sv_target0.w = saturate(product1);
     }
+
     return output;
 }
 
@@ -646,6 +687,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
     float sum8 = product10.x + max(dot(g_sh9[0], float4(1.0, -g_cameraDir.yzx)), 0.0001) * input.texcoord3.x;
     float sum9 = product10.y + max(dot(g_sh9[1], float4(1.0, -g_cameraDir.yzx)), 0.0001) * input.texcoord3.x;
     float factor3 = saturate(input.texcoord3.w);
+
     output.texcoord0 = input.tangent0.xyxy * input.color1.xyxy + input.texcoord7;
     output.texcoord1 = float4(condition1 ? product8 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product8, condition1 ? sum7 * g_localFogForwardParams.w : sum7);
@@ -653,19 +695,24 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
         (factor3 + (product10.z + product9)) * input.color0.z);
     output.texcoord3 = input.texcoord2.x;
     output.texcoord5 = input.texcoord1.zw;
+
     float product, sum1, value2;
     float2 product2, product1, product5, product6;
     float3 direction;
+
     if (ParticleTransformMode == 2)
     {
         bool condition = input.texcoord0.x < 0.0;
         int value = 0.0 < input.texcoord0.x ? 1 : 0;
+
         product = sqrt(1.0 - min(dot(input.texcoord0.yz, input.texcoord0.yz), 1.0))
             * float(value + (condition ? -1 : 0));
         product1 = input.texcoord0.yz * sum.y;
+
         float3 sum4 = sum3 - g_cameraPos.xyz;
         float dotProduct1 = dot(sum4, float3(product, input.texcoord0.yz));
         float2 sum5 = sum4.yz - dotProduct1 * input.texcoord0.yz;
+
         direction = normalize(float3(sum5.y, sum4.x - dotProduct1 * product, sum5.x));
         product5 = input.texcoord0.yz * direction.xy;
         product6 = direction.yz * input.texcoord0.yz;
@@ -673,13 +720,16 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
     else
     {
         sum1 = input.binormal0.z * input.color1.y + (input.normal0.z * input.color1.x + input.texcoord6.z);
+
         if (ParticleTransformMode == 1)
         {
             product2 = sum * abs(input.texcoord0.x);
             value2 = product2.x;
         }
     }
+
     float value3;
+
     if (ParticleTransformMode == 2)
     {
         value2 = (product6.y - product5.x) * sum.x + product * sum.y;
@@ -688,7 +738,9 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
     {
         value3 = product2.y;
     }
+
     float value4;
+
     if (ParticleTransformMode == 2)
     {
         value3 = (direction.x * product - product5.y) * sum.x + product1.x;
@@ -697,13 +749,16 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
     {
         value4 = sum1 * abs(input.texcoord0.x);
     }
+
     if (ParticleTransformMode == 2)
     {
         value4 = (product6.x - product * direction.z) * sum.x + product1.y;
     }
+
     float factor1, product4;
     float2 product3;
     float4 transformed, transformed1;
+
     if (ParticleTransformMode != 0)
     {
         transformed = mul(float4(float3(value2 + sum3.x, value3 + sum3.y, value4 + sum3.z), 1.0), g_viewProjMat);
@@ -711,14 +766,17 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
     else
     {
         float ratio = abs(input.texcoord0.x) / g_lodCameraPos.w;
+
         product3 = ratio * sum;
         product4 = ratio * sum1;
         transformed1 = mul(float4(sum3, 1.0), g_viewProjMat);
         factor1 = saturate((transformed1.w - input.texcoord1.z) / (input.texcoord1.w - input.texcoord1.z));
     }
+
     bool condition2;
     uint value14, value19, value20, value15;
     uint3 value17;
+
     if (ParticleTransparencyMode == 0)
     {
         float factor = saturate(length(sum3 - g_lodCameraPos.xyz) * g_lodCameraPos.w
@@ -730,18 +788,26 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
         uint value12 = 0x47ffe000u < value10.y ? 31743u : value10.y < 0x38800000u ? value11 >> 13u : value10.y
             + 0xc8000000u >> 13u;
         uint value13 = (asuint(factor) | (asuint(factor) >> 13u | asuint(factor) >> 3u)) & 1023u;
+
         value14 = value8 + ((value10.z == 0x7f800000u ? (value10.x != 0u ? value13 + 31744u : 31744u) : value12)
             & 32767u);
+
         float factor4 = saturate(input.texcoord2.y);
+
         value15 = asuint(factor4) >> 16u & 32768u;
+
         int value16 = 113 - int(asuint(factor4) >> 23u & 255u);
+
         value17 = asuint(factor4) & uint3(0x7fffffu, 0x7fffffffu, 0x7f800000u);
+
         uint value18 = value16 < 24 ? value17.x + 0x800000u >> uint(value16) : 0u;
+
         value19 = 0x47ffe000u < value17.y ? 31743u : value17.y < 0x38800000u ? value18 >> 13u : value17.y
             + 0xc8000000u >> 13u;
         value20 = ((asuint(factor4) | (asuint(factor4) >> 13u | asuint(factor4) >> 3u)) & 1023u) + 31744u;
         condition2 = value17.x != 0u;
     }
+
     if (ParticleTransformMode == 0)
     {
         output.sv_position0 = float4(product3.x * g_aspect_ratio + transformed1.x, product3.y + transformed1.y,
@@ -752,6 +818,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
         output.sv_position0 = transformed;
         output.color0.w = input.color0.w;
     }
+
     if (ParticleTransformMode == 0)
     {
         output.color0.w = factor1 * input.color0.w;
@@ -761,6 +828,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
     {
         output.texcoord2 = transformed.w;
     }
+
     if (ParticleTransparencyMode == 0)
     {
         output.texcoord4 = asfloat((value15
@@ -770,6 +838,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input, uniform int ParticleTransformMode, uniform 
     {
         output.texcoord4 = input.texcoord2.y;
     }
+
     return output;
 }
 
@@ -779,6 +848,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ParticleQuality, uniform int P
     PS_OUTPUT output;
     float4 product = tex2D(ColorSampler, input.texcoord0.xy) * input.color0;
     float product1;
+
     if (ParticleTransformMode == 2)
     {
         product1 = product.w * saturate((input.texcoord2 - input.texcoord5.x)
@@ -788,8 +858,10 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ParticleQuality, uniform int P
     {
         product1 = product.w;
     }
+
     float product4;
     float3 product3;
+
     if (ParticleTransparencyMode == 0)
     {
         uint value = asuint(input.texcoord4) & 65535u;
@@ -848,10 +920,12 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ParticleQuality, uniform int P
             * max(saturate(asfloat(value32)),
             max(max(asfloat(value33), g_visTunnelParticlesParams.minimumFade),
             min(pow(visTunnelParticlesTexSample.w, g_visTunnelParticlesParams.screenSpaceFactor), 1.0)));
+
         if (product2 < 0.0001)
         {
             discard;
         }
+
         product3 = product.xyz * product2;
         product4 = product2 * input.texcoord3;
     }
@@ -868,12 +942,15 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ParticleQuality, uniform int P
         {
             discard;
         }
+
         if (ParticleQuality != 5)
         {
             product3 = product.xyz;
         }
     }
+
     float3 value34;
+
     if (ParticleQuality != 5 && ParticleTransparencyMode == 0)
     {
         value34 = product4 * input.texcoord1.xyz;
@@ -882,6 +959,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ParticleQuality, uniform int P
     {
         value34 = input.texcoord1.xyz;
     }
+
     if (ParticleQuality != 5)
     {
         output.sv_target0.xyz = product3 * input.texcoord1.w + value34;
@@ -894,6 +972,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ParticleQuality, uniform int P
     {
         output.sv_target0.xyz = product.xyz;
     }
+
     if (ParticleTransparencyMode == 0)
     {
         output.sv_target0.w = saturate(product4);
@@ -906,6 +985,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform int ParticleQuality, uniform int P
     {
         output.sv_target0.w = saturate(product1);
     }
+
     return output;
 }
 
@@ -914,6 +994,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform int ParticleTransformMode, uniform
     PS_OUTPUT output;
     float4 product = tex2D(ColorSampler, input.texcoord0.xy) * input.color0;
     float product1;
+
     if (ParticleTransformMode == 2)
     {
         product1 = product.w * saturate((input.texcoord2 - input.texcoord5.x)
@@ -923,7 +1004,9 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform int ParticleTransformMode, uniform
     {
         product1 = product.w;
     }
+
     float product2, product3;
+
     if (ParticleTransparencyMode == 0)
     {
         uint value = asuint(input.texcoord4) & 65535u;
@@ -978,13 +1061,16 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform int ParticleTransformMode, uniform
         float4 visTunnelParticlesTexSample = tex2D(g_visTunnelParticlesSampler,
             float2(min(g_screen.w * g_screen.x, g_visTunnelParticlesParams.maxAspectRatio) * ratio.x + 0.5, ratio.y
             + 0.5));
+
         product2 = product1 * max(saturate(asfloat(value32)),
             max(max(asfloat(value33), g_visTunnelParticlesParams.minimumFade),
             min(pow(visTunnelParticlesTexSample.w, g_visTunnelParticlesParams.screenSpaceFactor), 1.0)));
+
         if (product2 < 0.0001)
         {
             discard;
         }
+
         product3 = product2 * input.texcoord3;
     }
     else if (ParticleTransformMode != 2)
@@ -998,7 +1084,9 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform int ParticleTransformMode, uniform
     {
         discard;
     }
+
     float3 value34;
+
     if (ParticleTransparencyMode == 0)
     {
         value34 = product.xyz * product2;
@@ -1007,7 +1095,9 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform int ParticleTransformMode, uniform
     {
         value34 = product.xyz;
     }
+
     float3 value35;
+
     if (ParticleTransparencyMode == 0)
     {
         value35 = product3 * input.texcoord1.xyz;
@@ -1016,7 +1106,9 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform int ParticleTransformMode, uniform
     {
         value35 = input.texcoord1.xyz;
     }
+
     output.sv_target0.xyz = value34 * input.texcoord1.w + value35;
+
     if (ParticleTransparencyMode == 0)
     {
         output.sv_target0.w = saturate(product3);
@@ -1029,6 +1121,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform int ParticleTransformMode, uniform
     {
         output.sv_target0.w = saturate(product1);
     }
+
     return output;
 }
 

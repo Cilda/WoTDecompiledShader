@@ -429,6 +429,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum24 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
@@ -442,6 +443,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(sum1, sum2, sum3);
     output.texcoord5 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum24 * g_localFogForwardParams.w : sum24);
+
     return output;
 }
 
@@ -458,8 +460,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
     float sum1 = product4.x + sum.x * max(dot(g_sh9[0], float4(1.0, product2.yzx)), 0.0001);
     float sum2 = product4.y + sum.y * max(dot(g_sh9[1], float4(1.0, product2.yzx)), 0.0001);
     float sum3 = tex2D(normalSmlSampler, input.texcoord0).z * 0.5 + 0.5;
+
     output.sv_target0 = float4(sum3 * sum1 * input.texcoord5.w + input.texcoord5.x, sum3 * sum2 * input.texcoord5.w
         + input.texcoord5.y, sum3 * (product4.z + product3) * input.texcoord5.w + input.texcoord5.z, 0.0);
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 4.0;
@@ -476,11 +480,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
         bool condition2 = value2 == 5u;
         float value6 = value2 == 2u ? 0.1764706 : value2 == 3u ? 0.64705884 : value2 == 4u ? 0.7647059 : condition2
             ? 0.29411766 : value5;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.05882353 : value2 == 1u ? 0.5294118 : value6) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     return output;
 }
 
@@ -497,16 +503,20 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

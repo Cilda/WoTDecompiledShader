@@ -275,18 +275,22 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = input.position0.w * g_viewProjMat[3] + mul(input.position0.xyz, (float3x4)g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1()
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
     output.sv_target1 = float4(0.0, 0.0, 1.0, 0.0);
     output.sv_target2 = float4(1.0, 1.0, 1.0, 0.0);
     output.sv_target3 = 0.0;
     output.sv_target4 = 0.0;
+
     return output;
 }
 

@@ -328,9 +328,11 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = input.position0.w * g_viewProjMat[3] + mul(input.position0.xyz, (float3x4)g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.color0 = input.color0;
+
     return output;
 }
 
@@ -338,6 +340,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 value;
+
     if (1 < g_textureSlices)
     {
         value = colorTexture3D.Sample(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
@@ -347,17 +350,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     {
         value = tex2D(colorTextureSampler, input.texcoord0) * input.color0;
     }
+
     output.sv_target0 = value;
+
     return output;
 }
 
 VS_OUTPUT fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy * g_screen.zw * float2(2.0, -2.0) + float2(-1.0, 1.0), 1.0
         - input.position0.z, 1.0);
     output.texcoord0 = input.texcoord0;
     output.color0 = input.color0;
+
     return output;
 }
 
@@ -376,6 +383,7 @@ VS_OUTPUT fxo_entry3(VS_INPUT_1 input)
     float dotProduct = dot(instancingStream3, float3(sum, sum1, sum2));
     float dotProduct1 = dot(instancingStream1.xyz, float3(sum, sum1, sum2));
     float dotProduct2 = dot(instancingStream.xyz, float3(sum, sum1, sum2));
+
     output.sv_position0 = dot(float4(instancingStream3, 1.0), input.position0) * g_viewProjMat[3]
         + mul(float3(dot(instancingStream1, input.position0), dot(instancingStream, input.position0),
         dot(instancingStream2, input.position0)), (float3x4)g_viewProjMat);
@@ -383,6 +391,7 @@ VS_OUTPUT fxo_entry3(VS_INPUT_1 input)
     output.color0 = (abs((dot(normalize(float4(dotProduct1, dotProduct2,
         dot(instancingStream2.xyz, float3(sum, sum1, sum2)), dotProduct)).xyz,
         float3(0.57735026, 0.57735026, 0.57735026)) + 1.0) * 0.5) * 0.33333334 + 0.6666667) * product;
+
     return output;
 }
 

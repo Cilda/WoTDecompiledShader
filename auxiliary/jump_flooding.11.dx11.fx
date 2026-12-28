@@ -263,344 +263,180 @@ RWTexture2D g_distanceMap;
 [numthreads(8, 8, 1)]
 void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-
-    uint4 fxo_tmp_ssa_s1 = uint4(dispatchThreadID, 0u).xyxx;
-    uint4 fxo_tmp_ssa_s2 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_tmp_ssa_s3 = asuint((g_jfaSource.Load(asint(uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s2.z, fxo_tmp_ssa_s2.w)).xyz).xyzw));
-    uint4 fxo_tmp_ssa_s4 = asuint((float4(uint4(dispatchThreadID, 0u).xxxy)));
-    precise float4 fxo_tmp_precise_s5 = ((-asfloat(uint4(fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x))) + asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.w, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-    uint4 fxo_tmp_ssa_s6 = asuint((fxo_tmp_precise_s5));
-    uint4 fxo_tmp_expr_s7 = asuint(fxo_tmp_ssa_s6);
-    uint4 fxo_tmp_expr_s8 = uint4(fxo_tmp_expr_s7.x, fxo_tmp_expr_s7.y, fxo_tmp_expr_s7.x, fxo_tmp_expr_s7.x);
-    float4 fxo_tmp_expr_s9 = asfloat(fxo_tmp_expr_s8);
-    float4 fxo_tmp_expr_s10 = dot(fxo_tmp_expr_s9.xy, fxo_tmp_expr_s9.xy).xxxx;
-    uint4 fxo_tmp_ssa_s11 = asuint((sqrt(asfloat(uint4(asuint(fxo_tmp_expr_s10).x, asuint(fxo_tmp_expr_s10).x, asuint(fxo_tmp_expr_s10).x, asuint(fxo_tmp_expr_s10).x)))));
-    g_distanceMap[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(uint4(fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x));
-    r0.x = fxo_tmp_ssa_s11.x;
-    r0.y = asuint(fxo_tmp_ssa_s6).y;
-    r0.zw = fxo_tmp_ssa_s4.zw;
-    return;
+    g_distanceMap[dispatchThreadID.xy] = length(float2(dispatchThreadID.xy)
+        - g_jfaSource.Load(int3(int2(dispatchThreadID.xy), 0)).xy);
 }
 
 [numthreads(8, 8, 1)]
 void fxo_entry1(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
+    uint value = g_width + 0xffffffffu;
+    uint value1 = g_height + 0xffffffffu;
 
-    uint4 fxo_tmp_ssa_s1 = (asint((asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_width), asfloat(g_height)).zwzw) + uint4(4294967295u, 4294967295u, 4294967295u, 4294967295u))));
-    uint4 fxo_tmp_ssa_s2 = ((uint4)(min(asuint(fxo_tmp_ssa_s1.zwzz), asuint(uint4(dispatchThreadID, 0u).xyxx))));
-    uint4 fxo_ssa_40_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_48_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.y, fxo_ssa_40_0.z, fxo_ssa_40_0.w)).xyz).xyzw));
-    r0.xyzw = fxo_tmp_ssa_s1.xyzw;
-    r1.x = asuint(asfloat((((0.001f).xxxx >= asfloat(uint4(fxo_ssa_48_0.x, fxo_ssa_48_0.x, fxo_ssa_48_0.x, fxo_ssa_48_0.x)))) ? 0xffffffffu : 0u)).x;
-    r1.y = fxo_tmp_ssa_s2.y;
-    r1.zw = fxo_ssa_40_0.zw;
-    if (asuint((r1.xxxx).x) != 0u) {
-        g_jfaResult[uint2(dispatchThreadID.x, dispatchThreadID.y)] = float4(-1.0f, -1.0f, -1.0f, -1.0f);
-        return;
+    if (0.001 >= g_distanceMapStatic.Load(int3(int(min(value, dispatchThreadID.x)),
+        int(min(value1, dispatchThreadID.y)), 0)).x)
+    {
+        g_jfaResult[dispatchThreadID.xy] = float4(-1.0, -1.0, -1.0, -1.0);
     }
-    uint4 fxo_tmp_ssa_s5 = ((uint4)(min(asuint(r0.zwxy), asuint(asint((uint4(dispatchThreadID, 0u).xyxy + uint4(4294967295u, 4294967295u, 0u, 4294967295u))).zwxy))));
-    uint4 fxo_ssa_99_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_107_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s5.z, fxo_tmp_ssa_s5.w, fxo_ssa_99_0.z, fxo_ssa_99_0.w)).xyz).xyzw));
-    uint4 fxo_ssa_116_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_124_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s5.x, fxo_tmp_ssa_s5.y, fxo_ssa_116_0.z, fxo_ssa_116_0.w)).xyz).xyzw));
-    uint4 fxo_tmp_ssa_s8 = ((uint4)(min(asuint(r0.zwxy), asuint(asint((uint4(dispatchThreadID, 0u).xyxy + uint4(1u, 4294967295u, 4294967295u, 0u))).zwxy))));
-    uint4 fxo_ssa_154_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_162_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.w, fxo_ssa_154_0.z, fxo_ssa_154_0.w)).xyz).yxzw));
-    uint4 fxo_ssa_171_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_179_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.y, fxo_ssa_171_0.z, fxo_ssa_171_0.w)).xyz).yzxw));
-    uint4 fxo_tmp_ssa_s11 = ((uint4)(min(asuint(r0.zwxy), asuint(asint((uint4(dispatchThreadID, 0u).xyxy + uint4(1u, 0u, 4294967295u, 1u))).zwxy))));
-    uint4 fxo_ssa_209_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_217_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s11.z, fxo_tmp_ssa_s11.w, fxo_ssa_209_0.z, fxo_ssa_209_0.w)).xyz).yzwx));
-    uint4 fxo_ssa_226_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_234_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.y, fxo_ssa_226_0.z, fxo_ssa_226_0.w)).xyz).yxzw));
-    uint4 fxo_tmp_ssa_s14 = ((uint4)(min(asuint(r0.zwxy), asuint(asint((uint4(dispatchThreadID, 0u).xyxy + uint4(0u, 1u, 1u, 1u))).zwxy))));
-    uint4 fxo_ssa_264_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_272_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s14.z, fxo_tmp_ssa_s14.w, fxo_ssa_264_0.z, fxo_ssa_264_0.w)).xyz).yzxw));
-    uint4 fxo_ssa_281_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_289_0 = asuint((g_distanceMapStatic.Load(asint(uint4(fxo_tmp_ssa_s14.x, fxo_tmp_ssa_s14.y, fxo_ssa_281_0.z, fxo_ssa_281_0.w)).xyz).xyzw));
-    precise float4 fxo_precise_298 = mad(asfloat(uint4(fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z, fxo_ssa_179_0.z)), (2.0f).xxxx, asfloat(uint4(fxo_ssa_107_0.x, fxo_ssa_107_0.x, fxo_ssa_107_0.x, fxo_ssa_107_0.x)));
-    uint4 fxo_ssa_298_0 = asuint((fxo_precise_298));
-    uint fxo_expr_0 = asuint(fxo_ssa_298_0).y;
-    precise float4 fxo_precise_307 = (asfloat(uint4(fxo_ssa_234_0.y, fxo_ssa_234_0.y, fxo_ssa_234_0.y, fxo_ssa_234_0.y)) + asfloat(uint4(fxo_expr_0, fxo_expr_0, fxo_expr_0, fxo_expr_0)));
-    uint4 fxo_ssa_307_0 = asuint((fxo_precise_307));
-    uint fxo_expr_1 = asuint(fxo_ssa_307_0).y;
-    precise float4 fxo_precise_314 = ((-asfloat(uint4(fxo_ssa_162_0.y, fxo_ssa_162_0.y, fxo_ssa_162_0.y, fxo_ssa_162_0.y))) + asfloat(uint4(fxo_expr_1, fxo_expr_1, fxo_expr_1, fxo_expr_1)));
-    uint4 fxo_ssa_314_0 = asuint((fxo_precise_314));
-    uint fxo_expr_2 = asuint(fxo_ssa_314_0).y;
-    precise float4 fxo_precise_322 = mad((-asfloat(uint4(fxo_ssa_217_0.w, fxo_ssa_217_0.w, fxo_ssa_217_0.w, fxo_ssa_217_0.w))), (2.0f).xxxx, asfloat(uint4(fxo_expr_2, fxo_expr_2, fxo_expr_2, fxo_expr_2)));
-    uint4 fxo_ssa_322_0 = asuint((fxo_precise_322));
-    uint fxo_expr_3 = asuint(fxo_ssa_322_0).y;
-    precise float4 fxo_precise_332 = ((-asfloat(uint4(fxo_ssa_289_0.x, fxo_ssa_289_0.x, fxo_ssa_289_0.x, fxo_ssa_289_0.x))) + asfloat(uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3)));
-    uint4 fxo_ssa_332_0 = asuint((fxo_precise_332));
-    precise float4 fxo_precise_340 = mad(asfloat(uint4(fxo_ssa_124_0.x, fxo_ssa_124_0.x, fxo_ssa_124_0.x, fxo_ssa_124_0.x)), (2.0f).xxxx, asfloat(uint4(fxo_ssa_107_0.x, fxo_ssa_107_0.x, fxo_ssa_107_0.x, fxo_ssa_107_0.x)));
-    uint4 fxo_ssa_340_0 = asuint((fxo_precise_340));
-    uint fxo_expr_4 = asuint(fxo_ssa_340_0).z;
-    precise float4 fxo_precise_349 = (asfloat(uint4(fxo_ssa_162_0.y, fxo_ssa_162_0.y, fxo_ssa_162_0.y, fxo_ssa_162_0.y)) + asfloat(uint4(fxo_expr_4, fxo_expr_4, fxo_expr_4, fxo_expr_4)));
-    uint4 fxo_ssa_349_0 = asuint((fxo_precise_349));
-    uint fxo_expr_5 = asuint(fxo_ssa_349_0).z;
-    precise float4 fxo_precise_356 = ((-asfloat(uint4(fxo_ssa_234_0.y, fxo_ssa_234_0.y, fxo_ssa_234_0.y, fxo_ssa_234_0.y))) + asfloat(uint4(fxo_expr_5, fxo_expr_5, fxo_expr_5, fxo_expr_5)));
-    uint4 fxo_ssa_356_0 = asuint((fxo_precise_356));
-    uint fxo_expr_6 = asuint(fxo_ssa_356_0).z;
-    precise float4 fxo_precise_364 = mad((-asfloat(uint4(fxo_ssa_272_0.z, fxo_ssa_272_0.z, fxo_ssa_272_0.z, fxo_ssa_272_0.z))), (2.0f).xxxx, asfloat(uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6)));
-    uint4 fxo_ssa_364_0 = asuint((fxo_precise_364));
-    uint fxo_expr_7 = asuint(fxo_ssa_364_0).z;
-    precise float4 fxo_precise_374 = ((-asfloat(uint4(fxo_ssa_289_0.x, fxo_ssa_289_0.x, fxo_ssa_289_0.x, fxo_ssa_289_0.x))) + asfloat(uint4(fxo_expr_7, fxo_expr_7, fxo_expr_7, fxo_expr_7)));
-    uint4 fxo_ssa_374_0 = asuint((fxo_precise_374));
-    uint4 fxo_expr_8 = asuint(fxo_ssa_374_0);
-    uint4 fxo_expr_9 = uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x);
-    precise float4 fxo_precise_382 = (asfloat(fxo_expr_9) * asfloat(fxo_expr_9));
-    uint4 fxo_ssa_382_0 = asuint((fxo_precise_382));
-    precise float4 fxo_precise_389 = mad(asfloat(uint4(asuint(fxo_ssa_332_0).y, asuint(fxo_ssa_332_0).y, asuint(fxo_ssa_332_0).y, asuint(fxo_ssa_332_0).y)), asfloat(uint4(asuint(fxo_ssa_332_0).y, asuint(fxo_ssa_332_0).y, asuint(fxo_ssa_332_0).y, asuint(fxo_ssa_332_0).y)), asfloat(uint4(asuint(fxo_ssa_382_0).x, asuint(fxo_ssa_382_0).x, asuint(fxo_ssa_382_0).x, asuint(fxo_ssa_382_0).x)));
-    uint4 fxo_ssa_389_0 = asuint((fxo_precise_389));
-    uint4 fxo_ssa_398_0 = asuint((sqrt(asfloat(uint4(asuint(fxo_ssa_389_0).x, asuint(fxo_ssa_389_0).x, asuint(fxo_ssa_389_0).x, asuint(fxo_ssa_389_0).x)))));
-    r0.x = asuint(asfloat((((0.001f).xxxx < asfloat(uint4(fxo_ssa_398_0.x, fxo_ssa_398_0.x, fxo_ssa_398_0.x, fxo_ssa_398_0.x)))) ? 0xffffffffu : 0u)).x;
-    r0.y = asuint(fxo_ssa_332_0).y;
-    r0.z = asuint(fxo_ssa_364_0).z;
-    r0.w = fxo_ssa_281_0.w;
-    r1.x = fxo_ssa_124_0.x;
-    r1.y = fxo_ssa_162_0.y;
-    r1.z = fxo_ssa_179_0.z;
-    r1.w = fxo_ssa_217_0.w;
-    r2.x = fxo_ssa_107_0.x;
-    r2.y = fxo_ssa_234_0.y;
-    r2.z = fxo_ssa_272_0.z;
-    r2.w = fxo_ssa_99_0.w;
-    r3.xy = fxo_tmp_ssa_s14.zw;
-    r3.zw = fxo_ssa_264_0.zw;
-    r4.xy = fxo_tmp_ssa_s11.zw;
-    r4.zw = fxo_ssa_209_0.zw;
-    if (asuint((r0.xxxx).x) != 0u) {
-        r0.xy = asuint((float4(uint4(dispatchThreadID, 0u).xyxx))).xy;
-        r0.zw = asuint((float4(0.0f, 0.0f, 0.0f, 1.0f))).zw;
-        g_jfaResult[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xyzw);
+    else
+    {
+        uint3 value2 = dispatchThreadID.xyx + uint3(0xffffffffu, 0xffffffffu, 0u);
+        uint value4 = min(value1, value2.y);
+        uint2 value3 = min(value, value2.xz);
+        float4 distanceMapStaticSample = g_distanceMapStatic.Load(int3(int(value3.x), int(value4), 0));
+        float4 distanceMapStaticSample1 = g_distanceMapStatic.Load(int3(int(value3.y), int(value4), 0));
+        uint2 value5 = dispatchThreadID.xy + uint2(1u, 0u);
+        uint value6 = min(value1, value5.y);
+        uint value7 = min(value, value5.x);
+        float4 distanceMapStaticSample2 = g_distanceMapStatic.Load(int3(int(value7), int(value4), 0));
+        float4 distanceMapStaticSample3 = g_distanceMapStatic.Load(int3(int(value3.x), int(value6), 0));
+        uint value8 = min(value1, dispatchThreadID.y + 1u);
+        float4 distanceMapStaticSample4 = g_distanceMapStatic.Load(int3(int(value3.x), int(value8), 0));
+        float4 distanceMapStaticSample5 = g_distanceMapStatic.Load(int3(int(value7), int(value8), 0));
+        float sum = distanceMapStaticSample4.x + (distanceMapStaticSample3.x * 2.0 + distanceMapStaticSample.x)
+            - distanceMapStaticSample2.x - g_distanceMapStatic.Load(int3(int(value7), int(value6), 0)).x * 2.0
+            - distanceMapStaticSample5.x;
+        float sum1 = distanceMapStaticSample2.x + (distanceMapStaticSample1.x * 2.0 + distanceMapStaticSample.x)
+            - distanceMapStaticSample4.x - g_distanceMapStatic.Load(int3(int(value3.y), int(value8), 0)).x * 2.0
+            - distanceMapStaticSample5.x;
+
+        if (0.001 < sqrt(sum * sum + sum1 * sum1))
+        {
+            g_jfaResult[dispatchThreadID.xy] = float4(float2(dispatchThreadID.xy), 0.0, 1.0);
+        }
+        else
+        {
+            g_jfaResult[dispatchThreadID.xy] = float4(-1.0, -1.0, -1.0, -1.0);
+        }
     }
-    else {
-        g_jfaResult[uint2(dispatchThreadID.x, dispatchThreadID.y)] = float4(-1.0f, -1.0f, -1.0f, -1.0f);
-    }
-    return;
 }
 
 [numthreads(8, 8, 1)]
 void fxo_entry2(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
+    int2 value = int2(dispatchThreadID.xy) - g_stepAmount;
+    bool2 condition = value < 0;
+    float value2;
+    float2 value1;
 
-    uint4 fxo_tmp_ssa_s1 = (asint((uint4(dispatchThreadID, 0u).xyxx + (0u - asuint(float4(asfloat(g_stepAmount), 0.0f, 0.0f, 0.0f).xxxx)))));
-    uint fxo_tmp_expr_s2 = fxo_tmp_ssa_s1.x;
-    uint4 fxo_tmp_expr_s3 = uint4(fxo_tmp_expr_s2, fxo_tmp_ssa_s1.y, fxo_tmp_expr_s2, fxo_tmp_expr_s2);
-    int4 fxo_tmp_expr_s4 = asint(fxo_tmp_expr_s3);
-    int4 fxo_expr_3 = asint(uint4(0u, 0u, 0u, 0u));
-    bool4 fxo_expr_4 = (fxo_tmp_expr_s4 < fxo_expr_3);
-    float4 fxo_expr_5 = asfloat((fxo_expr_4) ? 0xffffffffu : 0u);
-    uint4 fxo_expr_6 = asuint(fxo_expr_5);
-    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asint(uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.x)) >= asint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_width), asfloat(g_height)).zzwz)))) ? 0xffffffffu : 0u)));
-    uint fxo_tmp_expr_s10 = fxo_tmp_ssa_s9.z;
-    uint4 fxo_tmp_expr_s11 = uint4(fxo_tmp_expr_s10, fxo_tmp_expr_s10, fxo_tmp_expr_s10, fxo_tmp_expr_s10);
-    uint fxo_tmp_expr_s12 = fxo_tmp_ssa_s9.y;
-    uint4 fxo_tmp_expr_s13 = uint4(fxo_tmp_expr_s12, fxo_tmp_expr_s12, fxo_tmp_expr_s12, fxo_tmp_expr_s12);
-    uint4 fxo_tmp_expr_s14 = (asuint(fxo_tmp_expr_s11) | asuint(fxo_tmp_expr_s13));
-    uint4 fxo_expr_12 = uint4(fxo_expr_6.y, fxo_expr_6.y, fxo_expr_6.y, fxo_expr_6.y);
-    uint4 fxo_expr_13 = uint4(fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x);
-    uint4 fxo_expr_14 = (asuint(fxo_expr_12) | asuint(fxo_expr_13));
-    r0.xy = fxo_tmp_ssa_s1.xy;
-    r1.x = (asuint(uint4(fxo_tmp_expr_s14.y, fxo_tmp_expr_s14.y, fxo_tmp_expr_s14.y, fxo_tmp_expr_s14.y)) | asuint(uint4(fxo_expr_14.x, fxo_expr_14.x, fxo_expr_14.x, fxo_expr_14.x))).x;
-    r1.y = (asuint(uint4(fxo_tmp_ssa_s9.z, fxo_tmp_ssa_s9.z, fxo_tmp_ssa_s9.z, fxo_tmp_ssa_s9.z)) | asuint(uint4(fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y))).y;
-    r1.z = fxo_tmp_ssa_s9.z;
-    if (asuint((r1.xxxx).x) == 0u) {
-        r0.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r0.xy = asuint((g_jfaSource.Load(asint(r0.xyzw).xyz).xyzw)).xy;
-        r1.xy = asuint((float4(asint(uint4(dispatchThreadID, 0u).xyxx)))).xy;
-        precise float4 fxo_tmp_precise_s64 = ((-asfloat(r0.xyxx)) + asfloat(r1.xyxx));
-        uint4 fxo_tmp_ssa_s65 = asuint((fxo_tmp_precise_s64));
-        r1.xy = fxo_tmp_ssa_s65.xy;
-        r0.z = asuint((dot(asfloat(r1.xyxx).xy, asfloat(r1.xyxx).xy).xxxx)).z;
-        r0.w = asuint((asfloat(((asfloat(r0.zzzz) < (16777216.0f).xxxx)) ? 0xffffffffu : 0u))).w;
-        r0.xyz = asuint((asuint(asfloat(r0.wwww)) != 0u ? asfloat(r0.xyzx) : float4(-1.0f, -1.0f, 16777216.0f, 0.0f))).xyz;
+    if (!(value.y >= int(g_height) || value.x >= int(g_width) || condition.y || condition.x))
+    {
+        float4 jfaSourceSample = g_jfaSource.Load(int3(value, 0));
+        float2 sum = float2(int2(dispatchThreadID.xy)) - jfaSourceSample.xy;
+        float dotProduct = dot(sum, sum);
+        bool condition1 = dotProduct < 16777216.0;
+
+        value1 = condition1 ? jfaSourceSample.xy : -1.0;
+        value2 = condition1 ? dotProduct : 16777216.0;
     }
-    else {
-        r0.xyz = asuint((float4(-1.0f, -1.0f, 16777216.0f, 0.0f))).xyz;
+    else
+    {
+        value1 = -1.0;
+        value2 = 16777216.0;
     }
-    uint4 fxo_tmp_ssa_s18 = (((asuint(float4(asfloat(g_stepAmount), 0.0f, 0.0f, 0.0f).xxxx) * uint4(1u, 4294967295u, 0u, 4294967295u)) + uint4(dispatchThreadID, 0u).xyxy));
-    uint4 fxo_tmp_ssa_s19 = asuint((asfloat(((asint(fxo_tmp_ssa_s18.zwxy) >= asint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_width), asfloat(g_height)).zwzw)))) ? 0xffffffffu : 0u)));
-    int4 fxo_tmp_expr_s20 = asint(fxo_tmp_ssa_s18.wxyw);
-    int4 fxo_expr_16 = asint(uint4(0u, 0u, 0u, 0u));
-    bool4 fxo_expr_17 = (fxo_tmp_expr_s20 < fxo_expr_16);
-    float4 fxo_expr_18 = asfloat((fxo_expr_17) ? 0xffffffffu : 0u);
-    uint4 fxo_tmp_expr_s23 = asuint(fxo_tmp_ssa_s19.ywyy);
-    uint4 fxo_tmp_expr_s24 = asuint(fxo_tmp_ssa_s19.xzxx);
-    uint4 fxo_tmp_expr_s25 = (fxo_tmp_expr_s23 | fxo_tmp_expr_s24);
-    uint4 fxo_ssa_175_0 = ((uint4)((asuint(uint4(asuint(fxo_expr_18).x, asuint(fxo_expr_18).x, asuint(fxo_expr_18).x, asuint(fxo_expr_18).x)) | asuint(uint4(fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.x, fxo_tmp_expr_s25.x)))));
-    r1.xyzw = fxo_tmp_ssa_s18.xyzw;
-    r2.x = fxo_ssa_175_0.x;
-    r2.yz = asuint(asfloat(((asint(fxo_tmp_ssa_s18.wxyw) < asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u)).yz;
-    r3.xy = (asuint(fxo_tmp_ssa_s19.ywyy) | asuint(fxo_tmp_ssa_s19.xzxx)).xy;
-    r3.zw = fxo_tmp_ssa_s19.zw;
-    if (asuint((r2.xxxx).x) == 0u) {
-        r4.xy = r1.zwzz.xy;
-        r4.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r3.xz = asuint((g_jfaSource.Load(asint(r4.xyzw).xyz).xwyz)).xz;
-        r2.xw = asuint((float4(asint(uint4(dispatchThreadID, 0u).xxxy)))).xw;
-        precise float4 fxo_tmp_precise_s66 = ((-asfloat(r3.xxxz)) + asfloat(r2.xxxw));
-        uint4 fxo_tmp_ssa_s67 = asuint((fxo_tmp_precise_s66));
-        r2.xw = fxo_tmp_ssa_s67.xw;
-        r3.w = asuint((dot(asfloat(r2.xwxx).xy, asfloat(r2.xwxx).xy).xxxx)).w;
-        r2.x = asuint((asfloat(((asfloat(r3.wwww) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).x;
-        r0.xyz = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r3.xzwx) : asfloat(r0.xyzx))).xyz;
+
+    int3 value3 = g_stepAmount * int3(1, -1, 0);
+    int3 value4 = value3 + int3(dispatchThreadID.xyx);
+    bool2 condition2 = value4.xy < 0;
+    bool2 condition3 = value4.xz >= int(g_width);
+    bool2 condition4 = value4.y >= int(g_height) || condition3;
+
+    if (!(condition2.y || condition4.y))
+    {
+        float4 jfaSourceSample1 = g_jfaSource.Load(int3(value4.zy, 0));
+        float2 sum1 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample1.xy;
+        float dotProduct1 = dot(sum1, sum1);
+        bool condition5 = dotProduct1 < value2;
+
+        value1 = condition5 ? jfaSourceSample1.xy : value1;
+        value2 = condition5 ? dotProduct1 : value2;
     }
-    uint4 fxo_expr_22 = (asuint(r2.zzzz) | asuint(r2.yyyy));
-    r2.x = (asuint(r3.yyyy) | asuint(uint4(fxo_expr_22.x, fxo_expr_22.x, fxo_expr_22.x, fxo_expr_22.x))).x;
-    if (asuint((r2.xxxx).x) == 0u) {
-        r1.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r1.xy = asuint((g_jfaSource.Load(asint(r1.xyzw).xyz).xyzw)).xy;
-        r2.xy = asuint((float4(asint(uint4(dispatchThreadID, 0u).xyxx)))).xy;
-        precise float4 fxo_tmp_precise_s68 = ((-asfloat(r1.xyxx)) + asfloat(r2.xyxx));
-        uint4 fxo_tmp_ssa_s69 = asuint((fxo_tmp_precise_s68));
-        r2.xy = fxo_tmp_ssa_s69.xy;
-        r1.z = asuint((dot(asfloat(r2.xyxx).xy, asfloat(r2.xyxx).xy).xxxx)).z;
-        r1.w = asuint((asfloat(((asfloat(r1.zzzz) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).w;
-        r0.xyz = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.xyzx) : asfloat(r0.xyzx))).xyz;
+
+    if (!(condition4.x || condition2.y || condition2.x))
+    {
+        float4 jfaSourceSample2 = g_jfaSource.Load(int3(value4.xy, 0));
+        float2 sum2 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample2.xy;
+        float dotProduct2 = dot(sum2, sum2);
+        bool condition6 = dotProduct2 < value2;
+
+        value1 = condition6 ? jfaSourceSample2.xy : value1;
+        value2 = condition6 ? dotProduct2 : value2;
     }
-    uint4 fxo_tmp_ssa_s28 = (((asuint(float4(asfloat(g_stepAmount), 0.0f, 0.0f, 0.0f).xxxx) * uint4(4294967295u, 1u, 4294967295u, 0u)) + uint4(dispatchThreadID, 0u).xyxy));
-    uint4 fxo_tmp_ssa_s29 = asuint((asfloat(((asint(fxo_tmp_ssa_s28.zwxy) >= asint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_width), asfloat(g_height)).zwzw)))) ? 0xffffffffu : 0u)));
-    int4 fxo_tmp_expr_s30 = asint(fxo_tmp_ssa_s28.zxyz);
-    int4 fxo_expr_24 = asint(uint4(0u, 0u, 0u, 0u));
-    bool4 fxo_expr_25 = (fxo_tmp_expr_s30 < fxo_expr_24);
-    float4 fxo_expr_26 = asfloat((fxo_expr_25) ? 0xffffffffu : 0u);
-    uint4 fxo_tmp_expr_s33 = asuint(fxo_tmp_ssa_s29.ywyy);
-    uint4 fxo_tmp_expr_s34 = asuint(fxo_tmp_ssa_s29.xzxx);
-    uint4 fxo_tmp_expr_s35 = (fxo_tmp_expr_s33 | fxo_tmp_expr_s34);
-    uint4 fxo_ssa_350_0 = ((uint4)((asuint(uint4(asuint(fxo_expr_26).x, asuint(fxo_expr_26).x, asuint(fxo_expr_26).x, asuint(fxo_expr_26).x)) | asuint(uint4(fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x, fxo_tmp_expr_s35.x)))));
-    r1.xyzw = fxo_tmp_ssa_s28.xyzw;
-    r2.x = fxo_ssa_350_0.x;
-    r2.yz = asuint(asfloat(((asint(fxo_tmp_ssa_s28.zxyz) < asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u)).yz;
-    r3.xy = (asuint(fxo_tmp_ssa_s29.ywyy) | asuint(fxo_tmp_ssa_s29.xzxx)).xy;
-    r3.zw = fxo_tmp_ssa_s29.zw;
-    if (asuint((r2.xxxx).x) == 0u) {
-        r4.xy = r1.zwzz.xy;
-        r4.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r3.xz = asuint((g_jfaSource.Load(asint(r4.xyzw).xyz).xwyz)).xz;
-        r2.xw = asuint((float4(asint(uint4(dispatchThreadID, 0u).xxxy)))).xw;
-        precise float4 fxo_tmp_precise_s70 = ((-asfloat(r3.xxxz)) + asfloat(r2.xxxw));
-        uint4 fxo_tmp_ssa_s71 = asuint((fxo_tmp_precise_s70));
-        r2.xw = fxo_tmp_ssa_s71.xw;
-        r3.w = asuint((dot(asfloat(r2.xwxx).xy, asfloat(r2.xwxx).xy).xxxx)).w;
-        r2.x = asuint((asfloat(((asfloat(r3.wwww) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).x;
-        r0.xyz = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r3.xzwx) : asfloat(r0.xyzx))).xyz;
+
+    int3 value5 = value3 + int3(dispatchThreadID.yxy);
+    bool2 condition7 = value5.xy < 0;
+    bool2 condition8 = value5.xz >= int(g_height);
+    bool2 condition9 = condition8 || value5.y >= int(g_width);
+
+    if (!(condition7.y || condition9.y))
+    {
+        float4 jfaSourceSample3 = g_jfaSource.Load(int3(value5.yz, 0));
+        float2 sum3 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample3.xy;
+        float dotProduct3 = dot(sum3, sum3);
+        bool condition10 = dotProduct3 < value2;
+
+        value2 = condition10 ? dotProduct3 : value2;
+        value1 = condition10 ? jfaSourceSample3.xy : value1;
     }
-    uint4 fxo_tmp_ssa_s37 = asuint((asfloat(((asint(uint4(dispatchThreadID, 0u).xxxy) >= asint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_width), asfloat(g_height)).zzzw)))) ? 0xffffffffu : 0u)));
-    r2.x = (asuint(uint4(fxo_tmp_ssa_s37.w, fxo_tmp_ssa_s37.w, fxo_tmp_ssa_s37.w, fxo_tmp_ssa_s37.w)) | asuint(uint4(fxo_tmp_ssa_s37.x, fxo_tmp_ssa_s37.x, fxo_tmp_ssa_s37.x, fxo_tmp_ssa_s37.x))).x;
-    r2.w = fxo_tmp_ssa_s37.w;
-    if (asuint((r2.xxxx).x) == 0u) {
-        r4.xy = uint4(dispatchThreadID, 0u).xyxx.xy;
-        r4.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r3.xz = asuint((g_jfaSource.Load(asint(r4.xyzw).xyz).xwyz)).xz;
-        r2.xw = asuint((float4(asint(uint4(dispatchThreadID, 0u).xxxy)))).xw;
-        precise float4 fxo_tmp_precise_s72 = ((-asfloat(r3.xxxz)) + asfloat(r2.xxxw));
-        uint4 fxo_tmp_ssa_s73 = asuint((fxo_tmp_precise_s72));
-        r2.xw = fxo_tmp_ssa_s73.xw;
-        r3.w = asuint((dot(asfloat(r2.xwxx).xy, asfloat(r2.xwxx).xy).xxxx)).w;
-        r2.x = asuint((asfloat(((asfloat(r3.wwww) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).x;
-        r0.xyz = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r3.xzwx) : asfloat(r0.xyzx))).xyz;
+
+    if (!(int(dispatchThreadID.y) >= int(g_height) || int(dispatchThreadID.x) >= int(g_width)))
+    {
+        float4 jfaSourceSample4 = g_jfaSource.Load(int3(int2(dispatchThreadID.xy), 0));
+        float2 sum4 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample4.xy;
+        float dotProduct4 = dot(sum4, sum4);
+        bool condition11 = dotProduct4 < value2;
+
+        value2 = condition11 ? dotProduct4 : value2;
+        value1 = condition11 ? jfaSourceSample4.xy : value1;
     }
-    uint4 fxo_tmp_ssa_s38 = (((asuint(float4(asfloat(g_stepAmount), 0.0f, 0.0f, 0.0f).xxxx) * uint4(0u, 1u, 1u, 0u)) + uint4(dispatchThreadID, 0u).xyxy));
-    uint4 fxo_tmp_ssa_s39 = asuint((asfloat(((asint(fxo_tmp_ssa_s38.zwxy) >= asint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_width), asfloat(g_height)).zwzw)))) ? 0xffffffffu : 0u)));
-    int4 fxo_tmp_expr_s40 = asint(fxo_tmp_ssa_s38.zzzy);
-    int4 fxo_expr_31 = asint(uint4(0u, 0u, 0u, 0u));
-    bool4 fxo_expr_32 = (fxo_tmp_expr_s40 < fxo_expr_31);
-    float4 fxo_expr_33 = asfloat((fxo_expr_32) ? 0xffffffffu : 0u);
-    uint4 fxo_tmp_expr_s43 = asuint(fxo_tmp_ssa_s39.yywy);
-    uint4 fxo_tmp_expr_s44 = asuint(fxo_tmp_ssa_s39.xxzx);
-    uint4 fxo_tmp_expr_s45 = (fxo_tmp_expr_s43 | fxo_tmp_expr_s44);
-    uint4 fxo_ssa_529_0 = ((uint4)((asuint(uint4(asuint(fxo_expr_33).x, asuint(fxo_expr_33).x, asuint(fxo_expr_33).x, asuint(fxo_expr_33).w)) | asuint(uint4(fxo_tmp_expr_s45.x, fxo_tmp_expr_s45.x, fxo_tmp_expr_s45.x, fxo_tmp_expr_s45.z)))));
-    r2.x = fxo_ssa_529_0.x;
-    r2.w = fxo_ssa_529_0.w;
-    r3.x = (asuint(fxo_tmp_ssa_s39.yywy) | asuint(fxo_tmp_ssa_s39.xxzx)).x;
-    r3.z = (asuint(fxo_tmp_ssa_s39.yywy) | asuint(fxo_tmp_ssa_s39.xxzx)).z;
-    r4.xyzw = fxo_tmp_ssa_s38.xyzw;
-    r5.xyzw = fxo_tmp_ssa_s39.xyzw;
-    if (asuint((r2.xxxx).x) == 0u) {
-        r5.xy = r4.zwzz.xy;
-        r5.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r3.xz = asuint((g_jfaSource.Load(asint(r5.xyzw).xyz).xwyz)).xz;
-        r5.xy = asuint((float4(asint(uint4(dispatchThreadID, 0u).xyxx)))).xy;
-        precise float4 fxo_tmp_precise_s74 = ((-asfloat(r3.xzxx)) + asfloat(r5.xyxx));
-        uint4 fxo_tmp_ssa_s75 = asuint((fxo_tmp_precise_s74));
-        r5.xy = fxo_tmp_ssa_s75.xy;
-        r3.w = asuint((dot(asfloat(r5.xyxx).xy, asfloat(r5.xyxx).xy).xxxx)).w;
-        r2.x = asuint((asfloat(((asfloat(r3.wwww) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).x;
-        r0.xyz = asuint((asuint(asfloat(r2.xxxx)) != 0u ? asfloat(r3.xzwx) : asfloat(r0.xyzx))).xyz;
+
+    bool2 condition12 = condition8 || condition3.yx;
+
+    if (!(condition2.x || condition12.y))
+    {
+        float4 jfaSourceSample5 = g_jfaSource.Load(int3(value4.x, value5.z, 0));
+        float2 sum5 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample5.xy;
+        float dotProduct5 = dot(sum5, sum5);
+        bool condition13 = dotProduct5 < value2;
+
+        value2 = condition13 ? dotProduct5 : value2;
+        value1 = condition13 ? jfaSourceSample5.xy : value1;
     }
-    uint4 fxo_expr_37 = (asuint(r2.zzzz) | asuint(r2.yyyy));
-    r2.x = (asuint(r3.yyyy) | asuint(uint4(fxo_expr_37.x, fxo_expr_37.x, fxo_expr_37.x, fxo_expr_37.x))).x;
-    if (asuint((r2.xxxx).x) == 0u) {
-        r1.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r1.xy = asuint((g_jfaSource.Load(asint(r1.xyzw).xyz).xyzw)).xy;
-        r2.xy = asuint((float4(asint(uint4(dispatchThreadID, 0u).xyxx)))).xy;
-        precise float4 fxo_tmp_precise_s76 = ((-asfloat(r1.xyxx)) + asfloat(r2.xyxx));
-        uint4 fxo_tmp_ssa_s77 = asuint((fxo_tmp_precise_s76));
-        r2.xy = fxo_tmp_ssa_s77.xy;
-        r1.z = asuint((dot(asfloat(r2.xyxx).xy, asfloat(r2.xyxx).xy).xxxx)).z;
-        r1.w = asuint((asfloat(((asfloat(r1.zzzz) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).w;
-        r0.xyz = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.xyzx) : asfloat(r0.xyzx))).xyz;
+
+    if (!(condition9.x || condition7.x || condition7.y))
+    {
+        float4 jfaSourceSample6 = g_jfaSource.Load(int3(value5.yx, 0));
+        float2 sum6 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample6.xy;
+        float dotProduct6 = dot(sum6, sum6);
+        bool condition14 = dotProduct6 < value2;
+
+        value2 = condition14 ? dotProduct6 : value2;
+        value1 = condition14 ? jfaSourceSample6.xy : value1;
     }
-    if (asuint((r2.wwww).x) == 0u) {
-        r4.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r1.xy = asuint((g_jfaSource.Load(asint(r4.xyzw).xyz).xyzw)).xy;
-        r2.xy = asuint((float4(asint(uint4(dispatchThreadID, 0u).xyxx)))).xy;
-        precise float4 fxo_tmp_precise_s78 = ((-asfloat(r1.xyxx)) + asfloat(r2.xyxx));
-        uint4 fxo_tmp_ssa_s79 = asuint((fxo_tmp_precise_s78));
-        r2.xy = fxo_tmp_ssa_s79.xy;
-        r1.z = asuint((dot(asfloat(r2.xyxx).xy, asfloat(r2.xyxx).xy).xxxx)).z;
-        r1.w = asuint((asfloat(((asfloat(r1.zzzz) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).w;
-        r0.xyz = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r1.xyzx) : asfloat(r0.xyzx))).xyz;
+
+    if (!(condition7.x || condition12.x))
+    {
+        float4 jfaSourceSample7 = g_jfaSource.Load(int3(value4.z, value5.x, 0));
+        float2 sum7 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample7.xy;
+        float dotProduct7 = dot(sum7, sum7);
+        bool condition15 = dotProduct7 < value2;
+
+        value2 = condition15 ? dotProduct7 : value2;
+        value1 = condition15 ? jfaSourceSample7.xy : value1;
     }
-    uint4 fxo_tmp_ssa_s47 = (asint((uint4(dispatchThreadID, 0u).xyxx + asuint(float4(asfloat(g_stepAmount), 0.0f, 0.0f, 0.0f).xxxx))));
-    uint fxo_tmp_expr_s48 = fxo_tmp_ssa_s47.x;
-    uint4 fxo_tmp_expr_s49 = uint4(fxo_tmp_expr_s48, fxo_tmp_ssa_s47.y, fxo_tmp_expr_s48, fxo_tmp_expr_s48);
-    int4 fxo_tmp_expr_s50 = asint(fxo_tmp_expr_s49);
-    int4 fxo_expr_41 = asint(uint4(0u, 0u, 0u, 0u));
-    bool4 fxo_expr_42 = (fxo_tmp_expr_s50 < fxo_expr_41);
-    float4 fxo_expr_43 = asfloat((fxo_expr_42) ? 0xffffffffu : 0u);
-    uint4 fxo_expr_44 = asuint(fxo_expr_43);
-    uint4 fxo_tmp_ssa_s54 = asuint((asfloat(((asint(uint4(fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.y, fxo_tmp_ssa_s47.x)) >= asint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_width), asfloat(g_height)).zzwz)))) ? 0xffffffffu : 0u)));
-    uint fxo_tmp_expr_s55 = fxo_tmp_ssa_s54.z;
-    uint4 fxo_tmp_expr_s56 = uint4(fxo_tmp_expr_s55, fxo_tmp_expr_s55, fxo_tmp_expr_s55, fxo_tmp_expr_s55);
-    uint fxo_tmp_expr_s57 = fxo_tmp_ssa_s54.y;
-    uint4 fxo_tmp_expr_s58 = uint4(fxo_tmp_expr_s57, fxo_tmp_expr_s57, fxo_tmp_expr_s57, fxo_tmp_expr_s57);
-    uint4 fxo_tmp_expr_s59 = (asuint(fxo_tmp_expr_s56) | asuint(fxo_tmp_expr_s58));
-    uint4 fxo_expr_50 = uint4(fxo_expr_44.y, fxo_expr_44.y, fxo_expr_44.y, fxo_expr_44.y);
-    uint4 fxo_expr_51 = uint4(fxo_expr_44.x, fxo_expr_44.x, fxo_expr_44.x, fxo_expr_44.x);
-    uint4 fxo_expr_52 = (asuint(fxo_expr_50) | asuint(fxo_expr_51));
-    r1.xy = fxo_tmp_ssa_s47.xy;
-    r2.x = (asuint(uint4(fxo_tmp_expr_s59.y, fxo_tmp_expr_s59.y, fxo_tmp_expr_s59.y, fxo_tmp_expr_s59.y)) | asuint(uint4(fxo_expr_52.x, fxo_expr_52.x, fxo_expr_52.x, fxo_expr_52.x))).x;
-    r2.y = (asuint(uint4(fxo_tmp_ssa_s54.z, fxo_tmp_ssa_s54.z, fxo_tmp_ssa_s54.z, fxo_tmp_ssa_s54.z)) | asuint(uint4(fxo_tmp_ssa_s54.y, fxo_tmp_ssa_s54.y, fxo_tmp_ssa_s54.y, fxo_tmp_ssa_s54.y))).y;
-    r2.z = fxo_tmp_ssa_s54.z;
-    if (asuint((r2.xxxx).x) == 0u) {
-        r1.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-        r1.xy = asuint((g_jfaSource.Load(asint(r1.xyzw).xyz).xyzw)).xy;
-        r1.zw = asuint((float4(asint(uint4(dispatchThreadID, 0u).xxxy)))).zw;
-        precise float4 fxo_tmp_precise_s80 = ((-asfloat(r1.xxxy)) + asfloat(r1.zzzw));
-        uint4 fxo_tmp_ssa_s81 = asuint((fxo_tmp_precise_s80));
-        r1.zw = fxo_tmp_ssa_s81.zw;
-        r1.z = asuint((dot(asfloat(r1.zwzz).xy, asfloat(r1.zwzz).xy).xxxx)).z;
-        r1.z = asuint((asfloat(((asfloat(r1.zzzz) < asfloat(r0.zzzz))) ? 0xffffffffu : 0u))).z;
-        r0.xy = asuint((asuint(asfloat(r1.zzzz)) != 0u ? asfloat(r1.xyxx) : asfloat(r0.xyxx))).xy;
+
+    int2 value6 = int2(dispatchThreadID.xy) + g_stepAmount;
+    bool2 condition16 = value6 < 0;
+
+    if (!(value6.y >= int(g_height) || value6.x >= int(g_width) || condition16.y || condition16.x))
+    {
+        float4 jfaSourceSample8 = g_jfaSource.Load(int3(value6, 0));
+        float2 sum8 = float2(int2(dispatchThreadID.xy)) - jfaSourceSample8.xy;
+
+        value1 = dot(sum8, sum8) < value2 ? jfaSourceSample8.xy : value1;
     }
-    uint4 fxo_tmp_ssa_s63 = asuint((float4(0.0f, 0.0f, 0.0f, 1.0f)));
-    g_jfaResult[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(uint4(r0.x, r0.y, fxo_tmp_ssa_s63.z, fxo_tmp_ssa_s63.w));
-    r0.zw = fxo_tmp_ssa_s63.zw;
-    return;
+
+    g_jfaResult[dispatchThreadID.xy] = float4(value1, 0.0, 1.0);
 }
 
 technique Finalize

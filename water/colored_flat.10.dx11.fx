@@ -372,15 +372,19 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz;
+
     output.sv_position0 = mul(float4(sum, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = sum;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = g_color;
+
     return output;
 }
 

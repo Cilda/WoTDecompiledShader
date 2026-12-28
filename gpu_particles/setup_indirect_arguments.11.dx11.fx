@@ -296,174 +296,103 @@ RWByteAddressBuffer g_particles;
 RWByteAddressBuffer g_counters;
 RWStructuredBuffer g_aliveList;
 RWStructuredBuffer g_deadList;
-RWBuffer g_indirectArgs;
-RWBuffer g_sensorIndirectArgs;
+RWBuffer<uint> g_indirectArgs;
+RWBuffer<uint> g_sensorIndirectArgs;
 
 [numthreads(1, 1, 1)]
 void fxo_entry0()
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
+    uint2 value = g_activeSystemId << uint2(3u, 5u);
 
-    r0.xy = (asuint(float4(asfloat(g_activeSystemId), asfloat(g_maxParticles), asfloat(g_vertexCount), asfloat(g_indexCount)).xxxx) << (uint4(3u, 5u, 0u, 0u) & 31u)).xy;
-    g_indirectArgs[asuint(r0.xxxx).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    uint4 fxo_tmp_ssa_s1 = ((uint4)((asuint(uint4(1u, 2u, 3u, 4u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(29u, 29u, 29u, 29u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(29u, 29u, 29u, 29u)), 32u) != 0u))) << (asuint(uint4(3u, 3u, 3u, 3u)) & 31u))) | ((asuint(asuint(float4(asfloat(g_activeSystemId), asfloat(g_maxParticles), asfloat(g_vertexCount), asfloat(g_indexCount)).xxxx)) << (asuint(uint4(3u, 3u, 3u, 3u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(29u, 29u, 29u, 29u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(29u, 29u, 29u, 29u)), 32u) != 0u))) << (asuint(uint4(3u, 3u, 3u, 3u)) & 31u)))));
-    g_indirectArgs[asuint(fxo_tmp_ssa_s1.xyzw.xxxx).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    g_indirectArgs[asuint(fxo_tmp_ssa_s1.xyzw.yyyy).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    g_indirectArgs[asuint(fxo_tmp_ssa_s1.xyzw.zzzz).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    g_indirectArgs[asuint(fxo_tmp_ssa_s1.xyzw.wwww).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    uint4 fxo_tmp_ssa_s2 = ((uint4)((asuint(uint4(5u, 6u, 7u, 16u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(29u, 29u, 29u, 27u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(29u, 29u, 29u, 27u)), 32u) != 0u))) << (asuint(uint4(3u, 3u, 3u, 5u)) & 31u))) | ((asuint(asuint(float4(asfloat(g_activeSystemId), asfloat(g_maxParticles), asfloat(g_vertexCount), asfloat(g_indexCount)).xxxx)) << (asuint(uint4(3u, 3u, 3u, 5u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(29u, 29u, 29u, 27u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(29u, 29u, 29u, 27u)), 32u) != 0u))) << (asuint(uint4(3u, 3u, 3u, 5u)) & 31u)))));
-    g_indirectArgs[asuint(fxo_tmp_ssa_s2.xyzw.xxxx).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    g_indirectArgs[asuint(fxo_tmp_ssa_s2.xyzw.yyyy).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    g_indirectArgs[asuint(fxo_tmp_ssa_s2.xyzw.zzzz).x] = (uint4(0u, 0u, 0u, 0u)).x;
-    uint4 fxo_tmp_ssa_s3 = (asint((asuint(float4(asfloat(g_activeSystemId), asfloat(g_maxParticles), asfloat(g_vertexCount), asfloat(g_indexCount)).yyyy) + (4294967295u).xxxx)));
-    uint4 fxo_tmp_ssa_s4 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_tmp_ssa_s5 = asuint((float4(asfloat(g_activeSystemId), asfloat(g_maxParticles), asfloat(g_vertexCount), asfloat(g_indexCount)).yyyy));
-    g_counters.Store(asuint(r0.yyyy).x + 0u, asuint(uint4(fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s5.w)).x);
-    g_counters.Store(asuint(r0.yyyy).x + 4u, asuint(uint4(fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s5.w)).y);
-    g_counters.Store(asuint(r0.yyyy).x + 8u, asuint(uint4(fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s5.w)).z);
-    g_counters.Store(asuint(r0.yyyy).x + 12u, asuint(uint4(fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s5.w)).w);
-    uint4 fxo_tmp_ssa_s6 = asuint(((0.0f).xxxx));
-    uint4 fxo_tmp_ssa_s7 = asuint((float4(asfloat(g_activeSystemId), asfloat(g_maxParticles), asfloat(g_vertexCount), asfloat(g_indexCount)).zzwz));
-    uint4 fxo_tmp_ssa_s8 = asuint((float4(asfloat(g_systemFlags), asfloat(g_systemCount), 0.0f, 0.0f).xxxx));
-    g_counters.Store(asuint(fxo_tmp_ssa_s2.xyzw.wwww).x + 0u, asuint(uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s7.y, fxo_tmp_ssa_s7.z, fxo_tmp_ssa_s8.w)).x);
-    g_counters.Store(asuint(fxo_tmp_ssa_s2.xyzw.wwww).x + 4u, asuint(uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s7.y, fxo_tmp_ssa_s7.z, fxo_tmp_ssa_s8.w)).y);
-    g_counters.Store(asuint(fxo_tmp_ssa_s2.xyzw.wwww).x + 8u, asuint(uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s7.y, fxo_tmp_ssa_s7.z, fxo_tmp_ssa_s8.w)).z);
-    g_counters.Store(asuint(fxo_tmp_ssa_s2.xyzw.wwww).x + 12u, asuint(uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s7.y, fxo_tmp_ssa_s7.z, fxo_tmp_ssa_s8.w)).w);
-    r1.xyzw = fxo_tmp_ssa_s2.xyzw;
-    r2.x = fxo_tmp_ssa_s6.x;
-    r2.yz = fxo_tmp_ssa_s7.yz;
-    r2.w = fxo_tmp_ssa_s8.w;
-    return;
+    g_indirectArgs[value.x] = 0u;
+
+    uint4 value1 = (g_activeSystemId << 3) | (uint4(1u, 2u, 3u, 4u) & 7u);
+
+    g_indirectArgs[value1.x] = 0u;
+    g_indirectArgs[value1.y] = 0u;
+    g_indirectArgs[value1.z] = 0u;
+    g_indirectArgs[value1.w] = 0u;
+
+    uint3 value2 = (g_activeSystemId << 3) | (uint3(5u, 6u, 7u) & 7u);
+
+    g_indirectArgs[value2.x] = 0u;
+    g_indirectArgs[value2.y] = 0u;
+    g_indirectArgs[value2.z] = 0u;
+    g_counters.Store4(value.y, uint4(0u, 0u, g_maxParticles + 0xffffffffu, g_maxParticles));
+    g_counters.Store4((g_activeSystemId << 5) | 16u, uint4(0u, g_vertexCount, g_indexCount, g_systemFlags));
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry1(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
+    if (dispatchThreadID.x < g_systemCount)
+    {
+        uint2 value = dispatchThreadID.x << uint2(5u, 3u);
+        uint2 value1 = dispatchThreadID.x * uint2(32u, 8u);
+        uint4 value2 = value1.xxxy + uint4(8u, 16u, 20u, 1u);
+        uint2 countersValue = g_counters.Load2(value2.x);
+        uint3 countersValue1 = g_counters.Load3(value2.z);
+        int2 value3 = int(countersValue.y) - int(countersValue.x) + int2(-1, 62);
+        uint2 value4 = countersValue1.z & uint2(128u, 8192u);
+        uint value5 = value4.x != 0u ? 0u : countersValue1.y;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) >= asuint(asuint(float4(asfloat(g_systemFlags), asfloat(g_systemCount), 0.0f, 0.0f).yyyy)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        return;
+        g_counters.Store4(value.x, uint4(0u, uint(value3.x), countersValue));
+        g_counters.Store4(value2.y, uint4(0u, countersValue1.x, value5, countersValue1.z));
+
+        bool condition = 0u < countersValue1.x;
+        bool condition1 = value4.y == 0u && value3.x == 0;
+
+        g_indirectArgs[value.y] = uint(condition1 ? 0 : (condition ? 1 : value3.x) * int(value5));
+        g_indirectArgs[value2.w] = uint(condition1 ? 0 : condition ? value3.x : 1);
+
+        uint3 value6 = value1.y + uint3(5u, 6u, 7u);
+
+        g_indirectArgs[value6.x] = uint(value3.y) >> 6u;
+
+        uint value7 = condition1 ? 0u : 1u;
+
+        g_indirectArgs[value6.y] = value7;
+        g_indirectArgs[value6.z] = value7;
     }
-    r0.xy = (uint4(dispatchThreadID, 0u).xxxx << (uint4(5u, 3u, 0u, 0u) & 31u)).xy;
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_counters.Load4(asuint(((uint4(dispatchThreadID, 0u).xxxx * uint4(32u, 32u, 32u, 8u)) + uint4(8u, 16u, 20u, 1u)).xyzw.xxxx).x)).xyxx));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_counters.Load4(asuint(((uint4(dispatchThreadID, 0u).xxxx * uint4(32u, 32u, 32u, 8u)) + uint4(8u, 16u, 20u, 1u)).xyzw.zzzz).x)).yxxz));
-    r0.z = asuint(asint(((0u - uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x)) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)))).z;
-    r1.xyzw = asuint(((uint4(dispatchThreadID, 0u).xxxx * uint4(32u, 32u, 32u, 8u)) + uint4(8u, 16u, 20u, 1u))).xyzw;
-    r2.xy = fxo_tmp_ssa_s2.xy;
-    r3.xy = fxo_tmp_ssa_s3.xy;
-    r3.w = fxo_tmp_ssa_s3.w;
-    r0.zw = (asint((r0.zzzz + uint4(0u, 0u, 4294967295u, 62u)))).zw;
-    r1.xz = ((r3.wwww & uint4(128u, 0u, 8192u, 0u))).xz;
-    uint4 fxo_ssa_112_0 = asuint(((0.0f).xxxx));
-    uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : asfloat(r3.xxxx)));
-    r2.z = fxo_ssa_112_0.z;
-    r3.z = fxo_tmp_ssa_s5.z;
-    r2.w = r0.zzzz.w;
-    g_counters.Store(asuint(r0.xxxx).x + 0u, asuint(r2.zwxy).x);
-    g_counters.Store(asuint(r0.xxxx).x + 4u, asuint(r2.zwxy).y);
-    g_counters.Store(asuint(r0.xxxx).x + 8u, asuint(r2.zwxy).z);
-    g_counters.Store(asuint(r0.xxxx).x + 12u, asuint(r2.zwxy).w);
-    uint4 fxo_ssa_129_0 = asuint(((0.0f).xxxx));
-    g_counters.Store(asuint(r1.yyyy).x + 0u, asuint(uint4(fxo_ssa_129_0.x, r3.y, r3.z, r3.w)).x);
-    g_counters.Store(asuint(r1.yyyy).x + 4u, asuint(uint4(fxo_ssa_129_0.x, r3.y, r3.z, r3.w)).y);
-    g_counters.Store(asuint(r1.yyyy).x + 8u, asuint(uint4(fxo_ssa_129_0.x, r3.y, r3.z, r3.w)).z);
-    g_counters.Store(asuint(r1.yyyy).x + 12u, asuint(uint4(fxo_ssa_129_0.x, r3.y, r3.z, r3.w)).w);
-    uint4 fxo_tmp_ssa_s6 = asuint(asfloat(((asuint((0u).xxxx) < asuint(uint4(r3.y, r3.y, r3.y, r3.y)))) ? 0xffffffffu : 0u));
-    r0.x = fxo_tmp_ssa_s6.x;
-    r3.x = fxo_ssa_129_0.x;
-    r1.x = asuint((asfloat(((asint(r0.zzzz) == asint((0u).xxxx))) ? 0xffffffffu : 0u))).x;
-    r1.y = asuint((asfloat(((asint(r1.zzzz) == asint((0u).xxxx))) ? 0xffffffffu : 0u))).y;
-    r1.x = ((r1.yyyy & r1.xxxx)).x;
-    float4 fxo_tmp_swap_first_s7 = (asuint(asfloat(r0.xxxx)) != 0u) ? asfloat(r0.zzzz) : (asfloat(1u)).xxxx;
-    float4 fxo_tmp_swap_second_s8 = (asuint(asfloat(r0.xxxx)) != 0u) ? (asfloat(1u)).xxxx : asfloat(r0.zzzz);
-    uint4 fxo_tmp_ssa_s9 = ((asuint(asfloat(uint4(asuint((fxo_tmp_swap_second_s8)).x, asuint((fxo_tmp_swap_second_s8)).x, asuint((fxo_tmp_swap_second_s8)).x, asuint((fxo_tmp_swap_second_s8)).x))) * r3.zzzz));
-    uint4 fxo_tmp_ssa_s10 = asuint((asuint(asfloat(r1.xxxx)) != 0u ? float4(0.0f, 0.0f, 0.0f, 0.0f) : asfloat(uint4(asuint((fxo_tmp_swap_first_s7)).x, asuint((fxo_tmp_swap_first_s7)).x, fxo_tmp_ssa_s9.z, asuint((fxo_tmp_swap_first_s7)).x))));
-    g_indirectArgs[(dispatchThreadID.x << (3u & 31u))] = (uint4(fxo_tmp_ssa_s10.z, fxo_tmp_ssa_s10.z, fxo_tmp_ssa_s10.z, fxo_tmp_ssa_s10.z)).x;
-    g_indirectArgs[asuint(r1.wwww).x] = (uint4(fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x)).x;
-    r0.x = fxo_tmp_ssa_s10.x;
-    r0.z = fxo_tmp_ssa_s10.z;
-    r1.yzw = asuint(((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 8u, 8u, 8u)) + uint4(0u, 5u, 6u, 7u))).yzw;
-    r2.x = asuint((fxo_tmp_swap_second_s8)).x;
-    r0.x = (r0.wwww >> ((6u).xxxx & 31u)).x;
-    g_indirectArgs[asuint(r1.yyyy).x] = (r0.xxxx).x;
-    g_indirectArgs[asuint(r1.zzzz).x] = (uint4(asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x, asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x, asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x, asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x)).x;
-    g_indirectArgs[asuint(r1.wwww).x] = (uint4(asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x, asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x, asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x, asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x)).x;
-    r0.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (asfloat(1u)).xxxx)).x;
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry2(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
+    if (dispatchThreadID.x < g_systemCount)
+    {
+        uint4 countersSample = g_counters.Load4(dispatchThreadID.x * 32u + 16u);
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) >= asuint(asuint(float4(asfloat(g_systemFlags), asfloat(g_systemCount), 0.0f, 0.0f).yyyy)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        return;
+        if ((countersSample.w & 64u) != 0u)
+        {
+            bool condition = (countersSample.w & 128u) != 0u;
+            bool condition1 = 0u < countersSample.y;
+            bool condition2 = countersSample.x != 0u;
+
+            g_indirectArgs[dispatchThreadID.x << 3u] = condition2 ? countersSample.z
+                * (condition || condition1 ? 1u : countersSample.x) : 0u;
+            g_indirectArgs[dispatchThreadID.x * 8u + 1u] = condition2
+                ? (!condition && condition1 ? countersSample.x : 1u) : 0u;
+        }
     }
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_counters.Load4(asuint(uint4(((uint4(dispatchThreadID, 0u).xxxx * (32u).xxxx) + (16u).xxxx).x, ((uint4(dispatchThreadID, 0u).xxxx * (32u).xxxx) + (16u).xxxx).x, ((uint4(dispatchThreadID, 0u).xxxx * (32u).xxxx) + (16u).xxxx).x, ((uint4(dispatchThreadID, 0u).xxxx * (32u).xxxx) + (16u).xxxx).x)).x)).xyzw));
-    r0.xyzw = fxo_tmp_ssa_s2.xyzw;
-    r1.x = ((r0.wwww & (64u).xxxx)).x;
-    if (asuint((r1.xxxx).x) == 0u) {
-        return;
-    }
-    r0.w = ((r0.wwww & (128u).xxxx)).w;
-    bool4 fxo_expr_0 = (asint(r0.wwww) != asint((0u).xxxx));
-    float4 fxo_expr_1 = asfloat((fxo_expr_0) ? 0xffffffffu : 0u);
-    uint4 fxo_tmp_expr_s5 = uint4(r0.y, r0.y, r0.y, r0.y);
-    bool4 fxo_tmp_expr_s6 = (asuint((0u).xxxx) < asuint(fxo_tmp_expr_s5));
-    float4 fxo_tmp_expr_s7 = asfloat((fxo_tmp_expr_s6) ? 0xffffffffu : 0u);
-    uint4 fxo_ssa_84_0 = ((uint4)((asuint(uint4(asuint(fxo_expr_1).w, asuint(fxo_expr_1).w, asuint(fxo_expr_1).w, asuint(fxo_expr_1).w)) | asuint(uint4(asuint(fxo_tmp_expr_s7).y, asuint(fxo_tmp_expr_s7).y, asuint(fxo_tmp_expr_s7).y, asuint(fxo_tmp_expr_s7).y)))));
-    bool4 fxo_expr_5 = (asint(r0.wwww) != asint((0u).xxxx));
-    float4 fxo_expr_6 = asfloat((fxo_expr_5) ? 0xffffffffu : 0u);
-    uint4 fxo_ssa_100_0 = ((uint4)(~asuint(uint4(asuint(fxo_expr_6).w, asuint(fxo_expr_6).w, asuint(fxo_expr_6).w, asuint(fxo_expr_6).w))));
-    uint4 fxo_tmp_ssa_s10 = asuint(asfloat(((asuint((0u).xxxx) < asuint(uint4(r0.y, r0.y, r0.y, r0.y)))) ? 0xffffffffu : 0u));
-    uint4 fxo_ssa_1 = asuint((asuint(asfloat(uint4(fxo_ssa_84_0.x, fxo_ssa_84_0.x, fxo_ssa_84_0.x, fxo_ssa_84_0.x))) != 0u ? (asfloat(1u)).xxxx : asfloat(uint4(r0.x, r0.x, r0.x, r0.x))));
-    r0.y = fxo_tmp_ssa_s10.y;
-    r0.w = fxo_ssa_100_0.w;
-    r1.x = fxo_ssa_1.x;
-    r0.y = ((r0.wwww & r0.yyyy)).y;
-    uint4 fxo_tmp_ssa_s12 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r0.xxxx) : (asfloat(1u)).xxxx));
-    r0.y = fxo_tmp_ssa_s12.y;
-    r0.w = (uint4(dispatchThreadID, 0u).xxxx << ((3u).xxxx & 31u)).w;
-    g_indirectArgs[(dispatchThreadID.x << (3u & 31u))] = (uint4(asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4((r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z)) : (0.0f).xxxx)).z, asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4((r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z)) : (0.0f).xxxx)).z, asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4((r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z)) : (0.0f).xxxx)).z, asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4((r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z, (r0.zzzz * r1.xxxx).z)) : (0.0f).xxxx)).z)).x;
-    g_indirectArgs[asuint(uint4(((uint4(dispatchThreadID, 0u).xxxx * (8u).xxxx) + (1u).xxxx).z, ((uint4(dispatchThreadID, 0u).xxxx * (8u).xxxx) + (1u).xxxx).z, ((uint4(dispatchThreadID, 0u).xxxx * (8u).xxxx) + (1u).xxxx).z, ((uint4(dispatchThreadID, 0u).xxxx * (8u).xxxx) + (1u).xxxx).z)).x] = (uint4(asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4(r0.y, r0.y, r0.y, r0.y)) : (0.0f).xxxx)).x, asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4(r0.y, r0.y, r0.y, r0.y)) : (0.0f).xxxx)).x, asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4(r0.y, r0.y, r0.y, r0.y)) : (0.0f).xxxx)).x, asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4(r0.y, r0.y, r0.y, r0.y)) : (0.0f).xxxx)).x)).x;
-    uint4 fxo_tmp_ssa_s13 = asuint((asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x))) != 0u ? asfloat(uint4(r0.y, r0.y, r0.y, r0.y)) : (0.0f).xxxx));
-    r0.x = fxo_tmp_ssa_s13.x;
-    r0.z = asuint(((uint4(dispatchThreadID, 0u).xxxx * (8u).xxxx) + (1u).xxxx)).z;
-    return;
 }
 
 [numthreads(64, 1, 1)]
 void fxo_entry3(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
+    if (dispatchThreadID.x < g_systemCount)
+    {
+        uint previous;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) >= asuint(asuint(float4(asfloat(g_systemFlags), asfloat(g_systemCount), 0.0f, 0.0f).yyyy)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_tmp_ssa_s1.x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        return;
+        g_sensorCounters.InterlockedExchange(dispatchThreadID.x << 2u, 0u, previous);
+        g_sensorIndirectArgs[dispatchThreadID.x * 3u] = previous;
+
+        uint2 value = dispatchThreadID.x * 3u + uint2(1u, 2u);
+        uint value1 = min(previous, 1u);
+
+        g_sensorIndirectArgs[value.x] = value1;
+        g_sensorIndirectArgs[value.y] = value1;
     }
-    r0.x = (uint4(dispatchThreadID, 0u).xxxx << ((2u).xxxx & 31u)).x;
-    uint fxo_atomic_previous_40;
-    g_sensorCounters.InterlockedExchange(asuint(r0.xxxx).x, asuint((0u).xxxx).x, fxo_atomic_previous_40);
-    g_sensorIndirectArgs[asuint(uint4((uint4(dispatchThreadID, 0u).xxxx * asuint((asfloat(3u)).xxxx)).y, (uint4(dispatchThreadID, 0u).xxxx * asuint((asfloat(3u)).xxxx)).y, (uint4(dispatchThreadID, 0u).xxxx * asuint((asfloat(3u)).xxxx)).y, (uint4(dispatchThreadID, 0u).xxxx * asuint((asfloat(3u)).xxxx)).y)).x] = (uint4((fxo_atomic_previous_40.xxxx).x, (fxo_atomic_previous_40.xxxx).x, (fxo_atomic_previous_40.xxxx).x, (fxo_atomic_previous_40.xxxx).x)).x;
-    uint4 fxo_ssa_77_0 = ((uint4)(min(asuint(uint4((fxo_atomic_previous_40.xxxx).x, (fxo_atomic_previous_40.xxxx).x, (fxo_atomic_previous_40.xxxx).x, (fxo_atomic_previous_40.xxxx).x)), asuint((1u).xxxx))));
-    g_sensorIndirectArgs[asuint(uint4(((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).z, ((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).z, ((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).z, ((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).z)).x] = (uint4(fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x)).x;
-    g_sensorIndirectArgs[asuint(uint4(((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).w, ((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).w, ((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).w, ((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u)).w)).x] = (uint4(fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x)).x;
-    r0.x = fxo_ssa_77_0.x;
-    r0.y = (uint4(dispatchThreadID, 0u).xxxx * asuint((asfloat(3u)).xxxx)).y;
-    r0.zw = asuint(((uint4(dispatchThreadID, 0u).xxxx * uint4(0u, 0u, 3u, 3u)) + uint4(0u, 0u, 1u, 2u))).zw;
-    return;
 }
 
 technique Init

@@ -294,9 +294,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -313,15 +315,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     bool condition2 = condition1.x && condition.y && condition.x;
     bool2 condition3 = ratio >= g_bounds.xy;
     bool2 condition4 = g_bounds.zw >= ratio;
+
     output.sv_target0 = (!(condition1.y && condition2) && condition4.y && condition4.x && condition3.y && condition3.x
         ? 1.0 : 0.0) * g_highlightColor;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = g_fillColor;
+
     return output;
 }
 
@@ -338,8 +344,10 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
     float2 product = ratio1 * 0.1;
     float2 value = frac((ratio - g_bounds.xy) * ratio1);
     bool2 condition2 = product >= value || product >= 1.0 - value;
+
     output.sv_target0 = (condition2.y && condition2.x && condition1.y && condition.y && condition.x && condition1.x
         ? 1.0 : 0.0) * g_highlightColor;
+
     return output;
 }
 
@@ -362,8 +370,10 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     float2 product = ratio1 * 0.9;
     float2 value = frac((ratio - sum1.xy) * ratio1);
     bool2 condition6 = product >= value || product >= 1.0 - value;
+
     output.sv_target0 = (condition6.y && condition6.x && !condition2 && condition5.y && condition4 && condition5.x
         ? 1.0 : 0.0) * g_selectionColor;
+
     return output;
 }
 
@@ -376,7 +386,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
     float2 ratio = transformed.xy / transformed.z;
     bool2 condition = ratio >= g_bounds.xy;
     bool2 condition1 = g_bounds.zw >= ratio;
+
     output.sv_target0 = (condition1.y && condition1.x && condition.y && condition.x ? 1.0 : 0.0) * g_fillColor;
+
     return output;
 }
 
@@ -393,8 +405,10 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT input)
     float2 product = ratio1 * 0.05;
     float2 value = frac((ratio - g_bounds.xy) * ratio1);
     bool2 condition2 = product >= value || product >= 1.0 - value;
+
     output.sv_target0 = ((condition2.y || condition2.x) && condition1.y && condition.y && condition.x && condition1.x
         ? 1.0 : 0.0) * g_highlightColor;
+
     return output;
 }
 

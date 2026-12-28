@@ -433,10 +433,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         + tex2Dlod(atlasTilesHMSampler,
         float4(float2(lerp(product, sum3 * g_atlasDescHM.tex.x, sum1.x),
         lerp(product1, (sum2 - 0.5) * g_atlasDescHM.tex.y, sum1.y)), 0.0, 0.0)).x - 0.1;
+
     output.sv_position0 = input.position0.w * g_viewProjMat[3]
         + mul(float3(input.position0.x, sum4, input.position0.z), (float3x4)g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = float4(input.position0.x, sum4, input.position0.zw);
+
     return output;
 }
 
@@ -448,10 +450,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float wallTextureColorBlindW, value3;
     float3 value2;
     float4 value1;
+
     if (g_isColorBlind)
     {
         float4 wallTextureColorBlindSample = tex2D(wallSamplerColorBlindSampler,
             float2(value * input.texcoord0.x, ratio * input.texcoord0.y));
+
         wallTextureColorBlindW = wallTextureColorBlindSample.w;
         value2 = pow(wallTextureColorBlindSample.xyz, g_gammaCorrection.x);
         value3 = g_colorBlindMult;
@@ -460,17 +464,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     else
     {
         float4 wallTextureSample = tex2D(wallSampler, float2(value * input.texcoord0.x, ratio * input.texcoord0.y));
+
         wallTextureColorBlindW = wallTextureSample.w;
         value2 = pow(wallTextureSample.xyz, g_gammaCorrection.x);
         value3 = g_colorMult;
         value1 = g_wallColor;
     }
+
     bool condition = g_minDist < g_maxDist;
     float sum = 1.0 - saturate((length(input.texcoord1.xyz - g_cameraPos.xyz) - g_minDist) / (g_maxDist - g_minDist));
     float product = sum * sum;
     float sum1 = value3 - 1.0;
+
     output.sv_target0 = float4((condition ? sum1 * product + 1.0 : value3) * (value2 * value1.xyz),
         (condition ? product : 1.0) * (wallTextureColorBlindW * value1.w));
+
     return output;
 }
 

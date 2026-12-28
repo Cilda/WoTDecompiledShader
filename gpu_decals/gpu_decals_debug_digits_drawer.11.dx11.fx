@@ -301,11 +301,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     bool2 condition = type == uint2(1u, 3u);
     float value1 = condition.x ? product.y : max(product.x, floor(log2(float(number)) * 0.30103 + 1.0) * product.x);
     float3 transformed = mul(float4(position.xyz, 1.0), g_viewMat).xyz;
+
     output.sv_position0 = mul(float4(float3(sum.x * (condition.y ? product.z : value1) + transformed.x, sum.y
         * position.w + transformed.y, 0.0 + transformed.z), 1.0), g_jitteredProjMat);
     output.texcoord0 = sum;
     output.texcoord1 = uint4(number, type, g_gpuDebugNumbersReadonly[value].foregroundColor,
         g_gpuDebugNumbersReadonly[value].backgroundColor);
+
     return output;
 }
 
@@ -323,6 +325,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     bool3 condition1 = input.texcoord0.yxy < float3(0.225, 1.0, 1.0);
     bool2 condition2 = 0.0 < input.texcoord0;
     float value8;
+
     if (condition1.z && condition1.y && condition2.y && condition2.x)
     {
         uint value = max(uint(floor(log2(float(input.texcoord1.x)) * 0.30103 + 1.0)), 1u);
@@ -335,29 +338,35 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         bool condition4 = 0.0 < value1;
         bool condition5 = condition3 && 0.0 < value2 && condition4 && value2 < 1.0 && value1 < 0.75;
         float value7;
+
         if (condition5)
         {
             uint value4 = value + 0xffffffffu;
             uint value5 = uint(product3);
             uint value6 = max(uint(exp2(float(uint(int(value4) - int(value5))) * 3.321928) + 0.5), 1u);
+
             value7 = (1 << 14 - int(value3) & fxo_table1_0[input.texcoord1.x / value6 % 10u]) != 0 ? 1.0 : 0.0;
         }
         else
         {
             value7 = 0.0;
         }
+
         value8 = condition5 ? value7 : 0.0;
     }
     else
     {
         value8 = 0.0;
     }
+
     bool3 condition6 = input.texcoord1.y == uint3(1u, 2u, 3u);
     bool condition7 = condition6.z ? false
         : 0.0 != (condition6.y ? (condition.y ? 1.0 : 0.0) : condition6.x ? (condition.x && condition1.x ? 1.0 : 0.0)
         : value8);
+
     output.sv_target0 = float4(condition7 ? product.x : product.y, condition7 ? product1.xy : product1.zw, condition7
         ? product2.x : product2.y);
+
     return output;
 }
 

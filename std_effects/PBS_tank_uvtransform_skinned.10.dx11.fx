@@ -2087,6 +2087,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
     float sum21 = dot(world2.xyz, float3(sum16, sum17, sum18)) * input.blendweight0.x
         + dot(world5.xyz, float3(sum16, sum17, sum18)) * input.blendweight0.y;
     float3 value6;
+
     if (g_writeGBufferVelocityBranch)
     {
         int3 value3 = int3(input.blendindices0 * 255.0 + g_prevWorldOffset);
@@ -2098,6 +2099,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
             + dot(g_world[value4.z], input.position0) * input.blendweight0.y;
         float sum24 = dot(g_world[value4.y], input.position0) * input.blendweight0.x
             + dot(g_world[value4.w], input.position0) * input.blendweight0.y;
+
         value6 = -mul(float4(float3(dot(g_world[value3.z], input.position0) * sum + sum22,
             dot(g_world[value5.x], input.position0) * sum + sum23, dot(g_world[value5.y], input.position0) * sum
             + sum24), 1.0), g_reprojectionMat).xyw;
@@ -2106,8 +2108,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
     {
         value6 = 0.0;
     }
+
     bool3 condition = int3(0, 1, 2) < g_enabledProjectionDecalsCount;
     float value9, value7, value10, value8;
+
     if (condition.x)
     {
         float3 product = g_projectionDecal1RotationQuaternion.xyz * g_projectionDecal1RotationQuaternion.xyz;
@@ -2128,6 +2132,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         float ratio1 = 2.0 / -g_projectionDecal1ScaleMaxAngleCos.z;
         float ratio2 = 1.0 / g_projectionDecal1ScaleMaxAngleCos.y;
         float dotProduct = dot(-normalize(float3(sum28, sum30.y, sum29.y)), normalize(float3(sum4, sum5, sum6)));
+
         value9 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio2 * sum28, ratio2 * sum30.y, ratio2 * sum29.y,
             dot(float2(-dot(float3(sum28, sum30.y, sum29.y), float3(g_projectionDecal1PosDoubleSided.xy, product4)),
@@ -2150,7 +2155,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         value10 = 0.0;
         value8 = 0.0;
     }
+
     float value13, value11, value14, value12;
+
     if (condition.y)
     {
         float3 product5 = g_projectionDecal2RotationQuaternion.xyz * g_projectionDecal2RotationQuaternion.xyz;
@@ -2171,6 +2178,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         float ratio4 = 2.0 / -g_projectionDecal2ScaleMaxAngleCos.z;
         float ratio5 = 1.0 / g_projectionDecal2ScaleMaxAngleCos.y;
         float dotProduct1 = dot(-normalize(float3(sum37, sum39.y, sum38.y)), normalize(float3(sum4, sum5, sum6)));
+
         value13 = dot(float4(input.position0.xyz, 1.0),
             float4(sum37 * ratio5, sum39.y * ratio5, sum38.y * ratio5,
             dot(float2(-dot(float3(sum37, sum39.y, sum38.y), float3(g_projectionDecal2PosDoubleSided.xy, product9)),
@@ -2192,7 +2200,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         value14 = 0.0;
         value12 = 0.0;
     }
+
     float value17, value15, value18, value16;
+
     if (condition.z)
     {
         float4 product10 = g_projectionDecal3RotationQuaternion.wzwz * -g_projectionDecal3RotationQuaternion.xyyx;
@@ -2212,6 +2222,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         float ratio7 = 2.0 / -g_projectionDecal3ScaleMaxAngleCos.z;
         float ratio8 = 1.0 / g_projectionDecal3ScaleMaxAngleCos.y;
         float dotProduct2 = dot(-normalize(float3(sum46, sum48.y, sum47.y)), normalize(float3(sum4, sum5, sum6)));
+
         value17 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio8 * sum46, ratio8 * sum48.y, ratio8 * sum47.y,
             dot(float2(-dot(float3(sum46, sum48.y, sum47.y), float3(g_projectionDecal3PosDoubleSided.xy, product13)),
@@ -2234,6 +2245,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         value18 = 0.0;
         value16 = 0.0;
     }
+
     output.sv_position0 = transformed;
     output.texcoord0 = float2(dot(float4(input.texcoord0, 1.0, 1.0),
         float4(uTransform_diffuse.xy, g_time.x * uTransform_diffuse.z, uTransform_diffuse.w)),
@@ -2249,6 +2261,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         dot(world7.xyz, float3(sum16, sum17, sum18)) * sum + sum20, dot(world8.xyz, float3(sum16, sum17, sum18)) * sum
         + sum21));
     output.texcoord4.xyz = float3(sum1, sum2, sum3);
+
     if (!EnableDirt)
     {
         output.texcoord4.w = transformed.w;
@@ -2258,10 +2271,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
         output.texcoord4.w = saturate((input.position0.y + g_tankSize.z - g_tankSize.x)
             / (g_tankSize.y - g_tankSize.x));
     }
+
     output.texcoord5 = value6;
     output.texcoord6 = float4(value7, value8, value9, value10);
     output.texcoord7 = float4(value11, value12, value13, value14);
     output.texcoord10 = float4(value15, value16, value17, value18);
+
     return output;
 }
 
@@ -2415,10 +2430,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     float3 product14 = camoEmissionMapSample.xyz * camoEmissionParams.x * camoEmissionMapSample.w;
     float value103 = input10 ? 1.0 : -1.0;
     float2 value104 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
+
     output.sv_target0.zw = float2(0.0, (applyOverlay ? value104.y : value104.x) * 0.003921569);
     output.sv_target2.w = 0.0;
     output.sv_target3 = float4(g_writeGBufferVelocityBranch ? input.sv_position0.xy * g_TAAParams.zw
         - input.texcoord5.xy / input.texcoord5.z : 0.0, 0.0, 0.0);
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
@@ -2426,6 +2443,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             discard;
         }
     }
+
     if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
     {
         float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
@@ -2444,23 +2462,28 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         float2 tableValue = fxo_table1_1[value2];
         float dotProduct = dot(tableValue, input.sv_position0.xy);
         float dotProduct1 = dot(float2(fxo_table1_2[value2], tableValue.x), input.sv_position0.xy);
+
         if (value1 - frac(product * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403)) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     float value3, sum5;
     float2 product1;
     float3 product2, sum6;
     float4 metallicDetailMapSample;
+
     if (EnableDirt || UseDetailMetallic)
     {
         product1 = input.texcoord0 * g_detailUVTiling.xy;
+
         if (UseDetailMetallic)
         {
             metallicDetailMapSample = tex2D(metallicDetailMapSampler, product1);
             product2 = g_metallicDetailInfluence * g_metallicDetailParams.xyy * float3(5.0, 0.35, 0.11);
             sum6 = metallicDetailMapSample.xyz + float3(0.5, -0.5, -0.5);
+
             if (UseOldCamoDetail || !UseRepaint)
             {
                 value3 = sqrt(saturate(metallicGlossMapSample.y - 0.22));
@@ -2468,20 +2491,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             }
         }
     }
+
     float product3, metallicGlossMapX, sum4, metallicGlossMapY;
+
     if (UseDetailMetallic && UseOldCamoDetail || !UseRepaint)
     {
         sum4 = (UseDetailMetallic ? 0.8 : 1.0) - metallicGlossMapSample.x;
+
         if (UseDetailMetallic)
         {
             float2 factor1 = saturate(sum4 * float2(5.0, 3.0));
+
             metallicGlossMapY = saturate(lerp(metallicGlossMapSample.y, metallicGlossMapSample.y * sum6.x, product2.x
                 * (value3 * factor1.x * saturate(sum5 * 5.0))));
             product3 = saturate(1.0 - (metallicGlossMapY - g_metallicDetailParams.w) * 10.0) * factor1.y;
             metallicGlossMapX = product3 * sum6.y * product2.y + metallicGlossMapSample.x;
         }
     }
+
     float metallicDetailMapW;
+
     if (UseDetailMetallic)
     {
         metallicDetailMapW = metallicDetailMapSample.w;
@@ -2490,7 +2519,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         metallicDetailMapW = 0.5;
     }
+
     float metallicGlossMapY1;
+
     if (UseDetailMetallic && UseOldCamoDetail)
     {
         metallicGlossMapY1 = metallicGlossMapY;
@@ -2499,7 +2530,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         metallicGlossMapY1 = metallicGlossMapSample.y;
     }
+
     float metallicGlossMapX1;
+
     if (UseDetailMetallic && UseOldCamoDetail)
     {
         metallicGlossMapX1 = metallicGlossMapX;
@@ -2508,11 +2541,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         metallicGlossMapX1 = metallicGlossMapSample.x;
     }
+
     float value90, value91, dotProduct3, value85, dotProduct4, value92, value93;
+
     if (condition)
     {
         float value86, value87, value84;
         float3 defaultMicroDetailAtlasYzw;
+
         if ((value4 | (g_defaultDetail ? 1u : 0u)) != 0u && value79 != 127u)
         {
             value84 = float(value42 >> 16u & 255u) * 0.003921569;
@@ -2533,12 +2569,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             value85 = 0.5;
             value87 = 1.0;
         }
+
         float value88 = metallicGlossMapX1 >= 0.78 ? 0.0 : 1.0;
         float value89;
+
         if ((value42 >> 24u & 1u) != 0u)
         {
             float factor2 = saturate((metallicGlossMapX1 - (g_dirtLevel - 0.1)) * 5.0);
             float sum8 = 1.0 - min(factor2 * factor2 * (3.0 - factor2 * 2.0), 1.0);
+
             value89 = lerp(asfloat(value77), asfloat(value38), sum8);
             value81 = lerp(value87, value83, sum8);
             defaultMicroDetailAtlasYzw = lerp(defaultMicroDetailAtlasYzw, defaultMicroDetailAtlasSample1.yzw, sum8);
@@ -2551,15 +2590,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             value89 = asfloat(value77);
         }
+
         float ratio1 = 1.0 / (g_glossMax - g_glossMin);
         float2 sum9 = defaultMicroDetailAtlasYzw.xz * 2.0 - 1.0;
+
         dotProduct3 = dot(float2(value81, -value80), sum9.yx);
         dotProduct4 = dot(float2(value80, value81), sum9.yx);
+
         float factor3 = saturate((1.0 - metallicGlossMapY1 - (saturate(1.0 - g_detailMetallicCutoff) - 0.2)) * 2.5);
         float product8 = factor3 * factor3 * (3.0 - factor3 * 2.0);
         float sum10 = 1.0 - metallicGlossMapX1;
         float factor4 = saturate(ratio1 * (pow(sum10, value89) - g_glossMin));
         float factor5 = saturate(ratio1 * (sum10 - g_glossMin));
+
         value90 = value84 * (value88 * (product8 * (factor5 * factor5 * (3.0 - factor5 * 2.0))));
         value91 = sqrt(1.0 - min(dot(float2(dotProduct3, dotProduct4), float2(dotProduct3, dotProduct4)), 1.0));
         value92 = value88 * (product8 * (factor4 * factor4 * (3.0 - factor4 * 2.0)));
@@ -2575,9 +2618,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         value92 = 0.0;
         value93 = 0.0;
     }
+
     float value95 = g_useDetail ? value93 : metallicDetailMapW;
     float product9 = value94 * value95;
     float value97;
+
     if (UseDetailMetallic)
     {
         value97 = saturate(product9);
@@ -2586,6 +2631,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         value97 = min(product9, 1.0);
     }
+
     float sum14 = value92 * (value85 - 0.5) + 0.5;
     float sum15 = value92 * (value93 - 0.5) + 0.5;
     float sum16 = 1.0 - sum14;
@@ -2598,6 +2644,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         : float3(sum, sum1, value);
     float value105 = g_useDetail ? saturate((value95 - 0.5) * value94 + 0.5) : 1.0 - value97;
     float value107;
+
     if (g_useNewWear)
     {
         float sum24 = g_repaintMetallic.w - 0.5;
@@ -2605,6 +2652,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         float product16 = -(factor6 * factor6 * (3.0 - factor6 * 2.0)) * product11;
         float sum25 = product16 + value96;
         float value106;
+
         if (!IsChassis)
         {
             value106 = saturate(excludeMaskAndAOMap.SampleBias(SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared, input.texcoord0,
@@ -2614,9 +2662,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             value106 = saturate(value96 * 3.0);
         }
+
         float factor7 = saturate(((1.0 - g_repaintMetallic.w) * excludeMaskAndAOMapSample.y - 0.4) * 10.000001);
         float blended2 = lerp(saturate(sum25 / (product16 + 1.0)), value106, factor7 * factor7 * (3.0 - factor7 * 2.0));
         float sum26 = blended2 - 0.5;
+
         value107 = lerp(1.0 - value105, blended2, min(abs(sum26) * 2.0, 1.0));
     }
     else
@@ -2624,20 +2674,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         float product17 = product11 * -g_repaintMetallic.w;
         float factor8 = saturate((product17 + value96) / (product17 + 1.0));
         float sum27 = factor8 - 0.5;
+
         value107 = saturate(lerp(g_repaintDetailFactor * (value105 - 0.5) + 0.5, factor8, abs(sum27) * 2.0));
     }
+
     bool3 condition23;
     float dotProduct2, value102, blended1, sum21;
+
     if (!IsChassis)
     {
         if (GpuDecalsEnable)
         {
             dotProduct2 = dot(sum7, sum7);
         }
+
         condition23 = int3(0, 1, 2) < g_enabledProjectionDecalsCount;
+
         if (EnableDirt)
         {
             blended1 = lerp(1.0 - input.texcoord4.w, 1.0, g_dirtWetParams.y);
+
             if (GpuDecalsEnable)
             {
                 value102 = 20.0;
@@ -2647,15 +2703,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                 value102 = blended1;
                 blended1 = 20.0;
             }
+
             sum21 = 1.0 - saturate((input.texcoord4.w - g_dirtWetParams.x) / min(g_dirtWetParams.x, 1.0));
         }
     }
+
     float blended, value101, sum20, sum22, dotProduct5;
     float2 sum23;
     float4 staticDirtNormalMapSample;
+
     if (EnableDirt)
     {
         float2 product13 = product1 * 0.5;
+
         staticDirtNormalMapSample = tex2D(g_globalDirtNormalSmlSampler,
             float2(dot(product13, float2(0.866, -0.5)), dot(product13, float2(0.5, 0.866))));
         blended = lerp(saturate(g_dirtWetParams.w * 2.0), saturate(g_dirtWetParams.w * 2.0 - 1.0), input.texcoord4.w);
@@ -2663,22 +2723,28 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         sum22 = 1.0 - (input.texcoord4.y - g_waterLevelWS) * 5.0;
         sum23 = staticDirtNormalMapSample.xy * 2.0 - 1.0;
         dotProduct5 = dot(sum23, sum23);
+
         if (IsChassis)
         {
             value101 = min(g_dirtWetParams.y, 0.3);
         }
     }
+
     float sum13, product12, value99, dotProduct6, ratio2;
     float3 value108;
+
     if (UseRepaint)
     {
         float3 sum11 = tex2D(colorIdMapSampler, input.texcoord0).x + float3(-0.2509804, -0.5019608, -0.0);
         float sum12 = value96 - 0.5;
         float value98 = min(abs(sum12) * 2.0, 1.0);
+
         product12 = product10 * g_repaintGloss.w;
+
         float3 product18 = value107 * (abs(sum11) * abs(sum11) < 0.01 ? 1.0 : 0.0);
         bool4 condition24 = product18.xyzy < product18.zzxx;
         bool2 condition25 = condition24.yw && condition24.xz;
+
         value108 = condition25.x ? g_repaintColor1.xyz : condition25.y ? g_repaintColor2.xyz : g_repaintColor3.xyz;
         metallicGlossMapX = (condition25.x ? g_repaintGloss.x : condition25.y ? g_repaintGloss.y : g_repaintGloss.z)
             * value107 + (metallicGlossMapX1 - value107 * 0.509);
@@ -2686,6 +2752,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             : g_repaintMetallic.z) * value107 + (metallicGlossMapY1 - value107 * 0.23);
         dotProduct6 = dot(value108, float3(0.3333, 0.3333, 0.3333));
         sum4 = ((!UseDetailMetallic || UseOldCamoDetail) ? 1.0 : 0.8) - metallicGlossMapX;
+
         if (!UseDetailMetallic)
         {
             sum13 = value98 * sum12 + 0.5;
@@ -2695,36 +2762,46 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             sum13 = lerp(metallicDetailMapSample.w, value96, value98);
             value99 = saturate(lerp(g_repaintDetailFactor * (metallicDetailMapSample.w - 0.5) + 0.5, value96, value98));
         }
+
         if (!UseDetailMetallic)
         {
             value99 = max(sum13, 0.0);
         }
+
         ratio2 = 1.0 / (1.0 - value99);
+
         if (UseDetailMetallic && !UseOldCamoDetail)
         {
             float2 factor9 = saturate(sum4 * float2(5.0, 3.0));
             float product19 = sqrt(saturate(metallicGlossMapY - 0.22)) * factor9.x;
+
             metallicGlossMapY = saturate(lerp(metallicGlossMapY, metallicGlossMapY * sum6.x, product19
                 * saturate((g_metallicDetailParams.z - metallicGlossMapY) * 5.0) * product2.x));
             product3 = saturate(1.0 - (metallicGlossMapY - g_metallicDetailParams.w) * 10.0) * factor9.y;
             metallicGlossMapX += product3 * sum6.y * product2.y;
         }
     }
+
     float product20;
     float3 diffuseMapXyz;
+
     if (UseDetailMetallic)
     {
         product20 = product3 * sum6.z * product2.z;
+
         if (UseOldCamoDetail || !UseRepaint)
         {
             diffuseMapXyz = product20 + diffuseMapSample.xyz;
         }
     }
+
     float product15;
     float3 heatColorGradientXyz;
+
     if (UseOverheatMechanic)
     {
         product15 = g_heatMap.Sample(SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared, input.texcoord0).x * g_heatPercentage;
+
         if (GpuDecalsEnable && !IsChassis)
         {
             heatColorGradientXyz = g_heatColorGradient.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
@@ -2735,16 +2812,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             heatColorGradientXyz = tex2Dlod(g_heatColorGradientSampler, float4(float2(product15, 0.5), 0.0, 0.0)).xyz;
         }
     }
+
     if (!UseDetailMetallic && !UseRepaint)
     {
         metallicGlossMapY = metallicGlossMapSample.y;
         metallicGlossMapX = metallicGlossMapSample.x;
     }
+
     if (!UseOldCamoDetail && UseRepaint || !UseDetailMetallic)
     {
         diffuseMapXyz = diffuseMapSample.xyz;
     }
+
     float value109;
+
     if (UseDetailMetallic || UseRepaint)
     {
         value109 = metallicGlossMapX * 2.0;
@@ -2753,16 +2834,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         value109 = metallicGlossMapSample.x * 2.0;
     }
+
     if (UseDetailMetallic && (!UseOldCamoDetail || !UseRepaint))
     {
         sum4 = 1.0 - metallicGlossMapX;
     }
+
     float blended4 = condition ? (0.5 < metallicGlossMapX ? 1.0 - (1.0 - sum15) * sum4 * 2.0 : sum15 * value109)
         : metallicGlossMapX;
     float3 blended3;
+
     if (UseRepaint)
     {
         float2 diffuseMapZx;
+
         if (UseDetailMetallic && UseOldCamoDetail)
         {
             diffuseMapZx = diffuseMapXyz.xz;
@@ -2771,10 +2856,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             diffuseMapZx = diffuseMapSample.zx;
         }
+
         float dotProduct7 = dot(diffuseMapXyz, float3(0.3, 0.6, 0.1));
         float sum28 = sum13 * ((dotProduct7 - diffuseMapXyz.y) * 0.6) + diffuseMapXyz.y;
         float2 product21 = sum13 * ((dotProduct7 - diffuseMapZx) * 0.6);
         float2 value110;
+
         if (UseDetailMetallic && UseOldCamoDetail)
         {
             value110 = product21 + diffuseMapXyz.xz;
@@ -2783,9 +2870,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             value110 = product21.yx + diffuseMapSample.xz;
         }
+
         float3 sum29 = diffuseMapXyz - g_baseColor.xyz * value99;
+
         blended3 = lerp(g_useNewWear ? float3(value110.x, sum28, value110.y) : sum29 * ratio2,
             lerp(value108, dotProduct6 + (g_useNewWear ? 0.0 : sum29 * 1.8), product12), value107);
+
         if (UseDetailMetallic && !UseOldCamoDetail)
         {
             blended3 += product20;
@@ -2795,7 +2885,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         blended3 = diffuseMapXyz;
     }
+
     float3 value111;
+
     if (UseRepaint)
     {
         value111 = blended3 * 2.0;
@@ -2808,13 +2900,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         value111 = diffuseMapSample.xyz * 2.0;
     }
+
     float3 product22 = condition ? (0.5 < blended3 ? 1.0 - sum16 * (1.0 - blended3) * 2.0 : sum14 * value111)
         : blended3;
     float excludeMaskAndAOMapY, value121, value124, value128, value127, value126;
     float3 value130, value132, value134, value142, sum77;
+
     if (GpuDecalsEnable && !IsChassis)
     {
         float3 value125;
+
         if (condition22)
         {
             float3 gradientX = ddx(input.texcoord4.xyz);
@@ -2839,39 +2934,60 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             float value120 = rsqrt(dotProduct2);
             float3 direction = normalize(sum7);
             float sum33 = 32.0 - saturate(exp2(1.0 / value120 * g_lodCameraPos.w * 0.1249951) - 1.0) * 28.0;
+
             value121 = 0.0;
+
             float value122 = 0.0;
             float value123 = 0.0;
+
             value124 = 0.0;
             value125 = 0.0;
             value126 = 0.0;
+
             float value129 = 0.0;
+
             value130 = 0.0;
+
             float value131 = 0.0;
+
             value132 = 0.0;
+
             float value133 = 0.0;
+
             value134 = 0.0;
+
             float value135 = 0.0;
             float value136 = 0.0;
             float value139 = 0.0;
             float3 value140 = 0.0;
             float value141 = 0.0;
+
             value142 = 0.0;
+
             uint index = 0u;
+
             value128 = 0.0;
+
             float value138 = 0.0;
+
             value127 = 0.0;
+
             float value137 = 0.0;
+
             [loop]
             for (uint index1 = 0u; index1 < value118; index1++)
             {
                 bool condition27 = (index1 & 1u) != 0u;
+
                 index = condition27 ? index : g_gpuDecalsClusters[value115 + index1 >> 1u];
+
                 uint value143 = condition27 ? index >> 16u : index & 65535u;
+
                 if (value143 < value116 || value143 >= value117)
                 {
                     continue;
                 }
+
                 uint words = g_gpuDecalsTransformBuffer[value143].words[4];
                 uint words1 = g_gpuDecalsTransformBuffer[value143].words[5];
                 uint words2 = g_gpuDecalsTransformBuffer[value143].words[6];
@@ -2886,11 +3002,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                 float sum37 = asfloat(words1) * asfloat(words1) + asfloat(words) * asfloat(words);
                 float sum38 = sum36 * 2.0 * 1.0 + 0.0;
                 float sum39 = 1.0 - sum37 * 2.0 * 1.0;
+
                 if (dot(input.texcoord1,
                     float3(-sum35, -sum38, -sum39)) < asfloat(g_gpuDecalsGeneralBuffer[value143].words[2]))
                 {
                     continue;
                 }
+
                 uint words6 = g_gpuDecalsTransformBuffer[value143].words[0];
                 uint words7 = g_gpuDecalsTransformBuffer[value143].words[1];
                 uint words8 = g_gpuDecalsTransformBuffer[value143].words[2];
@@ -2922,6 +3040,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float3(asfloat(words6), asfloat(words7), asfloat(words8)));
                 bool value147;
                 float value149, sum46, value151, value148, sum45, value150;
+
                 if ((words10 & 0x2000000u) != 0u)
                 {
                     float dotProduct11 = dot(float4(input.texcoord4.xyz, 1.0),
@@ -2934,9 +3053,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float value144 = condition28 ? dotProduct12 * (1.0 / abs(dotProduct11)) : abs(dotProduct11)
                         * (1.0 / dotProduct12);
                     float sum44 = 1.0584 - abs(value144) * 0.273;
+
                     sum45 = dotProduct13 * 0.5 + 0.5;
                     sum46 = 0.5 - (condition28 ? sum44 * value144 : (0.0 < dotProduct12 ? 1.5707963 : -1.5707963)
                         - value144 * sum44) * 0.15915495;
+
                     float dotProduct14 = dot(float4(sum31, 1.0), float4(product28, product29, product30, -dotProduct8));
                     float dotProduct15 = dot(float4(sum31, 1.0), float4(product31, product32, product33, -dotProduct9));
                     float dotProduct16 = dot(float4(sum32, 1.0), float4(product28, product29, product30, -dotProduct8));
@@ -2949,6 +3070,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float value146 = condition30 ? dotProduct17 * (1.0 / abs(dotProduct16)) : abs(dotProduct16)
                         * (1.0 / dotProduct17);
                     float sum48 = 1.0584 - abs(value146) * 0.273;
+
                     value147 = 1.0 < dotProduct11 * dotProduct11 + dotProduct12 * dotProduct12
                         || 1.0 < abs(dotProduct13);
                     value149 = 0.5 - (condition29 ? value145 * sum47 : (0.0 < dotProduct15 ? 1.5707963 : -1.5707963)
@@ -2966,6 +3088,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                         float4(product28, product29, product30, -dotProduct8));
                     float dotProduct19 = dot(float4(input.texcoord4.xyz, 1.0),
                         float4(product31, product32, product33, -dotProduct9));
+
                     value147 = 1.0 < abs(dot(float4(input.texcoord4.xyz, 1.0),
                         float4(product34, product35, product36, -dotProduct10))) || 1.0 < abs(dotProduct19)
                         || 1.0 < abs(dotProduct18);
@@ -2976,12 +3099,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     value148 = dot(gradientX, float3(product28, product29, product30)) * 0.5;
                     value150 = dot(gradientY, float3(product28, product29, product30)) * 0.5;
                 }
+
                 if (value147)
                 {
                     continue;
                 }
+
                 bool2 condition31 = (words10 & uint2(0x1f00000u, 0x20000u)) != 0u;
                 uint value152, value153, value154, value155;
+
                 if (condition31.x)
                 {
                     value152 = g_gpuDecalsAnimationBuffer[value143].words[0];
@@ -2996,12 +3122,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     value154 = 0u;
                     value155 = 0u;
                 }
+
                 bool condition32 = condition26 && condition31.y;
                 float3 direction1, value156;
+
                 if (condition32)
                 {
                     float3 ratio6 = (value151 * gradientX - gradientY * value149)
                         / (value148 * value151 - value150 * value149);
+
                     direction1 = normalize(ratio6.zxy - input.texcoord1.zxy * dot(input.texcoord1.zxy, ratio6.zxy));
                     value156 = direction1 * input.texcoord1 - direction1.yzx * input.texcoord1.zxy;
                 }
@@ -3010,6 +3139,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     direction1 = 0.0;
                     value156 = 0.0;
                 }
+
                 uint words11 = g_gpuDecalsAtlasBuffer[value143].words[0];
                 uint words12 = g_gpuDecalsAtlasBuffer[value143].words[1];
                 uint words13 = g_gpuDecalsAtlasBuffer[value143].words[2];
@@ -3018,6 +3148,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                 uint words16 = g_gpuDecalsAtlasBuffer[value143].words[9];
                 uint words17 = g_gpuDecalsAtlasBuffer[value143].words[10];
                 uint words18 = g_gpuDecalsAtlasBuffer[value143].words[11];
+
                 if (condition32)
                 {
                     float3 direction2 = normalize(float3(dot(direction1.yzx, direction), dot(value156.zxy, direction),
@@ -3039,6 +3170,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                         dot(float2(product42, product43), float2(product42, product43)))) * 0.5;
                     float value157 = log2(max(max(product39 * sum51 * 4096.0, product39 * sum50 * 4096.0), 1.0));
                     float value158;
+
                     if (!EnableDirt || UseDetailMetallic || UseRepaint)
                     {
                         value158 = max(product44, value157);
@@ -3047,14 +3179,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     {
                         value158 = max(value157, product44);
                     }
+
                     float sum52 = product37 * sum49.y + sum45;
                     float sum53 = product38 * sum49.y + sum46;
+
                     if (g_gpuDecalsAlbedoAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
                         float2(lerp(asfloat(words11), asfloat(words13), saturate(sum52)),
                         lerp(asfloat(words12), asfloat(words14), saturate(sum53))), value158).w < 0.001)
                     {
                         continue;
                     }
+
                     float ratio8 = asfloat(words5) / asfloat(value154);
                     float value159 = float(value152);
                     float value160 = float(value153);
@@ -3088,6 +3223,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float value166 = 1.0;
                     int index2 = 0;
                     float gpuDecalsGlossMetallicAtlasW = g_gpuDecalsGlossMetallicAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, float2(lerp(value162, value164, saturate(sum58)), lerp(value163, value165, saturate(sum59))), product50).w;
+
                     [loop]
                     while (gpuDecalsGlossMetallicAtlasW < value166 && float(index2) < blended5)
                     {
@@ -3097,16 +3233,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                         index2 += 1;
                         gpuDecalsGlossMetallicAtlasW = g_gpuDecalsGlossMetallicAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, float2(lerp(value162, value164, saturate(sum58)), lerp(value163, value165, saturate(sum59))), product50).w;
                     }
+
                     float sum62 = product38 * ratio11 + sum59;
                     float blended6 = lerp(value162, value164, product37 * ratio11 + sum58);
                     float sum63 = gpuDecalsGlossMetallicAtlasW - value166;
                     float ratio12 = sum63 / (ratio11 + value166
                         - g_gpuDecalsGlossMetallicAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
                         float2(blended6, lerp(value163, value165, sum62)), product50).w + sum63);
+
                     sum46 = saturate(ratio12 * (product38 * ratio11) + sum59);
                     sum45 = saturate(ratio12 * (product37 * ratio11) + sum58);
                 }
+
                 float value170, value175, value172, value171, value174, value173;
+
                 if (condition31.x)
                 {
                     float ratio13 = asfloat(words5) / asfloat(value154);
@@ -3118,6 +3258,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float product51 = value167 * frac(ratio13);
                     uint value169 = uint(condition35 ? floor(value168 * product51)
                         : float(value152 * value153 + 0xffffffffu));
+
                     value170 = ratio14 * (float(value169 % value152) + sum45);
                     value175 = value151 * ratio15;
                     value172 = value148 * ratio14;
@@ -3134,6 +3275,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     value174 = value150;
                     value173 = value149;
                 }
+
                 bool condition36 = (words10 & 0x100000u) != 0u;
                 float value176 = condition36 ? value170 : sum45;
                 float value177 = condition36 ? value171 : sum46;
@@ -3141,6 +3283,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                 float value179 = condition36 ? value173 : value149;
                 float value180 = condition36 ? value174 : value150;
                 float value181 = condition36 ? value175 : value151;
+
                 if (!condition32)
                 {
                     float sum64 = asfloat(words13) - asfloat(words11);
@@ -3151,6 +3294,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float product55 = value181 * sum65 * 4096.0;
                     float product56 = log2(max(dot(float2(product52, product53), float2(product52, product53)),
                         dot(float2(product54, product55), float2(product54, product55)))) * 0.5;
+
                     if (g_gpuDecalsAlbedoAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
                         float2(lerp(asfloat(words11), asfloat(words13), saturate(value176)),
                         lerp(asfloat(words12), asfloat(words14), saturate(value177))), product56).w < 0.001)
@@ -3158,6 +3302,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                         continue;
                     }
                 }
+
                 float sum66 = asfloat(words13) - asfloat(words11);
                 float sum67 = asfloat(words14) - asfloat(words12);
                 float blended7 = lerp(asfloat(words11), asfloat(words13), value176);
@@ -3165,30 +3310,36 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float2(blended7, lerp(asfloat(words12), asfloat(words14), value177)),
                     float2(value178 * sum66, value179 * sum67), float2(value180 * sum66, value181 * sum67));
                 float product57 = gpuDecalsAlbedoAtlasSample.w * float(words4 >> 24u);
+
                 if (product57 < 0.255)
                 {
                     continue;
                 }
+
                 float product58 = gpuDecalsAlbedoAtlasSample.x * float(words4 >> 16u & 255u);
                 float product59 = gpuDecalsAlbedoAtlasSample.y * float(words4 >> 8u & 255u);
                 float product60 = gpuDecalsAlbedoAtlasSample.z * float(words4 & 255u);
                 float product61 = product57 * 0.003921569;
                 bool4 condition37 = (words10 & uint4(2u, 28u, 32u, 0xc0000u)) != 0u;
                 float value183, value184, value185;
+
                 if (condition37.x)
                 {
                     uint words21 = g_gpuDecalsAtlasBuffer[value143].words[4];
                     uint words22 = g_gpuDecalsAtlasBuffer[value143].words[5];
                     uint words23 = g_gpuDecalsAtlasBuffer[value143].words[6];
                     uint words24 = g_gpuDecalsAtlasBuffer[value143].words[7];
+
                     if (!condition32)
                     {
                         float3 ratio16 = (value151 * gradientX - gradientY * value149)
                             / (value148 * value151 - value150 * value149);
+
                         direction1 = normalize(ratio16.zxy - input.texcoord1.zxy
                             * dot(input.texcoord1.zxy, ratio16.zxy));
                         value156 = direction1 * input.texcoord1 - direction1.yzx * input.texcoord1.zxy;
                     }
+
                     bool condition38 = (words10 & 0x200000u) != 0u;
                     float sum68 = asfloat(words23) - asfloat(words21);
                     float sum69 = asfloat(words24) - asfloat(words22);
@@ -3208,6 +3359,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                         float3(direction1.y, value156.z, input.texcoord1.x)),
                         dot(float3(sum70.yx, value182), float3(direction1.z, value156.x, input.texcoord1.y)),
                         dot(float3(sum70.yx, value182), float3(direction1.x, value156.y, input.texcoord1.z))));
+
                     value183 = dot(input.texcoord2, direction3);
                     value184 = dot(input.texcoord3, direction3);
                     value185 = dot(input.texcoord1, direction3);
@@ -3218,7 +3370,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     value184 = 0.0;
                     value185 = 0.0;
                 }
+
                 float3 gpuDecalsGlossMetallicAtlasXyz;
+
                 if (condition37.y)
                 {
                     bool condition39 = (words10 & 0x400000u) != 0u;
@@ -3230,13 +3384,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float product67 = (condition39 ? value173 : value149) * sum72 * 4096.0;
                     float product68 = (condition39 ? value174 : value150) * sum71 * 4096.0;
                     float product69 = (condition39 ? value175 : value151) * sum72 * 4096.0;
+
                     gpuDecalsGlossMetallicAtlasXyz = g_gpuDecalsGlossMetallicAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, float2(blended10, blended11), log2(max(dot(float2(product66, product67), float2(product66, product67)), dot(float2(product68, product69), float2(product68, product69)))) * 0.5).xyz;
                 }
                 else
                 {
                     gpuDecalsGlossMetallicAtlasXyz = 0.0;
                 }
+
                 float3 value188;
+
                 if (condition37.w && condition37.z)
                 {
                     uint words25 = g_gpuDecalsEmissionBuffer[value143].words[0];
@@ -3246,6 +3403,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     float value186 = exp2(asfloat(words5) * asfloat(words26) * 1.442695);
                     float value187 = condition40 ? 1.0 - min(value186, 1.0)
                         : min(exp2(asfloat(words5) * -asfloat(words26) * 1.442695), 1.0);
+
                     if ((words10 & 0x40000u) != 0u)
                     {
                         uint words28 = g_gpuDecalsAtlasBuffer[value143].words[12];
@@ -3262,6 +3420,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                         float product72 = (condition41 ? value174 : value150) * sum73 * 4096.0;
                         float product73 = (condition41 ? value175 : value151) * sum74 * 4096.0;
                         float4 gpuDecalsEmissiveAtlasSample = g_gpuDecalsEmissiveAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, float2(blended12, blended13), log2(max(dot(float2(product70, product71), float2(product70, product71)), dot(float2(product72, product73), float2(product72, product73)))) * 0.5);
+
                         value188 = value187 * (asfloat(words25)
                             * (gpuDecalsEmissiveAtlasSample.w * gpuDecalsEmissiveAtlasSample.xyz));
                     }
@@ -3282,6 +3441,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                         float product77 = (condition42 ? value175 : value151) * sum76 * 4096.0;
                         float4 gpuDecalsTemperatureAtlasSample = g_gpuDecalsTemperatureAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, float2(blended14, blended15), log2(max(dot(float2(product74, product75), float2(product74, product75)), dot(float2(product76, product77), float2(product76, product77)))) * 0.5);
                         float4 gpuDecalsGradientsAtlasSample = g_gpuDecalsGradientsAtlas.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, float3(saturate(gpuDecalsTemperatureAtlasSample.x - (1.0 - value187)), 0.5, float(words27)), 0.0);
+
                         value188 = asfloat(words25)
                             * (gpuDecalsGradientsAtlasSample.w * gpuDecalsGradientsAtlasSample.xyz);
                     }
@@ -3294,17 +3454,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                 {
                     value188 = 0.0;
                 }
+
                 float3 value190;
                 float4 value189, value191;
+
                 if (index1 >= uint(value119))
                 {
                     float4 product78 = product61 * ((words10 & uint4(1u, 4u, 8u, 16u)) != 0u ? 1.0 : 0.0);
                     float2 product79 = (condition37.xz ? 1.0 : 0.0) * product61;
+
                     if (0.0 < product79.x)
                     {
                         value132 = normalize(float3(lerp(value132.x, value183, product79.x),
                             lerp(value132.y, value184, product79.x), lerp(value132.z, value185, product79.x)));
                     }
+
                     value189 = lerp(float4(value121, value125), 1.0, product78);
                     value124 = lerp(value124, 1.0, product79.x);
                     value126 = lerp(value126, product58 * 0.003921569, product78.x);
@@ -3319,11 +3483,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                 {
                     float4 product80 = product61 * ((words10 & uint4(1u, 4u, 8u, 16u)) != 0u ? 1.0 : 0.0);
                     float2 product81 = (condition37.xz ? 1.0 : 0.0) * product61;
+
                     if (0.0 < product81.x)
                     {
                         value140 = normalize(float3(lerp(value140.x, value183, product81.x),
                             lerp(value140.y, value184, product81.x), lerp(value140.z, value185, product81.x)));
                     }
+
                     value189 = float4(value121, value125);
                     value136 = lerp(value136, product58 * 0.003921569, product80.x);
                     value142 += value188 * product81.y;
@@ -3334,6 +3500,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                     value138 = lerp(value138, product60 * 0.003921569, product80.x);
                     value137 = lerp(value137, product59 * 0.003921569, product80.x);
                 }
+
                 value121 = value189.x;
                 value122 = value190.y;
                 value123 = value190.z;
@@ -3344,7 +3511,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
                 value139 = value191.z;
                 value141 = value191.w;
             }
+
             float3 product82 = product22 * (1.0 - value131);
+
             blended4 = blended4 * (1.0 - value135) + value122;
             excludeMaskAndAOMapY = excludeMaskAndAOMapSample.y * (1.0 - value141) + value129;
             metallicGlossMapY = metallicGlossMapY * (1.0 - value139) + value123;
@@ -3365,14 +3534,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             value127 = 0.0;
             value126 = 0.0;
         }
+
         sum77 = 1.0 - value125;
     }
     else if (EnableDirt)
     {
         excludeMaskAndAOMapY = excludeMaskAndAOMapSample.y;
     }
+
     float product84, ratio17, product85, value193;
     float2 sum81;
+
     if (EnableDirt)
     {
         float factor10 = saturate(metallicGlossMapY * 20.0 - 2.0);
@@ -3382,6 +3554,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         float factor11 = saturate(product83 * product83 * 10.0 * g_envDirtColor.w * g_dirtWetParams.y
             + staticDirtNormalMapSample.w);
         float value192;
+
         if (!IsChassis)
         {
             value192 = -(sum78 * value102 * blended1) * g_dirtWetParams.y;
@@ -3390,12 +3563,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             value192 = -(value101 * (sum78 * (value101 * 0.19999999 + 0.8))) * 20.0;
         }
+
         float factor12 = saturate(value192 + 1.0);
         float factor14 = saturate((0.4 - metallicGlossMapY) * 7.0);
         float2 sum80 = float2(0.8, 1.0) - blended4;
         float factor13 = saturate(sum80.x * 4.0);
+
         product84 = factor10 * (factor14 * (factor13 * saturate((factor11 - factor12) / (1.0 - factor12))));
         product85 = product84 * sum20;
+
         if (!IsChassis)
         {
             ratio17 = saturate(product85 - sum21) / max(1.0 - sum21, 0.6);
@@ -3404,6 +3580,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             ratio17 = product84 * sum20;
         }
+
         if (!IsChassis)
         {
             product85 = ratio17;
@@ -3413,13 +3590,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             value193 = saturate(product85);
         }
+
         float blended17 = lerp(saturate(blended * (sum79 * (ratio17 + sum80.y) + 0.1) * 10.0), 1.0, saturate(sum22));
         float product86 = saturate(2.366 - metallicGlossMapY * 5.917) * (blended17 * blended17);
+
         sum81 = product86 * float2(-0.3, -0.6) + 1.0;
         metallicGlossMapY = lerp(lerp(metallicGlossMapY, 0.23137255, product85), 0.1689, product86);
         blended4 = lerp(lerp(blended4, 0.114, product85), (1.0 - product85 * 0.5) * 0.8, product86 * product86);
     }
+
     float excludeMaskAndAOMapY1;
+
     if (GpuDecalsEnable && !IsChassis)
     {
         product14 += value142;
@@ -3429,7 +3610,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         excludeMaskAndAOMapY1 = excludeMaskAndAOMapSample.y;
     }
+
     float3 blended16;
+
     if (EnableDirt)
     {
         value100 = lerp(value100,
@@ -3437,15 +3620,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         blended16 = lerp(product22, g_envDirtColor.xyz, product85);
         product22 = blended16 * sum81.x;
     }
+
     if (g_useTankEmissive)
     {
         float4 emissiveMapSample = g_emissiveMap.Sample(SS_FILTER_TAA_AUTO_ADDRESS_AUTO_shared, input.texcoord0);
         float product87 = emissiveMapSample.w * g_emissionAlbedoCoefficient;
         float3 product88 = emissiveMapSample.xyz * g_emissionCoefficient * emissiveMapSample.w;
         float sum82;
+
         if (EnableDirt)
         {
             float value194;
+
             if (!IsChassis)
             {
                 value194 = -ratio17;
@@ -3454,10 +3640,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             {
                 value194 = -product84 * sum20;
             }
+
             sum82 = value194 + 1.0;
             product88 *= sum82;
         }
+
         product14 += product88;
+
         if (!EnableDirt)
         {
             product22 = lerp(product22, emissiveMapSample.xyz, product87);
@@ -3467,11 +3656,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             product22 += sum82 * product87 * (emissiveMapSample.xyz - blended16 * sum81.x);
         }
     }
+
     float3 product89 = value107 * product14;
+
     if (!IsChassis)
     {
         float sum83 = metallicGlossMapSample.z + (blended4 < 0.742 ? 0.33 : 0.0);
         float2 value197;
+
         if (condition23.x)
         {
             float3 factor15 = saturate(input.texcoord6.xyw);
@@ -3486,6 +3678,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             float factor17 = saturate((factor16 - 0.4) * 4.9999995);
             float4 value196 = g_projectionDecal1EmissionParams.z < 0.0001 ? float4(0.0, 0.0, 0.0, factor16)
                 : g_projectionDecal1EmissionMap.Sample(SS_FILTER_LINEAR_ADDRESS_AUTO_shared, input.texcoord6.xy);
+
             product89 = lerp(product89, value196.xyz * g_projectionDecal1EmissionParams.x, value195 * value196.w);
             value197 = lerp(float2(blended4, metallicGlossMapY),
                 g_projectionDecalGMMap1.Sample(SS_PROJECTION_DECALS_shared, factor15.xy).xy, factor17 * factor17
@@ -3496,6 +3689,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             value197 = float2(blended4, metallicGlossMapY);
         }
+
         if (condition23.y)
         {
             float3 factor18 = saturate(input.texcoord7.xyw);
@@ -3510,11 +3704,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             float factor20 = saturate((factor19 - 0.4) * 4.9999995);
             float4 value199 = g_projectionDecal2EmissionParams.z < 0.0001 ? float4(0.0, 0.0, 0.0, factor19)
                 : g_projectionDecal2EmissionMap.Sample(SS_FILTER_LINEAR_ADDRESS_AUTO_shared, input.texcoord7.xy);
+
             product89 = lerp(product89, value199.xyz * g_projectionDecal2EmissionParams.x, value198 * value199.w);
             value197 = lerp(value197, g_projectionDecalGMMap2.Sample(SS_PROJECTION_DECALS_shared, factor18.xy).xy,
                 factor20 * factor20 * (3.0 - factor20 * 2.0));
             product22 = lerp(product22, projectionDecalMap2Sample.xyz * g_projectionDecal2Tint.xyz, factor19);
         }
+
         if (condition23.z)
         {
             float3 factor21 = saturate(input.texcoord10.xyw);
@@ -3529,18 +3725,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             float factor23 = saturate((factor22 - 0.4) * 4.9999995);
             float4 value201 = g_projectionDecal3EmissionParams.z < 0.0001 ? float4(0.0, 0.0, 0.0, factor22)
                 : g_projectionDecal3EmissionMap.Sample(SS_FILTER_LINEAR_ADDRESS_AUTO_shared, input.texcoord10.xy);
+
             product89 = lerp(product89, value201.xyz * g_projectionDecal3EmissionParams.x, value200 * value201.w);
             value197 = lerp(value197, g_projectionDecalGMMap3.Sample(SS_PROJECTION_DECALS_shared, factor21.xy).xy,
                 factor23 * factor23 * (3.0 - factor23 * 2.0));
             product22 = lerp(product22, projectionDecalMap3Sample.xyz * g_projectionDecal3Tint.xyz, factor22);
         }
+
         blended4 = value197.x;
         metallicGlossMapY = value197.y;
     }
+
     float decalsBuffer2W;
+
     if (condition22 && g_decalsBufferEnable)
     {
         int2 value202 = int2(input.sv_position0.xy);
+
         if (g_decalsBuffer3.Load(int3(value202, 0)).x == g_gpuDecalsBlockIndex
             && g_decalsBufferDepth.Load(int3(value202, 0)).x >= input.sv_position0.z)
         {
@@ -3549,6 +3750,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             float4 decalsBuffer2Sample = g_decalsBuffer2.Load(int3(value202, 0));
             float sum84 = 1.0 - decalsBuffer2Sample.w;
             float3 sum85 = decalsBuffer1Sample.xyz * 2.0 - 1.0;
+
             decalsBuffer2W = decalsBuffer2Sample.w;
             blended4 = blended4 * sum84 + decalsBuffer0Sample.y;
             metallicGlossMapY = metallicGlossMapY * sum84 + decalsBuffer0Sample.x;
@@ -3566,7 +3768,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         decalsBuffer2W = 0.0;
     }
+
     float factor24 = saturate(1.0 - decalsBuffer2W);
+
     if (GpuDecalsEnable && !IsChassis)
     {
         value100 = condition22 ? normalize(lerp(value100, value132, value124)) : value100;
@@ -3577,23 +3781,31 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         output.sv_target0.xy = float2(metallicGlossMapY, blended4);
     }
+
     output.sv_target1 = float4(normalize(value100.z * (value103 * input.texcoord1)
         + (value100.x * input.texcoord2 + value100.y * input.texcoord3)) * 0.5 + 0.5, 1.0 - excludeMaskAndAOMapY1);
+
     float3 sum86;
+
     if (UseOverheatMechanic)
     {
         product22 = lerp(product22, heatColorGradientXyz, product15);
         sum86 = product15 * g_heatEmissionCoefficient * heatColorGradientXyz + product89;
     }
+
     float3 product92;
+
     if (GpuDecalsEnable && !IsChassis)
     {
         product92 = product22 * (1.0 - value121);
     }
+
     bool2 condition49;
+
     if (EnableDirt)
     {
         float2 value203;
+
         if (UseOverheatMechanic)
         {
             value203 = sum86.xy;
@@ -3602,12 +3814,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
         {
             value203 = product89.yx;
         }
+
         condition49 = 0.0001 < value203;
     }
+
     if (!UseOverheatMechanic)
     {
         sum86 = product89;
     }
+
     if (GpuDecalsEnable && !IsChassis)
     {
         output.sv_target2.xyz = condition22
@@ -3617,7 +3832,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         output.sv_target2.xyz = product22;
     }
+
     float3 product90;
+
     if (EnableDirt)
     {
         product90 = sum81.y * lerp(sum86, g_envDirtColor.xyz
@@ -3627,7 +3844,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
     {
         product90 = sum86;
     }
+
     float3 product91 = product90 * factor24;
+
     if (GpuDecalsEnable)
     {
         if (!IsChassis)
@@ -3640,10 +3859,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input10 : SV_IsFrontFace, uniform boo
             {
                 sum86 = product90;
             }
+
             product91 = condition22 ? sum86 * factor24 + value134 : product91;
         }
     }
+
     output.sv_target4 = float4(min(product91, 5.0) * 0.2, 0.0);
+
     return output;
 }
 
@@ -3660,6 +3882,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_jitteredViewProjMat);
@@ -3667,13 +3890,16 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
         float4(uTransform_diffuse.xy, g_time.x * uTransform_diffuse.z, uTransform_diffuse.w)),
         dot(float4(input.texcoord0, 1.0, 1.0),
         float4(vTransform_diffuse.xy, g_time.x * vTransform_diffuse.z, vTransform_diffuse.w)));
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(PS_INPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 
@@ -3694,6 +3920,7 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo)
         + (dot(g_world[value1.y], input.position0) * input.blendweight0.x + dot(g_world[value1.w], input.position0)
         * input.blendweight0.y);
     float4 transformed = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -3702,11 +3929,13 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = float2(dot(float4(input.texcoord0, 1.0, 1.0),
         float4(uTransform_diffuse.xy, g_time.x * uTransform_diffuse.z, uTransform_diffuse.w)),
         dot(float4(input.texcoord0, 1.0, 1.0),
         float4(vTransform_diffuse.xy, g_time.x * vTransform_diffuse.z, vTransform_diffuse.w)));
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -3715,13 +3944,16 @@ VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum1, sum2, sum3), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_2 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -3730,26 +3962,31 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (AlphaTestEnable)
     {
         float4 normalMapSample = tex2D(normalMapSampler, input.texcoord0);
+
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

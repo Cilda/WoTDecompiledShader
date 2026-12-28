@@ -484,9 +484,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -543,6 +545,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float value14 = 0.0;
     int index = 0;
     float4 value15 = 0.0;
+
     [loop]
     while (index < 32)
     {
@@ -553,12 +556,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float4 hammersleyLUTSample = tex2Dlod(g_hammersleyLUTPOINTSampler,
             float4(float2(frac(value18 * 0.0078125), value18 * 0.000061035156), 0.0, 0.0));
         float3 value23;
+
         if (g_type == 0)
         {
             float product12 = value16 * 6.283185;
             float value19 = sqrt((1.0 - hammersleyLUTSample.x)
                 / (product2 * hammersleyLUTSample.x - hammersleyLUTSample.x + 1.0));
             float value20 = sqrt(1.0 - value19 * value19);
+
             value23 = value19 * direction
                 + (value20 * cos(product12) * direction1 + sum1.yzx * (value20 * sin(product12)));
         }
@@ -568,18 +573,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
             float power = pow(hammersleyLUTSample.x, ratio);
             float value21 = sqrt(1.0 - power * power);
             float value22 = sin(product13);
+
             value23 = condition ? power * direction
                 + (value21 * cos(product13) * direction1 + sum1.yzx * (value21 * value22)) : 0.0;
         }
+
         float dotProduct = dot(-direction, value23);
         float3 sum12 = value23 * -(dotProduct * 2.0) - direction;
         float factor = saturate(dot(direction, sum12));
+
         value14 += value13 * factor;
         index += 1;
         value15 += g_baseCubeMap.SampleLevel(g_baseCubeMapSampler_shared, sum12, 0.0) * (factor * value13);
     }
+
     output.sv_target0 = value15;
     output.sv_target1 = value14;
+
     return output;
 }
 
@@ -590,6 +600,7 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
     float3 direction = normalize(sum.x * g_probeInvertedViewMatrix[0].xyz - sum.y * 1.0
         * g_probeInvertedViewMatrix[1].xyz + g_probeInvertedViewMatrix[2].xyz);
     float value;
+
     if (g_currentCoefficientIndex == 0)
     {
         value = 0.2820948;
@@ -611,9 +622,11 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
         bool2 condition1 = g_currentCoefficientIndex == int2(7, 8);
         float product3 = (direction.x * direction.x - product1.y) * 0.54627424;
         float product4 = (product1.z * 3.0 - 1.0) * 0.31539157;
+
         value = condition.x ? product : condition.y ? product1.x * 1.0925485 : condition.z ? product2.y : condition.w
             ? product4 : condition1.x ? product2.x : condition1.y ? product3 : 0.0;
     }
+
     float ratio = 1.0 / exp2(float(g_totalMips - 1));
     float2 sum1 = sum - ratio;
     float2 sum2 = sum + ratio;
@@ -651,24 +664,30 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
     float4 baseCubeMapSample = g_baseCubeMap.SampleLevel(g_baseCubeMapSampler_shared, direction, 0.0);
     bool condition2 = g_shSetIndex == 1;
     float value12 = baseCubeMapSample.w < g_farPlane.x * 0.99 ? 0.0 : 1.0;
+
     output.sv_target0 = float4(value11
         * (value * (condition2 ? (g_isSkyVisibility ? value12 : baseCubeMapSample.xyz * 2.0
         / (baseCubeMapSample.xyz * 2.0 + 1.0)) : baseCubeMapSample.xyz)), value11);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = tex2D(g_prevSHAccumulationTexturePOINTSampler, float2(0.5, 0.5));
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = float4(tex2Dlod(g_colorTexturePOINTSampler,
         float4(input.texcoord1, 0.0, float(g_readMipLevel))).w < g_probeHalfBound ? 1.0 : 0.0, 0.0, 0.0, 0.0);
+
     return output;
 }
 
@@ -698,10 +717,12 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT input)
     float sum6 = product2.z * g_SHb[7] * 0.25
         + (product3 * g_SHb[6] * 0.25 + (product2.y * g_SHb[5] * 0.25 + (product6 * 0.25 + sum3)));
     float product7 = (direction.x * direction.x - direction.y * direction.y) * 0.54627424;
+
     output.sv_target0 = float4(direction,
         dot(float3(0.2125, 0.7154, 0.0721),
         float3(product7 * g_SHr[8] * 0.25 + sum4, product7 * g_SHg[8] * 0.25 + sum5, product7 * g_SHb[8] * 0.25
         + sum6)));
+
     return output;
 }
 
@@ -716,9 +737,11 @@ PS_OUTPUT_1 fxo_entry6(VS_OUTPUT input)
         float4(sum.xy, 0.0, 0.0));
     float4 prevSHAccumulationTextureSample1 = tex2Dlod(g_prevSHAccumulationTexturePOINTSampler,
         float4(sum.zy, 0.0, 0.0));
+
     output.sv_target0 = tex2Dlod(g_prevSHAccumulationTexturePOINTSampler, float4(float2(sum.x, sum1), 0.0, 0.0))
         + (prevSHAccumulationTextureSample1 + prevSHAccumulationTextureSample
         + tex2Dlod(g_prevSHAccumulationTexturePOINTSampler, float4(float2(sum.z, sum1), 0.0, 0.0)));
+
     return output;
 }
 
@@ -729,9 +752,11 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
     int value = max(-g_faceIndex, g_faceIndex);
     float value3;
     float3 faceTexturePZXyz;
+
     if (value == 0)
     {
         float value1 = trunc(input.texcoord1.x * g_faceSize);
+
         if (value1 == 0.0)
         {
             value3 = 0.5;
@@ -741,6 +766,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
         else
         {
             float sum1 = g_faceSize - 1.0;
+
             if (sum1 == value1)
             {
                 value3 = 0.5;
@@ -750,6 +776,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
             else
             {
                 float value2 = trunc(input.texcoord1.y * g_faceSize);
+
                 if (sum1 == value2)
                 {
                     value3 = 0.5;
@@ -773,6 +800,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
     else if (value == 1)
     {
         float value4 = trunc(input.texcoord1.x * g_faceSize);
+
         if (value4 == 0.0)
         {
             value3 = 0.5;
@@ -782,6 +810,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
         else
         {
             float sum2 = g_faceSize - 1.0;
+
             if (sum2 == value4)
             {
                 value3 = 0.5;
@@ -791,6 +820,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
             else
             {
                 float value5 = trunc(input.texcoord1.y * g_faceSize);
+
                 if (sum2 == value5)
                 {
                     value3 = 0.5;
@@ -814,6 +844,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
     else if (value == 2)
     {
         float value6 = trunc(input.texcoord1.x * g_faceSize);
+
         if (value6 == 0.0)
         {
             value3 = 1.0;
@@ -823,6 +854,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
         else
         {
             float sum3 = g_faceSize - 1.0;
+
             if (sum3 == value6)
             {
                 value3 = 1.0;
@@ -832,6 +864,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
             else
             {
                 float value7 = trunc(input.texcoord1.y * g_faceSize);
+
                 if (sum3 == value7)
                 {
                     value3 = 0.5;
@@ -855,6 +888,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
     else if (value == 3)
     {
         float value8 = trunc(input.texcoord1.x * g_faceSize);
+
         if (value8 == 0.0)
         {
             value3 = 1.0;
@@ -863,6 +897,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
         else
         {
             float sum4 = g_faceSize - 1.0;
+
             if (sum4 == value8)
             {
                 value3 = 1.0;
@@ -872,6 +907,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
             else
             {
                 float value9 = trunc(input.texcoord1.y * g_faceSize);
+
                 if (sum4 == value9)
                 {
                     value3 = 0.5;
@@ -895,6 +931,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
     else if (value == 4)
     {
         float value10 = trunc(input.texcoord1.x * g_faceSize);
+
         if (value10 == 0.0)
         {
             value3 = 1.0;
@@ -904,6 +941,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
         else
         {
             float sum5 = g_faceSize - 1.0;
+
             if (sum5 == value10)
             {
                 value3 = 1.0;
@@ -913,6 +951,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
             else
             {
                 float value11 = trunc(input.texcoord1.y * g_faceSize);
+
                 if (sum5 == value11)
                 {
                     value3 = 1.0;
@@ -936,6 +975,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
     else if (value == 5)
     {
         float value12 = trunc(input.texcoord1.x * g_faceSize);
+
         if (value12 == 0.0)
         {
             value3 = 1.0;
@@ -945,6 +985,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
         else
         {
             float sum6 = g_faceSize - 1.0;
+
             if (sum6 == value12)
             {
                 value3 = 1.0;
@@ -954,6 +995,7 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
             else
             {
                 float value13 = trunc(input.texcoord1.y * g_faceSize);
+
                 if (sum6 == value13)
                 {
                     value3 = 1.0;
@@ -980,10 +1022,13 @@ PS_OUTPUT_1 fxo_entry7(VS_OUTPUT input)
         {
             discard;
         }
+
         value3 = 0.0;
         faceTexturePZXyz = 0.0;
     }
+
     output.sv_target0 = float4(faceTexturePZXyz, value3);
+
     return output;
 }
 
@@ -991,8 +1036,10 @@ PS_OUTPUT_1 fxo_entry8(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
     float value = float(g_readMipLevel);
+
     output.sv_target0 = tex2Dlod(g_colorTexturePOINTSampler, float4(input.texcoord1, 0.0, value)) * g_multiplier
         / max(tex2Dlod(g_weightsTexturePOINTSampler, float4(input.texcoord1, 0.0, value)).x, 0.00001);
+
     return output;
 }
 
@@ -1014,6 +1061,7 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT input)
     float value1 = max(max(prevSHAccumulationTextureSample3.w, prevSHAccumulationTextureSample2.w),
         max(prevSHAccumulationTextureSample1.w, prevSHAccumulationTextureSample.w));
     float4 prevSHAccumulationTextureXyzw;
+
     if (prevSHAccumulationTextureSample.w == value1)
     {
         prevSHAccumulationTextureXyzw = prevSHAccumulationTextureSample;
@@ -1030,7 +1078,9 @@ PS_OUTPUT_1 fxo_entry9(VS_OUTPUT input)
     {
         prevSHAccumulationTextureXyzw = prevSHAccumulationTextureSample3;
     }
+
     output.sv_target0 = prevSHAccumulationTextureXyzw;
+
     return output;
 }
 

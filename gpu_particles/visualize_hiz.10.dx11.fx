@@ -290,15 +290,19 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float value = float(((input.sv_vertexid0 & 1u) << 1) | 0u);
     float value1 = float(input.sv_vertexid0 & 2u);
+
     output.sv_position0 = float4(value * 2.0 - 1.0, 1.0 - value1 * 2.0, 0.0, 1.0);
     output.texcoord0 = float2(value, value1);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(tex2Dlod(g_hiZMapSampler, float4(input.texcoord0, 0.0, 4.0)).x * 100.0, 0.0, 0.0, 1.0);
+
     return output;
 }
 

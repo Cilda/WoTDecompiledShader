@@ -298,6 +298,7 @@ void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupThreadI
     uint4 fxo_tmp_ssa_s8 = asuint((min(asfloat(fxo_tmp_ssa_s7.yyyy), asfloat(fxo_tmp_ssa_s7.xxxx))));
     uint4 fxo_tmp_ssa_s9 = asuint((min(asfloat(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x)), asfloat(uint4(fxo_tmp_ssa_s7.z, fxo_tmp_ssa_s7.z, fxo_tmp_ssa_s7.z, fxo_tmp_ssa_s7.z)))));
     uint4 fxo_tmp_ssa_s10 = asuint((min(asfloat(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x)), asfloat(uint4(fxo_tmp_ssa_s7.w, fxo_tmp_ssa_s7.w, fxo_tmp_ssa_s7.w, fxo_tmp_ssa_s7.w)))));
+
     r0.x = fxo_tmp_ssa_s10.x;
     r0.yzw = fxo_tmp_ssa_s7.yzw;
     r0.y = (uint4(groupThreadID, 0u).yyyy << ((2u).xxxx & 31u)).y;
@@ -307,6 +308,7 @@ void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupThreadI
     r1.xyzw = ((uint4(groupThreadID, 0u).xyxy & uint4(1u, 1u, 3u, 3u))).xyzw;
     r1.xyzw = asuint((asfloat(((asint(r1) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).xyzw;
     r0.zw = ((r1.yyyw & r1.xxxz)).zw;
+
     if (((0u - uint((groupThreadID.y & 1u) == 0u)) & (0u - uint((groupThreadID.x & 1u) == 0u))) != 0u) {
         r0.z = (asint((uint4(groupThreadID, 0u).xxxx + (1u).xxxx))).z;
         r1.x = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u])))).x;
@@ -320,7 +322,9 @@ void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupThreadI
         g_linearDepthMip1[uint2((dispatchThreadID.x >> (1u & 31u)), (dispatchThreadID.y >> (1u & 31u)))] = asfloat(r0.xxxx);
         fxo_shared_0_0[groupThreadID.x].words[((groupThreadID.y << (2u & 31u)) >> 2u) + 0u] = asuint(r0.xxxx).x;
     }
+
     GroupMemoryBarrierWithGroupSync();
+
     if (((0u - uint((groupThreadID.y & 3u) == 0u)) & (0u - uint((groupThreadID.x & 3u) == 0u))) != 0u) {
         r0.z = (asint((uint4(groupThreadID, 0u).xxxx + (2u).xxxx))).z;
         r0.w = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u])))).w;
@@ -334,10 +338,12 @@ void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupThreadI
         g_linearDepthMip2[uint2((dispatchThreadID.x >> (2u & 31u)), (dispatchThreadID.y >> (2u & 31u)))] = asfloat(r0.xxxx);
         fxo_shared_0_0[groupThreadID.x].words[((groupThreadID.y << (2u & 31u)) >> 2u) + 0u] = asuint(r0.xxxx).x;
     }
+
     GroupMemoryBarrierWithGroupSync();
     r0.zw = ((uint4(groupThreadID, 0u).xxxy & uint4(0u, 0u, 7u, 7u))).zw;
     r0.zw = asuint((asfloat(((asint(r0.zzzw) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).zw;
     r0.z = ((r0.wwww & r0.zzzz)).z;
+
     if (((0u - uint((groupThreadID.y & 7u) == 0u)) & (0u - uint((groupThreadID.x & 7u) == 0u))) != 0u) {
         r0.z = (asint((uint4(groupThreadID, 0u).xxxx + (4u).xxxx))).z;
         r0.w = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint(r0.yyyy).x >> 2) + 0u])))).w;
@@ -351,9 +357,11 @@ void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupThreadI
         r1.xyzw = (uint4(dispatchThreadID, 0u).xyyy >> (uint4(3u, 3u, 3u, 3u) & 31u)).xyzw;
         g_linearDepthMip3[uint2((dispatchThreadID.x >> (3u & 31u)), (dispatchThreadID.y >> (3u & 31u)))] = asfloat(r0.xxxx);
     }
+
     GroupMemoryBarrierWithGroupSync();
     r0.yz = asuint((asfloat(((asint(uint4(groupThreadID, 0u).xxyx) == asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u))).yz;
     r0.y = ((r0.zzzz & r0.yyyy)).y;
+
     if (((0u - uint(groupThreadID.y == 0u)) & (0u - uint(groupThreadID.x == 0u))) != 0u) {
         r0.y = asuint((asfloat(uint4(fxo_shared_0_0[asuint((8u).xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((8u).xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((8u).xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((8u).xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u])))).y;
         r0.z = asuint((asfloat(uint4(fxo_shared_0_0[asuint(asuint(uint4(groupThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(asuint(uint4(groupThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(asuint(uint4(groupThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(asuint(uint4(groupThreadID, 0u).xxxx)).x].words[(asuint((32u).xxxx).x >> 2) + 0u])))).z;
@@ -364,133 +372,83 @@ void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupThreadI
         r1.xyzw = (uint4(dispatchThreadID, 0u).xyyy >> (uint4(4u, 4u, 4u, 4u) & 31u)).xyzw;
         g_linearDepthMip4[uint2((dispatchThreadID.x >> (4u & 31u)), (dispatchThreadID.y >> (4u & 31u)))] = asfloat(r0.xxxx);
     }
+
     return;
 }
 
 [numthreads(16, 16, 1)]
 void fxo_entry1(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
+    float2 sum = float2(dispatchThreadID.xy) + 0.5;
+    float4 deviceDepthMapSample = g_deviceDepthMap.GatherRed(SS_FILTER_POINT_ADDRESS_WRAP_shared,
+        float2(sum.x / float(g_depthWidth), sum.y / float(g_depthHeight)));
 
-    uint4 fxo_tmp_ssa_s1 = asuint((float4(uint4(dispatchThreadID, 0u).xyxx)));
-    precise float4 fxo_tmp_precise_s2 = (asfloat(uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x)) + float4(0.5f, 0.5f, 0.0f, 0.0f));
-    uint4 fxo_tmp_ssa_s3 = asuint((fxo_tmp_precise_s2));
-    uint4 fxo_tmp_ssa_s4 = asuint((float4(asuint(float4(asfloat(g_depthWidth), asfloat(g_depthHeight), 0.0f, 0.0f).xxxy))));
-    precise float4 fxo_tmp_precise_s5 = (asfloat(uint4(asuint(fxo_tmp_ssa_s3).x, asuint(fxo_tmp_ssa_s3).y, asuint(fxo_tmp_ssa_s3).x, asuint(fxo_tmp_ssa_s3).x)) / asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.w, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-    uint4 fxo_tmp_ssa_s6 = asuint((fxo_tmp_precise_s5));
-    uint4 fxo_tmp_ssa_s7 = asuint((g_deviceDepthMap.GatherRed(SS_FILTER_POINT_ADDRESS_WRAP_shared, asfloat(uint4(asuint(fxo_tmp_ssa_s6).x, asuint(fxo_tmp_ssa_s6).y, asuint(fxo_tmp_ssa_s6).x, asuint(fxo_tmp_ssa_s6).x)).xy).xyzw));
-    uint4 fxo_tmp_ssa_s8 = asuint((min(asfloat(fxo_tmp_ssa_s7.wwww), asfloat(fxo_tmp_ssa_s7.zzzz))));
-    uint4 fxo_tmp_ssa_s9 = asuint((min(asfloat(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z)), asfloat(uint4(fxo_tmp_ssa_s7.y, fxo_tmp_ssa_s7.y, fxo_tmp_ssa_s7.y, fxo_tmp_ssa_s7.y)))));
-    uint4 fxo_tmp_ssa_s10 = asuint((min(asfloat(uint4(fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y, fxo_tmp_ssa_s9.y)), asfloat(uint4(fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x)))));
-    g_linearDepthMip0[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(uint4(fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x));
-    r0.x = fxo_tmp_ssa_s10.x;
-    r0.y = fxo_tmp_ssa_s9.y;
-    r0.z = fxo_tmp_ssa_s8.z;
-    r0.w = fxo_tmp_ssa_s7.w;
-    return;
+    g_linearDepthMip0[dispatchThreadID.xy] = min(min(min(deviceDepthMapSample.w, deviceDepthMapSample.z),
+        deviceDepthMapSample.y), deviceDepthMapSample.x);
 }
 
 [numthreads(16, 16, 1)]
 void fxo_entry2(uint3 groupThreadID : SV_GroupThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
+    uint index = groupThreadID.y * 16u + groupThreadID.x;
+    uint value = g_depthWidth + 1u;
+    uint value1 = g_depthHeight + 1u;
+    int2 value2 = int(value) >> uint2(5u, 6u);
+    int2 value3 = (int(value1) >> uint2(5u, 6u)) * value2;
 
-    uint4 fxo_tmp_ssa_s1 = (asint((asuint(float4(asfloat(g_depthWidth), asfloat(g_depthHeight), 0.0f, 0.0f).xxyx) + uint4(0u, 1u, 1u, 0u))));
-    uint4 fxo_tmp_ssa_s2 = ((uint4)(asuint(asint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.z, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.z)) >> (asuint(uint4(5u, 5u, 6u, 6u)) & 31u))));
-    r0.x = asuint(((uint4(groupThreadID, 0u).yyyy * (16u).xxxx) + uint4(groupThreadID, 0u).xxxx)).x;
-    r0.yz = fxo_tmp_ssa_s1.yz;
-    r0.w = asuint(((uint4(groupThreadID, 0u).yyyy * (16u).xxxx) + uint4(groupThreadID, 0u).xxxx)).x;
-    r1.x = fxo_tmp_ssa_s2.x;
-    r1.y = (fxo_tmp_ssa_s2.yyyw * fxo_tmp_ssa_s2.xxxz).y;
-    r1.z = fxo_tmp_ssa_s2.z;
-    r1.w = (fxo_tmp_ssa_s2.yyyw * fxo_tmp_ssa_s2.xxxz).w;
-    while (true) {
-        r2.x = asuint((asfloat(((asuint(r0.wwww) >= asuint(r1.yyyy))) ? 0xffffffffu : 0u))).x;
-        if (asuint((r2.xxxx).x) != 0u) {
-            break;
-        }
-        const uint4 fxo_dividend_83 = asuint(asfloat(r0.wwww));
-        const uint4 fxo_divisor_83 = asuint(asfloat(r1.xxxx));
-        const uint4 fxo_safe_divisor_83 = max(fxo_divisor_83, 1u);
-        r2.x = (fxo_divisor_83 == 0u ? 0xffffffffu : fxo_dividend_83 / fxo_safe_divisor_83).x;
-        r3.x = (fxo_divisor_83 == 0u ? 0xffffffffu : fxo_dividend_83 % fxo_safe_divisor_83).x;
-        r3.yzw = r2.xxxx.yzw;
-        r2.xyzw = (r3.xwww << (uint4(1u, 1u, 1u, 1u) & 31u)).xyzw;
-        r2.x = asuint((((float4)asfloat(asuint(g_linearDepthMip4[asint(r2.xyzw).xy]))).xyzw)).x;
-        r4.xyzw = ((uint4)((asuint(uint4(1u, 0u, 0u, 0u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r3.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r2.y = asuint((((float4)asfloat(asuint(g_linearDepthMip4[asint(r4.xyzw).xy]))).yxzw)).y;
-        r2.x = asuint((min(asfloat(r2.yyyy), asfloat(r2.xxxx)))).x;
-        r4.xyzw = ((uint4)((asuint(uint4(0u, 1u, 1u, 1u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r3.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r2.y = asuint((((float4)asfloat(asuint(g_linearDepthMip4[asint(r4.xyzw).xy]))).yxzw)).y;
-        r4.xyzw = ((uint4)((asuint(uint4(1u, 1u, 1u, 1u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r3.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r2.z = asuint((((float4)asfloat(asuint(g_linearDepthMip4[asint(r4.xyzw).xy]))).yzxw)).z;
-        r2.y = asuint((min(asfloat(r2.zzzz), asfloat(r2.yyyy)))).y;
-        r2.x = asuint((min(asfloat(r2.yyyy), asfloat(r2.xxxx)))).x;
-        g_linearDepthMip5[asuint(r3.xyzw).xy] = asfloat(r2.xxxx);
-        r0.w = (asint((r0.wwww + (256u).xxxx))).w;
+    [loop]
+    for (uint index1 = index; index1 < uint(value3.x); index1 += 256u)
+    {
+        uint value4 = index1 / uint(value2.x);
+        uint value5 = index1 % uint(value2.x);
+        uint value6 = value5 << 1u;
+        uint value7 = (value5 << 1) | 1u;
+        float value8 = min(g_linearDepthMip4[uint2(value7, (value4 << 1) | 0u)].x,
+            g_linearDepthMip4[uint2(value6, value4 << 1u)].x);
+        uint value9 = (value4 << 1) | 1u;
+
+        g_linearDepthMip5[uint2(value5, value4)] = min(min(g_linearDepthMip4[uint2(value7, value9)].x,
+            g_linearDepthMip4[uint2((value5 << 1) | 0u, value9)].x), value8);
     }
+
     DeviceMemoryBarrierWithGroupSync();
-    r0.w = r0.xxxx.w;
-    while (true) {
-        r1.x = asuint((asfloat(((asuint(r0.wwww) >= asuint(r1.wwww))) ? 0xffffffffu : 0u))).x;
-        if (asuint((r1.xxxx).x) != 0u) {
-            break;
-        }
-        const uint4 fxo_dividend_256 = asuint(asfloat(r0.wwww));
-        const uint4 fxo_divisor_256 = asuint(asfloat(r1.zzzz));
-        const uint4 fxo_safe_divisor_256 = max(fxo_divisor_256, 1u);
-        r1.x = (fxo_divisor_256 == 0u ? 0xffffffffu : fxo_dividend_256 / fxo_safe_divisor_256).x;
-        r2.x = (fxo_divisor_256 == 0u ? 0xffffffffu : fxo_dividend_256 % fxo_safe_divisor_256).x;
-        r2.yzw = r1.xxxx.yzw;
-        r3.xyzw = (r2.xwww << (uint4(1u, 1u, 1u, 1u) & 31u)).xyzw;
-        r1.x = asuint((((float4)asfloat(asuint(g_linearDepthMip5[asint(r3.xyzw).xy]))).xyzw)).x;
-        r3.xyzw = ((uint4)((asuint(uint4(1u, 0u, 0u, 0u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r2.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r1.y = asuint((((float4)asfloat(asuint(g_linearDepthMip5[asint(r3.xyzw).xy]))).yxzw)).y;
-        r1.x = asuint((min(asfloat(r1.yyyy), asfloat(r1.xxxx)))).x;
-        r3.xyzw = ((uint4)((asuint(uint4(0u, 1u, 1u, 1u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r2.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r1.y = asuint((((float4)asfloat(asuint(g_linearDepthMip5[asint(r3.xyzw).xy]))).yxzw)).y;
-        r3.xyzw = ((uint4)((asuint(uint4(1u, 1u, 1u, 1u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r2.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r3.x = asuint((((float4)asfloat(asuint(g_linearDepthMip5[asint(r3.xyzw).xy]))).xyzw)).x;
-        r1.y = asuint((min(asfloat(r1.yyyy), asfloat(r3.xxxx)))).y;
-        r1.x = asuint((min(asfloat(r1.yyyy), asfloat(r1.xxxx)))).x;
-        g_linearDepthMip6[asuint(r2.xyzw).xy] = asfloat(r1.xxxx);
-        r0.w = (asint((r0.wwww + (256u).xxxx))).w;
+
+    [loop]
+    for (uint index2 = index; index2 < uint(value3.y); index2 += 256u)
+    {
+        uint value10 = index2 / uint(value2.y);
+        uint value11 = index2 % uint(value2.y);
+        float linearDepthMip5Value = g_linearDepthMip5[uint2(value11 << 1u, value10 << 1u)].x;
+        uint value12 = (value11 << 1) | 1u;
+        float linearDepthMip5Value1 = g_linearDepthMip5[uint2(value12, (value10 << 1) | 0u)].x;
+        uint value13 = (value10 << 1) | 1u;
+        float linearDepthMip5Value2 = g_linearDepthMip5[uint2((value11 << 1) | 0u, value13)].x;
+        float linearDepthMip5Value3 = g_linearDepthMip5[uint2(value12, value13)].x;
+
+        g_linearDepthMip6[uint2(value11, value10)] = min(min(linearDepthMip5Value2, linearDepthMip5Value3),
+            min(linearDepthMip5Value1, linearDepthMip5Value));
     }
+
     DeviceMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s3 = ((uint4)(asuint(asint(r0.yyzy) >> (asuint(uint4(0u, 7u, 7u, 0u)) & 31u))));
-    r0.y = fxo_tmp_ssa_s3.y;
-    r0.z = (uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z) * uint4(fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s3.y)).z;
-    r0.w = r0.xxxx.w;
-    while (true) {
-        r1.x = asuint((asfloat(((asuint(r0.wwww) >= asuint(r0.zzzz))) ? 0xffffffffu : 0u))).x;
-        if (asuint((r1.xxxx).x) != 0u) {
-            break;
-        }
-        const uint4 fxo_dividend_447 = asuint(asfloat(r0.wwww));
-        const uint4 fxo_divisor_447 = asuint(asfloat(r0.yyyy));
-        const uint4 fxo_safe_divisor_447 = max(fxo_divisor_447, 1u);
-        r1.x = (fxo_divisor_447 == 0u ? 0xffffffffu : fxo_dividend_447 / fxo_safe_divisor_447).x;
-        r2.x = (fxo_divisor_447 == 0u ? 0xffffffffu : fxo_dividend_447 % fxo_safe_divisor_447).x;
-        r2.yzw = r1.xxxx.yzw;
-        r1.xyzw = (r2.xwww << (uint4(1u, 1u, 1u, 1u) & 31u)).xyzw;
-        r1.x = asuint((((float4)asfloat(asuint(g_linearDepthMip6[asint(r1.xyzw).xy]))).xyzw)).x;
-        r3.xyzw = ((uint4)((asuint(uint4(1u, 0u, 0u, 0u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r2.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r1.y = asuint((((float4)asfloat(asuint(g_linearDepthMip6[asint(r3.xyzw).xy]))).yxzw)).y;
-        r1.x = asuint((min(asfloat(r1.yyyy), asfloat(r1.xxxx)))).x;
-        r3.xyzw = ((uint4)((asuint(uint4(0u, 1u, 1u, 1u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r2.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r1.y = asuint((((float4)asfloat(asuint(g_linearDepthMip6[asint(r3.xyzw).xy]))).yxzw)).y;
-        r3.xyzw = ((uint4)((asuint(uint4(1u, 1u, 1u, 1u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))) | ((asuint(r2.xwww) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 31u, 31u, 31u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 31u, 31u, 31u)), 32u) != 0u))) << (asuint(uint4(1u, 1u, 1u, 1u)) & 31u))))).xyzw;
-        r1.z = asuint((((float4)asfloat(asuint(g_linearDepthMip6[asint(r3.xyzw).xy]))).yzxw)).z;
-        r1.y = asuint((min(asfloat(r1.zzzz), asfloat(r1.yyyy)))).y;
-        r1.x = asuint((min(asfloat(r1.yyyy), asfloat(r1.xxxx)))).x;
-        g_linearDepthMip7[asuint(r2.xyzw).xy] = asfloat(r1.xxxx);
-        r0.w = (asint((r0.wwww + (256u).xxxx))).w;
+
+    int value14 = int(value) >> 7u;
+    int value15 = (int(value1) >> 7u) * value14;
+
+    [loop]
+    for (; index < uint(value15); index += 256u)
+    {
+        uint value16 = index / uint(value14);
+        uint value17 = index % uint(value14);
+        float linearDepthMip6Value = g_linearDepthMip6[uint2(value17 << 1u, value16 << 1u)].x;
+        uint value18 = (value17 << 1) | 1u;
+        float linearDepthMip6Value1 = g_linearDepthMip6[uint2(value18, (value16 << 1) | 0u)].x;
+        uint value19 = (value16 << 1) | 1u;
+        float linearDepthMip6Value2 = g_linearDepthMip6[uint2((value17 << 1) | 0u, value19)].x;
+        float linearDepthMip6Value3 = g_linearDepthMip6[uint2(value18, value19)].x;
+
+        g_linearDepthMip7[uint2(value17, value16)] = min(min(linearDepthMip6Value3, linearDepthMip6Value2),
+            min(linearDepthMip6Value1, linearDepthMip6Value));
     }
-    return;
 }
 
 technique BuildDepthPyramid

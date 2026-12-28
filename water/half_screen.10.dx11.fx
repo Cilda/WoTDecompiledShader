@@ -611,8 +611,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz;
+
     output.sv_position0 = mul(float4(sum, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = sum;
+
     return output;
 }
 
@@ -622,6 +624,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
     PS_OUTPUT output;
     bool condition = g_asmParams.x != 0.0;
     float value4;
+
     if (condition)
     {
         float3 transformed = mul(float4(input.texcoord0, 1.0), g_asmDistantIndexTexMat).xyz;
@@ -630,11 +633,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
         float2 value2;
         float3 value1;
         float4 value;
+
         if (ShadingQuality == 0)
         {
             float3 transformed1 = mul(float4(input.texcoord0, 1.0), g_asmIndexTexMat).xyz;
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(transformed1.xy, 0.0, 0.0));
             bool condition2 = asmIndexTextureSample.w != 0.0;
+
             value = condition2 ? asmIndexTextureSample : asmDistantIndexTextureSample;
             value1 = condition2 ? transformed1 : transformed;
             value2 = floor(abs(value.w)) * g_asmParams.xy * value1.xy + value.xy;
@@ -644,7 +649,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             value2 = floor(abs(asmDistantIndexTextureSample.w)) * g_asmParams.xy * transformed.xy
                 + asmDistantIndexTextureSample.xy;
         }
+
         float value3;
+
         if (ShadingQuality == 0)
         {
             value3 = value.z + value1.z;
@@ -653,13 +660,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
         {
             value3 = transformed.z + asmDistantIndexTextureSample.z;
         }
+
         float asmDepthAtlasTextureSample = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, value2, value3);
+
         if (UseHighQualityShadow)
         {
             float sum = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, value2, value3,
                 int2(-1, 1)) + asmDepthAtlasTextureSample;
             float asmDepthAtlasTextureSample1 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, value2, value3, int2(1, -1));
             float asmDepthAtlasTextureSample2 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, value2, value3, int2(-1, -1));
+
             value4 = condition1 ? (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 value2, value3, int2(1, 1)) + (asmDepthAtlasTextureSample2 + (asmDepthAtlasTextureSample1 + sum)))
                 * 0.2 : 1.0;
@@ -673,14 +683,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
     {
         value4 = 1.0;
     }
+
     output.sv_target0.zw = 0.0;
+
     float value9, sum9;
+
     if (ShadingQuality <= 1)
     {
         float2 product = input.sv_position0.xy * g_screen.zw;
         float4 transformed2 = mul(float4(float3(product / g_DRRParams.xy - g_TAAParams.xy, 1.0
             / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(product, 0.0, 0.0)).x)), 1.0), g_worldReconstructionMat);
         float3 ratio = transformed2.xyz / transformed2.w;
+
         if (condition)
         {
             float3 transformed3 = mul(float4(ratio, 1.0), g_asmDistantIndexTexMat).xyz;
@@ -689,11 +703,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             float2 value7;
             float3 value6;
             float4 value5;
+
             if (ShadingQuality == 0)
             {
                 float3 transformed4 = mul(float4(ratio, 1.0), g_asmIndexTexMat).xyz;
                 float4 asmIndexTextureSample1 = tex2Dlod(g_asmIndexSampler, float4(transformed4.xy, 0.0, 0.0));
                 bool condition3 = asmIndexTextureSample1.w != 0.0;
+
                 value5 = condition3 ? asmIndexTextureSample1 : asmDistantIndexTextureSample1;
                 value6 = condition3 ? transformed4 : transformed3;
                 value7 = floor(abs(value5.w)) * g_asmParams.xy * value6.xy + value5.xy;
@@ -703,7 +719,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 value7 = floor(abs(asmDistantIndexTextureSample1.w)) * g_asmParams.xy * transformed3.xy
                     + asmDistantIndexTextureSample1.xy;
             }
+
             float value8;
+
             if (ShadingQuality == 0)
             {
                 value8 = value5.z + value6.z;
@@ -712,6 +730,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value8 = transformed3.z + asmDistantIndexTextureSample1.z;
             }
+
             value9 = asmDistantIndexTextureSample1.w != 0.0
                 ? g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, value7, value8) : 1.0;
         }
@@ -719,6 +738,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
         {
             value9 = 1.0;
         }
+
         float2 ratio1 = 1.0 / g_scaleParameters.xz;
         float product1 = ratio1.y * ratio1.x;
         float product7 = g_textureRotation.y * -1.0;
@@ -731,39 +751,53 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
         float value10, value11, sum4, sum7, value13, value14, sum11, sum8;
         float2 sum1, sum2, product3, factor, product6, sum16, factor4;
         float4 flowMap0Sample;
+
         if (UseAmplitudes || UseFlowmap)
         {
             sum1 = g_spaceBounds.zw - g_spaceBounds.xy;
+
             float2 product2 = -(g_spaceBounds.xy + g_spaceBounds.zw) * 0.5;
+
             sum2 = product2 + ratio.xz;
             product3 = sum1 * 0.5;
             factor = saturate((g_flowMapParameters.xy * sum2 + product3) / sum1);
             sum16 = product2 + input.texcoord0.xz;
             factor4 = saturate((g_flowMapParameters.xy * sum16 + product3) / sum1);
+
             if (UseFlowmap)
             {
                 float2 product4 = (tex2D(g_flowMapDirectionsSampler, factor).yw * 2.0 - 1.0) * g_flowMapParameters.w;
+
                 value10 = frac(g_flowMapParameters.z * g_time.x);
+
                 float2 sum3 = value10 + float2(0.5, -0.5);
+
                 value11 = frac(sum3.x);
+
                 float2 product5 = -product4 * value11;
+
                 product6 = value10 * -product4;
                 sum4 = abs(sum3.y) * 2.0;
                 sum7 = dot(product5.yx, g_textureRotation.xy) + sum5;
                 sum8 = dot(product5.yx, float2(product7, g_textureRotation.x)) + sum6;
                 flowMap0Sample = tex2D(g_flowMapDirectionsSampler, factor4);
+
                 if (UseWave2)
                 {
                     value13 = frac(g_flowMapParameters2.z * g_time.x);
+
                     float2 sum10 = value13 + float2(0.5, -0.5);
+
                     value14 = frac(sum10.x);
                     sum11 = abs(sum10.y) * 2.0;
                 }
             }
         }
+
         float product8, product13, sum12, sum14, product18, sum15, sum13;
         float2 product10, ratio2, factor2, product16, factor5;
         float4 flowMap0Sample1;
+
         if (UseWave2)
         {
             product8 = g_textureRotation.w * -1.0;
@@ -772,18 +806,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             product13 = ratio2.y * ratio2.x;
             sum12 = dot(ratio.xz, g_textureRotation.zw) * product13 + product10.x;
             sum13 = dot(ratio.xz, float2(product8, g_textureRotation.z)) * product13 + product10.y;
+
             float factor3 = saturate(g_scaleParameters2.w);
             float product17 = factor3 * factor3;
+
             product18 = product17 * product17;
+
             if (UseAmplitudes || UseFlowmap)
             {
                 factor2 = saturate((g_flowMapParameters2.xy * sum2 + product3) / sum1);
                 factor5 = saturate((g_flowMapParameters2.xy * sum16 + product3) / sum1);
+
                 if (UseFlowmap)
                 {
                     float2 product14 = (tex2D(g_flowMapDirectionsSampler, factor2).yw * 2.0 - 1.0)
                         * g_flowMapParameters2.w;
                     float2 product15 = -product14 * value14;
+
                     product16 = -product14 * value13;
                     sum14 = dot(product15.yx, g_textureRotation.zw) + sum12;
                     sum15 = dot(product15.yx, float2(product8, g_textureRotation.z)) + sum13;
@@ -791,19 +830,24 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 }
             }
         }
+
         if (UseFlowmap)
         {
             sum5 += dot(product6.yx, g_textureRotation.xy);
             sum6 += dot(product6.yx, float2(product7, g_textureRotation.x));
         }
+
         float blended = lerp(tex2D(g_waveHeightTextureSampler1Sampler, float2(sum5, sum6)).y,
             tex2D(g_waveHeightTextureSampler2Sampler, float2(sum5, sum6)).y, animationInterpolator);
+
         if (UseFlowmap)
         {
             blended = lerp(blended, lerp(tex2D(g_waveHeightTextureSampler1Sampler, float2(sum7, sum8)).y,
                 tex2D(g_waveHeightTextureSampler2Sampler, float2(sum7, sum8)).y, animationInterpolator), sum4);
         }
+
         float value12;
+
         if (UseAmplitudes)
         {
             value12 = rsqrt(tex2D(g_flowMapAmplitudesSampler, factor).x * product12);
@@ -812,8 +856,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
         {
             value12 = rsqrt(product12);
         }
+
         sum9 = 1.0 / value12 * (blended - 0.15915495) + 0.15915495;
+
         float4 flowMap1Sample1;
+
         if (UseWave2)
         {
             if (UseFlowmap)
@@ -821,15 +868,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 sum12 += dot(product16.yx, g_textureRotation.zw);
                 sum13 += dot(product16.yx, float2(product8, g_textureRotation.z));
             }
+
             float blended1 = lerp(tex2D(g_waveHeightTextureSampler21Sampler, float2(sum12, sum13)).y,
                 tex2D(g_waveHeightTextureSampler22Sampler, float2(sum12, sum13)).y, animationInterpolator2);
+
             if (UseFlowmap)
             {
                 blended1 = lerp(blended1,
                     lerp(tex2D(g_waveHeightTextureSampler21Sampler, float2(sum14, sum15)).y,
                     tex2D(g_waveHeightTextureSampler22Sampler, float2(sum14, sum15)).y, animationInterpolator2), sum11);
             }
+
             float value15;
+
             if (UseAmplitudes)
             {
                 value15 = rsqrt(tex2D(g_flowMapAmplitudesSampler, factor2).y * product18);
@@ -838,35 +889,46 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value15 = rsqrt(product18);
             }
+
             if (UseAmplitudes)
             {
                 flowMap1Sample1 = tex2D(g_flowMapAmplitudesSampler, factor5);
             }
+
             sum9 = sum9 * 0.5 + (1.0 / value15 * (blended1 - 0.15915495) + 0.15915495) * 0.5;
         }
+
         float4 flowMap1Sample;
+
         if (UseAmplitudes)
         {
             flowMap1Sample = tex2D(g_flowMapAmplitudesSampler, factor4);
         }
+
         if (UseHighQualityShadow)
         {
             if (0.01 < value4)
             {
                 float2 product20, product21, product23, product24;
+
                 if (UseFlowmap)
                 {
                     float2 product19 = (flowMap0Sample.yw * 2.0 - 1.0) * g_flowMapParameters.w;
+
                     product20 = value11 * -product19;
                     product21 = value10 * -product19;
+
                     if (UseWave2)
                     {
                         float2 product22 = (flowMap0Sample1.yw * 2.0 - 1.0) * g_flowMapParameters2.w;
+
                         product23 = value14 * -product22;
                         product24 = value13 * -product22;
                     }
                 }
+
                 float value16;
+
                 if (UseAmplitudes)
                 {
                     value16 = flowMap1Sample.x * g_scaleParameters.w;
@@ -875,11 +937,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value16 = g_scaleParameters.w;
                 }
+
                 float value17 = max(log2(0.31622776 / abs(g_scaleParameters.z * g_scaleParameters.x * 0.00390625)),
                     0.0);
                 float sum17 = dot(input.texcoord0.xz, g_textureRotation.xy) * product1 + product9.x;
                 float sum18 = dot(input.texcoord0.xz, float2(product7, g_textureRotation.x)) * product1 + product9.y;
                 float value18;
+
                 if (UseFlowmap)
                 {
                     value18 = dot(product20.yx, g_textureRotation.xy) + sum17;
@@ -888,7 +952,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value18 = sum17;
                 }
+
                 float value19;
+
                 if (UseFlowmap)
                 {
                     value19 = dot(product20.yx, float2(product7, g_textureRotation.x)) + sum18;
@@ -897,6 +963,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value19 = sum18;
                 }
+
                 float blended2 = lerp(tex2Dlod(g_waveHeightTextureSampler1Sampler,
                     float4(float2(value18, value19), 0.0, value17)).w * 2.0 - 1.0,
                     tex2Dlod(g_waveHeightTextureSampler2Sampler, float4(float2(value18, value19), 0.0, value17)).w
@@ -916,11 +983,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     ? mul(float4(input.texcoord0, 1.0), g_afCascade3[1].textureMatrix).xy : transformed6;
                 int value25 = condition6 ? (!condition6 ? -1 : 0) : condition9 ? 1 : !condition6 ? -1 : 0;
                 float value26;
+
                 if (!(condition6 || condition9))
                 {
                     float3 transformed8 = mul(float4(input.texcoord0, 1.0), g_afCascade3[2].cullMatrix).xyw;
                     float2 ratio5 = transformed8.xy / transformed8.z;
                     float3 transformed9 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
                     if (0.0 < dot(normalize(transformed9.xy / transformed9.z), normalize(ratio5)))
                     {
                         value26 = 1.0;
@@ -928,11 +997,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     else
                     {
                         float2 factor6 = saturate((abs(ratio5) - 0.8) * 5.263158);
+
                         value26 = 1.0 - max(factor6.y, factor6.x);
                     }
+
                     bool2 condition10 = ratio5 >= -1.0;
                     bool2 condition11 = 1.0 >= ratio5;
                     bool condition12 = condition11.y && condition11.x && condition10.y && condition10.x;
+
                     value24 = condition12 ? mul(float4(input.texcoord0, 1.0), g_afCascade3[2].textureMatrix).xy
                         : value24;
                     value25 = condition12 ? 2 : value25;
@@ -941,8 +1013,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value26 = 1.0;
                 }
+
                 bool condition13 = value25 >= 0;
                 float value27;
+
                 if (condition13)
                 {
                     value27 = value26 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value24, 0.0, 0.0)).x;
@@ -951,21 +1025,27 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value27 = 0.0;
                 }
+
                 float2 sum25 = 0.0 + input.texcoord0.xz;
+
                 if (UseFlowmap)
                 {
                     float sum19 = dot(product21.yx, g_textureRotation.xy) + sum17;
                     float sum20 = dot(product21.yx, float2(product7, g_textureRotation.x)) + sum18;
                     float4 waveHeightMapTexture1Sample = tex2Dlod(g_waveHeightTextureSampler1Sampler,
                         float4(float2(sum19, sum20), 0.0, value17));
+
                     blended2 = lerp(lerp(waveHeightMapTexture1Sample.w * 2.0 - 1.0,
                         tex2Dlod(g_waveHeightTextureSampler2Sampler, float4(float2(sum19, sum20), 0.0, value17)).w
                         * 2.0 - 1.0, animationInterpolator), blended2, sum4);
                 }
+
                 float product25 = value16 * g_scaleParameters.y / ratio1.y * blended2;
+
                 if (UseWave2)
                 {
                     float value20;
+
                     if (UseAmplitudes)
                     {
                         value20 = flowMap1Sample1.y * g_scaleParameters2.w;
@@ -974,12 +1054,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     {
                         value20 = g_scaleParameters2.w;
                     }
+
                     float value21 = max(log2(0.31622776
                         / abs(g_scaleParameters2.z * g_scaleParameters2.x * 0.00390625)), 0.0);
                     float sum21 = dot(input.texcoord0.xz, g_textureRotation.zw) * product13 + product10.x;
                     float sum22 = dot(input.texcoord0.xz, float2(product8, g_textureRotation.z)) * product13
                         + product10.y;
                     float value22;
+
                     if (UseFlowmap)
                     {
                         value22 = dot(product23.yx, g_textureRotation.zw) + sum21;
@@ -988,7 +1070,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     {
                         value22 = sum21;
                     }
+
                     float value23;
+
                     if (UseFlowmap)
                     {
                         value23 = dot(product23.yx, float2(product8, g_textureRotation.z)) + sum22;
@@ -997,22 +1081,27 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     {
                         value23 = sum22;
                     }
+
                     float blended3 = lerp(tex2Dlod(g_waveHeightTextureSampler21Sampler,
                         float4(float2(value22, value23), 0.0, value21)).w * 2.0 - 1.0,
                         tex2Dlod(g_waveHeightTextureSampler22Sampler, float4(float2(value22, value23), 0.0, value21)).w
                         * 2.0 - 1.0, animationInterpolator2);
+
                     if (UseFlowmap)
                     {
                         float sum23 = dot(product24.yx, g_textureRotation.zw) + sum21;
                         float sum24 = dot(product24.yx, float2(product8, g_textureRotation.z)) + sum22;
                         float4 waveHeightMapTexture21Sample = tex2Dlod(g_waveHeightTextureSampler21Sampler,
                             float4(float2(sum23, sum24), 0.0, value21));
+
                         blended3 = lerp(lerp(waveHeightMapTexture21Sample.w * 2.0 - 1.0,
                             tex2Dlod(g_waveHeightTextureSampler22Sampler, float4(float2(sum23, sum24), 0.0, value21)).w
                             * 2.0 - 1.0, animationInterpolator2), blended3, sum11);
                     }
+
                     product25 += blended3 * (value20 * g_scaleParameters2.y / ratio2.y);
                 }
+
                 float sum26 = product25 + (condition13 ? value27 : 0.0) + input.texcoord0.y;
                 float3 transformed10 = mul(float4(float3(sum25.x, sum26, sum25.y), 1.0), g_csmLightViewSpace).xyz;
                 float3 sum27 = transformed10 - g_csmCascadeData[0].obbCenterLS.xyz;
@@ -1069,6 +1158,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     : value28;
                 bool condition24 = value35 >= 0;
                 float value42;
+
                 if (value34 >= 0)
                 {
                     float3 sum42 = g_csmCameraPosLS.xyz - transformed10;
@@ -1090,6 +1180,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     float3 value40 = value37 == 0 ? transformed11 : value37 == 1 ? transformed12 : value37 == 2
                         ? transformed13 : condition25 ? transformed14 : transformed15;
                     float csmDepthAtlasTextureSample, csmDepthAtlasTextureX;
+
                     if (ShadingQuality == 1)
                     {
                         csmDepthAtlasTextureSample = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, value40.xy, value40.z);
@@ -1100,25 +1191,30 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                             + float4(-0.0005273438, -0.00013183594, 0.0005273438, 0.0));
                         float csmDepthAtlasTextureSample1 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor12.xy, value40.z);
                         float csmDepthAtlasTextureSample2 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor12.zw, value40.z);
+
                         csmDepthAtlasTextureX = (g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                             saturate(value40.xy + float2(0.0, 0.00013183594)), value40.z)
                             + (csmDepthAtlasTextureSample1 + csmDepthAtlasTextureSample2)) * 0.33333334;
                     }
+
                     if (ShadingQuality == 1)
                     {
                         csmDepthAtlasTextureX = csmDepthAtlasTextureSample;
                     }
+
                     if (0.0 < value39)
                     {
                         bool condition26 = value38 == 3;
                         float3 value41 = value38 == 0 ? transformed11 : value38 == 1 ? transformed12 : value38 == 2
                             ? transformed13 : condition26 ? transformed14 : transformed15;
+
                         if (ShadingQuality == 0)
                         {
                             float4 factor13 = saturate(value41.xyxy
                                 + float4(-0.0005273438, -0.00013183594, 0.0005273438, 0.0));
                             float csmDepthAtlasTextureSample3 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor13.xy, value41.z);
                             float csmDepthAtlasTextureSample4 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor13.zw, value41.z);
+
                             csmDepthAtlasTextureX = lerp(csmDepthAtlasTextureX,
                                 (g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                                 saturate(value41.xy + float2(0.0, 0.00013183594)), value41.z)
@@ -1131,6 +1227,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                                 value41.xy, value41.z), value39);
                         }
                     }
+
                     value42 = (dot(sum42, sum42) < g_csmCameraPosLS.w ? 0.0 : (1.0 - csmDepthAtlasTextureX) * value28)
                         + csmDepthAtlasTextureX;
                 }
@@ -1138,6 +1235,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value42 = 1.0;
                 }
+
                 if (CloudsShadowMode == 0)
                 {
                     value4 = min(value42, value4);
@@ -1151,19 +1249,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
         else if (0.01 < value4)
         {
             float2 product32, product33, product35, product36;
+
             if (UseFlowmap)
             {
                 float2 product31 = (flowMap0Sample.yw * 2.0 - 1.0) * g_flowMapParameters.w;
+
                 product32 = value11 * -product31;
                 product33 = value10 * -product31;
+
                 if (UseWave2)
                 {
                     float2 product34 = (flowMap0Sample1.yw * 2.0 - 1.0) * g_flowMapParameters2.w;
+
                     product35 = value14 * -product34;
                     product36 = value13 * -product34;
                 }
             }
+
             float value43;
+
             if (UseAmplitudes)
             {
                 value43 = flowMap1Sample.x * g_scaleParameters.w;
@@ -1172,10 +1276,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value43 = g_scaleParameters.w;
             }
+
             float value44 = max(log2(0.31622776 / abs(g_scaleParameters.z * g_scaleParameters.x * 0.00390625)), 0.0);
             float sum43 = dot(input.texcoord0.xz, g_textureRotation.xy) * product1 + product9.x;
             float sum44 = dot(input.texcoord0.xz, float2(product7, g_textureRotation.x)) * product1 + product9.y;
             float value45;
+
             if (UseFlowmap)
             {
                 value45 = dot(product32.yx, g_textureRotation.xy) + sum43;
@@ -1184,7 +1290,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value45 = sum43;
             }
+
             float value46;
+
             if (UseFlowmap)
             {
                 value46 = dot(product32.yx, float2(product7, g_textureRotation.x)) + sum44;
@@ -1193,6 +1301,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value46 = sum44;
             }
+
             float blended4 = lerp(tex2Dlod(g_waveHeightTextureSampler1Sampler,
                 float4(float2(value45, value46), 0.0, value44)).w * 2.0 - 1.0,
                 tex2Dlod(g_waveHeightTextureSampler2Sampler, float4(float2(value45, value46), 0.0, value44)).w * 2.0
@@ -1212,11 +1321,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 ? mul(float4(input.texcoord0, 1.0), g_afCascade3[1].textureMatrix).xy : transformed17;
             int value52 = condition29 ? (!condition29 ? -1 : 0) : condition32 ? 1 : !condition29 ? -1 : 0;
             float value53;
+
             if (!(condition29 || condition32))
             {
                 float3 transformed19 = mul(float4(input.texcoord0, 1.0), g_afCascade3[2].cullMatrix).xyw;
                 float2 ratio8 = transformed19.xy / transformed19.z;
                 float3 transformed20 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
                 if (0.0 < dot(normalize(transformed20.xy / transformed20.z), normalize(ratio8)))
                 {
                     value53 = 1.0;
@@ -1224,11 +1335,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 else
                 {
                     float2 factor14 = saturate((abs(ratio8) - 0.8) * 5.263158);
+
                     value53 = 1.0 - max(factor14.y, factor14.x);
                 }
+
                 bool2 condition33 = ratio8 >= -1.0;
                 bool2 condition34 = 1.0 >= ratio8;
                 bool condition35 = condition34.y && condition34.x && condition33.y && condition33.x;
+
                 value51 = condition35 ? mul(float4(input.texcoord0, 1.0), g_afCascade3[2].textureMatrix).xy : value51;
                 value52 = condition35 ? 2 : value52;
             }
@@ -1236,8 +1350,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value53 = 1.0;
             }
+
             bool condition36 = value52 >= 0;
             float value54;
+
             if (condition36)
             {
                 value54 = value53 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value51, 0.0, 0.0)).x;
@@ -1246,21 +1362,27 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value54 = 0.0;
             }
+
             float2 sum51 = 0.0 + input.texcoord0.xz;
+
             if (UseFlowmap)
             {
                 float sum45 = dot(product33.yx, g_textureRotation.xy) + sum43;
                 float sum46 = dot(product33.yx, float2(product7, g_textureRotation.x)) + sum44;
                 float4 waveHeightMapTexture1Sample1 = tex2Dlod(g_waveHeightTextureSampler1Sampler,
                     float4(float2(sum45, sum46), 0.0, value44));
+
                 blended4 = lerp(lerp(waveHeightMapTexture1Sample1.w * 2.0 - 1.0,
                     tex2Dlod(g_waveHeightTextureSampler2Sampler, float4(float2(sum45, sum46), 0.0, value44)).w * 2.0
                     - 1.0, animationInterpolator), blended4, sum4);
             }
+
             float product37 = value43 * g_scaleParameters.y / ratio1.y * blended4;
+
             if (UseWave2)
             {
                 float value47;
+
                 if (UseAmplitudes)
                 {
                     value47 = flowMap1Sample1.y * g_scaleParameters2.w;
@@ -1269,11 +1391,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value47 = g_scaleParameters2.w;
                 }
+
                 float value48 = max(log2(0.31622776 / abs(g_scaleParameters2.z * g_scaleParameters2.x * 0.00390625)),
                     0.0);
                 float sum47 = dot(input.texcoord0.xz, g_textureRotation.zw) * product13 + product10.x;
                 float sum48 = dot(input.texcoord0.xz, float2(product8, g_textureRotation.z)) * product13 + product10.y;
                 float value49;
+
                 if (UseFlowmap)
                 {
                     value49 = dot(product35.yx, g_textureRotation.zw) + sum47;
@@ -1282,7 +1406,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value49 = sum47;
                 }
+
                 float value50;
+
                 if (UseFlowmap)
                 {
                     value50 = dot(product35.yx, float2(product8, g_textureRotation.z)) + sum48;
@@ -1291,22 +1417,27 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 {
                     value50 = sum48;
                 }
+
                 float blended5 = lerp(tex2Dlod(g_waveHeightTextureSampler21Sampler,
                     float4(float2(value49, value50), 0.0, value48)).w * 2.0 - 1.0,
                     tex2Dlod(g_waveHeightTextureSampler22Sampler, float4(float2(value49, value50), 0.0, value48)).w
                     * 2.0 - 1.0, animationInterpolator2);
+
                 if (UseFlowmap)
                 {
                     float sum49 = dot(product36.yx, g_textureRotation.zw) + sum47;
                     float sum50 = dot(product36.yx, float2(product8, g_textureRotation.z)) + sum48;
                     float4 waveHeightMapTexture21Sample1 = tex2Dlod(g_waveHeightTextureSampler21Sampler,
                         float4(float2(sum49, sum50), 0.0, value48));
+
                     blended5 = lerp(lerp(waveHeightMapTexture21Sample1.w * 2.0 - 1.0,
                         tex2Dlod(g_waveHeightTextureSampler22Sampler, float4(float2(sum49, sum50), 0.0, value48)).w
                         * 2.0 - 1.0, animationInterpolator2), blended5, sum11);
                 }
+
                 product37 += blended5 * (value47 * g_scaleParameters2.y / ratio2.y);
             }
+
             float sum52 = product37 + (condition36 ? value54 : 0.0) + input.texcoord0.y;
             float3 transformed21 = mul(float4(float3(sum51.x, sum52, sum51.y), 1.0), g_csmLightViewSpace).xyz;
             float3 sum53 = transformed21 - g_csmCascadeData[0].obbCenterLS.xyz;
@@ -1363,6 +1494,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 : value55;
             bool condition47 = value62 >= 0;
             float value69;
+
             if (value61 >= 0)
             {
                 float3 sum68 = g_csmCameraPosLS.xyz - transformed21;
@@ -1383,6 +1515,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 float3 value67 = value64 == 0 ? transformed22 : value64 == 1 ? transformed23 : value64 == 2
                     ? transformed24 : condition48 ? transformed25 : transformed26;
                 float csmDepthAtlasTextureSample5, csmDepthAtlasTextureX1;
+
                 if (ShadingQuality == 1)
                 {
                     csmDepthAtlasTextureSample5 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, value67.xy, value67.z);
@@ -1392,25 +1525,30 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                     float4 factor20 = saturate(value67.xyxy + float4(-0.0005273438, -0.00013183594, 0.0005273438, 0.0));
                     float csmDepthAtlasTextureSample6 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor20.xy, value67.z);
                     float csmDepthAtlasTextureSample7 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor20.zw, value67.z);
+
                     csmDepthAtlasTextureX1 = (g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                         saturate(value67.xy + float2(0.0, 0.00013183594)), value67.z)
                         + (csmDepthAtlasTextureSample6 + csmDepthAtlasTextureSample7)) * 0.33333334;
                 }
+
                 if (ShadingQuality == 1)
                 {
                     csmDepthAtlasTextureX1 = csmDepthAtlasTextureSample5;
                 }
+
                 if (0.0 < value66)
                 {
                     bool condition49 = value65 == 3;
                     float3 value68 = value65 == 0 ? transformed22 : value65 == 1 ? transformed23 : value65 == 2
                         ? transformed24 : condition49 ? transformed25 : transformed26;
+
                     if (ShadingQuality == 0)
                     {
                         float4 factor21 = saturate(value68.xyxy
                             + float4(-0.0005273438, -0.00013183594, 0.0005273438, 0.0));
                         float csmDepthAtlasTextureSample8 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor21.xy, value68.z);
                         float csmDepthAtlasTextureSample9 = g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor21.zw, value68.z);
+
                         csmDepthAtlasTextureX1 = lerp(csmDepthAtlasTextureX1,
                             (g_csmDepthAtlasTexture.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                             saturate(value68.xy + float2(0.0, 0.00013183594)), value68.z)
@@ -1423,6 +1561,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                             value68.z), value66);
                     }
                 }
+
                 value69 = (dot(sum68, sum68) < g_csmCameraPosLS.w ? 0.0 : (1.0 - csmDepthAtlasTextureX1) * value55)
                     + csmDepthAtlasTextureX1;
             }
@@ -1430,6 +1569,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             {
                 value69 = 1.0;
             }
+
             if (CloudsShadowMode == 0)
             {
                 value4 = min(value69, value4);
@@ -1440,11 +1580,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
             }
         }
     }
+
     float value70;
+
     if (CloudsShadowMode != 0)
     {
         float product43 = tex2Dlod(g_cloudsShadowMap0SmlSampler,
             float4(mul(float4(input.texcoord0, 1.0), g_cloudsShadowProjMat0).xy, 0.0, 0.0)).w * g_cloudsShadowParams.x;
+
         if (CloudsShadowMode == 1)
         {
             value70 = saturate(product43);
@@ -1457,6 +1600,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
                 * g_cloudsShadowParams.y);
         }
     }
+
     if (ShadingQuality <= 1)
     {
         output.sv_target0.x = (value9 * (0.0 + sum9 - 0.15915495) + 0.15915495) * 0.5;
@@ -1465,6 +1609,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
     {
         output.sv_target0.x = 0.079577476;
     }
+
     if (CloudsShadowMode == 0)
     {
         output.sv_target0.y = value4;
@@ -1473,6 +1618,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int CloudsShadowMode, uniform int 
     {
         output.sv_target0.y = min(1.0 - value70, value4);
     }
+
     return output;
 }
 

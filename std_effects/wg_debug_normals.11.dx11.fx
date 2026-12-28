@@ -294,16 +294,20 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float4 transformed = mul(float4(float3(product / g_DRRParams.xy - g_TAAParams.xy, 1.0
         / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).x)), 1.0),
         g_worldReconstructionMat);
+
     output.sv_position0 = mul(float4(normalize(gBufferChannel1Sample.xyz * 2.0 - 1.0) * g_fLength * input.texcoord0.x
         + transformed.xyz / transformed.w, 1.0), g_viewProjMat);
     output.color0 = float4(input.texcoord0.x.xxx, 1.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(PS_INPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = input.color0;
+
     return output;
 }
 

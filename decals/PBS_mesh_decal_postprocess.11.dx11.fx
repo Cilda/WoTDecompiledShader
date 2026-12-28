@@ -314,9 +314,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -328,15 +330,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float4(factor * g_aoToBlendTextureDRRParams.xy, 0.0, 0.0));
     float4 normalToBlendTextureSample = tex2Dlod(g_normalToBlendPOINTSampler,
         float4(factor * g_normalToBlendTextureDRRParams.xy, 0.0, 0.0));
+
     output.sv_target0 = float4(normalToBlendTextureSample.xyz, aoToBlendTextureSample.x);
     output.sv_target1 = float4(normalToBlendTextureSample.w.xxx, aoToBlendTextureSample.w);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 

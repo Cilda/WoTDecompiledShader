@@ -303,6 +303,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float product = value1 * g_splineParams.y;
     int index = int(g_splineParams.w);
     int index1;
+
     [loop]
     for (index1 = index; index1 >= 0; index1 -= 1)
     {
@@ -311,6 +312,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             break;
         }
     }
+
     int value2 = max(index1, 0) * 6;
     int value3 = value2 + 4;
     float ratio1 = (value1 * g_splineParams.y - g_avSpline[value3].x) * g_avSpline[value3].z / g_avSpline[value3].y;
@@ -324,6 +326,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float value4 = frac(abs(ratio2));
     float value5 = ratio2 >= -ratio2 ? value4 : -value4;
     float product4 = value5 * g_splineParams.y;
+
     [loop]
     for (; index >= 0; index -= 1)
     {
@@ -332,6 +335,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             break;
         }
     }
+
     int value6 = max(index, 0) * 6;
     int value7 = value6 + 4;
     float avSpline = g_avSpline[value7].z;
@@ -344,18 +348,22 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 sum2 = g_avSpline[value6 + 2].xyz * dotProduct1
         + (g_avSpline[value6].xyz * product7 + product6 * g_avSpline[value6 + 1].xyz) + g_avSpline[value6 + 3].xyz;
     float2 product8 = g_transformParams.xy * 0.5;
+
     output.sv_position0 = float4((product8.x + input.position0 * g_transformParams.x) * 2.0 - 1.0,
         -((product8.y + g_transformParams.y * g_transformParams.z) * 2.0 - 1.0), 0.0, 1.0);
     output.texcoord0 = (sum1 + sum2) * 0.5;
     output.texcoord1 = avSpline / avSpline1 * normalize(sum2 - sum1);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(input.texcoord0, 0.0);
     output.sv_target1 = float4(input.texcoord1, 0.0);
+
     return output;
 }
 

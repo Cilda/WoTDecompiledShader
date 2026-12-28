@@ -319,9 +319,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -331,13 +333,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
     PS_OUTPUT output;
     float4 backBufferSample = tex2D(g_backBufferLINEARSampler, min(1.0 - g_backBufferDRRParams.zw, input.texcoord1)
         * g_backBufferDRRParams.xy);
+
     output.sv_target0.w = backBufferSample.w;
+
     if (UseColorGrading)
     {
         float3 sum = saturate(backBufferSample.xyz) * 0.9375 + float3(0.03125, 0.03125, 0.0);
         float value = frac(sum.z * 16.0);
         float product = (sum.z * 16.0 - value + sum.x) * 0.0625;
         float sum1 = product + 0.0625;
+
         output.sv_target0.xyz = lerp(backBufferSample.xyz,
             lerp(tex2Dlod(g_rgbCubeMapSampler, float4(float2(product, sum.y), 0.0, 0.0)).xyz,
             tex2Dlod(g_rgbCubeMapSampler, float4(float2(sum1, sum.y + 0.0), 0.0, 0.0)).xyz, value), g_strength);
@@ -346,6 +351,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool FullSaturation, uniform int U
     {
         output.sv_target0.xyz = backBufferSample.xyz;
     }
+
     return output;
 }
 

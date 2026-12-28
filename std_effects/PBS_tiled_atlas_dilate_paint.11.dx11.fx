@@ -307,9 +307,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -318,6 +320,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     PS_OUTPUT output;
     float4 paintTextureSample = tex2Dlod(paintSampler, float4(input.texcoord1, 0.0, 0.0));
     float4 paintTextureXyzw;
+
     if (0.999 < tex2Dlod(maskSampler, float4(input.texcoord1, 0.0, 0.0)).x)
     {
         paintTextureXyzw = paintTextureSample;
@@ -337,10 +340,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float4 paintTextureSample2 = tex2Dlod(paintSampler, float4(float2(sum3, sum4), 0.0, 0.0));
         bool condition1 = 0.999 < tex2Dlod(maskSampler, float4(float2(sum3, sum4), 0.0, 0.0)).x;
         float sum5 = input.texcoord1.y - g_sourcePixelSize.y;
+
         paintTextureXyzw = 0.999 < tex2Dlod(maskSampler, float4(float2(sum3, sum5), 0.0, 0.0)).x
             ? tex2Dlod(paintSampler, float4(float2(sum3, sum5), 0.0, 0.0)) : condition1 ? paintTextureSample2 : value;
     }
+
     output.sv_target0 = paintTextureXyzw;
+
     return output;
 }
 

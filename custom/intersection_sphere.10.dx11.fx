@@ -354,6 +354,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value1)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float2 factor1 = saturate(transformed1.xy / transformed1.w * float2(0.5, -0.5) + 0.5);
@@ -361,10 +362,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float sum2 = length(sum) / g_volumetricFogParams.fogDistance * value2 / g_volumetricFogParams.curveCConst + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor1, saturate(log2(sum2) * g_volumetricFogParams.curvePConst * 1.0000002 / value2)), 0.0);
+
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum1 *= volumetricFogTextureSample.w;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = float4(input.texcoord0, 0.0, 0.0);
     output.texcoord2 = input.color0;
@@ -372,13 +376,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         : product4, condition ? sum1 * g_localFogForwardParams.w : sum1);
     output.texcoord4 = transformed1.w;
     output.texcoord5 = transformed1;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(1.0, 0.0, 0.0, 0.0);
+
     return output;
 }
 
@@ -390,36 +397,46 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     if (int(value3 - float(int(value3) / 8) * 8.0) != 5)
     {
         discard;
     }
+
     float2 sum = input.texcoord5.xy / input.texcoord5.w + 1.0;
     float4 emissiveMapSample = tex2D(diffuseSampler, float2(sum.x * 1.5, (1.0 - sum.y * 0.5) * 3.0));
+
     output.sv_target0 = float4(pow(emissiveMapSample.xyz, g_gammaCorrection.x)
         * min(max(g_lastFrameAvgLumMap.Sample(SS_FILTER_POINT_ADDRESS_CLAMP_shared, float2(0.0, 0.0)).x, 0.1), 10.0),
         emissiveMapSample.w);
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = 0.77;
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry5(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = 0.9;
+
     return output;
 }
 

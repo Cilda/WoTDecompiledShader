@@ -390,6 +390,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value4)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum7 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float2 factor = saturate(transformed.xy / transformed.w * float2(0.5, -0.5) + 0.5);
@@ -398,10 +399,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             / g_volumetricFogParams.curveCConst + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor, saturate(log2(sum8) * g_volumetricFogParams.curvePConst * 1.0000002 / value5)), 0.0);
+
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum7 *= volumetricFogTextureSample.w;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed;
     output.texcoord0 = float4(input.texcoord0, 0.0, 0.0);
     output.texcoord1 = 0.0;
@@ -409,6 +413,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord3 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum7 * g_localFogForwardParams.w : sum7);
     output.texcoord4 = float4(sum1, sum2, sum3, transformed.w);
+
     return output;
 }
 
@@ -422,6 +427,7 @@ static const float fxo_table1_1[4] = {
 PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool MaskFromTex, uniform bool UsePulse)
 {
     PS_OUTPUT output;
+
     if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
     {
         float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
@@ -440,14 +446,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool MaskFromTex, uniform bool Use
         float2 tableValue = fxo_table1_0[value1];
         float dotProduct = dot(tableValue, input.sv_position0.xy);
         float dotProduct1 = dot(float2(fxo_table1_1[value1], tableValue.x), input.sv_position0.xy);
+
         if (!(pow(value - frac(product * 0.41421357 + (dotProduct * 0.7548777 + dotProduct1 * 0.5698403)),
             g_visibilityTunnelCompensation) >= 0.0001))
         {
             discard;
         }
     }
+
     float4 emissiveTextureSample = tex2D(emissiveMapSampler, input.texcoord0.xy);
     float emissiveTextureY;
+
     if (MaskFromTex)
     {
         emissiveTextureY = emissiveTextureSample.y;
@@ -456,16 +465,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool MaskFromTex, uniform bool Use
     {
         emissiveTextureY = input.texcoord2.x;
     }
+
     float product1 = emissiveTextureY * emissiveTextureSample.x;
     float product2 = product1 * g_emissiveParams.w;
+
     if (UsePulse)
     {
         float sum2 = frac(g_emissiveParams.z * g_time.x
             + tex2D(phaseSampler, input.texcoord0.xy * g_emissiveParams.x).x * g_emissiveParams.y) * 5.0 - 2.5;
+
         product2 = product2 * (1.16 / (sum2 * sum2 + 1.0) - 0.16) * 2.5491;
     }
+
     output.sv_target0 = float4((g_enableEnvMultiplier ? g_envLumMultipliers.x : 1.0)
         * (product2 * lerp(g_coldColor.xyz, g_hotColor.xyz, product1)), 1.0);
+
     return output;
 }
 

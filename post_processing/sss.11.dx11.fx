@@ -304,16 +304,20 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -326,11 +330,14 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     if (!(gBufferChannel2Sample.w == 0.003921569 && value3 - float(int(value3) / 8) * 8.0 == 6.0))
     {
         discard;
     }
+
     output.sv_target0 = 1.0;
+
     return output;
 }
 
@@ -492,10 +499,12 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
     float product19 = abs(product2
         - abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, float2(sum41, sum42), 0.0).x)
         * g_farPlane.x) * product3;
+
     output.sv_target0 = float4(g_kernel[15].xyz
         * lerp(hdrColorMapSample15.xyz, hdrColorMapSample1.xyz,
         saturate(product19 * g_followSurface
         + (dot(hdrColorMapSample15.xyz, float3(1.0, 1.0, 1.0)) == 0.0 ? 1.0 : 0.0))) + sum43, hdrColorMapSample1.w);
+
     return output;
 }
 
@@ -658,10 +667,12 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     float product20 = abs(product2
         - abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, float2(sum41, sum42), 0.0).x)
         * g_farPlane.x) * product3;
+
     output.sv_target0 = float4(g_kernel[15].xyz
         * lerp(hdrColorMapSample15.xyz, hdrColorMapSample1.xyz,
         saturate(product20 * g_followSurface
         + (dot(hdrColorMapSample15.xyz, float3(1.0, 1.0, 1.0)) == 0.0 ? 1.0 : 0.0))) + sum43, hdrColorMapSample1.w);
+
     return output;
 }
 

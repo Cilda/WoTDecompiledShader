@@ -520,11 +520,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(-0.025, 0.0, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -532,11 +534,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
+
     if (diffuseMapSample.w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = float4(diffuseMapSample.xyz * max(input.texcoord0.z, 0.4), diffuseMapSample.w);
+
     return output;
 }
 
@@ -547,11 +552,13 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.025, 0.0, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -562,11 +569,13 @@ VS_OUTPUT fxo_entry3(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.0, -0.025, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -577,11 +586,13 @@ VS_OUTPUT fxo_entry4(VS_INPUT input)
         - floor(g_instances[0].right_lod.w));
     float3 product = blended.y * g_instances[0].up_opacity.xyz;
     float2 product1 = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product1.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx) + (product1.x * g_instances[0].right_lod.xyz + product))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat) + float4(0.0, 0.025, 0.0, 0.0);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -591,12 +602,14 @@ VS_OUTPUT fxo_entry5(VS_INPUT input)
     float3 blended = lerp(input.position0.xyz, input.position1.xyz, g_instances[0].right_lod.w
         - floor(g_instances[0].right_lod.w));
     float2 product = g_instances[0].scale_ndist.x / g_instances[0].scale_ndist.y * blended.xz;
+
     output.sv_position0 = mul(float4((product.y
         * (g_instances[0].right_lod.yzx * g_instances[0].up_opacity.zxy - g_instances[0].right_lod.zxy
         * g_instances[0].up_opacity.yzx)
         + (product.x * g_instances[0].right_lod.xyz + blended.y * g_instances[0].up_opacity.xyz))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.xyz, 1.0), g_viewProjMat);
     output.texcoord0 = float3(input.texcoord0, input.normal0.w);
+
     return output;
 }
 
@@ -612,11 +625,13 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT input)
         + (product.x * g_instances[0].right_lod.zxy + blended.y * g_instances[0].up_opacity.zxy))
         * g_instances[0].scale_ndist.y + g_instances[0].pos.zxy;
     float4 transformed = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
+
     output.sv_position0 = transformed;
     output.texcoord0 = float4(input.texcoord0, saturate(g_instances[0].right_lod.w - 2.0), transformed.w);
     output.texcoord1 = sum1.yzx;
     output.texcoord2 = input.normal0.z * sum.yzx
         + (input.normal0.x * g_instances[0].right_lod.xyz + input.normal0.y * g_instances[0].up_opacity.xyz);
+
     return output;
 }
 
@@ -626,6 +641,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
     float sum = 1.0 - input.texcoord0.z;
     float4 noiseMapSample = tex2D(noiseMapSampler, input.sv_position0.xy * 0.0078125);
     float value;
+
     if (sum < 0.9375)
     {
         value = floor(sum + noiseMapSample.y);
@@ -634,11 +650,14 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
     {
         value = 1.0;
     }
+
     if (tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy).w * value - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -670,6 +689,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT input)
     float sum5 = 1.0 - blended1 * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended1 * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
     output.color0 = float4(g_instances[0].tint.xyz, g_instances[0].up_opacity.w);
     output.texcoord0 = float3(input.texcoord0, saturate(g_instances[0].right_lod.w - 2.0));
@@ -681,6 +701,7 @@ VS_OUTPUT_2 fxo_entry8(VS_INPUT input)
         max((input.position0.y / g_modelHeightUnscaled - sum2) / (1.0 - sum2), 0.0), input.normal0.w);
     output.texcoord2 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum5 * g_localFogForwardParams.w : sum5);
+
     return output;
 }
 
@@ -688,14 +709,17 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT_2 input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSamplerLeavesSampler, input.texcoord0.xy);
+
     if (diffuseMapSample.w - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     if (diffuseMapSample.w * (1.0 - input.texcoord0.z) - g_alphaThreshold < 0.0)
     {
         discard;
     }
+
     float3 product = diffuseMapSample.xyz * input.color0.xyz;
     float value = max(0.95 - diffuseMapSample.w, 0.0);
     float3 blended = lerp(diffuseMapSample.xyz, product * 2.0, (value * value != 0.0 ? 1.0 : 0.0) * g_materialUsage.w
@@ -705,9 +729,11 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT_2 input)
     float product2 = blended.x * (product1.x + max(dot(g_sh9[0], float4(1.0, input.texcoord1.yzx)), 0.0001));
     float product3 = blended.y * (product1.y + max(dot(g_sh9[1], float4(1.0, input.texcoord1.yzx)), 0.0001));
     float value1 = max(input.color1.z, 0.4);
+
     output.sv_target0 = float4(value1 * product2 * input.texcoord2.w + input.texcoord2.x, value1 * product3
         * input.texcoord2.w + input.texcoord2.y, value1 * (blended.z * sum) * input.texcoord2.w + input.texcoord2.z,
         input.color0.w);
+
     return output;
 }
 
@@ -739,6 +765,7 @@ VS_OUTPUT_2 fxo_entry10(VS_INPUT input)
     float sum5 = 1.0 - blended1 * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended1 * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
     output.color0 = float4(g_instances[0].tint.xyz, g_instances[0].up_opacity.w);
     output.texcoord0 = float3(input.texcoord0, saturate(g_instances[0].right_lod.w - 2.0));
@@ -750,6 +777,7 @@ VS_OUTPUT_2 fxo_entry10(VS_INPUT input)
         max((input.position0.y / g_modelHeightUnscaled - sum2) / (1.0 - sum2), 0.0), input.normal0.w);
     output.texcoord2 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum5 * g_localFogForwardParams.w : sum5);
+
     return output;
 }
 
@@ -766,9 +794,11 @@ PS_OUTPUT fxo_entry11(VS_OUTPUT_2 input, bool input6 : SV_IsFrontFace)
     float product2 = blended.x * (product1.x + max(dot(g_sh9[0], float4(1.0, input.texcoord1.yzx)), 0.0001));
     float product3 = blended.y * (product1.y + max(dot(g_sh9[1], float4(1.0, input.texcoord1.yzx)), 0.0001));
     float value1 = max(input.color1.z, 0.4);
+
     output.sv_target0 = float4(value1 * product2 * input.texcoord2.w + input.texcoord2.x, value1 * product3
         * input.texcoord2.w + input.texcoord2.y, value1 * (blended.z * sum) * input.texcoord2.w + input.texcoord2.z,
         1.0);
+
     return output;
 }
 
@@ -781,11 +811,13 @@ VS_OUTPUT_1 fxo_entry12(VS_INPUT_1 input)
     float3 sum1 = (product.y * sum + (product.x * input.texcoord4.zxy + blended.y * input.texcoord5.zxy))
         * input.texcoord6.y + input.texcoord3.zxy;
     float4 transformed = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
+
     output.sv_position0 = transformed;
     output.texcoord0 = float4(input.texcoord0, saturate(input.texcoord4.w - 2.0), transformed.w);
     output.texcoord1 = sum1.yzx;
     output.texcoord2 = input.normal0.z * sum.yzx
         + (input.normal0.x * input.texcoord4.xyz + input.normal0.y * input.texcoord5.xyz);
+
     return output;
 }
 
@@ -814,6 +846,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT_1 input)
     float sum5 = 1.0 - blended1 * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended1 * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(sum1.yzx, 1.0), g_viewProjMat);
     output.color0 = float4(input.texcoord7.xyz, input.texcoord5.w);
     output.texcoord0 = float3(input.texcoord0, saturate(input.texcoord4.w - 2.0));
@@ -824,6 +857,7 @@ VS_OUTPUT_2 fxo_entry13(VS_INPUT_1 input)
         max((input.position0.y / g_modelHeightUnscaled - sum2) / (1.0 - sum2), 0.0), input.normal0.w);
     output.texcoord2 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum5 * g_localFogForwardParams.w : sum5);
+
     return output;
 }
 

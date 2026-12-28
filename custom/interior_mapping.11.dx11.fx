@@ -335,6 +335,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum2 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = input.texcoord1;
@@ -350,6 +351,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord8 = 0.0;
     output.texcoord9 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum2 * g_localFogForwardParams.w : sum2);
+
     return output;
 }
 
@@ -416,9 +418,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     float product4 = power.x * max(dot(g_sh9[0], float4(1.0, direction1.yzx)), 0.0001);
     float product5 = power.y * max(dot(g_sh9[1], float4(1.0, direction1.yzx)), 0.0001);
     float value3;
+
     if (EnablePlatesSelfIlluminationMap)
     {
         float sum14 = g_selfIllumForwardMultipliers.y + 1.0;
+
         value3 = platesMapSample.w
             * (exp2(platesMapSample.w
             * g_platesSelfIlluminationMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, input.texcoord2).x * 6.0) - 1.0)
@@ -428,11 +432,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value3 = g_selfIllumForwardMultipliers.y;
     }
+
     float3 product6 = (product2 * (value4 * pow(factor1, g_specularParams.y))
         + (power * factor + min(lerp(sum15, value3, platesMapSample.w) * power, 2.0))) * g_sunLight.m_color.xyz;
+
     output.sv_target0 = float4((product6.x + product4) * input.texcoord9.w + input.texcoord9.x, (product6.y + product5)
         * input.texcoord9.w + input.texcoord9.y, (product6.z + power.z * value5) * input.texcoord9.w
         + input.texcoord9.z, 1.0);
+
     return output;
 }
 
@@ -504,12 +511,16 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     v9[2].xyzw = vertices[2].field10;
 
     o0.xyzw = (v0[0]).xyzw;
+
     uint4 fxo_tmp_ssa_s1 = asuint((min(v1[1].zwxy, v1[0].zwxy)));
     uint4 fxo_tmp_ssa_s2 = asuint((min(asfloat(fxo_tmp_ssa_s1), v1[2].zwxy)));
+
     r0.xyzw = fxo_tmp_ssa_s2.xyzw;
     o1.xy = (asfloat(r0.xyxx)).xy;
+
     uint4 fxo_tmp_ssa_s3 = asuint((max(v1[1].zwxy, v1[0].zwxy)));
     uint4 fxo_tmp_ssa_s4 = asuint((max(asfloat(fxo_tmp_ssa_s3), v1[2].zwxy)));
+
     r1.xyzw = fxo_tmp_ssa_s4.xyzw;
     o1.zw = (asfloat(r1.xxxy)).zw;
     o2.xy = (v1[0].xyxx).xy;
@@ -517,6 +528,7 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     o4.xyz = (v4[0].xyzx).xyz;
     o5.xyz = (v5[0].xyzx).xyz;
     o6.xyzw = (v6[0]).xyzw;
+
     precise float4 fxo_tmp_precise_s5 = ((-v1[2].xyxx) + v1[1].xyxx);
     uint4 fxo_tmp_ssa_s6 = asuint((fxo_tmp_precise_s5));
     uint4 fxo_tmp_expr_s7 = asuint(fxo_tmp_ssa_s6);
@@ -544,10 +556,12 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     uint4 fxo_tmp_ssa_s29 = asuint((fxo_tmp_precise_s28));
     precise float4 fxo_tmp_precise_s30 = (asfloat(uint4(asuint(fxo_tmp_ssa_s29).x, asuint(fxo_tmp_ssa_s29).y, asuint(fxo_tmp_ssa_s29).z, asuint(fxo_tmp_ssa_s29).x)) * float4(0.5f, 0.5f, 0.5f, 0.0f));
     uint4 fxo_tmp_ssa_s31 = asuint((fxo_tmp_precise_s30));
+
     r2.xyz = fxo_tmp_ssa_s27.xyz;
     r2.w = (uint4(fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s19.y) & uint4(fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s19.x)).w;
     r3.xyz = asuint(fxo_tmp_ssa_s31).xyz;
     o7.xyz = (asfloat(r3.xyzx)).xyz;
+
     precise float4 fxo_tmp_precise_s32 = ((-v1[asuint((asfloat(r2.zzzz)).x)].wwww) + v1[asuint((asfloat(r2.xxxx)).x)].wwww);
     uint4 fxo_tmp_ssa_s33 = asuint((fxo_tmp_precise_s32));
     precise float4 fxo_tmp_precise_s34 = ((-v1[asuint((asfloat(uint4(r2.z, r2.z, r2.z, r2.z))).x)].wwww) + v1[asuint((asfloat(uint4(r2.y, r2.y, r2.y, r2.y))).x)].wwww);
@@ -558,17 +572,21 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     precise float4 fxo_tmp_precise_s39 = ((-asfloat(r0)) + asfloat(r1));
     precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x)) / fxo_tmp_precise_s39.yyyy);
     uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
+
     r2.x = asuint(fxo_tmp_ssa_s41).x;
     r2.z = asuint(fxo_tmp_ssa_s35).z;
     r2.w = asuint(fxo_tmp_ssa_s33).w;
     r4.xyz = asuint(fxo_tmp_ssa_s37).xyz;
     r5.xyzw = asuint(fxo_tmp_precise_s39).xyzw;
     o7.w = (asfloat(r2.xxxx)).w;
+
     uint4 fxo_tmp_ssa_s42 = asuint((dot(v4[0].xyzx.xyz, asfloat(r4.xyzx).xyz).xxxx));
     uint4 fxo_tmp_ssa_s43 = asuint((dot(v5[0].xyzx.xyz, asfloat(r4.xyzx).xyz).xxxx));
+
     r2.y = fxo_tmp_ssa_s42.y;
     r2.z = fxo_tmp_ssa_s43.z;
     r4.xyzw = asuint((abs(asfloat(r2.yyzz)))).xyzw;
+
     precise float4 fxo_tmp_precise_s44 = (asfloat(r5.xxyy) * asfloat(r4));
     precise float4 fxo_tmp_precise_s45 = (fxo_tmp_precise_s44 / asfloat(r5.zzww));
     precise float4 fxo_tmp_precise_s46 = (asfloat(r0.zzww) + asfloat(r1.zzww));
@@ -576,6 +594,7 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     precise float4 fxo_tmp_precise_s48 = (fxo_tmp_precise_s47 / asfloat(r5.xxyy));
     precise float4 fxo_tmp_precise_s49 = mad(fxo_tmp_precise_s48, float4(-1.0f, -1.0f, 1.0f, 1.0f), float4(0.0f, 1.0f, -1.0f, 0.0f));
     precise float4 fxo_tmp_precise_s50 = (fxo_tmp_precise_s45 * fxo_tmp_precise_s49);
+
     r4.xyzw = asuint(fxo_tmp_precise_s50).xyzw;
     r5.xyzw = asuint(fxo_tmp_precise_s49).xyzw;
     r6.xyzw = asuint(fxo_tmp_precise_s47).xyzw;
@@ -642,6 +661,7 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     stageVertex.field10 = o9.xyzw;
     geometryStream.Append(stageVertex);
     geometryStream.RestartStrip();
+
     return;
 }
 

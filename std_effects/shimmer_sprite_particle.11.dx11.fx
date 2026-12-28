@@ -312,16 +312,20 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = input.position0.w * g_projMat[3] + mul(input.position0.xyz, (float3x4)g_projMat);
     output.texcoord0 = input.texcoord0;
     output.color0 = input.color0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2D(particleTextureSampler, input.texcoord0) * input.color0;
+
     return output;
 }
 
@@ -330,9 +334,11 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
     VS_OUTPUT output;
     float4 sum = input.position0.w * g_projMat[3] + mul(input.position0.xyz, (float3x4)g_projMat);
     float4 product = saturate((sum.w - 2.0) * 0.33333334) / sum.w * input.color0;
+
     output.sv_position0 = sum;
     output.texcoord0 = input.texcoord0;
     output.color0 = float4(product.xyz, product.w * 10.0);
+
     return output;
 }
 

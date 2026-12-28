@@ -261,119 +261,110 @@ Texture2D g_source;
 struct fxo_structured_element_64 { uint words[16]; };
 RWStructuredBuffer<fxo_structured_element_64> g_occupancyMasks;
 
+groupshared uint fxo_shared_0_16[16];
 
 [numthreads(16, 32, 1)]
-void fxo_entry0(uint3 groupThreadID : SV_GroupThreadID, uint3 groupID : SV_GroupID)
+void fxo_entry0(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
+    bool condition = groupThreadID.x != 0u;
 
-    if (groupThreadID.x == 0u) {
-        fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
-        fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 0u] = asuint(uint4(0u, 0u, 0u, 0u)).x;
-        fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 1u] = asuint(uint4(0u, 0u, 0u, 0u)).y;
-        fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 2u] = asuint(uint4(0u, 0u, 0u, 0u)).z;
-        fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 3u] = asuint(uint4(0u, 0u, 0u, 0u)).w;
+    if (!condition)
+    {
+        fxo_shared_0_16[0u] = 0u;
+
+        uint3 value = 0u + uint3(1u, 2u, 3u);
+
+        fxo_shared_0_16[value.x] = 0u;
+        fxo_shared_0_16[value.y] = 0u;
+        fxo_shared_0_16[value.z] = 0u;
+        fxo_shared_0_16[4u] = 0u;
+
+        uint3 value1 = 4u + uint3(1u, 2u, 3u);
+
+        fxo_shared_0_16[value1.x] = 0u;
+        fxo_shared_0_16[value1.y] = 0u;
+        fxo_shared_0_16[value1.z] = 0u;
+        fxo_shared_0_16[8u] = 0u;
+
+        uint3 value2 = 8u + uint3(1u, 2u, 3u);
+
+        fxo_shared_0_16[value2.x] = 0u;
+        fxo_shared_0_16[value2.y] = 0u;
+        fxo_shared_0_16[value2.z] = 0u;
+        fxo_shared_0_16[12u] = 0u;
+
+        uint3 value3 = 12u + uint3(1u, 2u, 3u);
+
+        fxo_shared_0_16[value3.x] = 0u;
+        fxo_shared_0_16[value3.y] = 0u;
+        fxo_shared_0_16[value3.z] = 0u;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s1 = ((uint4(groupID, 0u).xyxx * asuint(float4(asfloat(g_sizeParams.x), asfloat(g_sizeParams.y), asfloat(g_sizeParams.z), asfloat(g_sizeParams.w)).xyxx)));
-    uint4 fxo_tmp_ssa_s2 = (((uint4(groupThreadID, 0u).xyxx * asuint(float4(asfloat(g_sizeParams.x), asfloat(g_sizeParams.y), asfloat(g_sizeParams.z), asfloat(g_sizeParams.w)).zwzz)) + uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x)));
-    uint4 fxo_ssa_90_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    uint4 fxo_ssa_98_0 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-    r0.xy = fxo_tmp_ssa_s2.xy;
-    r0.zw = fxo_ssa_98_0.zw;
-    r1.zw = fxo_ssa_90_0.zw;
-    while (true) {
-        r2.x = asuint((asfloat(((asuint(r0.wwww) >= asuint(asuint(float4(asfloat(g_sizeParams.x), asfloat(g_sizeParams.y), asfloat(g_sizeParams.z), asfloat(g_sizeParams.w)).wwww)))) ? 0xffffffffu : 0u))).x;
-        if (asuint((r2.xxxx).x) != 0u) {
-            break;
+
+    uint2 value4 = groupThreadID.xy * g_sizeParams.zw + groupID.xy * g_sizeParams.xy;
+    float value5 = 0.0;
+
+    [loop]
+    for (uint index = 0u; index < g_sizeParams.w; index++)
+    {
+        uint value6 = index + value4.y;
+
+        [loop]
+        for (uint index1 = 0u; index1 < g_sizeParams.z; index1++)
+        {
+            value5 = max(g_source.Load(int3(int(value4.x + index1), int(value6), 0)).w, value5);
         }
-        r1.y = (asint((r0.wwww + r0.yyyy))).y;
-        r2.x = r0.zzzz.x;
-        r2.y = asuint(((0.0f).xxxx)).y;
-        while (true) {
-            r2.z = asuint((asfloat(((asuint(r2.yyyy) >= asuint(asuint(float4(asfloat(g_sizeParams.x), asfloat(g_sizeParams.y), asfloat(g_sizeParams.z), asfloat(g_sizeParams.w)).zzzz)))) ? 0xffffffffu : 0u))).z;
-            if (asuint((r2.zzzz).x) != 0u) {
-                break;
-            }
-            r1.x = (asint((r0.xxxx + r2.yyyy))).x;
-            r1.x = asuint((g_source.Load(asint(r1.xyzw).xyz).wxyz)).x;
-            r2.x = asuint((max(asfloat(r1.xxxx), asfloat(r2.xxxx)))).x;
-            r2.y = (asint((r2.yyyy + (1u).xxxx))).y;
-        }
-        r0.z = r2.xxxx.z;
-        r0.w = (asint((r0.wwww + (1u).xxxx))).w;
     }
-    r0.x = (uint4(groupThreadID, 0u).yyyy << ((4u).xxxx & 31u)).x;
-    uint4 fxo_tmp_ssa_s4 = ((uint4)((asuint(uint4(groupThreadID, 0u).yyyy) >> (asuint((3u).xxxx) & 31u)) & ((0xffffffffu >> ((32u - min(asuint((25u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((25u).xxxx), 32u) != 0u)))));
-    uint4 fxo_tmp_ssa_s5 = ((uint4)((asuint(uint4(r0.x, r0.x, r0.x, r0.x)) >> (asuint((5u).xxxx) & 31u)) & ((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u)))));
-    r0.x = fxo_tmp_ssa_s5.x;
-    r0.y = asuint(((uint4(groupThreadID, 0u).yyyy * (16u).xxxx) + uint4(groupThreadID, 0u).xxxx)).y;
-    r0.w = fxo_tmp_ssa_s4.w;
-    r0.y = ((1u).xxxx << (r0.yyyy & 31u)).y;
-    r0.x = (r0.xxxx << ((2u).xxxx & 31u)).x;
-    uint4 fxo_tmp_ssa_s6 = ((r0.wwww * (16u).xxxx) + r0.xxxx);
-    uint4 fxo_tmp_ssa_s7 = asuint(asfloat((((0.003921569f).xxxx < asfloat(uint4(r0.z, r0.z, r0.z, r0.z)))) ? 0xffffffffu : 0u));
-    r0.x = asuint(fxo_tmp_ssa_s6).x;
-    r0.z = fxo_tmp_ssa_s7.z;
-    r0.y = ((r0.yyyy & r0.zzzz)).y;
-    InterlockedOr(fxo_shared_0_0[asuint(r0.xxxx).x >> 2u], asuint(r0.yyyy).x);
+
+    uint value7 = groupThreadID.y >> 3u & 0x1ffffffu;
+    uint value8 = 1u << groupThreadID.y * 16u + groupThreadID.x;
+    uint value9 = (groupThreadID.y << 4u >> 5u & 3u) << 2u;
+
+    InterlockedOr(fxo_shared_0_16[(value7 * 16u + value9) / 4u], 0.003921569 < value5 ? value8 : 0u);
     GroupMemoryBarrierWithGroupSync();
-    if (groupThreadID.x == 0u) {
-        r0.x = (((uint4(groupID, 0u).yyyy * asuint(float4(asfloat(g_occupancyIdx), asfloat(g_groupsWidth), 0.0f, 0.0f).yyyy)) + uint4(groupID, 0u).xxxx)).x;
-        r0.x = (asint((r0.xxxx + asuint(float4(asfloat(g_occupancyIdx), asfloat(g_groupsWidth), 0.0f, 0.0f).xxxx)))).x;
-        r1.xyzw = asuint((asfloat(uint4(fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 0u], fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 1u], fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 2u], fxo_shared_0_0[(asuint((0u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r2.xyzw = asuint((asfloat(uint4(fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 0u], fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 1u], fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 2u], fxo_shared_0_0[(asuint((16u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r3.xyzw = asuint((asfloat(uint4(fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 0u], fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 1u], fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 2u], fxo_shared_0_0[(asuint((32u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r4.xyzw = asuint((asfloat(uint4(fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 0u], fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 1u], fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 2u], fxo_shared_0_0[(asuint((48u).xxxx).x >> 2u) + 3u])))).xyzw;
-        r5.x = r1.xxxx.x;
-        r5.y = r2.xxxx.y;
-        r5.z = r3.xxxx.z;
-        r5.w = r4.xxxx.w;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(r5.xyzw).x;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(r5.xyzw).y;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(r5.xyzw).z;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(r5.xyzw).w;
-        r5.x = r1.yyyy.x;
-        r5.y = r2.yyyy.y;
-        r5.z = r3.yyyy.z;
-        r5.w = r4.yyyy.w;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(r5.xyzw).x;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(r5.xyzw).y;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(r5.xyzw).z;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(r5.xyzw).w;
-        r5.x = r1.zzzz.x;
-        r5.y = r2.zzzz.y;
-        r5.z = r3.zzzz.z;
-        r5.w = r4.zzzz.w;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 0u] = asuint(r5.xyzw).x;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 1u] = asuint(r5.xyzw).y;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 2u] = asuint(r5.xyzw).z;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((32u).xxxx).x >> 2u) + 3u] = asuint(r5.xyzw).w;
-        r4.x = r1.wwww.x;
-        r4.y = r2.wwww.y;
-        r4.z = r3.wwww.z;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 0u] = asuint(r4.xyzw).x;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 1u] = asuint(r4.xyzw).y;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 2u] = asuint(r4.xyzw).z;
-        g_occupancyMasks[asuint(r0.xxxx).x].words[(asuint((48u).xxxx).x >> 2u) + 3u] = asuint(r4.xyzw).w;
+
+    if (!condition)
+    {
+        uint value10 = groupID.y * g_groupsWidth + groupID.x + g_occupancyIdx;
+        uint fxo_shared_0_16Value = fxo_shared_0_16[0u];
+        uint3 value11 = 0u + uint3(1u, 2u, 3u);
+        uint fxo_shared_0_16Value1 = fxo_shared_0_16[value11.x];
+        uint fxo_shared_0_16Value2 = fxo_shared_0_16[value11.y];
+        uint fxo_shared_0_16Value3 = fxo_shared_0_16[value11.z];
+        uint fxo_shared_0_16Value4 = fxo_shared_0_16[4u];
+        uint3 value12 = 4u + uint3(1u, 2u, 3u);
+        uint fxo_shared_0_16Value5 = fxo_shared_0_16[value12.x];
+        uint fxo_shared_0_16Value6 = fxo_shared_0_16[value12.y];
+        uint fxo_shared_0_16Value7 = fxo_shared_0_16[value12.z];
+        uint fxo_shared_0_16Value8 = fxo_shared_0_16[8u];
+        uint3 value13 = 8u + uint3(1u, 2u, 3u);
+        uint fxo_shared_0_16Value9 = fxo_shared_0_16[value13.x];
+        uint fxo_shared_0_16Value10 = fxo_shared_0_16[value13.y];
+        uint fxo_shared_0_16Value11 = fxo_shared_0_16[value13.z];
+        uint fxo_shared_0_16Value12 = fxo_shared_0_16[12u];
+        uint3 value14 = 12u + uint3(1u, 2u, 3u);
+        uint fxo_shared_0_16Value13 = fxo_shared_0_16[value14.x];
+        uint fxo_shared_0_16Value14 = fxo_shared_0_16[value14.y];
+        uint fxo_shared_0_16Value15 = fxo_shared_0_16[value14.z];
+
+        g_occupancyMasks[value10].words[0] = fxo_shared_0_16Value;
+        g_occupancyMasks[value10].words[1] = fxo_shared_0_16Value4;
+        g_occupancyMasks[value10].words[2] = fxo_shared_0_16Value8;
+        g_occupancyMasks[value10].words[3] = fxo_shared_0_16Value12;
+        g_occupancyMasks[value10].words[4] = fxo_shared_0_16Value1;
+        g_occupancyMasks[value10].words[5] = fxo_shared_0_16Value5;
+        g_occupancyMasks[value10].words[6] = fxo_shared_0_16Value9;
+        g_occupancyMasks[value10].words[7] = fxo_shared_0_16Value13;
+        g_occupancyMasks[value10].words[8] = fxo_shared_0_16Value2;
+        g_occupancyMasks[value10].words[9] = fxo_shared_0_16Value6;
+        g_occupancyMasks[value10].words[10] = fxo_shared_0_16Value10;
+        g_occupancyMasks[value10].words[11] = fxo_shared_0_16Value14;
+        g_occupancyMasks[value10].words[12] = fxo_shared_0_16Value3;
+        g_occupancyMasks[value10].words[13] = fxo_shared_0_16Value7;
+        g_occupancyMasks[value10].words[14] = fxo_shared_0_16Value11;
+        g_occupancyMasks[value10].words[15] = fxo_shared_0_16Value15;
     }
-    return;
 }
 
 technique Convolve

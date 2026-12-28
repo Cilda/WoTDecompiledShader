@@ -326,16 +326,20 @@ struct VS_INPUT_2
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = saturate(tex2Dlod(g_sceneMapSampler, float4(input.texcoord1, 0.0, 0.0)));
+
     return output;
 }
 
@@ -346,17 +350,21 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
         + mul(input.position0.xyz, (float3x3)g_worldMatrix), 1.0), g_viewProjMat);
     uint value = input.normal0 >> 8u & 255u;
     uint value1 = input.normal0 >> 16u & 255u;
+
     output.sv_position0 = transformed;
     output.texcoord0 = transformed;
     output.texcoord1 = float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, float(value) * 0.007874016 - 1.0,
         float(value1) * 0.007874016 - 1.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(input.texcoord1, input.texcoord0.z / input.texcoord0.w);
+
     return output;
 }
 
@@ -378,10 +386,12 @@ VS_OUTPUT_1 fxo_entry4(VS_INPUT_2 input)
         1.0), g_viewProjMat);
     uint value3 = input.normal0 >> 8u & 255u;
     uint value4 = input.normal0 >> 16u & 255u;
+
     output.sv_position0 = transformed;
     output.texcoord0 = transformed;
     output.texcoord1 = float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, float(value3) * 0.007874016 - 1.0,
         float(value4) * 0.007874016 - 1.0);
+
     return output;
 }
 
@@ -425,7 +435,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
     float sum10 = product1 + (sum5 * 0.25 + ((abs(ratio1 - ratio) * value + dotProduct1) * 2.0 + product) - sum2 * 0.25
         - sum9 * 2.0);
     float product2 = 1.0 / g_numSamples * min(sqrt(sum10 * sum10 + sum7 * sum7), 1.0);
+
     output.sv_target0 = float4(product2.xxx, dot(product2.xxx, float3(0.33, 0.33, 0.33)));
+
     return output;
 }
 

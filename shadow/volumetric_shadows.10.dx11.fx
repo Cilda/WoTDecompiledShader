@@ -407,11 +407,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -427,11 +429,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float2 transformed = mul(float4(sum, 1.0), g_asmDistantIndexTexMat).xy;
     float4 asmDistantIndexTextureSample = tex2Dlod(g_asmDistantIndexSampler, float4(transformed, 0.0, 0.0));
     float value4;
+
     if (asmDistantIndexTextureSample.w != 0.0)
     {
         float2 transformed1 = mul(float4(sum, 1.0), g_asmIndexTexMat).xy;
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(transformed1, 0.0, 0.0));
         float3 value3;
+
         if (asmIndexTextureSample.w == 0.0)
         {
             value3 = mul(float4(float3(transformed,
@@ -447,12 +451,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
                 float4(floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * transformed1 + asmIndexTextureSample.xy,
                 0.0, 0.0)).x - asmIndexTextureSample.z), 1.0), g_asmInvIndexTexMat).xyz;
         }
+
         value4 = mul(float4(value3, 1.0), g_viewProjMat).z;
     }
     else
     {
         value4 = 1.0;
     }
+
     float2 transformed2 = mul(float4(sum, 1.0), g_csmLightViewSpace).xy;
     float4 product = (transformed2.xyxy - g_csmCascadeData[0].obbCenterLS.xyxy) * g_csmCascadeData[0].obbRotLS;
     bool2 condition = 0.0 < g_csmCascadeData[0].obbHalfSizeLS.xy - abs(product.yw + product.xz);
@@ -469,6 +475,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     int value5 = condition6.y && condition6.x ? 4 : condition5.y && condition5.x ? 3 : condition4.y && condition4.x ? 2
         : condition3 ? 1 : !condition1 ? -1 : 0;
     float value8;
+
     if (value5 >= 0)
     {
         int value6 = min(max(value5, 0), 4);
@@ -481,6 +488,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float2 value7 = value6 == 0 ? transformed3 : value6 == 1 ? transformed4 : value6 == 2 ? transformed5
             : condition7 ? transformed6 : transformed7;
         float4 csmDepthAtlasTextureSample = tex2Dlod(g_csmDepthAtlasSampler, float4(value7, 0.0, 0.0));
+
         value8 = csmDepthAtlasTextureSample.x < 1.0
             ? mul(float4(csmDepthAtlasTextureSample.x * g_csmInvTextureMat[value6][2].xyz
             + (value7.x * g_csmInvTextureMat[value6][0].xyz + value7.y * g_csmInvTextureMat[value6][1].xyz)
@@ -490,7 +498,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     {
         value8 = 1.0;
     }
+
     output.sv_depth0 = min(value8, value4);
+
     return output;
 }
 
@@ -512,10 +522,12 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
     bool2 condition2 = 0.0 < g_cascadeData[13].xy - abs(product1.yw + product1.xz);
     int value = 0.0 < g_cascadeData[13].z - abs(sum1.z) && condition2.y && condition2.x ? 1
         : !(condition1 && condition.y && condition.x) ? -1 : 0;
+
     if (value < 0)
     {
         discard;
     }
+
     int value1 = min(max(value, 0), 1);
     float3 sum2 = ratio.z * g_cascadeData[2].xyz + (ratio.x * g_cascadeData[0].xyz + ratio.y * g_cascadeData[1].xyz);
     float3 value2 = value1 == 0 ? sum2 + g_cascadeData[3].xyz : ratio.z * g_cascadeData[9].xyz
@@ -526,9 +538,11 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
     float blended = lerp(densityMapSample.x, densityMapSample.y,
         saturate(saturate(value2.z - depthAtlasSample.x) * (g_cascadeData[6].z * 2.0) - 1.0));
     float2 product2 = g_shadowDistance * float2(0.9, 0.100000024);
+
     output.sv_target0 = float4((1.0
         - saturate((abs(hierarchicalZMapSample.x) * g_farPlane.x - product2.x) / product2.y)) * blended
         * (condition3 ? 0.0 : 1.0), 0.0, 0.0, 0.0);
+
     return output;
 }
 

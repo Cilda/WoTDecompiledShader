@@ -46,23 +46,29 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = input.position0.x * g_transform[0] + input.position0.y * g_transform[1] + g_transform[3];
     output.texcoord0 = input.texcoord0 + g_uvOffset.xy;
     output.color0 = input.color0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = input.color0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_diffuseMapSmplSampler, float4(input.texcoord0, 0.0, 0.0)) * input.color0;
+
     return output;
 }
 

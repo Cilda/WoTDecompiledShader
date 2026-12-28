@@ -441,42 +441,25 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         lerp(product4, (sum5 * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5) * g_atlasDescHM.tex.y, sum4)), 0.0,
         0.0));
     float3 transformed = mul(float4(float3(product1, atlasTilesHMSample.x, product2), 1.0), g_viewMat).xyz;
+
     output.sv_position0 = mul(float4(float3(fxo_table0_0[input.sv_vertexid0 % 6u] * 0.5 + transformed.xy, 0.0 * 0.5
         + transformed.z), 1.0), g_projMat);
     output.texcoord0 = float3(product1, atlasTilesHMSample.x, product2);
     output.texcoord1 = 0u;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    uint4 r0 = 0u;
+    precise float2 factor = saturate((input.texcoord0.xz - g_cooldownMapBounds.xy) * g_cooldownMapBounds.zw);
+    int4 cooldownMapStaticSample = g_cooldownMapStatic.GatherRed(SS_FILTER_POINT_ADDRESS_WRAP_shared, factor);
+    uint2 value = max(uint2(cooldownMapStaticSample.yw), uint2(cooldownMapStaticSample.xz));
+    precise float value1 = float(int(max(value.y, value.x)));
 
-    v0.xyzw = input.sv_position0;
-    v1.xyz = input.texcoord0;
-    v1.w = asfloat(input.texcoord1);
+    output.sv_target0 = saturate(value1 * 0.0078125) * float4(1.0, -1.0, 0.0, 0.0) + float4(0.0, 1.0, 0.0, 1.0);
 
-    precise float4 fxo_tmp_precise_s1 = (v1.xzxx + (-float4(g_cooldownMapBounds.x, g_cooldownMapBounds.y, g_cooldownMapBounds.z, g_cooldownMapBounds.w).xyxx));
-    uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-    precise float4 fxo_tmp_precise_s3 = saturate((asfloat(uint4(asuint(fxo_tmp_ssa_s2).x, asuint(fxo_tmp_ssa_s2).y, asuint(fxo_tmp_ssa_s2).x, asuint(fxo_tmp_ssa_s2).x)) * float4(g_cooldownMapBounds.x, g_cooldownMapBounds.y, g_cooldownMapBounds.z, g_cooldownMapBounds.w).zwzz));
-    uint4 fxo_tmp_ssa_s4 = asuint((fxo_tmp_precise_s3));
-    uint4 fxo_tmp_ssa_s5 = asuint((g_cooldownMapStatic.GatherRed(SS_FILTER_POINT_ADDRESS_WRAP_shared, asfloat(uint4(asuint(fxo_tmp_ssa_s4).x, asuint(fxo_tmp_ssa_s4).y, asuint(fxo_tmp_ssa_s4).x, asuint(fxo_tmp_ssa_s4).x)).xy).xyzw));
-    uint4 fxo_tmp_ssa_s6 = ((uint4)(max(asuint(fxo_tmp_ssa_s5.ywyy), asuint(fxo_tmp_ssa_s5.xzxx))));
-    uint4 fxo_tmp_ssa_s7 = ((uint4)(max(asuint(uint4(fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.y, fxo_tmp_ssa_s6.y)), asuint(uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x)))));
-    uint4 fxo_tmp_ssa_s8 = asuint((float4(asint(uint4(fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x)))));
-    precise float4 fxo_tmp_precise_s9 = saturate((asfloat(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x)) * (0.0078125f).xxxx));
-    uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-    uint fxo_tmp_expr_s11 = asuint(fxo_tmp_ssa_s10).x;
-    precise float4 fxo_tmp_precise_s12 = mad(asfloat(uint4(fxo_tmp_expr_s11, fxo_tmp_expr_s11, fxo_tmp_expr_s11, fxo_tmp_expr_s11)), float4(1.0f, -1.0f, 0.0f, 0.0f), float4(0.0f, 1.0f, 0.0f, 1.0f));
-    o0.xyzw = (fxo_tmp_precise_s12).xyzw;
-    r0.x = asuint(fxo_tmp_ssa_s10).x;
-    r0.y = fxo_tmp_ssa_s6.y;
-    r0.zw = fxo_tmp_ssa_s5.zw;
-    output.sv_target0 = o0.xyzw;
     return output;
 }
 

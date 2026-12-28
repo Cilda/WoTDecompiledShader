@@ -451,6 +451,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         + g_prevWorld[3].xyz;
     bool3 condition1 = int3(0, 1, 2) < g_enabledProjectionDecalsCount;
     float value7, value5, value8, value6;
+
     if (condition1.x)
     {
         float3 product = g_projectionDecal1RotationQuaternion.xyw * g_projectionDecal1RotationQuaternion.xyx;
@@ -475,6 +476,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float2 ratio = 2.0 / g_projectionDecal1ScaleMaxAngleCos.xz;
         float ratio1 = 1.0 / g_projectionDecal1ScaleMaxAngleCos.y;
         float dotProduct = dot(-normalize(float3(sum14, sum18.x, sum17)), normalize(float3(sum, sum1, sum2)));
+
         value7 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio1 * sum14, sum18.x * ratio1, ratio1 * sum17,
             dot(float2(-dot(float3(sum14, sum18.x, sum17), g_projectionDecal1PosDoubleSided.xyz), 1.0),
@@ -495,7 +497,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value8 = 0.0;
         value6 = 0.0;
     }
+
     float value11, value9, value12, value10;
+
     if (condition1.y)
     {
         float3 product5 = g_projectionDecal2RotationQuaternion.xyw * g_projectionDecal2RotationQuaternion.xyx;
@@ -520,6 +524,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float2 ratio2 = 2.0 / g_projectionDecal2ScaleMaxAngleCos.xz;
         float ratio3 = 1.0 / g_projectionDecal2ScaleMaxAngleCos.y;
         float dotProduct1 = dot(-normalize(float3(sum28, sum32.x, sum31)), normalize(float3(sum, sum1, sum2)));
+
         value11 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio3 * sum28, ratio3 * sum32.x, ratio3 * sum31,
             dot(float2(-dot(float3(sum28, sum32.x, sum31), g_projectionDecal2PosDoubleSided.xyz), 1.0),
@@ -540,7 +545,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value12 = 0.0;
         value10 = 0.0;
     }
+
     float value15, value13, value16, value14;
+
     if (condition1.z)
     {
         float3 product10 = g_projectionDecal3RotationQuaternion.xyw * g_projectionDecal3RotationQuaternion.xyx;
@@ -565,6 +572,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float2 ratio4 = 2.0 / g_projectionDecal3ScaleMaxAngleCos.xz;
         float ratio5 = 1.0 / g_projectionDecal3ScaleMaxAngleCos.y;
         float dotProduct2 = dot(-normalize(float3(sum42, sum46.x, sum45)), normalize(float3(sum, sum1, sum2)));
+
         value15 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio5 * sum42, sum46.x * ratio5, ratio5 * sum45,
             dot(float2(-dot(float3(sum42, sum46.x, sum45), g_projectionDecal3PosDoubleSided.xyz), 1.0),
@@ -585,6 +593,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value16 = 0.0;
         value14 = 0.0;
     }
+
     output.sv_position0 = mul(float4(value4, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(mul(float3(sum, sum1, sum2), (float3x3)g_world));
@@ -598,6 +607,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord9 = float4(value5, value6, value7, value8);
     output.texcoord10 = float4(value9, value10, value11, value12);
     output.texcoord11 = float4(value13, value14, value15, value16);
+
     return output;
 }
 
@@ -616,6 +626,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
     bool condition = g_gpuDecalsBlockIndex < 65535u;
     bool3 condition1 = int3(0, 1, 2) < g_enabledProjectionDecalsCount;
     float excludeMaskAndAOMapY;
+
     if (GpuDecalsEnable)
     {
         excludeMaskAndAOMapY = condition ? excludeMaskAndAOMapSample.y : excludeMaskAndAOMapSample.y;
@@ -624,22 +635,28 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
     {
         excludeMaskAndAOMapY = excludeMaskAndAOMapSample.y;
     }
+
     float value6 = input12 ? 1.0 : -1.0;
     float2 value7 = dynamicObject ? float2(5.0, 133.0) : float2(4.0, 132.0);
+
     output.sv_target3 = float4(g_writeGBufferVelocityBranch ? input.sv_position0.xy * g_TAAParams.zw
         - input.texcoord4.xy / input.texcoord4.z : 0.0, 0.0, 0.0);
     output.sv_target4 = 0.0;
+
     if (AlphaTestEnable)
     {
         float value = g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x;
         float value2 = frac(frac(dot(input.sv_position0.xy, float2(0.06711056, 0.00583715))) * 52.982918);
+
         if ((1.0 - value >= value2 * g_ditherValue ? 0.0 : 1.0) - float(alphaReference) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     float metallicGlossMapY;
     float2 product2;
+
     if (UseDetailMetallic)
     {
         float3 product = g_metallicDetailInfluence * g_metallicDetailParams.xyy * float3(5.0, 0.35, 0.11);
@@ -647,6 +664,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
         float product1 = sqrt(saturate(metallicGlossMapSample.y - 0.22)) * factor.x;
         float3 sum2 = tex2D(metallicDetailMapSampler, input.texcoord0 * g_detailUVTiling.xy).xyz
             + float3(0.5, -0.5, -0.5);
+
         metallicGlossMapY = saturate(lerp(metallicGlossMapSample.y, metallicGlossMapSample.y * sum2.x, product1
             * saturate((g_metallicDetailParams.z - metallicGlossMapSample.y) * 5.0) * product.x));
         product2 = saturate(1.0 - (metallicGlossMapY - g_metallicDetailParams.w) * 10.0) * factor.y * sum2.yz
@@ -656,7 +674,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
     {
         metallicGlossMapY = metallicGlossMapSample.y;
     }
+
     float metallicGlossMapX;
+
     if (UseDetailMetallic)
     {
         metallicGlossMapX = product2.x + metallicGlossMapSample.x;
@@ -665,7 +685,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
     {
         metallicGlossMapX = metallicGlossMapSample.x;
     }
+
     float3 diffuseMapXyz;
+
     if (UseDetailMetallic)
     {
         diffuseMapXyz = product2.y + diffuseMapSample.xyz;
@@ -674,8 +696,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
     {
         diffuseMapXyz = diffuseMapSample.xyz;
     }
+
     float sum3 = metallicGlossMapSample.z + (metallicGlossMapX < 0.742 ? 0.33 : 0.0);
     float2 value3;
+
     if (condition1.x)
     {
         float3 factor1 = saturate(input.texcoord9.xyw);
@@ -688,6 +712,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
         float factor2 = saturate(product3
             * (condition3.z && condition2.z && condition3.y && condition2.y && condition4 ? 1.0 : 0.0));
         float factor3 = saturate((factor2 - 0.4) * 4.9999995);
+
         diffuseMapXyz = lerp(diffuseMapXyz, projectionDecalMap1Sample.xyz * g_projectionDecal1Tint.xyz, factor2);
         value3 = lerp(float2(metallicGlossMapX, metallicGlossMapY),
             g_projectionDecalGMMap1.Sample(SS_PROJECTION_DECALS_shared, factor1.xy).xy, factor3 * factor3
@@ -697,6 +722,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
     {
         value3 = float2(metallicGlossMapX, metallicGlossMapY);
     }
+
     if (condition1.y)
     {
         float3 factor4 = saturate(input.texcoord10.xyw);
@@ -709,10 +735,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
         float factor5 = saturate((condition6.z && condition5.z && condition6.y && condition5.y && condition7 ? 1.0
             : 0.0) * product4);
         float factor6 = saturate((factor5 - 0.4) * 4.9999995);
+
         diffuseMapXyz = lerp(diffuseMapXyz, projectionDecalMap2Sample.xyz * g_projectionDecal2Tint.xyz, factor5);
         value3 = lerp(value3, g_projectionDecalGMMap2.Sample(SS_PROJECTION_DECALS_shared, factor4.xy).xy, factor6
             * factor6 * (3.0 - factor6 * 2.0));
     }
+
     if (condition1.z)
     {
         float3 factor7 = saturate(input.texcoord11.xyw);
@@ -725,14 +753,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
         float factor8 = saturate(product5
             * (condition9.z && condition8.z && condition9.y && condition8.y && condition10 ? 1.0 : 0.0));
         float factor9 = saturate((factor8 - 0.4) * 4.9999995);
+
         diffuseMapXyz = lerp(diffuseMapXyz, projectionDecalMap3Sample.xyz * g_projectionDecal3Tint.xyz, factor8);
         value3 = lerp(value3, g_projectionDecalGMMap3.Sample(SS_PROJECTION_DECALS_shared, factor7.xy).xy, factor9
             * factor9 * (3.0 - factor9 * 2.0));
     }
+
     float3 value5;
+
     if (condition && g_decalsBufferEnable)
     {
         int2 value4 = int2(input.sv_position0.xy);
+
         if (g_decalsBuffer3.Load(int3(value4, 0)).x == g_gpuDecalsBlockIndex
             && g_decalsBufferDepth.Load(int3(value4, 0)).x >= input.sv_position0.z)
         {
@@ -740,6 +772,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
             float4 decalsBuffer2Sample = g_decalsBuffer2.Load(int3(value4, 0));
             float sum4 = 1.0 - decalsBuffer2Sample.w;
             float3 sum5 = decalsBuffer1Sample.xyz * 2.0 - 1.0;
+
             diffuseMapXyz = diffuseMapXyz * sum4 + decalsBuffer2Sample.xyz;
             value3 = value3 * sum4 + g_decalsBuffer0.Load(int3(value4, 0)).yx;
             value5 = normalize(float3(lerp(sum, dot(input.texcoord2, sum5), decalsBuffer1Sample.w),
@@ -755,14 +788,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input12 : SV_IsFrontFace, uniform boo
     {
         value5 = float3(sum, sum1, value1);
     }
+
     if (GpuDecalsEnable)
     {
         value5 = condition ? normalize(value5) : value5;
     }
+
     output.sv_target0 = float4(value3.yx, 0.0, (applyOverlay ? value7.y : value7.x) * 0.003921569);
     output.sv_target2 = float4(diffuseMapXyz, 0.0);
     output.sv_target1 = float4(normalize(value5.z * (value6 * input.texcoord1)
         + (value5.x * input.texcoord2 + value5.y * input.texcoord3)) * 0.5 + 0.5, 1.0 - excludeMaskAndAOMapY);
+
     return output;
 }
 
@@ -814,6 +850,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
         + g_prevWorld[3].xyz;
     float3 sum16 = g_clampXYLocalCoords.y * g_prevWorld[0].xyz + g_prevWorld[1].xyz * g_clampXYLocalCoords.w
         + g_prevWorld[3].xyz;
+
     output.sv_position0 = mul(float4(float3(value3, value4, value5), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(instancingStream, float3(sum11, sum12, sum13)),
@@ -828,20 +865,25 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     output.texcoord9 = 0.0;
     output.texcoord10 = 0.0;
     output.texcoord11 = 0.0;
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

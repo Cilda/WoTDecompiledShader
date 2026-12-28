@@ -295,11 +295,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -317,23 +319,28 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float4 atlasTexture1Sample = tex2Dlod(g_atlasSampler1Sampler, float4(sum1, 0.0, 0.0));
     float product = (1.0 - atlasTexture1Sample.x) * atlasTexture1Sample.w;
     float value = product;
+
     [loop]
     for (int index = 0; index < 2; index++)
     {
         float sum2 = float(index) + 1.0;
         int index1 = 0;
+
         [loop]
         while (index1 < 8)
         {
             float4 atlasTexture1Sample1 = tex2Dlod(g_atlasSampler1Sampler,
                 float4(sum2 * fxo_table1_0[index1] * g_offsetMult.xy + sum1, 0.0, 0.0));
             float product1 = (1.0 - atlasTexture1Sample1.x) * atlasTexture1Sample1.w;
+
             index1 += 1;
             product = min(product1, product);
             value = max(product1, value);
         }
     }
+
     output.sv_target0 = value - product;
+
     return output;
 }
 

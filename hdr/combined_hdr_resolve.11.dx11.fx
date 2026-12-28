@@ -457,9 +457,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -470,6 +472,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
 {
     PS_OUTPUT output;
     float2 value1;
+
     if (PostSettingsQuality <= 1)
     {
         value1 = tex2Dlod(g_distortionTextureLINEARSampler,
@@ -480,6 +483,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value1 = input.texcoord1;
     }
+
     float4 hDRMapSample = tex2Dlod(g_HDRMapLINEARSampler,
         float4(min(1.0 - g_HDRMapDRRParams.zw, value1) * g_HDRMapDRRParams.xy, 0.0, 0.0));
     float2 product1 = (input.texcoord1 * float2(2.0, -2.0) + float2(-1.0, 1.0)) * g_vignetteParams.w;
@@ -488,6 +492,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     float4 avgLumMapSample = tex2D(g_avgLumMapSampler, float2(0.0, 0.0));
     float sum, sum1, sum2;
     float4 value;
+
     if (EnableFilmGrain)
     {
         sum = g_grainParameters2.x - input.texcoord1.y;
@@ -495,16 +500,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
         sum1 = g_grainParameters1.x - value.z;
         sum2 = g_grainParameters2.x - value.w;
     }
+
     float2 sum3;
+
     if (EnableLensFlare)
     {
         sum3 = 1.0 - g_lensFlareMapDRRParams.zw;
     }
+
     float value4;
     float3 product, value5;
+
     if (EnableBloom || EnableLensFlare || EnablePBSBloom)
     {
         float4 dirtMapSample = tex2Dlod(dirtSampler, float4(input.texcoord1, 0.0, 0.0));
+
         if (EnableBloom || EnablePBSBloom)
         {
             float sum4 = dot(dirtMapSample.xyz, float3(0.2125, 0.7154, 0.0721)) - 1.0;
@@ -512,6 +522,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
                 input.texcoord1);
             float factor, factor1;
             float4 product3, product4;
+
             if (UseNewBloom)
             {
                 factor = saturate((g_pbsBloomParams2.z * sum4 + 1.0) * g_pbsBloomParams2.x);
@@ -525,6 +536,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
                     * g_bloomParams2.y;
                 value4 = -saturate(product4.w) * factor1;
             }
+
             if (UseNewBloom)
             {
                 value4 = -saturate(product3.w) * factor;
@@ -533,11 +545,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
             {
                 value5 = factor1 * (product4.xyz * g_bloomParams1.xyz);
             }
+
             if (UseNewBloom)
             {
                 value5 = factor * (product3.xyz * g_pbsBloomParams1.xyz);
             }
         }
+
         if (EnableLensFlare)
         {
             product = (dirtMapSample.xyz * dirtMapSample.xyz + 0.05) * 20.0
@@ -545,7 +559,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
                 0.0);
         }
     }
+
     float3 value2;
+
     if (EnableGodRays)
     {
         value2 = max(tex2D(g_godRaysMapLINEARSampler, min(1.0 - g_godRaysMapDRRParams.zw, value1)
@@ -555,12 +571,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value2 = product;
     }
+
     float ratio1;
+
     if (ToneMappingFilter == 0)
     {
         ratio1 = (g_params.z + 1.0) / avgLumMapSample.x;
     }
+
     float3 hDRMapXyz;
+
     if (!EnableBloom && !EnablePBSBloom)
     {
         hDRMapXyz = hDRMapSample.xyz;
@@ -569,15 +589,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         hDRMapXyz = hDRMapSample.xyz * (value4 + 1.0) + value5;
     }
+
     if (EnableGodRays || EnableLensFlare)
     {
         hDRMapXyz += value2;
+
         if (EnableGodRays && EnableLensFlare)
         {
             hDRMapXyz += product;
         }
     }
+
     float value6;
+
     if (EnableFilmGrain)
     {
         value6 = hDRMapXyz.x * (frac(sin(dot(float2(g_grainParameters1.x + value.x, g_grainParameters2.x + value.y),
@@ -587,7 +611,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value6 = hDRMapXyz.x;
     }
+
     float value7;
+
     if (EnableFilmGrain)
     {
         value7 = hDRMapXyz.y * (frac(sin(dot(float2(sum1 + 1.0, sum2 + 1.0), float2(103.9184, 625.864))) * 43758.547)
@@ -597,7 +623,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value7 = hDRMapXyz.y;
     }
+
     float value8;
+
     if (EnableFilmGrain)
     {
         value8 = hDRMapXyz.z * (frac(sin(dot(float2(input.texcoord1.x + g_grainParameters1.x, sum + 1.0),
@@ -607,10 +635,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value8 = hDRMapXyz.z;
     }
+
     float blended = lerp(g_vignetteParams.x, value6, product2);
     float blended1 = lerp(g_vignetteParams.y, value7, product2);
     float blended2 = lerp(g_vignetteParams.z, value8, product2);
     float ratio4, product7, ratio2, ratio3, product5, product6;
+
     if (ToneMappingFilter != 0)
     {
         ratio2 = blended / avgLumMapSample.x;
@@ -623,7 +653,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
         product6 = ratio1 * blended1;
         product7 = ratio1 * blended2;
     }
+
     float value9;
+
     if (ToneMappingFilter == 1)
     {
         value9 = saturate(ratio3 * (ratio3 * 2.51 + 0.03) / (ratio3 * (ratio3 * 2.43 + 0.59) + 0.14));
@@ -636,7 +668,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value9 = 1.0 - exp2(pow(ratio4, g_params.z) * -3.0);
     }
+
     float value10;
+
     if (ToneMappingFilter == 1)
     {
         value10 = saturate(ratio2 * (ratio2 * 2.51 + 0.03) / (ratio2 * (ratio2 * 2.43 + 0.59) + 0.14));
@@ -649,7 +683,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value10 = saturate((exp2(-1.0 / (max(product6, 0.0) * 2.0 + g_params.z)) - g_params.w) * g_params.x);
     }
+
     float value11;
+
     if (ToneMappingFilter == 1)
     {
         value11 = saturate(ratio4 * (ratio4 * 2.51 + 0.03) / (ratio4 * (ratio4 * 2.43 + 0.59) + 0.14));
@@ -662,17 +698,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
     {
         value11 = 1.0 - exp2(pow(ratio3, g_params.z) * -3.0);
     }
+
     float rgbCubeMap3DY = pow(value10, g_gammaCorrection.w);
     float rgbCubeMap3DZ = pow(value9, g_gammaCorrection.w);
     float power = pow(value11, g_gammaCorrection.w);
     float rgbCubeMap3DX;
     float3 blended3;
     float4 rgbCubeMap3DSample;
+
     if (EnableColorGrading && !IsLUT3D)
     {
         float product8 = min(rgbCubeMap3DZ, 1.0) * 0.9375;
         float product9 = min(power, 1.0) * 0.9375;
         float value12;
+
         if (ToneMappingFilter == 1)
         {
             value12 = product8;
@@ -682,10 +721,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
             value12 = product9;
             product9 = product8;
         }
+
         float sum5 = value12 + 0.03125;
         float sum6 = product9 + 0.0;
         float sum7 = min(rgbCubeMap3DY, 1.0) * 0.9375 + 0.03125;
         float value13;
+
         if (ToneMappingFilter != 0)
         {
             value13 = sum5;
@@ -695,8 +736,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
             value13 = sum7;
             sum7 = sum5;
         }
+
         float value14 = frac(sum6 * 16.0);
         float product10 = (sum6 * 16.0 - value14 + sum7) * 0.0625;
+
         blended3 = lerp(tex2Dlod(g_rgbCubeMapSampler, float4(float2(product10, value13), 0.0, 0.0)).xyz,
             tex2Dlod(g_rgbCubeMapSampler, float4(float2(product10 + 0.0625, value13 + 0.0), 0.0, 0.0)).xyz, value14);
     }
@@ -709,6 +752,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
         else
         {
             rgbCubeMap3DX = rgbCubeMap3DY;
+
             if (ToneMappingFilter == 1)
             {
                 rgbCubeMap3DY = rgbCubeMap3DZ;
@@ -717,17 +761,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
             {
                 rgbCubeMap3DY = power;
             }
+
             if (ToneMappingFilter == 1)
             {
                 rgbCubeMap3DZ = power;
             }
         }
+
         if (EnableColorGrading)
         {
             rgbCubeMap3DSample = g_rgbCubeMap3D.Sample(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
                 float3(rgbCubeMap3DX, rgbCubeMap3DY, rgbCubeMap3DZ));
         }
     }
+
     if (EnableColorGrading)
     {
         if (!IsLUT3D)
@@ -738,6 +785,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
         {
             rgbCubeMap3DX = rgbCubeMap3DSample.x;
         }
+
         if (!IsLUT3D)
         {
             rgbCubeMap3DY = blended3.y;
@@ -746,6 +794,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
         {
             rgbCubeMap3DY = rgbCubeMap3DSample.y;
         }
+
         if (!IsLUT3D)
         {
             rgbCubeMap3DZ = blended3.z;
@@ -755,8 +804,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableBloom, uniform bool Ena
             rgbCubeMap3DZ = rgbCubeMap3DSample.z;
         }
     }
+
     output.sv_target0 = float4(lerp(float3(rgbCubeMap3DX, rgbCubeMap3DY, rgbCubeMap3DZ), g_fadeParams.xyz,
         g_fadeParams.w), 0.0);
+
     return output;
 }
 

@@ -331,6 +331,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = float4(input.texcoord0, 0.0, 0.0);
     output.texcoord2 = 0.0;
@@ -338,13 +339,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         : product1, condition ? sum1 * g_localFogForwardParams.w : sum1);
     output.texcoord4 = transformed1.w;
     output.texcoord5 = transformed1;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 255.0;
+
     return output;
 }
 
@@ -353,28 +357,36 @@ PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
     PS_OUTPUT_1 output;
     float2 sum = input.texcoord5.xy / input.texcoord5.w + 1.0;
     float4 emissiveMapSample = tex2D(diffuseSampler, float2(sum.x * 1.5, (1.0 - sum.y * 0.5) * 3.0));
+
     output.sv_target0 = float4(pow(emissiveMapSample.xyz, g_gammaCorrection.x), emissiveMapSample.w);
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_world).xyz, 1.0), g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.77;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.9;
+
     return output;
 }
 

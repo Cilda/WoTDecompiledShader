@@ -484,6 +484,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     bool condition = 0.0 != g_localFogForwardEnable.x;
     bool3 condition1 = int3(0, 1, 2) < g_enabledProjectionDecalsCount;
     float value9, value7, value10, value8;
+
     if (condition1.x)
     {
         float3 product2 = g_projectionDecal1RotationQuaternion.xyw * g_projectionDecal1RotationQuaternion.xyx;
@@ -508,6 +509,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float2 ratio1 = 2.0 / g_projectionDecal1ScaleMaxAngleCos.xz;
         float ratio2 = 1.0 / g_projectionDecal1ScaleMaxAngleCos.y;
         float dotProduct1 = dot(-normalize(float3(sum10, sum14.x, sum13)), normalize(float3(sum, sum1, sum2)));
+
         value9 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio2 * sum10, sum14.x * ratio2, ratio2 * sum13,
             dot(float2(-dot(float3(sum10, sum14.x, sum13), g_projectionDecal1PosDoubleSided.xyz), 1.0),
@@ -528,7 +530,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value10 = 0.0;
         value8 = 0.0;
     }
+
     float value13, value11, value14, value12;
+
     if (condition1.y)
     {
         float3 product7 = g_projectionDecal2RotationQuaternion.xyw * g_projectionDecal2RotationQuaternion.xyx;
@@ -553,6 +557,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float2 ratio3 = 2.0 / g_projectionDecal2ScaleMaxAngleCos.xz;
         float ratio4 = 1.0 / g_projectionDecal2ScaleMaxAngleCos.y;
         float dotProduct2 = dot(-normalize(float3(sum24, sum28.x, sum27)), normalize(float3(sum, sum1, sum2)));
+
         value13 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio4 * sum24, ratio4 * sum28.x, ratio4 * sum27,
             dot(float2(-dot(float3(sum24, sum28.x, sum27), g_projectionDecal2PosDoubleSided.xyz), 1.0),
@@ -573,7 +578,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value14 = 0.0;
         value12 = 0.0;
     }
+
     float value17, value15, value18, value16;
+
     if (condition1.z)
     {
         float3 product12 = g_projectionDecal3RotationQuaternion.xyw * g_projectionDecal3RotationQuaternion.xyx;
@@ -598,6 +605,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float2 ratio5 = 2.0 / g_projectionDecal3ScaleMaxAngleCos.xz;
         float ratio6 = 1.0 / g_projectionDecal3ScaleMaxAngleCos.y;
         float dotProduct3 = dot(-normalize(float3(sum38, sum42.x, sum41)), normalize(float3(sum, sum1, sum2)));
+
         value17 = dot(float4(input.position0.xyz, 1.0),
             float4(ratio6 * sum38, sum42.x * ratio6, ratio6 * sum41,
             dot(float2(-dot(float3(sum38, sum42.x, sum41), g_projectionDecal3PosDoubleSided.xyz), 1.0),
@@ -618,6 +626,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         value18 = 0.0;
         value16 = 0.0;
     }
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(mul(float3(sum, sum1, sum2), (float3x3)g_world));
@@ -631,6 +640,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord6 = float4(value7, value8, value9, value10);
     output.texcoord7 = float4(value11, value12, value13, value14);
     output.texcoord9 = float4(value15, value16, value17, value18);
+
     return output;
 }
 
@@ -658,12 +668,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
         * (saturate(dot(-g_sunLight.m_dir.yzx, direction)) * g_sunLight.m_color.xyz);
     float sum2 = product3.x + product1.x * max(dot(g_sh9[0], float4(1.0, direction)), 0.0001);
     float sum3 = product3.y + product1.y * max(dot(g_sh9[1], float4(1.0, direction)), 0.0001);
+
     output.sv_target0 = float4(aoMapSample.x * sum2 * input.texcoord5.w + input.texcoord5.x, aoMapSample.x * sum3
         * input.texcoord5.w + input.texcoord5.y, aoMapSample.x * (product3.z + product2) * input.texcoord5.w
         + input.texcoord5.z, 0.0);
+
     if (AlphaTestEnable)
     {
         float diffuseMapW;
+
         if (g_alphaFromAlbedo)
         {
             diffuseMapW = diffuseMapSample.w;
@@ -672,11 +685,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable, uniform bool
         {
             diffuseMapW = tex2D(alphaTestSmlSampler, input.texcoord0).x;
         }
+
         if (diffuseMapW - float(alphaReference) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     return output;
 }
 

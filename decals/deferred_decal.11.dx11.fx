@@ -353,6 +353,8 @@ Texture2D g_afAtlasTexturePrevFrame3;
 Texture2D g_vtHeightMapAtlas0Texture;
 Texture2D g_vtHeightMapFrustum0IndirectionTexture;
 
+#define FXO_DEPTHFUNC(x0, x1) (x0) ? (x1) ? LEQUAL : GEQUAL : (x1) ? GEQUAL : LEQUAL
+
 SamplerState SS_FILTER_POINT_ADDRESS_CLAMP_shared {
         AddressU = CLAMP;
         AddressV = CLAMP;
@@ -508,6 +510,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float4 row4 = g_decalInstancingStream[value].row4;
     float4 value2 = floor(row4);
     float2 blended = lerp(value2.zw * 0.003921569, value2.xy * 0.003921569, input.texcoord0.y);
+
     output.sv_position0 = mul(float4(float3(dot(float4(input.position0, 1.0),
         float4(product4, product7, sum7 * row22, row1.x)),
         dot(float4(input.position0, 1.0), float4(product5, product9, sum8.y * row22, row1.y)),
@@ -525,6 +528,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord7 = float4(sum4.y, sum1.x, sum3, 1.0);
     output.texcoord8 = float4(-sum7, -sum8.y, -sum9, 0.0);
     output.texcoord9 = 0.0;
+
     return output;
 }
 
@@ -534,9 +538,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     float2 product1 = input.sv_position0.xy * g_screen.zw;
     float2 sum8 = input.texcoord4.zw + input.texcoord4.xy;
     float product6 = frac(input.texcoord2.w) * 1.001001;
+
     output.sv_target1 = 0.0;
+
     float2 product5;
     float3 ratio, ratio1;
+
     if (!IsRenderingVirtualTexture)
     {
         float4 product = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
@@ -545,15 +552,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
         float4 transformed = mul(float4(float3(sum.xy, 1.0
             / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(product.xy, 0.0, value)).x)), 1.0),
             g_worldReconstructionMat);
+
         ratio = transformed.xyz / transformed.w;
+
         float4 transformed1 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0
             / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(product1, 0.0, value)).x)), 1.0),
             g_worldReconstructionMat);
+
         ratio1 = transformed1.xyz / transformed1.w;
+
         float4 transformed3 = mul(float4(float3(sum.zw, 1.0
             / abs(tex2Dlod(g_hierarchicalZMapSampler, float4(product.zw, 0.0, value)).x)), 1.0),
             g_worldReconstructionMat);
         float3 ratio3 = transformed3.xyz / transformed3.w;
+
         product5 = (ratio3.x * input.texcoord0.xy
             + (ratio3.y * input.texcoord1.xy + (ratio3.z * input.texcoord2.xy + input.texcoord3.xy)))
             * float2(0.5, -0.5);
@@ -562,9 +574,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         float4 transformed2 = mul(float4(float3(product1 * float2(2.0, -2.0) + float2(-1.0, 1.0),
             tex2Dlod(g_depthSampler, float4(product1, 0.0, 0.0)).x), 1.0), g_invViewProjMat);
+
         ratio1 = transformed2.xyz / transformed2.w;
         ratio = ratio1;
     }
+
     float2 sum1 = ratio1.x * input.texcoord0.xz
         + (ratio1.y * input.texcoord1.xz + (ratio1.z * input.texcoord2.xz + input.texcoord3.xz));
     float factor = saturate(sum1.y * 2.0);
@@ -572,6 +586,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     float product2 = (ratio.x * input.texcoord0.y
         + (ratio.y * input.texcoord1.y + (ratio.z * input.texcoord2.y + input.texcoord3.y))) * -0.5;
     float value1;
+
     if (IsRenderingVirtualTexture)
     {
         value1 = product2;
@@ -581,6 +596,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
         value1 = (ratio1.x * input.texcoord0.y
             + (ratio1.y * input.texcoord1.y + (ratio1.z * input.texcoord2.y + input.texcoord3.y))) * -0.5;
     }
+
     float2 blended = lerp(input.texcoord5.xy, input.texcoord5.zw, sum2);
     float sum3 = 1.0 - blended.x - blended.y;
     float ratio2 = (value1 + 0.5 - blended.x) / sum3;
@@ -591,6 +607,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     float value6 = max(sum4, input.texcoord4.x);
     float value7 = max(sum5, input.texcoord4.y);
     float value8;
+
     if (IsRenderingVirtualTexture)
     {
         value8 = min(sum8.x, value6);
@@ -599,7 +616,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value8 = min(value6, sum8.x);
     }
+
     float value9;
+
     if (IsRenderingVirtualTexture)
     {
         value9 = min(sum8.y, value7);
@@ -608,10 +627,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value9 = min(value7, sum8.y);
     }
+
     float sum9 = value8 - sum4;
     float sum10 = value9 - sum5;
     float value10 = ratio2 - ratio2 * ratio2 < 0.0 ? 0.0 : 1.0;
     float sum6, value2, sum7;
+
     if (IsRenderingVirtualTexture)
     {
         sum6 = product3 * input.texcoord4.z + input.texcoord4.x;
@@ -625,7 +646,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
             + (ratio.y * input.texcoord1.x + (ratio.z * input.texcoord2.x + input.texcoord3.x))) * 0.5 + 0.5 - sum2)
             * abs(input.texcoord6.x));
     }
+
     float value3;
+
     if (IsRenderingVirtualTexture)
     {
         value3 = ddx(sum7);
@@ -634,7 +657,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value3 = input.texcoord1.w * (((product2 - blended.x + 0.5) / sum3 - ratio2) * abs(input.texcoord6.y));
     }
+
     float value4;
+
     if (IsRenderingVirtualTexture)
     {
         value4 = ddy(sum6);
@@ -643,7 +668,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value4 = input.texcoord0.w * ((product5.x + 0.5 - sum2) * abs(input.texcoord6.x));
     }
+
     float value5;
+
     if (IsRenderingVirtualTexture)
     {
         value5 = ddy(sum7);
@@ -652,11 +679,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value5 = input.texcoord1.w * (((product5.y - blended.x + 0.5) / sum3 - ratio2) * abs(input.texcoord6.y));
     }
+
     float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler,
         float2(frac(product3) * input.texcoord4.z + input.texcoord4.x, frac(product4) * input.texcoord4.w
         + input.texcoord4.y), float2(value2, value3), float2(value4, value5));
+
     output.sv_target0 = float4(map1Sample.xyz, product6
         * (value10 * ((dot(float2(sum9, sum10), float2(sum9, sum10)) != 0.0 ? 0.0 : 1.0) * (factor * map1Sample.w))));
+
     return output;
 }
 
@@ -697,6 +727,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
     float4 row4 = g_decalInstancingStream[value].row4;
     float4 value2 = floor(row4);
     float2 blended = lerp(value2.zw * 0.003921569, value2.xy * 0.003921569, input.texcoord0.y);
+
     output.sv_position0 = mul(float4(float3(dot(float4(input.position0, 1.0),
         float4(product5, sum7.x * row22, product9, row1.x)),
         dot(float4(input.position0, 1.0), float4(product6, sum4.x * row22, product7, row1.y)),
@@ -717,6 +748,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
     output.texcoord9 = float4(g_decalInstancingStream[value].customField0.yx,
         saturate(g_decalInstancingStream[value].customField1.zw) * 0.999
         + floor(999.0 * g_decalInstancingStream[value].customField1.xy));
+
     return output;
 }
 
@@ -733,10 +765,13 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     float2 value6 = float2((0.0 < input.texcoord6.xy ? 1 : 0) + (input.texcoord6.xy < 0.0 ? -1 : 0));
     float2 sum4 = 0.5 - value6 * 0.5;
     float product7 = frac(input.texcoord2.w) * 1.001001;
+
     output.sv_target1 = 0.0;
+
     float value14;
     float3 ratio, value2, ratio1;
     float4 transformed1;
+
     if (!IsRenderingVirtualTexture)
     {
         float4 product = (input.sv_position0.xyxy + float4(1.0, 0.0, 0.0, 1.0)) * g_screen.zwzw;
@@ -745,29 +780,39 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
         float4 transformed = mul(float4(float3(sum.xy, 1.0
             / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.xy, value).x)), 1.0),
             g_worldReconstructionMat);
+
         ratio = transformed.xyz / transformed.w;
+
         float value1 = ceil(g_texObjKind.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, 0.0).w * 255.0);
+
         transformed1 = mul(float4(float3(product1 / g_DRRParams.xy - g_TAAParams.xy, 1.0
             / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product1, value).x)), 1.0),
             g_worldReconstructionMat);
+
         float4 transformed3 = mul(float4(float3(sum.zw, 1.0
             / abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product.zw, value).x)), 1.0),
             g_worldReconstructionMat);
+
         ratio1 = transformed3.xyz / transformed3.w;
+
         float value12 = value1 >= 128.0 ? value1 - 128.0 : value1;
         float value13 = value12 >= 64.0 ? value12 - 64.0 : value12;
+
         value14 = value13 >= 32.0 ? value13 - 32.0 : value13;
     }
     else
     {
         float4 transformed2 = mul(float4(float3(product1 * float2(2.0, -2.0) + float2(-1.0, 1.0),
             tex2Dlod(g_depthSampler, float4(product1, 0.0, 0.0)).x), 1.0), g_invViewProjMat);
+
         value2 = transformed2.xyz / transformed2.w;
     }
+
     if (!IsRenderingVirtualTexture)
     {
         value2 = transformed1.xyz / transformed1.w;
     }
+
     float3 sum1 = value2.x * input.texcoord0.xyz
         + (value2.y * input.texcoord1.xyz + (value2.z * input.texcoord2.xyz + input.texcoord3.xyz));
     float2 sum2 = sum1.xy * float2(0.5, -0.5) + 0.5;
@@ -783,6 +828,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     float ratio2 = (sum2.y - blended.x) / (1.0 - blended.x - blended.y);
     bool condition = ratio2 - ratio2 * ratio2 < 0.0;
     float value15;
+
     if (IsRenderingVirtualTexture)
     {
         value15 = 0.14285715;
@@ -791,10 +837,12 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value15 = (value14 - float(int(value14) / 8) * 8.0) * 0.14285715;
     }
+
     float4 bitwiseLUTMapSample = tex2Dlod(g_bitwiseLUTMapSmlSampler,
         float4(float2(floor(input.texcoord2.w) * 0.003921569, value15), 0.0, 0.0));
     float sum8, value7, sum7;
     float2 product2, product3;
+
     if (!IsRenderingVirtualTexture)
     {
         product2 = ((ratio.x * input.texcoord0.xy
@@ -810,7 +858,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
         sum8 = sum6 * input.texcoord4.w + input.texcoord4.y;
         value7 = ddx(sum7);
     }
+
     float value8;
+
     if (!IsRenderingVirtualTexture)
     {
         value7 = input.texcoord0.w * product2.x;
@@ -819,7 +869,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value8 = ddx(sum8);
     }
+
     float value9;
+
     if (!IsRenderingVirtualTexture)
     {
         value8 = input.texcoord1.w * product2.y;
@@ -828,7 +880,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value9 = ddy(sum7);
     }
+
     float value10;
+
     if (!IsRenderingVirtualTexture)
     {
         value9 = input.texcoord0.w * product3.x;
@@ -837,15 +891,19 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input, uniform bool IsRenderingVirtualTexture)
     {
         value10 = ddy(sum8);
     }
+
     if (!IsRenderingVirtualTexture)
     {
         value10 = input.texcoord1.w * product3.y;
     }
+
     float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler,
         float2(frac(sum5) * input.texcoord4.z + input.texcoord4.x, frac(sum6) * input.texcoord4.w + input.texcoord4.y),
         float2(value7, value8), float2(value9, value10));
+
     output.sv_target0 = float4(map1Sample.xyz, product7
         * ((condition ? 0.0 : 1.0) * (value11 * (factor * (value5 * map1Sample.w)))) * bitwiseLUTMapSample.x);
+
     return output;
 }
 
@@ -854,10 +912,12 @@ VS_OUTPUT_1 fxo_entry4(VS_INPUT_1 input)
     VS_OUTPUT_1 output;
     uint value = uint(input.texcoord4);
     float2 row3 = g_decalInstancingStream[value].row3.zw;
+
     output.sv_position0 = input.position0.w * g_viewProjMat[3] + mul(input.position0.xyz, (float3x4)g_viewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord0 * row3);
     output.texcoord1 = float4(g_decalInstancingStream[value].row3.xy, row3);
     output.texcoord2 = input.color0.w;
+
     return output;
 }
 
@@ -868,12 +928,15 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input)
     float4 map1Sample = tex2Dgrad(g_atlasMap1SmlSampler, sum, ddx(input.texcoord0.zw), ddy(input.texcoord0.zw));
     float2 sum1 = min(input.texcoord1.zw + input.texcoord1.xy, max(sum, input.texcoord1.xy)) - sum;
     float product = (dot(sum1, sum1) != 0.0 ? 0.0 : input.texcoord2) * map1Sample.w;
+
     if (product < 0.001)
     {
         discard;
     }
+
     output.sv_target0 = float4(map1Sample.xyz, product);
     output.sv_target1 = 0.0;
+
     return output;
 }
 
@@ -893,7 +956,7 @@ technique PBS
             DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            DepthFunc = FXO_DEPTHFUNC(g_reverseDepthEnable, g_cameraIsInsideDecal);
             CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
             StencilFunc = (g_useStencil) ? LESS : DISABLE;
@@ -932,7 +995,7 @@ technique PBSDisplacement
             DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            DepthFunc = FXO_DEPTHFUNC(g_reverseDepthEnable, g_cameraIsInsideDecal);
             CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
             StencilFunc = (g_useStencil) ? LESS : DISABLE;
@@ -971,7 +1034,7 @@ technique PBSParallax
             DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            DepthFunc = FXO_DEPTHFUNC(g_reverseDepthEnable, g_cameraIsInsideDecal);
             CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
             StencilFunc = (g_useStencil) ? LESS : DISABLE;
@@ -1010,7 +1073,7 @@ technique PBSRoad
             DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            DepthFunc = FXO_DEPTHFUNC(g_reverseDepthEnable, g_cameraIsInsideDecal);
             CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
             StencilFunc = (g_useStencil) ? LESS : DISABLE;
@@ -1049,7 +1112,7 @@ technique RoadMesh
             DepthAccess = (g_isRenderingVirtualTexture) ? NONE : READ;
             DepthBias = 0.0;
             SlopeScaledDepthBias = 0.0;
-            DepthFunc = (g_reverseDepthEnable) ? (g_cameraIsInsideDecal) ? LEQUAL : GEQUAL : (g_cameraIsInsideDecal) ? GEQUAL : LEQUAL;
+            DepthFunc = FXO_DEPTHFUNC(g_reverseDepthEnable, g_cameraIsInsideDecal);
             CullMode = (g_cameraIsInsideDecal) ? CW : CCW;
             FillMode = SOLID;
             StencilFunc = (g_useStencil) ? LESS : DISABLE;

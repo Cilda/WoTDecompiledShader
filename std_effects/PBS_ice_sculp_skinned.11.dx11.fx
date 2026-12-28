@@ -390,6 +390,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum24 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
@@ -403,6 +404,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(sum1, sum2, sum3);
     output.texcoord5 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum24 * g_localFogForwardParams.w : sum24);
+
     return output;
 }
 
@@ -423,9 +425,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float product1 = albedoMapSample.y * max(dot(g_sh9[1], float4(1.0, direction1)), 0.0001);
     float3 product2 = (albedoMapSample.xyz * saturate(sum1) + (0.0 < sum1 ? 1.0 : 0.0) * pow(factor, normalMapSample.x)
         * normalMapSample.z) * g_sunLight.m_color.xyz;
+
     output.sv_target0 = float4((product2.x + product) * input.texcoord5.w + input.texcoord5.x, (product2.y + product1)
         * input.texcoord5.w + input.texcoord5.y, (product2.z + albedoMapSample.z * value) * input.texcoord5.w
         + input.texcoord5.z, 1.0);
+
     return output;
 }
 

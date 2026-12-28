@@ -66,9 +66,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0, 0.0, 1.0);
     output.texcoord0 = (input.texcoord0 - 0.5) * g_uvTransform.zw + (g_uvTransform.xy + 0.5);
     output.texcoord1 = input.texcoord0 * g_backgroundUVScale.xy;
+
     return output;
 }
 
@@ -76,6 +78,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 backgroundMapXyzw;
+
     if (!g_backgroundFill)
     {
         backgroundMapXyzw = tex2D(g_backgroundMapSmplSampler, input.texcoord1);
@@ -84,7 +87,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     {
         backgroundMapXyzw = g_backgroundColor;
     }
+
     float4 diffuseMapArrayXyzw;
+
     if (g_isArray)
     {
         diffuseMapArrayXyzw = g_diffuseMapArray.SampleLevel(SS_TEXTURE_VIEWER_shared,
@@ -94,15 +99,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     {
         diffuseMapArrayXyzw = g_diffuseMap.SampleLevel(SS_TEXTURE_VIEWER_shared, input.texcoord0, g_mip);
     }
+
     bool2 condition = input.texcoord0 < 0.0;
     bool2 condition1 = 1.0 < input.texcoord0;
     bool condition2 = condition.y || condition1.x || condition.x;
     float4 product = diffuseMapArrayXyzw * g_colorMultiplier;
     float factor = saturate(g_grayscaleMode ? 1.0 : g_disableAlpha ? 1.0 : product.w);
+
     output.sv_target0 = condition1.y || condition2 ? backgroundMapXyzw
         : float4(lerp(backgroundMapXyzw.xyz,
         saturate(g_grayscaleMode ? dot(diffuseMapArrayXyzw, g_colorMultiplier) : product.xyz), factor),
         lerp(backgroundMapXyzw.w, factor, factor));
+
     return output;
 }
 

@@ -422,19 +422,23 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = abs(tex2Dlod(g_hierarchicalZMapSampler,
         float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 1.0)).x);
+
     return output;
 }
 
@@ -447,7 +451,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float product = factor * factor;
     float product1 = product * product * 1.13;
     float3 power = pow(sSRMapSample.xyz * product1, 0.45);
+
     output.sv_target0 = float4(power / (power + 1.0), product1 / (product1 + 1.0));
+
     return output;
 }
 
@@ -455,6 +461,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 value4;
+
     if (g_advancedFilter)
     {
         float2 sum = 1.0 - g_sourceTextureDRRParams.zw;
@@ -474,6 +481,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
         float4 sourceTextureSample = tex2Dlod(g_sourceTextureLINEARSampler,
             float4(float2(min(sum.x, input.texcoord1.x - g_texParams.x) * g_sourceTextureDRRParams.x, product1), 0.0,
             g_texParams.z));
+
         value4 = (min(max(sourceTextureSample, 0.0), 100.0) + (value3 + (value2 + (value + value1)))) * 0.2;
     }
     else
@@ -482,7 +490,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
             float4(min(1.0 - g_sourceTextureDRRParams.zw, input.texcoord1) * g_sourceTextureDRRParams.xy, 0.0,
             g_texParams.z)), 0.0), 100.0);
     }
+
     output.sv_target0 = value4;
+
     return output;
 }
 
@@ -551,8 +561,10 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform bool UseStencil)
         : float2(0.19999999, 0.8);
     float sum3 = min(length(transformed1.xy / value2 * float2(0.5, -0.5) + 0.5 - sourceTextureSample4.xy) * 100.0, 1.0)
         * value6.y + value6.x;
+
     output.sv_target0 = float4(lerp(value1, min(max(blended, 0.0), 100.0), sum3),
         lerp(saturate(prevTextureSample.w), saturate(lerp(sourceTextureSample4.w, ratio, product2)), sum3));
+
     if (!UseStencil)
     {
         if (0.999 - abs(tex2Dlod(g_depthTexturePOINTSampler,
@@ -561,6 +573,7 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input, uniform bool UseStencil)
             discard;
         }
     }
+
     return output;
 }
 
@@ -568,309 +581,122 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform bool ConeTracing, uniform bool Imp
     uniform bool UseStencil, uniform bool WaterSSRonly)
 {
     PS_OUTPUT output;
+    float2 factor = saturate(input.texcoord1);
+    float4 depthTextureSample = tex2Dlod(g_depthTexturePOINTSampler,
+        float4(factor * g_depthTextureDRRParams.xy, 0.0, 0.0));
+    bool condition = depthTextureSample.x < 0.0;
+    float2 product = factor * g_DRRParams.xy;
+    float4 gBufferChannel0Sample = g_GBufferChannel0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
+    float product1 = abs(depthTextureSample.x) * g_farPlane.x;
+    float3 value = condition ? float3(0.0, 1.0, 0.0)
+        : normalize(g_GBufferChannel1.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).xyz * 2.0 - 1.0);
+    float2 sum = input.texcoord1 - g_TAAParams.xy;
+    float3 blended = lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum.y),
+        lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum.y), sum.x);
+    float3 direction = normalize(product1 * blended);
+    float dotProduct = dot(direction, value);
+    float sum1 = dotProduct * 2.0;
+    float3 direction1 = normalize(lerp(value, normalize(direction - value * sum1), condition ? 1.0
+        : saturate(gBufferChannel0Sample.y * 1.35)));
+    float sum2 = 1.0 - saturate((saturate(dot(direction1, value)) - 0.7) * 10.0);
+
+    if (!UseStencil)
+    {
+        if (0.999 - abs(depthTextureSample.x) < 0.0)
+        {
+            discard;
+        }
+    }
+
     if (WaterSSRonly)
     {
-        if (UseStencil)
+        if (!condition)
         {
-            float2 factor = saturate(input.texcoord1);
-            float4 depthTextureSample = tex2Dlod(g_depthTexturePOINTSampler,
-                float4(factor * g_depthTextureDRRParams.xy, 0.0, 0.0));
-            bool condition = depthTextureSample.x < 0.0;
-            if (!condition)
-            {
-                discard;
-            }
-            float2 product = factor * g_DRRParams.xy;
-            float4 gBufferChannel0Sample = g_GBufferChannel0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product,
-                0.0);
-            float product1 = abs(depthTextureSample.x) * g_farPlane.x;
-            float3 value = condition ? float3(0.0, 1.0, 0.0)
-                : normalize(g_GBufferChannel1.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).xyz * 2.0
-                - 1.0);
-            float2 sum = input.texcoord1 - g_TAAParams.xy;
-            float3 blended = lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum.y),
-                lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum.y), sum.x);
-            float3 direction = normalize(product1 * blended);
-            float dotProduct = dot(direction, value);
-            float sum1 = dotProduct * 2.0;
-            float3 direction1 = normalize(lerp(value, normalize(direction - value * sum1), condition ? 1.0
-                : saturate(gBufferChannel0Sample.y * 1.35)));
-            float sum2 = 1.0 - saturate((saturate(dot(direction1, value)) - 0.7) * 10.0);
-            float product11, value8;
-            float2 value7;
-            if (sum2 < 0.01)
-            {
-                product11 = 0.0;
-                value8 = 0.0;
-                value7 = input.texcoord1;
-            }
-            else
-            {
-                float3 transformed = mul(float4(blended * product1 + g_cameraPos.xyz, 1.0), g_viewMat).xyz;
-                float3 transformed1 = mul(direction1, (float3x3)g_viewMat);
-                float3 sum3 = transformed + transformed1;
-                float product2 = g_jitteredProjMat[0].x * 0.5;
-                float product3 = g_jitteredProjMat[1].y * -0.5;
-                float value1 = max(sum3.z, 0.00001);
-                float sum4 = sum3.x * product2 / value1 + 0.5 - input.texcoord1.x;
-                float sum5 = sum3.y * product3 / value1 + 0.5 - input.texcoord1.y;
-                float2 sum6 = (dot(float2(sum4, sum5), float2(sum4, sum5)) == 0.0 ? 0.0 : normalize(float2(sum4, sum5))
-                    * g_screen.zw * 4.0) + input.texcoord1;
-                float4 depthTextureSample1 = tex2Dlod(g_depthTexturePOINTSampler,
-                    float4(saturate(sum6) * g_DRRParams.xy, 0.0, 0.0));
-                float4 blended1 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], sum6.y);
-                int value2 = int(g_params.y);
-                float value3 = length(float3(transformed.xy - lerp(blended1.xy, blended1.zw, sum6.x)
-                    * abs(depthTextureSample1.x), transformed.z - g_farPlane.x * abs(depthTextureSample1.x)));
-                int index = 0;
-                float factor1 = 0.0;
-                float value4 = 0.0;
-                float factor2 = 0.0;
-                [loop]
-                while (index < value2)
-                {
-                    float3 sum7 = transformed1 * value3 + transformed;
-                    float value5 = max(sum7.z, 0.00001);
-                    factor1 = saturate(product2 * sum7.x / value5 + 0.5);
-                    factor2 = saturate(product3 * sum7.y / value5 + 0.5);
-                    float4 depthTextureSample2 = tex2Dlod(g_depthTexturePOINTSampler,
-                        float4(float2(factor1 * g_DRRParams.x, factor2 * g_DRRParams.y), 0.0, 0.0));
-                    float4 blended2 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], factor2);
-                    value3 = length(float3(transformed.xy - lerp(blended2.xy, blended2.zw, factor1)
-                        * abs(depthTextureSample2.x), transformed.z - g_farPlane.x * abs(depthTextureSample2.x)));
-                    index += 1;
-                    value4 = sum7.z;
-                }
-                float product4 = factor1 * g_DRRParams.x;
-                float sum8 = 1.0 - saturate(abs(abs(tex2Dlod(g_depthTexturePOINTSampler,
-                    float4(float2(product4, factor2 * g_DRRParams.y), 0.0, 0.0)).x) * g_farPlane.x - value4)
-                    / g_params.z);
-                float sum9 = factor1 * 2.0 - 1.0;
-                float sum10 = 1.0 - factor2 * 2.0;
-                float product5 = abs(sum9) * abs(sum9);
-                float product6 = abs(sum10) * abs(sum10);
-                float product7 = product5 * (product5 * product5);
-                float product8 = product6 * (product6 * product6);
-                float product9 = abs(tex2Dlod(g_depthTexturePOINTSampler,
-                    float4(float2(factor1 * g_depthTextureDRRParams.x, factor2 * g_depthTextureDRRParams.y), 0.0,
-                    0.0)).x) * g_farPlane.x;
-                float sum11 = factor2 - g_TAAParams.y;
-                float3 transformed2 = mul(float4(lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum11),
-                    lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum11), factor1 - g_TAAParams.x) * product9
-                    + g_cameraPos.xyz, 1.0), g_lastViewProjMat).xyw;
-                float2 ratio = transformed2.xy / max(transformed2.z, 0.00001);
-                float2 product10 = abs(ratio) * abs(ratio);
-                float2 value6 = min(product10 * (product10 * product10), 1.0);
-                product11 = sum2 * min(1.0 - max(value6.y, value6.x), sum8 * (1.0 - max(product8, product7)));
-                bool condition1 = product11 < 0.01;
-                value8 = (condition1 ? g_farPlane.x : product9) / g_farPlane.x;
-                value7 = condition1 ? input.texcoord1 : saturate(ratio * float2(0.5, -0.5) + 0.5);
-            }
-            output.sv_target0 = float4(value7, value8, product11);
+            discard;
         }
-        else
-        {
-            float2 factor = saturate(input.texcoord1);
-            float4 depthTextureSample = tex2Dlod(g_depthTexturePOINTSampler,
-                float4(factor * g_depthTextureDRRParams.xy, 0.0, 0.0));
-            bool condition = depthTextureSample.x < 0.0;
-            if (0.999 - abs(depthTextureSample.x) < 0.0)
-            {
-                discard;
-            }
-            if (!condition)
-            {
-                discard;
-            }
-            float2 product = factor * g_DRRParams.xy;
-            float4 gBufferChannel0Sample = g_GBufferChannel0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product,
-                0.0);
-            float product1 = abs(depthTextureSample.x) * g_farPlane.x;
-            float3 value = condition ? float3(0.0, 1.0, 0.0)
-                : normalize(g_GBufferChannel1.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).xyz * 2.0
-                - 1.0);
-            float2 sum = input.texcoord1 - g_TAAParams.xy;
-            float3 blended = lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum.y),
-                lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum.y), sum.x);
-            float3 direction = normalize(product1 * blended);
-            float dotProduct = dot(direction, value);
-            float sum1 = dotProduct * 2.0;
-            float3 direction1 = normalize(lerp(value, normalize(direction - value * sum1), condition ? 1.0
-                : saturate(gBufferChannel0Sample.y * 1.35)));
-            float sum2 = 1.0 - saturate((saturate(dot(direction1, value)) - 0.7) * 10.0);
-            float product11, value8;
-            float2 value7;
-            if (sum2 < 0.01)
-            {
-                product11 = 0.0;
-                value8 = 0.0;
-                value7 = input.texcoord1;
-            }
-            else
-            {
-                float3 transformed = mul(float4(blended * product1 + g_cameraPos.xyz, 1.0), g_viewMat).xyz;
-                float3 transformed1 = mul(direction1, (float3x3)g_viewMat);
-                float3 sum3 = transformed + transformed1;
-                float product2 = g_jitteredProjMat[0].x * 0.5;
-                float product3 = g_jitteredProjMat[1].y * -0.5;
-                float value1 = max(sum3.z, 0.00001);
-                float sum4 = sum3.x * product2 / value1 + 0.5 - input.texcoord1.x;
-                float sum5 = sum3.y * product3 / value1 + 0.5 - input.texcoord1.y;
-                float2 sum6 = (dot(float2(sum4, sum5), float2(sum4, sum5)) == 0.0 ? 0.0 : normalize(float2(sum4, sum5))
-                    * g_screen.zw * 4.0) + input.texcoord1;
-                float4 depthTextureSample1 = tex2Dlod(g_depthTexturePOINTSampler,
-                    float4(saturate(sum6) * g_DRRParams.xy, 0.0, 0.0));
-                float4 blended1 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], sum6.y);
-                int value2 = int(g_params.y);
-                float value3 = length(float3(transformed.xy - lerp(blended1.xy, blended1.zw, sum6.x)
-                    * abs(depthTextureSample1.x), transformed.z - g_farPlane.x * abs(depthTextureSample1.x)));
-                int index = 0;
-                float factor1 = 0.0;
-                float value4 = 0.0;
-                float factor2 = 0.0;
-                [loop]
-                while (index < value2)
-                {
-                    float3 sum7 = transformed1 * value3 + transformed;
-                    float value5 = max(sum7.z, 0.00001);
-                    factor1 = saturate(product2 * sum7.x / value5 + 0.5);
-                    factor2 = saturate(product3 * sum7.y / value5 + 0.5);
-                    float4 depthTextureSample2 = tex2Dlod(g_depthTexturePOINTSampler,
-                        float4(float2(factor1 * g_DRRParams.x, factor2 * g_DRRParams.y), 0.0, 0.0));
-                    float4 blended2 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], factor2);
-                    value3 = length(float3(transformed.xy - lerp(blended2.xy, blended2.zw, factor1)
-                        * abs(depthTextureSample2.x), transformed.z - g_farPlane.x * abs(depthTextureSample2.x)));
-                    index += 1;
-                    value4 = sum7.z;
-                }
-                float product4 = factor1 * g_DRRParams.x;
-                float sum8 = 1.0 - saturate(abs(abs(tex2Dlod(g_depthTexturePOINTSampler,
-                    float4(float2(product4, factor2 * g_DRRParams.y), 0.0, 0.0)).x) * g_farPlane.x - value4)
-                    / g_params.z);
-                float sum9 = factor1 * 2.0 - 1.0;
-                float sum10 = 1.0 - factor2 * 2.0;
-                float product5 = abs(sum9) * abs(sum9);
-                float product6 = abs(sum10) * abs(sum10);
-                float product7 = product5 * (product5 * product5);
-                float product8 = product6 * (product6 * product6);
-                float product9 = abs(tex2Dlod(g_depthTexturePOINTSampler,
-                    float4(float2(factor1 * g_depthTextureDRRParams.x, factor2 * g_depthTextureDRRParams.y), 0.0,
-                    0.0)).x) * g_farPlane.x;
-                float sum11 = factor2 - g_TAAParams.y;
-                float3 transformed2 = mul(float4(lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum11),
-                    lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum11), factor1 - g_TAAParams.x) * product9
-                    + g_cameraPos.xyz, 1.0), g_lastViewProjMat).xyw;
-                float2 ratio = transformed2.xy / max(transformed2.z, 0.00001);
-                float2 product10 = abs(ratio) * abs(ratio);
-                float2 value6 = min(product10 * (product10 * product10), 1.0);
-                product11 = sum2 * min(1.0 - max(value6.y, value6.x), sum8 * (1.0 - max(product8, product7)));
-                bool condition1 = product11 < 0.01;
-                value8 = (condition1 ? g_farPlane.x : product9) / g_farPlane.x;
-                value7 = condition1 ? input.texcoord1 : saturate(ratio * float2(0.5, -0.5) + 0.5);
-            }
-            output.sv_target0 = float4(value7, value8, product11);
-        }
+    }
+
+    float product11, value8;
+    float2 value7;
+
+    if (sum2 < 0.01)
+    {
+        product11 = 0.0;
+        value8 = 0.0;
+        value7 = input.texcoord1;
     }
     else
     {
-        float2 factor = saturate(input.texcoord1);
-        float2 product = factor * g_DRRParams.xy;
-        float4 gBufferChannel0Sample = g_GBufferChannel0.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product,
-            0.0);
-        float4 depthTextureSample = tex2Dlod(g_depthTexturePOINTSampler,
-            float4(factor * g_depthTextureDRRParams.xy, 0.0, 0.0));
-        bool condition = depthTextureSample.x < 0.0;
-        float product1 = abs(depthTextureSample.x) * g_farPlane.x;
-        float3 value = condition ? float3(0.0, 1.0, 0.0)
-            : normalize(g_GBufferChannel1.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0).xyz * 2.0
-            - 1.0);
-        float2 sum = input.texcoord1 - g_TAAParams.xy;
-        float3 blended = lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum.y),
-            lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum.y), sum.x);
-        float3 direction = normalize(product1 * blended);
-        float dotProduct = dot(direction, value);
-        float sum1 = dotProduct * 2.0;
-        float3 direction1 = normalize(lerp(value, normalize(direction - value * sum1), condition ? 1.0
-            : saturate(gBufferChannel0Sample.y * 1.35)));
-        float sum2 = 1.0 - saturate((saturate(dot(direction1, value)) - 0.7) * 10.0);
-        float product11, value8;
-        float2 value7;
-        if (sum2 < 0.01)
+        float3 transformed = mul(float4(blended * product1 + g_cameraPos.xyz, 1.0), g_viewMat).xyz;
+        float3 transformed1 = mul(direction1, (float3x3)g_viewMat);
+        float3 sum3 = transformed + transformed1;
+        float product2 = g_jitteredProjMat[0].x * 0.5;
+        float product3 = g_jitteredProjMat[1].y * -0.5;
+        float value1 = max(sum3.z, 0.00001);
+        float sum4 = sum3.x * product2 / value1 + 0.5 - input.texcoord1.x;
+        float sum5 = sum3.y * product3 / value1 + 0.5 - input.texcoord1.y;
+        float2 sum6 = (dot(float2(sum4, sum5), float2(sum4, sum5)) == 0.0 ? 0.0 : normalize(float2(sum4, sum5))
+            * g_screen.zw * 4.0) + input.texcoord1;
+        float4 depthTextureSample1 = tex2Dlod(g_depthTexturePOINTSampler,
+            float4(saturate(sum6) * g_DRRParams.xy, 0.0, 0.0));
+        float4 blended1 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], sum6.y);
+        int value2 = int(g_params.y);
+        float value3 = length(float3(transformed.xy - lerp(blended1.xy, blended1.zw, sum6.x)
+            * abs(depthTextureSample1.x), transformed.z - g_farPlane.x * abs(depthTextureSample1.x)));
+        int index = 0;
+        float factor1 = 0.0;
+        float value4 = 0.0;
+        float factor2 = 0.0;
+
+        [loop]
+        while (index < value2)
         {
-            product11 = 0.0;
-            value8 = 0.0;
-            value7 = input.texcoord1;
+            float3 sum7 = transformed1 * value3 + transformed;
+            float value5 = max(sum7.z, 0.00001);
+
+            factor1 = saturate(product2 * sum7.x / value5 + 0.5);
+            factor2 = saturate(product3 * sum7.y / value5 + 0.5);
+
+            float4 depthTextureSample2 = tex2Dlod(g_depthTexturePOINTSampler,
+                float4(float2(factor1 * g_DRRParams.x, factor2 * g_DRRParams.y), 0.0, 0.0));
+            float4 blended2 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], factor2);
+
+            value3 = length(float3(transformed.xy - lerp(blended2.xy, blended2.zw, factor1)
+                * abs(depthTextureSample2.x), transformed.z - g_farPlane.x * abs(depthTextureSample2.x)));
+            index += 1;
+            value4 = sum7.z;
         }
-        else
-        {
-            float3 transformed = mul(float4(blended * product1 + g_cameraPos.xyz, 1.0), g_viewMat).xyz;
-            float3 transformed1 = mul(direction1, (float3x3)g_viewMat);
-            float3 sum3 = transformed1 + transformed;
-            float product2 = g_jitteredProjMat[0].x * 0.5;
-            float product3 = g_jitteredProjMat[1].y * -0.5;
-            float value1 = max(sum3.z, 0.00001);
-            float sum4 = sum3.x * product2 / value1 + 0.5 - input.texcoord1.x;
-            float sum5 = sum3.y * product3 / value1 + 0.5 - input.texcoord1.y;
-            float2 sum6 = (dot(float2(sum4, sum5), float2(sum4, sum5)) == 0.0 ? 0.0 : normalize(float2(sum4, sum5))
-                * g_screen.zw * 4.0) + input.texcoord1;
-            float4 depthTextureSample1 = tex2Dlod(g_depthTexturePOINTSampler,
-                float4(saturate(sum6) * g_DRRParams.xy, 0.0, 0.0));
-            float4 blended1 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], sum6.y);
-            int value2 = int(g_params.y);
-            float value3 = length(float3(transformed.xy - lerp(blended1.xy, blended1.zw, sum6.x)
-                * abs(depthTextureSample1.x), transformed.z - g_farPlane.x * abs(depthTextureSample1.x)));
-            int index = 0;
-            float factor1 = 0.0;
-            float value4 = 0.0;
-            float factor2 = 0.0;
-            [loop]
-            while (index < value2)
-            {
-                float3 sum7 = transformed1 * value3 + transformed;
-                float value5 = max(sum7.z, 0.00001);
-                factor1 = saturate(product2 * sum7.x / value5 + 0.5);
-                factor2 = saturate(product3 * sum7.y / value5 + 0.5);
-                float4 depthTextureSample2 = tex2Dlod(g_depthTexturePOINTSampler,
-                    float4(float2(factor1 * g_DRRParams.x, factor2 * g_DRRParams.y), 0.0, 0.0));
-                float4 blended2 = lerp(g_cameraDirsVS[0], g_cameraDirsVS[1], factor2);
-                value3 = length(float3(transformed.xy - lerp(blended2.xy, blended2.zw, factor1)
-                    * abs(depthTextureSample2.x), transformed.z - g_farPlane.x * abs(depthTextureSample2.x)));
-                index += 1;
-                value4 = sum7.z;
-            }
-            float product4 = factor1 * g_DRRParams.x;
-            float sum8 = 1.0 - saturate(abs(abs(tex2Dlod(g_depthTexturePOINTSampler,
-                float4(float2(product4, factor2 * g_DRRParams.y), 0.0, 0.0)).x) * g_farPlane.x - value4) / g_params.z);
-            float sum9 = factor1 * 2.0 - 1.0;
-            float sum10 = 1.0 - factor2 * 2.0;
-            float product5 = abs(sum9) * abs(sum9);
-            float product6 = abs(sum10) * abs(sum10);
-            float product7 = product5 * (product5 * product5);
-            float product8 = product6 * (product6 * product6);
-            float product9 = abs(tex2Dlod(g_depthTexturePOINTSampler,
-                float4(float2(factor1 * g_depthTextureDRRParams.x, factor2 * g_depthTextureDRRParams.y), 0.0, 0.0)).x)
-                * g_farPlane.x;
-            float sum11 = factor2 - g_TAAParams.y;
-            float3 transformed2 = mul(float4(lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum11),
-                lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum11), factor1 - g_TAAParams.x) * product9
-                + g_cameraPos.xyz, 1.0), g_lastViewProjMat).xyw;
-            float2 ratio = transformed2.xy / max(transformed2.z, 0.00001);
-            float2 product10 = abs(ratio) * abs(ratio);
-            float2 value6 = min(product10 * (product10 * product10), 1.0);
-            product11 = sum2 * min(1.0 - max(value6.y, value6.x), sum8 * (1.0 - max(product8, product7)));
-            bool condition1 = product11 < 0.01;
-            value8 = (condition1 ? g_farPlane.x : product9) / g_farPlane.x;
-            value7 = condition1 ? input.texcoord1 : saturate(ratio * float2(0.5, -0.5) + 0.5);
-        }
-        output.sv_target0 = float4(value7, value8, product11);
-        if (!UseStencil)
-        {
-            if (0.999 - abs(depthTextureSample.x) < 0.0)
-            {
-                discard;
-            }
-        }
+
+        float product4 = factor1 * g_DRRParams.x;
+        float sum8 = 1.0 - saturate(abs(abs(tex2Dlod(g_depthTexturePOINTSampler,
+            float4(float2(product4, factor2 * g_DRRParams.y), 0.0, 0.0)).x) * g_farPlane.x - value4) / g_params.z);
+        float sum9 = factor1 * 2.0 - 1.0;
+        float sum10 = 1.0 - factor2 * 2.0;
+        float product5 = abs(sum9) * abs(sum9);
+        float product6 = abs(sum10) * abs(sum10);
+        float product7 = product5 * (product5 * product5);
+        float product8 = product6 * (product6 * product6);
+        float product9 = abs(tex2Dlod(g_depthTexturePOINTSampler,
+            float4(float2(factor1 * g_depthTextureDRRParams.x, factor2 * g_depthTextureDRRParams.y), 0.0, 0.0)).x)
+            * g_farPlane.x;
+        float sum11 = factor2 - g_TAAParams.y;
+        float3 transformed2 = mul(float4(lerp(lerp(g_cameraDirsWS[0].xyz, g_cameraDirsWS[1].xyz, sum11),
+            lerp(g_cameraDirsWS[2].xyz, g_cameraDirsWS[3].xyz, sum11), factor1 - g_TAAParams.x) * product9
+            + g_cameraPos.xyz, 1.0), g_lastViewProjMat).xyw;
+        float2 ratio = transformed2.xy / max(transformed2.z, 0.00001);
+        float2 product10 = abs(ratio) * abs(ratio);
+        float2 value6 = min(product10 * (product10 * product10), 1.0);
+
+        product11 = sum2 * min(1.0 - max(value6.y, value6.x), sum8 * (1.0 - max(product8, product7)));
+
+        bool condition1 = product11 < 0.01;
+
+        value8 = (condition1 ? g_farPlane.x : product9) / g_farPlane.x;
+        value7 = condition1 ? input.texcoord1 : saturate(ratio * float2(0.5, -0.5) + 0.5);
     }
+
+    output.sv_target0 = float4(value7, value8, product11);
+
     return output;
 }
 
@@ -925,8 +751,10 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT input, uniform bool UseStencil)
     float value5 = max(transformed1.z, 0.00001);
     float sum2 = min(length(transformed1.xy / value5 * float2(0.5, -0.5) + 0.5 - sourceTextureSample.xy) * 100.0, 1.0)
         * value4.y + value4.x;
+
     output.sv_target0 = float4(lerp(value3, min(max(colorSourceTextureSample.xyz, 0.0), 100.0), sum2),
         lerp(saturate(prevTextureSample.w), factor1.z, sum2));
+
     if (!UseStencil)
     {
         if (0.999 - abs(tex2Dlod(g_depthTexturePOINTSampler,
@@ -935,6 +763,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT input, uniform bool UseStencil)
             discard;
         }
     }
+
     return output;
 }
 
@@ -943,20 +772,25 @@ VS_OUTPUT_1 fxo_entry7(VS_INPUT_1 input)
     VS_OUTPUT_1 output;
     float4 sum = input.position0.w * world[3] + mul(input.position0.xyz, (float3x4)world);
     float4 sum1 = sum.w * g_viewProjMat[3] + mul(sum.xyz, (float3x4)g_viewProjMat);
+
     output.sv_position0 = sum1;
     output.texcoord0 = sum1.w;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     if (abs(tex2Dlod(g_hierarchicalZMapSampler, float4(input.sv_position0.xy * g_screen.zw, 0.0, 1.0)).x)
         * g_farPlane.x - input.texcoord0 < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = -(input.texcoord0 * g_farPlane.y);
+
     return output;
 }
 

@@ -338,9 +338,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -349,6 +351,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool DebugLinearDepth)
     PS_OUTPUT output;
     float4 debugSRVSample = tex2Dlod(g_debugSRVSampler, float4(input.texcoord1, 0.0, float(g_debugMip)));
     float debugSRVX;
+
     if (DebugLinearDepth)
     {
         debugSRVX = debugSRVSample.x;
@@ -357,15 +360,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool DebugLinearDepth)
     {
         debugSRVX = debugSRVSample.y;
     }
+
     output.sv_target0 = (min(abs(debugSRVX), g_debugRemapRangeEnd) - g_debugRemapRangeStart) / g_debugRemapRangeEnd;
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -373,103 +380,51 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
     float4 deviceDepthSRVSample = g_deviceDepthSRV.Load(int3(int2(input.sv_position0.xy), 0));
+
     if (deviceDepthSRVSample.x - 0.0001 < 0.0)
     {
         discard;
     }
+
     output.sv_target0 = g_farNearPlane.z / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0 - deviceDepthSRVSample.x);
+
     return output;
 }
 
 [numthreads(16, 16, 1)]
-void fxo_entry4(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID, uint3 dispatchThreadID : SV_DispatchThreadID, uniform bool SwizzleThreads)
+void fxo_entry4(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupID : SV_GroupID, uint3 groupThreadID
+    : SV_GroupThreadID, uniform bool SwizzleThreads)
 {
-    uint4 r0 = 0u;
-    if (SwizzleThreads == true) {
-        uint4 r1 = 0u;
-        uint4 r2 = 0u;
-        uint4 r3 = 0u;
-        uint4 r4 = 0u;
+    if (SwizzleThreads)
+    {
+        uint value = g_groupsCountY << 5u;
+        uint2 value1 = g_groupsCountX & uint2(0xffffffe0u, 31u);
+        uint value2 = g_groupsCountX * groupID.y + groupID.x;
+        uint value3 = value2 / value;
+        uint value4 = value2 % value;
+        bool condition = value2 >= value1.x * g_groupsCountY;
+        uint value5 = max(value1.y, 1u);
+        uint value6 = value4 / value5;
+        uint value7 = value4 % value5;
+        uint value8 = value4 >> 5u;
+        uint value9 = (condition ? value7 : value4 & 31u)
+            + ((condition ? value6 : value8) * g_groupsCountX + (value3 << 5u));
+        uint value10 = (value9 % g_groupsCountX << 4) | (groupThreadID.x & 15u);
+        uint value11 = (value9 / g_groupsCountX << 4) | (groupThreadID.y & 15u);
 
-        r0.x = (asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy) << ((5u).xxxx & 31u)).x;
-        r0.yz = ((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) & uint4(0u, 4294967264u, 31u, 0u))).yz;
-        uint4 fxo_tmp_ssa_s1 = ((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).yyyy)));
-        uint4 fxo_tmp_ssa_s2 = (((asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx) * uint4(groupID, 0u).yyyy) + uint4(groupID, 0u).xxxx));
-        const uint4 fxo_dividend_65 = asuint(asfloat(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)));
-        const uint4 fxo_divisor_65 = asuint(asfloat(uint4(r0.x, r0.x, r0.x, r0.x)));
-        const uint4 fxo_safe_divisor_65 = max(fxo_divisor_65, 1u);
-        uint4 fxo_tmp_ssa_s3 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w, fxo_tmp_ssa_s2.w)) >= asuint(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y)))) ? 0xffffffffu : 0u)));
-        uint4 fxo_tmp_ssa_s4 = ((uint4)(max(asuint(uint4(r0.z, r0.z, r0.z, r0.z)), asuint((1u).xxxx))));
-        const uint4 fxo_dividend_88 = asuint(asfloat(uint4((fxo_divisor_65 == 0u ? 0xffffffffu : fxo_dividend_65 % fxo_safe_divisor_65).x, (fxo_divisor_65 == 0u ? 0xffffffffu : fxo_dividend_65 % fxo_safe_divisor_65).x, (fxo_divisor_65 == 0u ? 0xffffffffu : fxo_dividend_65 % fxo_safe_divisor_65).x, (fxo_divisor_65 == 0u ? 0xffffffffu : fxo_dividend_65 % fxo_safe_divisor_65).x)));
-        const uint4 fxo_divisor_88 = asuint(asfloat(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)));
-        const uint4 fxo_safe_divisor_88 = max(fxo_divisor_88, 1u);
-        r0.x = (fxo_divisor_65 == 0u ? 0xffffffffu : fxo_dividend_65 / fxo_safe_divisor_65).x;
-        r0.y = fxo_tmp_ssa_s3.y;
-        r0.z = fxo_tmp_ssa_s4.z;
-        r0.w = fxo_tmp_ssa_s2.w;
-        r1.x = (fxo_divisor_65 == 0u ? 0xffffffffu : fxo_dividend_65 % fxo_safe_divisor_65).x;
-        r2.x = (fxo_divisor_88 == 0u ? 0xffffffffu : fxo_dividend_88 / fxo_safe_divisor_88).x;
-        r3.x = (fxo_divisor_88 == 0u ? 0xffffffffu : fxo_dividend_88 % fxo_safe_divisor_88).x;
-        r4.x = (r1.xxxx >> ((5u).xxxx & 31u)).x;
-        r4.y = ((r1.xxxx & (31u).xxxx)).y;
-        r2.y = r3.xxxx.y;
-        uint4 fxo_tmp_ssa_s5 = asuint((asuint(asfloat(r0.yyyy)) != 0u ? asfloat(r2.xxyx) : asfloat(r4.xxyx)));
-        r0.yz = fxo_tmp_ssa_s5.yz;
-        r0.x = (r0.xxxx << ((5u).xxxx & 31u)).x;
-        uint4 fxo_tmp_ssa_s6 = (((r0.yyyy * asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx)) + r0.xxxx));
-        const uint4 fxo_dividend_149 = asuint(asfloat(uint4(asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x, asint((uint4(r0.z, r0.z, r0.z, r0.z) + uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x))).x)));
-        const uint4 fxo_divisor_149 = asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).xxxx);
-        const uint4 fxo_safe_divisor_149 = max(fxo_divisor_149, 1u);
-        uint4 fxo_ssa_164_0 = ((uint4)((asuint(uint4(groupThreadID, 0u).xyxx) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 0u, 0u)) & 31u))) | ((asuint(uint4((fxo_divisor_149 == 0u ? 0xffffffffu : fxo_dividend_149 % fxo_safe_divisor_149).x, (fxo_divisor_149 == 0u ? 0xffffffffu : fxo_dividend_149 / fxo_safe_divisor_149).x, (fxo_divisor_149 == 0u ? 0xffffffffu : fxo_dividend_149 % fxo_safe_divisor_149).x, (fxo_divisor_149 == 0u ? 0xffffffffu : fxo_dividend_149 % fxo_safe_divisor_149).x)) << (asuint(uint4(4u, 4u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(28u, 28u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(28u, 28u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(4u, 4u, 0u, 0u)) & 31u)))));
-        uint4 fxo_ssa_180_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_164_0.x, fxo_ssa_164_0.y, fxo_ssa_164_0.x, fxo_ssa_164_0.x)) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-        r0.xy = fxo_ssa_164_0.xy;
-        r1.x = (asuint(uint4(fxo_ssa_180_0.y, fxo_ssa_180_0.y, fxo_ssa_180_0.y, fxo_ssa_180_0.y)) | asuint(uint4(fxo_ssa_180_0.x, fxo_ssa_180_0.x, fxo_ssa_180_0.x, fxo_ssa_180_0.x))).x;
-        r1.y = fxo_ssa_180_0.y;
-        if (asuint((r1.xxxx).x) == 0u) {
-            r0.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-            r0.z = asuint((g_deviceDepthSRV.Load(asint(r0.xyzw).xyz).yzxw)).z;
-            precise float4 fxo_tmp_precise_s7 = ((-asfloat(r0.zzzz)) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-            r0.z = fxo_tmp_ssa_s8.z;
-            precise float4 fxo_tmp_expr_s9 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w);
-            precise float4 fxo_tmp_precise_s10 = ((-fxo_tmp_expr_s9.xxxx) + fxo_tmp_expr_s9.zzzz);
-            uint4 fxo_tmp_ssa_s11 = asuint((fxo_tmp_precise_s10));
-            r0.w = fxo_tmp_ssa_s11.w;
-            precise float4 fxo_tmp_precise_s12 = mad(asfloat(r0.zzzz), asfloat(r0.wwww), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-            uint4 fxo_tmp_ssa_s13 = asuint((fxo_tmp_precise_s12));
-            r0.z = fxo_tmp_ssa_s13.z;
-            precise float4 fxo_tmp_precise_s14 = (float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r0.zzzz));
-            uint4 fxo_tmp_ssa_s15 = asuint((fxo_tmp_precise_s14));
-            r0.z = fxo_tmp_ssa_s15.z;
-            g_mip0UAV[asuint(r0.xyyy).xy] = asfloat(r0.zzzz);
+        if (!(value11 >= g_curMipHeight || value10 >= g_curMipWidth))
+        {
+            g_mip0UAV[uint2(value10, value11)] = g_farNearPlane.z
+                / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0
+                - g_deviceDepthSRV.Load(int3(int(value10), int(value11), 0)).x);
         }
     }
-    else {
-
-        uint4 fxo_tmp_ssa_s16 = asuint((asfloat(((asuint(uint4(dispatchThreadID, 0u).xyxx) >= asuint(asuint(float4(asfloat(g_groupsCountX), asfloat(g_groupsCountY), asfloat(g_curMipWidth), asfloat(g_curMipHeight)).zwzz)))) ? 0xffffffffu : 0u)));
-        r0.x = (asuint(uint4(fxo_tmp_ssa_s16.y, fxo_tmp_ssa_s16.y, fxo_tmp_ssa_s16.y, fxo_tmp_ssa_s16.y)) | asuint(uint4(fxo_tmp_ssa_s16.x, fxo_tmp_ssa_s16.x, fxo_tmp_ssa_s16.x, fxo_tmp_ssa_s16.x))).x;
-        r0.y = fxo_tmp_ssa_s16.y;
-        if (asuint((r0.xxxx).x) == 0u) {
-            r0.xy = uint4(dispatchThreadID, 0u).xyxx.xy;
-            r0.zw = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f))).zw;
-            r0.x = asuint((g_deviceDepthSRV.Load(asint(r0.xyzw).xyz).xyzw)).x;
-            precise float4 fxo_tmp_precise_s17 = ((-asfloat(r0.xxxx)) + (1.0f).xxxx);
-            uint4 fxo_tmp_ssa_s18 = asuint((fxo_tmp_precise_s17));
-            r0.x = fxo_tmp_ssa_s18.x;
-            precise float4 fxo_tmp_expr_s19 = float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w);
-            precise float4 fxo_tmp_precise_s20 = ((-fxo_tmp_expr_s19.xxxx) + fxo_tmp_expr_s19.zzzz);
-            uint4 fxo_tmp_ssa_s21 = asuint((fxo_tmp_precise_s20));
-            r0.y = fxo_tmp_ssa_s21.y;
-            precise float4 fxo_tmp_precise_s22 = mad(asfloat(r0.xxxx), asfloat(r0.yyyy), float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).xxxx);
-            uint4 fxo_tmp_ssa_s23 = asuint((fxo_tmp_precise_s22));
-            r0.x = fxo_tmp_ssa_s23.x;
-            precise float4 fxo_tmp_precise_s24 = (float4(g_farNearPlane.x, g_farNearPlane.y, g_farNearPlane.z, g_farNearPlane.w).zzzz / asfloat(r0.xxxx));
-            uint4 fxo_tmp_ssa_s25 = asuint((fxo_tmp_precise_s24));
-            r0.x = fxo_tmp_ssa_s25.x;
-            g_mip0UAV[uint2(dispatchThreadID.x, dispatchThreadID.y)] = asfloat(r0.xxxx);
-        }
+    else if (!(dispatchThreadID.y >= g_curMipHeight || dispatchThreadID.x >= g_curMipWidth))
+    {
+        g_mip0UAV[dispatchThreadID.xy] = g_farNearPlane.z
+            / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0
+            - g_deviceDepthSRV.Load(int3(int2(dispatchThreadID.xy), 0)).x);
     }
-    return;
 }
 
 technique DebugDraw

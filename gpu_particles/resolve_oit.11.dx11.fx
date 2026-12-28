@@ -331,8 +331,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float value = float(((input.sv_vertexid0 & 1u) << 1) | 0u);
     float value1 = float(input.sv_vertexid0 & 2u);
+
     output.sv_position0 = float4(value * 2.0 - 1.0, 1.0 - value1 * 2.0, 0.0, 1.0);
     output.texcoord0 = float2(value, value1);
+
     return output;
 }
 
@@ -343,7 +345,9 @@ void fxo_entry1(VS_OUTPUT input)
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_depth0 = g_depthMap.Load(int3(int2(input.sv_position0.xy), g_depthMip)).x;
+
     return output;
 }
 
@@ -352,31 +356,40 @@ VS_OUTPUT fxo_entry3(VS_INPUT input)
     VS_OUTPUT output;
     float value = float(((input.sv_vertexid0 & 1u) << 1) | 0u);
     float value1 = float(input.sv_vertexid0 & 2u);
+
     output.sv_position0 = float4(value * 2.0 - 1.0, 1.0 - value1 * 2.0, 0.0, 1.0);
     output.texcoord0 = float2(value, value1);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     if (0.001 < abs(tex2Dlod(g_revealageSampler, float4(input.texcoord0, 0.0, 0.0)).x))
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry5(VS_OUTPUT input, uniform bool ResolveAdaptive)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = 0.0;
+
     bool value4;
+
     if (ResolveAdaptive)
     {
         float2 factor = saturate(input.texcoord0);
         float2 product = factor * g_DRRParams.xy;
+
         if (g_overdraw.Load(int3(int2(product * g_screen.xy), 0)).x != 0u)
         {
             float4 hierarchicalZMapSample = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
@@ -415,6 +428,7 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT input, uniform bool ResolveAdaptive)
             bool condition4 = product3 < abs(abs(hierarchicalZMapSample.x)
                 - abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, float2(sum.x, sum1.y),
                 0.0).x));
+
             value4 = condition3 || condition4
                 || product3 < abs(abs(hierarchicalZMapSample.x)
                 - abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2 + product1,
@@ -429,6 +443,7 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT input, uniform bool ResolveAdaptive)
     {
         discard;
     }
+
     if (ResolveAdaptive)
     {
         if (value4)
@@ -436,6 +451,7 @@ PS_OUTPUT_1 fxo_entry5(VS_OUTPUT input, uniform bool ResolveAdaptive)
             discard;
         }
     }
+
     return output;
 }
 
@@ -451,9 +467,11 @@ PS_OUTPUT_2 fxo_entry6(VS_OUTPUT input, uniform bool ResolveAdaptive, uniform bo
         ? 2.0 : 0.0);
     float2 revealageXy;
     float3 accumulatedColorXyz;
+
     if (ResolveAdaptive && ResolveHalfRes && !ResolveQuarterRes)
     {
         bool value4;
+
         if (g_overdraw.Load(int3(int2(product * g_screen.xy), 0)).x != 0u)
         {
             float4 hierarchicalZMapSample = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
@@ -492,6 +510,7 @@ PS_OUTPUT_2 fxo_entry6(VS_OUTPUT input, uniform bool ResolveAdaptive, uniform bo
             bool condition4 = product3 < abs(abs(hierarchicalZMapSample.x)
                 - abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, float2(sum.x, sum1.y),
                 0.0).x));
+
             value4 = condition3 || condition4
                 || product3 < abs(abs(hierarchicalZMapSample.x)
                 - abs(g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2 + product1,
@@ -501,6 +520,7 @@ PS_OUTPUT_2 fxo_entry6(VS_OUTPUT input, uniform bool ResolveAdaptive, uniform bo
         {
             value4 = false;
         }
+
         if (!value4)
         {
             revealageXy = g_revealage.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, product, 1.0).xy
@@ -525,6 +545,7 @@ PS_OUTPUT_2 fxo_entry6(VS_OUTPUT input, uniform bool ResolveAdaptive, uniform bo
             accumulatedColorXyz = accumulatedColorSample.xyz
                 + g_accumulatedColor.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, product, 1.0).xyz;
         }
+
         if (!ResolveHalfRes || ResolveQuarterRes)
         {
             revealageXy = revealageSample.xy;
@@ -535,8 +556,10 @@ PS_OUTPUT_2 fxo_entry6(VS_OUTPUT input, uniform bool ResolveAdaptive, uniform bo
                 + revealageSample.xy;
         }
     }
+
     output.sv_target0 = float4(accumulatedColorXyz / max(revealageXy.y, 0.001),
         min(exp2(revealageXy.x * -1.442695), 1.0));
+
     return output;
 }
 
@@ -545,8 +568,10 @@ PS_OUTPUT_2 fxo_entry7(VS_OUTPUT input)
     PS_OUTPUT_2 output;
     float2 product = saturate(input.texcoord0) * g_DRRParams.xy;
     float4 revealageSample = g_revealage.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, product, 0.0);
+
     output.sv_target0 = float4(g_accumulatedColor.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, product, 0.0).xyz
         / max(revealageSample.y, 0.001), min(exp2(revealageSample.x * -1.442695), 1.0));
+
     return output;
 }
 

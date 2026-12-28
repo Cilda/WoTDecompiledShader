@@ -344,11 +344,13 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -393,6 +395,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
     bool condition12;
     float value4, factor5, value10;
     int value3;
+
     if (IntercascadeBlending)
     {
         bool condition2 = 0.0 < sum4;
@@ -400,28 +403,35 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         float sum8 = 1.0 - min(saturate(sum7 * 0.14285715), min(factor1.y, factor1.x));
         float2 factor2 = saturate(sum10 * 0.25);
         float sum12 = 1.0 - min(saturate(sum11 * 0.25), min(factor2.y, factor2.x));
+
         value3 = condition6 ? (0.0 < sum12 ? value1 : 2) : condition4 ? (0.0 < sum8 ? (!condition1 ? -1 : 0) : 1)
             : (condition1 ? condition2 : true) ? -1 : 0;
         value4 = condition6 ? sum12 : condition4 ? sum8 : value;
         factor5 = saturate(dot(sum21 * float3(0.05, 0.05, 0.005), sum21));
+
         if (UseThreeCascades)
         {
             condition12 = value3 >= 0;
+
             if (value2 < 0)
             {
                 discard;
             }
+
             value10 = condition12 ? factor5 * value4 : 0.0;
         }
     }
+
     float2 cascadeBounds, cascadeBounds1;
     float3 sum25, sum26;
     int value6, value8, value9;
+
     if (UseThreeCascades)
     {
         value8 = min(max(value2, 0), 2);
         cascadeBounds = g_cascadeBounds[value8].xy;
         cascadeBounds1 = g_cascadeBounds[value8].zw;
+
         if (IntercascadeBlending)
         {
             value9 = condition12 ? min(max(value3, 0), 2) : value8;
@@ -442,6 +452,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         float sum19 = g_cascadeData[34].z - abs(sum17.z);
         bool2 condition9 = 0.0 < sum18;
         bool condition10 = 0.0 < sum19 && condition9.y && condition9.x;
+
         value6 = condition10 ? 4 : value5;
         value8 = min(max(value6, 0), 4);
         sum25 = sum.z * g_cascadeData[23].xyz + (sum.x * g_cascadeData[21].xyz + sum.y * g_cascadeData[22].xyz)
@@ -450,6 +461,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             + g_cascadeData[31].xyz;
         cascadeBounds = g_cascadeBounds[value8].xy;
         cascadeBounds1 = g_cascadeBounds[value8].zw;
+
         if (IntercascadeBlending)
         {
             float2 factor3 = saturate(sum14 * 0.5);
@@ -458,14 +470,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             float sum20 = 1.0 - min(saturate(sum19 * 0.58823526), min(factor4.y, factor4.x));
             int value7 = condition10 ? (0.0 < sum20 ? value5 : 4) : condition8 ? (0.0 < sum16 ? value2 : 3) : value3;
             bool condition11 = value7 >= 0;
+
             if (value6 < 0)
             {
                 discard;
             }
+
             value9 = condition11 ? min(max(value7, 0), 4) : value8;
             value10 = condition11 ? factor5 * (condition10 ? sum20 : condition8 ? sum16 : value4) : 0.0;
         }
     }
+
     if (!IntercascadeBlending)
     {
         if (UseThreeCascades)
@@ -480,7 +495,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             discard;
         }
     }
+
     float3 value11;
+
     if (UseThreeCascades)
     {
         value11 = sum24;
@@ -489,6 +506,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
     {
         value11 = value8 == 2 ? sum24 : value8 == 3 ? sum25 : sum26;
     }
+
     float3 value12 = value8 == 0 ? sum22 : value8 == 1 ? sum23 : value11;
     bool condition16, condition17, condition25, condition29, condition30, condition32, condition33, condition34,
         condition39, condition40, condition41, condition42;
@@ -496,6 +514,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
     float2 cascadeParams, value14, product10, product15, product5, product6, product8;
     float4 depthAtlasSample8, depthAtlasSample9, depthAtlasSample10, depthAtlasSample11, depthAtlasSample12,
         depthAtlasSample13, depthAtlasSample14, depthAtlasSample15, depthAtlasSample16, depthAtlasSample17, product13;
+
     if (!UsePCSS)
     {
         product11 = g_kernelSize.y * (LowQuality ? -0.6 : -1.2);
@@ -503,6 +522,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         product14 = g_kernelSize.y * 0.0;
         product16 = g_kernelSize.y * (LowQuality ? 0.6 : -0.84);
         product5 = g_kernelSize.x * (LowQuality ? float2(-0.6, 0.6) : float2(-0.84, 0.84));
+
         if (!LowQuality)
         {
             product7 = g_kernelSize.y * 1.2;
@@ -513,6 +533,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
     else
     {
         cascadeParams = g_cascadeParams[value8].xy;
+
         float2 value13 = max(g_penumbraParams.y * cascadeParams, g_kernelSize.xy);
         float4 sum27 = value13.xyxy
             * (LowQuality ? float4(-0.512634, 0.578115, 0.0401603, 0.366545)
@@ -521,23 +542,30 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             * (LowQuality ? float4(-0.106727, 0.770193, 0.670724, 0.389655)
             : float4(0.0381787, -0.728996, 0.639332, 0.0284127)) + value12.xyxy;
         float3 value21 = max(sum28.xzw, cascadeBounds.xxy);
+
         depthAtlasSample8 = tex2Dlod(g_readableDepthSampler,
             float4(min(max(sum27.xy, cascadeBounds), cascadeBounds1), 0.0, 0.0));
         depthAtlasSample9 = tex2Dlod(g_readableDepthSampler, float4(min(value21.yz, cascadeBounds1), 0.0, 0.0));
+
         float4 value22 = min(max(value13.xyxy
             * (LowQuality ? float4(0.50023, -0.30106, 0.441198, -0.659625)
             : float4(0.991882, -0.657338, 0.369549, -0.655019)) + value12.xyxy, cascadeBounds.xyxy),
             cascadeBounds1.xyxy);
+
         depthAtlasSample10 = tex2Dlod(g_readableDepthSampler, float4(value22.zw, 0.0, 0.0));
         depthAtlasSample11 = tex2Dlod(g_readableDepthSampler, float4(value22.xy, 0.0, 0.0));
+
         float4 sum29 = value13.xyxy
             * (LowQuality ? float4(0.0641413, -0.352609, -0.030447, -0.775235)
             : float4(0.566027, -0.94048893, 0.530747, -0.364971)) + value12.xyxy;
+
         depthAtlasSample12 = tex2Dlod(g_readableDepthSampler,
             float4(min(max(sum29.zw, cascadeBounds), cascadeBounds1), 0.0, 0.0));
+
         float4 sum30 = value13.xyxy
             * (LowQuality ? float4(-0.750843, 0.181926, 0.341729, 0.108233)
             : float4(0.652089, 0.669668, 0.773797, 0.345012)) + value12.xyxy;
+
         depthAtlasSample13 = tex2Dlod(g_readableDepthSampler,
             float4(min(max(sum30.xy, cascadeBounds), cascadeBounds1), 0.0, 0.0));
         depthAtlasSample14 = tex2Dlod(g_readableDepthSampler,
@@ -566,6 +594,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         condition39 = depthAtlasSample16.x < value12.z;
         condition40 = depthAtlasSample15.x < value12.z;
         condition41 = depthAtlasSample8.x < value12.z;
+
         if (!LowQuality)
         {
             condition42 = condition41;
@@ -574,6 +603,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         {
             condition42 = condition39;
         }
+
         if (!LowQuality)
         {
             float4 value15 = min(max(value13.xyxy * float4(-0.978698, -0.0884121, -0.841121, 0.521165) + value12.xyxy,
@@ -603,7 +633,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             float4 depthAtlasSample36 = tex2Dlod(g_readableDepthSampler,
                 float4(min(max(value13 * float2(-0.325663, 0.64037) + value12.xy, cascadeBounds), cascadeBounds1), 0.0,
                 0.0));
+
             condition25 = depthAtlasSample36.x < value12.z;
+
             bool condition26 = depthAtlasSample3.x < value12.z;
             bool condition27 = depthAtlasSample5.x < value12.z;
             bool condition35 = depthAtlasSample2.x < value12.z;
@@ -619,11 +651,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             float value58 = condition13 ? value57 + 1.0 : value57;
             float value59 = condition27 ? value58 + 1.0 : value58;
             float value60 = condition19 ? value59 + 1.0 : value59;
+
             value61 = condition18 ? value60 + 1.0 : value60;
             value77 = condition41 ? value55 + depthAtlasSample8.x : value55;
         }
+
         value14 = sum27.zw;
     }
+
     if (!LowQuality && !UsePCSS)
     {
         value14 = value12.xy;
@@ -632,19 +667,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
     {
         product9 = product6.y;
     }
+
     bool condition21, condition28, condition31;
     float value24, value29, value65, value66, value27, value47;
     float2 value33;
     float4 depthAtlasSample20, depthAtlasSample37;
+
     if (!LowQuality || UsePCSS)
     {
         value24 = min(max(product9 + value12.y, cascadeBounds.y), cascadeBounds1.y);
+
         if (UsePCSS)
         {
             product7 = product10.y;
         }
+
         value27 = min(max(product7 + value12.y, cascadeBounds.y), cascadeBounds1.y);
+
         float value28;
+
         if (UsePCSS)
         {
             value28 = product10.x;
@@ -653,9 +694,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         {
             value28 = product15.y;
         }
+
         value29 = min(max(value28 + value12.x, cascadeBounds.x), cascadeBounds1.x);
         value33 = min(max(value14, cascadeBounds), cascadeBounds1);
+
         float value34;
+
         if (UsePCSS)
         {
             value34 = product8.x;
@@ -664,13 +708,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         {
             value34 = product15.x;
         }
+
         value47 = min(max(value34 + value12.x, cascadeBounds.x), cascadeBounds1.x);
+
         if (UsePCSS)
         {
             depthAtlasSample20 = tex2Dlod(g_readableDepthSampler, float4(float2(value29, value27), 0.0, 0.0));
             condition21 = depthAtlasSample20.x < value12.z;
             depthAtlasSample37 = tex2Dlod(g_readableDepthSampler, float4(value33, 0.0, 0.0));
             condition28 = depthAtlasSample37.x < value12.z;
+
             if (!LowQuality)
             {
                 condition31 = condition28;
@@ -678,27 +725,36 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             else
             {
                 condition31 = condition30;
+
                 float value62 = condition41 ? depthAtlasSample8.x : 0.0;
                 float value63 = condition28 ? (condition41 ? 2.0 : 1.0) : condition41 ? 1.0 : 0.0;
                 float value64 = condition28 ? value62 + depthAtlasSample37.x : value62;
+
                 value65 = condition32 ? value63 + 1.0 : value63;
                 value66 = condition32 ? value64 + depthAtlasSample17.x : value64;
             }
+
             product11 = product8.y;
         }
     }
+
     float value25 = min(max(product11 + value12.y, cascadeBounds.y), cascadeBounds1.y);
+
     if (UsePCSS)
     {
         product12 = product6.x;
     }
+
     float value26 = min(max(product12 + value12.x, cascadeBounds.x), cascadeBounds1.x);
+
     if (UsePCSS)
     {
         product14 = product13.y;
     }
+
     float value30 = min(max(product14 + value12.y, cascadeBounds.y), cascadeBounds1.y);
     float2 value31;
+
     if (UsePCSS)
     {
         product16 = product13.w;
@@ -708,10 +764,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
     {
         value31 = product5.yx;
     }
+
     float2 value32 = min(max(value31 + value12.x, cascadeBounds.x), cascadeBounds1.x);
     float value48 = min(max(product16 + value12.y, cascadeBounds.y), cascadeBounds1.y);
     bool condition43;
     float depthAtlasSample22, depthAtlasSample34, depthAtlasSample35, value109, value113, value114, depthAtlasX;
+
     if (!UsePCSS)
     {
         if (LowQuality)
@@ -719,16 +777,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             value24 = value25;
             value29 = value32.x;
         }
+
         depthAtlasSample22 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, float2(value29, value30),
             value12.z);
         depthAtlasSample34 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, float2(value32.y, value24),
             value12.z);
+
         if (LowQuality)
         {
             value25 = value48;
         }
+
         depthAtlasSample35 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, float2(value26, value25),
             value12.z);
+
         if (!LowQuality)
         {
             float depthAtlasSample19 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, float2(value26, value27),
@@ -742,6 +804,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 + (depthAtlasSample35 * 0.110858
                 + (depthAtlasSample19 * 0.110858
                 + (depthAtlasSample22 * 0.110858 + (depthAtlasSample24 * 0.120892 + depthAtlasSample32 * 0.110858))));
+
             depthAtlasX = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, float2(value32.x, value48), value12.z)
                 * 0.11105 + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, float2(value32.y, value48),
                 value12.z) * 0.11105 + (depthAtlasSample34 * 0.11105 + sum32));
@@ -756,6 +819,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         float4 depthAtlasSample33 = tex2Dlod(g_readableDepthSampler, float4(float2(value47, value25), 0.0, 0.0));
         bool condition23 = depthAtlasSample33.x < value12.z;
         bool condition24;
+
         if (!LowQuality)
         {
             condition24 = condition23;
@@ -765,9 +829,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             condition24 = condition21;
             condition32 = condition22;
         }
+
         float4 depthAtlasSample38 = tex2Dlod(g_readableDepthSampler, float4(float2(value32.y, value48), 0.0, 0.0));
         bool condition36 = depthAtlasSample38.x < value12.z;
         bool condition37;
+
         if (LowQuality)
         {
             condition37 = condition17;
@@ -776,7 +842,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         {
             condition37 = condition36;
         }
+
         bool condition38;
+
         if (LowQuality)
         {
             condition38 = condition36;
@@ -785,7 +853,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         {
             condition38 = condition22;
         }
+
         float value75, value100;
+
         if (LowQuality)
         {
             float value67 = condition23 ? value66 + depthAtlasSample33.x : value66;
@@ -799,6 +869,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             float value94 = condition16 ? value68 + depthAtlasSample10.x : value68;
             float value101 = condition40 ? value94 + depthAtlasSample15.x : value94;
             float value102 = condition33 ? value101 + depthAtlasSample12.x : value101;
+
             value100 = condition29 ? value102 + depthAtlasSample13.x : value102;
             value75 = condition34 ? value74 + 1.0 : value74;
         }
@@ -806,12 +877,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         {
             value75 = condition25 ? value61 + 1.0 : value61;
         }
+
         float value76 = condition42 ? value75 + 1.0 : value75;
         float value78 = condition31 ? value76 + 1.0 : value76;
         float value80 = condition37 ? value78 + 1.0 : value78;
         float value82 = condition24 ? value80 + 1.0 : value80;
         float value84 = condition32 ? value82 + 1.0 : value82;
         float value86 = condition38 ? value84 + 1.0 : value84;
+
         if (!LowQuality)
         {
             float value79 = condition28 ? value77 + depthAtlasSample37.x : value77;
@@ -830,24 +903,32 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             float value97 = condition33 ? value96 + 1.0 : value96;
             float value98 = condition40 ? value97 + 1.0 : value97;
             float value99 = condition17 ? value93 + depthAtlasSample9.x : value93;
+
             value100 = condition29 ? value99 + depthAtlasSample13.x : value99;
+
             float value103 = condition17 ? value98 + 1.0 : value98;
             float value104 = condition29 ? value103 + 1.0 : value103;
             float value105 = condition34 ? value104 + 1.0 : value104;
             float value106 = condition39 ? value105 + 1.0 : value105;
+
             value113 = condition30 ? value106 + 1.0 : value106;
         }
+
         float sum34 = value100 + depthAtlasSample14.x;
         float value107 = condition34 ? sum34 : value100;
         float value108 = condition39 ? value107 + depthAtlasSample16.x : value107;
+
         value109 = condition30 ? value108 + depthAtlasSample11.x : value108;
+
         if (LowQuality)
         {
             float value110 = condition17 ? value109 + depthAtlasSample9.x : value109;
             float value111 = condition21 ? value110 + depthAtlasSample20.x : value110;
             float value112 = condition22 ? value111 + depthAtlasSample23.x : value111;
+
             value114 = 0.0 < value86 ? (condition36 ? value112 + depthAtlasSample38.x : value112) / value86 : 0.0;
             condition43 = 0.0 < value114;
+
             if (!IntercascadeBlending && !UseThreeCascades)
             {
                 if (condition43)
@@ -895,6 +976,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                         + (depthAtlasSample42 + sum39));
                     float4 value123 = min(max(value115.xyxy * float4(-0.305232, -0.206824, 0.789564, -0.081073)
                         + value12.xyxy, cascadeBounds.xyxy), cascadeBounds1.xyxy);
+
                     depthAtlasX = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value123.zw, value12.z)
                         + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value123.xy, value12.z) + sum40))
                         * 0.0625;
@@ -906,10 +988,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             }
         }
     }
+
     float value46, product17;
+
     if (!UsePCSS)
     {
         float value256;
+
         if (IntercascadeBlending)
         {
             if (0.0 < value10)
@@ -918,6 +1003,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 {
                     sum24 = value9 == 2 ? sum24 : value9 == 3 ? sum25 : sum26;
                 }
+
                 float3 value35 = value9 == 0 ? sum22 : value9 == 1 ? sum23 : sum24;
                 float2 cascadeBounds2 = g_cascadeBounds[value9].xy;
                 float2 cascadeBounds3 = g_cascadeBounds[value9].zw;
@@ -927,6 +1013,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 float value43 = min(max(product11 + value35.y, cascadeBounds2.y), cascadeBounds3.y);
                 float value44 = min(max(product16 + value35.y, cascadeBounds2.y), cascadeBounds3.y);
                 float value45;
+
                 if (!LowQuality)
                 {
                     value45 = value44;
@@ -936,16 +1023,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     value45 = value43;
                     value43 = value44;
                 }
+
                 float depthAtlasSample29 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                     float2(value37.x, value45), value35.z);
                 float depthAtlasSample31 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                     float2(value42, value43), value35.z);
                 float value41, sum31, depthAtlasSample25, depthAtlasSample26, depthAtlasSample28, depthAtlasSample30;
                 float2 value38;
+
                 if (!LowQuality)
                 {
                     float2 value36 = max(value35.xy, cascadeBounds2);
                     float value39 = min(max(product9 + value35.y, cascadeBounds2.y), cascadeBounds3.y);
+
                     value38 = min(max(product15 + value35.x, cascadeBounds2.x), cascadeBounds3.x);
                     sum31 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, min(value36, cascadeBounds3),
                         value35.z) * 0.120892 + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
@@ -963,12 +1053,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 {
                     value41 = value37.y;
                 }
+
                 if (!LowQuality)
                 {
                     value41 = value38.y;
                 }
+
                 float depthAtlasSample27 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                     float2(value41, value40), value35.z);
+
                 if (!LowQuality)
                 {
                     value46 = depthAtlasSample30 * 0.11105
@@ -992,11 +1085,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 value256 = 1.0;
             }
         }
+
         if (LowQuality)
         {
             float sum33 = depthAtlasSample35 + (depthAtlasSample22 + depthAtlasSample34);
+
             depthAtlasX = sum33 * 0.33333334;
             product17 = -sum33 * 0.33333334;
+
             if (IntercascadeBlending)
             {
                 depthAtlasX += value10 * (product17 + value256);
@@ -1046,6 +1142,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 + (depthAtlasSample46 + sum45));
             float4 value132 = min(max(value124.xyxy * float4(-0.305232, -0.206824, 0.789564, -0.081073) + value12.xyxy,
                 cascadeBounds.xyxy), cascadeBounds1.xyxy);
+
             depthAtlasX = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value132.zw, value12.z)
                 + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value132.xy, value12.z) + sum46)) * 0.0625;
         }
@@ -1058,10 +1155,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
     {
         bool condition44;
         float value133, depthAtlasX2, depthAtlasX1;
+
         if (!LowQuality)
         {
             value133 = 0.0 < value113 ? value109 / value113 : 0.0;
             condition44 = 0.0 < value133;
+
             if (!IntercascadeBlending)
             {
                 if (!UseThreeCascades)
@@ -1137,6 +1236,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                         float sum55 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value146.zw, value12.z)
                             + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value146.xy, value12.z)
                             + (depthAtlasSample54 + sum54));
+
                         depthAtlasX = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                             min(max(value134 * float2(0.991882, -0.657338) + value12.xy, cascadeBounds),
                             cascadeBounds1), value12.z) + sum55) * 0.04;
@@ -1217,6 +1317,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     float sum64 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value159.zw, value12.z)
                         + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value159.xy, value12.z)
                         + (depthAtlasSample62 + sum63));
+
                     depthAtlasX = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                         min(max(value147 * float2(0.991882, -0.657338) + value12.xy, cascadeBounds), cascadeBounds1),
                         value12.z) + sum64) * 0.04;
@@ -1300,6 +1401,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     float sum73 = sum72 + depthAtlasSample70
                         + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value173.xy, value12.z)
                         + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value173.zw, value12.z);
+
                     if (0.0 < value10)
                     {
                         bool condition45 = value9 == 3;
@@ -1372,6 +1474,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                         float sum81 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value187.zw, value174.z)
                             + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value187.xy, value174.z)
                             + (depthAtlasSample78 + sum80));
+
                         depthAtlasX1 = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                             min(max(value175 * float2(0.991882, -0.657338) + value174.xy, cascadeBounds4),
                             cascadeBounds5), value174.z) + sum81) * 0.04;
@@ -1380,6 +1483,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     {
                         depthAtlasX1 = 1.0;
                     }
+
                     depthAtlasX2 = (sum73 + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                         min(max(value161 * float2(0.991882, -0.657338) + value12.xy, cascadeBounds), cascadeBounds1),
                         value12.z)) * 0.04;
@@ -1388,6 +1492,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 {
                     float depthAtlasSample79 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value12.xy,
                         value12.z);
+
                     depthAtlasX2 = depthAtlasSample79;
                     depthAtlasX1 = depthAtlasSample79;
                 }
@@ -1396,6 +1501,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
         else if (IntercascadeBlending && !UseThreeCascades)
         {
             float depthAtlasX4, depthAtlasX3;
+
             if (condition43)
             {
                 float cascadeParams11 = g_cascadeParams[value8].z;
@@ -1442,6 +1548,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value196.zw, value12.z);
                 float4 value197 = min(max(value189.xyxy * float4(-0.305232, -0.206824, 0.789564, -0.081073)
                     + value12.xyxy, cascadeBounds.xyxy), cascadeBounds1.xyxy);
+
                 if (0.0 < value10)
                 {
                     bool condition46 = value9 == 3;
@@ -1488,6 +1595,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                         + (depthAtlasSample87 + sum91));
                     float4 value207 = min(max(value199.xyxy * float4(-0.305232, -0.206824, 0.789564, -0.081073)
                         + value198.xyxy, cascadeBounds6.xyxy), cascadeBounds7.xyxy);
+
                     depthAtlasX3 = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value207.zw, value198.z)
                         + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value207.xy, value198.z) + sum92))
                         * 0.0625;
@@ -1496,6 +1604,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 {
                     depthAtlasX3 = 1.0;
                 }
+
                 depthAtlasX4 = (sum87 + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value197.xy, value12.z)
                     + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value197.zw, value12.z)) * 0.0625;
             }
@@ -1503,14 +1612,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             {
                 float depthAtlasSample88 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value12.xy,
                     value12.z);
+
                 depthAtlasX4 = depthAtlasSample88;
                 depthAtlasX3 = depthAtlasSample88;
             }
+
             depthAtlasX = lerp(depthAtlasX4, depthAtlasX3, value10);
         }
+
         if (IntercascadeBlending)
         {
             float depthAtlasX6, depthAtlasX5;
+
             if (!LowQuality)
             {
                 if (!UseThreeCascades)
@@ -1589,6 +1702,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     float sum101 = sum100 + depthAtlasSample96
                         + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value221.xy, value12.z)
                         + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value221.zw, value12.z);
+
                     if (0.0 < value10)
                     {
                         float3 value222 = value9 == 0 ? sum22 : value9 == 1 ? sum23 : sum24;
@@ -1659,6 +1773,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                         float sum109 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value235.zw, value222.z)
                             + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value235.xy, value222.z)
                             + (depthAtlasSample104 + sum108));
+
                         depthAtlasX5 = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                             min(max(value223 * float2(0.991882, -0.657338) + value222.xy, cascadeBounds8),
                             cascadeBounds9), value222.z) + sum109) * 0.04;
@@ -1667,6 +1782,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     {
                         depthAtlasX5 = 1.0;
                     }
+
                     depthAtlasX6 = (sum101 + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared,
                         min(max(value209 * float2(0.991882, -0.657338) + value12.xy, cascadeBounds), cascadeBounds1),
                         value12.z)) * 0.04;
@@ -1675,6 +1791,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 {
                     float depthAtlasSample105 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value12.xy,
                         value12.z);
+
                     depthAtlasX6 = depthAtlasSample105;
                     depthAtlasX5 = depthAtlasSample105;
                 }
@@ -1682,6 +1799,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
             else if (UseThreeCascades)
             {
                 float depthAtlasX8, depthAtlasX7;
+
                 if (condition43)
                 {
                     float cascadeParams15 = g_cascadeParams[value8].z;
@@ -1728,6 +1846,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                         + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value244.zw, value12.z);
                     float4 value245 = min(max(value237.xyxy * float4(-0.305232, -0.206824, 0.789564, -0.081073)
                         + value12.xyxy, cascadeBounds.xyxy), cascadeBounds1.xyxy);
+
                     if (0.0 < value10)
                     {
                         float3 value246 = value9 == 0 ? sum22 : value9 == 1 ? sum23 : sum24;
@@ -1772,6 +1891,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                             + (depthAtlasSample113 + sum119));
                         float4 value255 = min(max(value247.xyxy * float4(-0.305232, -0.206824, 0.789564, -0.081073)
                             + value246.xyxy, cascadeBounds10.xyxy), cascadeBounds11.xyxy);
+
                         depthAtlasX7 = (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value255.zw, value246.z)
                             + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value255.xy, value246.z)
                             + sum120)) * 0.0625;
@@ -1780,6 +1900,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                     {
                         depthAtlasX7 = 1.0;
                     }
+
                     depthAtlasX8 = (sum115 + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value245.xy,
                         value12.z) + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value245.zw, value12.z))
                         * 0.0625;
@@ -1788,27 +1909,34 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IntercascadeBlending, uniform
                 {
                     float depthAtlasSample114 = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value12.xy,
                         value12.z);
+
                     depthAtlasX8 = depthAtlasSample114;
                     depthAtlasX7 = depthAtlasSample114;
                 }
+
                 depthAtlasX = lerp(depthAtlasX8, depthAtlasX7, value10);
             }
+
             if (!LowQuality && UseThreeCascades)
             {
                 depthAtlasX = lerp(depthAtlasX6, depthAtlasX5, value10);
             }
         }
     }
+
     if (IntercascadeBlending && !LowQuality && !UsePCSS)
     {
         depthAtlasX = lerp(depthAtlasX, value46, value10);
     }
+
     if (IntercascadeBlending || !LowQuality || UsePCSS)
     {
         product17 = -depthAtlasX;
     }
+
     output.sv_target0 = float4(1.0
         - ((dot(sum21, sum21) < g_cameraPosLS.w ? 0.0 : (product17 + 1.0) * value) + depthAtlasX), 0.0, 0.0, 0.0);
+
     return output;
 }
 
@@ -1830,15 +1958,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool LowQuality, uniform int NumCa
     bool2 condition2 = 0.0 < g_cascadeData[13].xy - abs(product1.yw + product1.xz);
     int value = 0.0 < g_cascadeData[13].z - abs(sum4.z) && condition2.y && condition2.x ? 1
         : !(condition1 && condition.y && condition.x) ? -1 : 0;
+
     if (value < 0)
     {
         discard;
     }
+
     int value1 = min(max(value, 0), 1);
     float3 sum5 = sum.z * g_cascadeData[2].xyz + (sum.x * g_cascadeData[0].xyz + sum.y * g_cascadeData[1].xyz);
     float3 value2 = value1 == 0 ? sum5 + g_cascadeData[3].xyz : sum.z * g_cascadeData[9].xyz
         + (sum.x * g_cascadeData[7].xyz + sum.y * g_cascadeData[8].xyz) + g_cascadeData[10].xyz;
     float2 value3;
+
     if (LowQuality)
     {
         value3 = value2.xy;
@@ -1847,15 +1978,20 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool LowQuality, uniform int NumCa
     {
         value3 = saturate(g_kernelSize.xy * float2(0.0, 0.6) + value2.xy);
     }
+
     float depthAtlasSample = g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, value3, value2.z);
     float sum6, sum8, depthAtlasX;
     float3 sum7;
+
     if (!LowQuality)
     {
         float2 factor = saturate(sum2 * 0.14285715);
+
         sum6 = 1.0 - min(saturate(sum3 * 0.14285715), min(factor.y, factor.x));
         sum7 = g_cameraPosLS.xyz - transformed;
+
         float4 factor1 = saturate(g_kernelSize.xyxy * float4(-0.6, -0.6, 0.6, 0.0) + value2.xyxy);
+
         sum8 = depthAtlasSample + (g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor1.zw, value2.z)
             + g_depthAtlas.SampleCmpLevelZero(SS_DEPTH_ATLAS_shared, factor1.xy, value2.z));
     }
@@ -1863,12 +1999,15 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool LowQuality, uniform int NumCa
     {
         depthAtlasX = depthAtlasSample;
     }
+
     if (!LowQuality)
     {
         depthAtlasX = sum6 * saturate(dot(sum7 * float3(0.05, 0.05, 0.005), sum7)) * (1.0 - sum8 * 0.33333334) + sum8
             * 0.33333334;
     }
+
     output.sv_target0 = float4(1.0 - depthAtlasX, 0.0, 0.0, 0.0);
+
     return output;
 }
 
@@ -1886,15 +2025,19 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT_1 input)
     float dotProduct1 = dot(input.texcoord4, float4(product, 1.0));
     float dotProduct2 = dot(input.texcoord6, float4(product, 1.0));
     float3 product1 = -g_lightDir.xyz * ((dotProduct - g_lightDir.w) / g_lightDir.y);
+
     output.sv_position0 = mul(float4(float3(condition ? product1.x + dotProduct1 : dotProduct1, condition ? product1.y
         + dotProduct : dotProduct, condition ? product1.z + dotProduct2 : dotProduct2), 1.0), g_jitteredViewProjMat);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry4()
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 

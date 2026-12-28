@@ -275,14 +275,18 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float4 sum = input.position0.w * worldViewProj[3] + mul(input.position0.xyz, (float3x4)worldViewProj);
+
     output.sv_position0 = float4(sum.xy, clampToFarPlane ? 1.0 / sum.w : sum.z, sum.w);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 1.0;
+
     return output;
 }
 

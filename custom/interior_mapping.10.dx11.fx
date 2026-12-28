@@ -427,6 +427,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value7)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float2 factor1 = saturate(transformed1.xy / transformed1.w * float2(0.5, -0.5) + 0.5);
@@ -434,10 +435,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float sum2 = length(sum) / g_volumetricFogParams.fogDistance * value8 / g_volumetricFogParams.curveCConst + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor1, saturate(log2(sum2) * g_volumetricFogParams.curvePConst * 1.0000002 / value8)), 0.0);
+
         sum1 *= volumetricFogTextureSample.w;
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = input.texcoord1;
@@ -453,6 +457,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord8 = 0.0;
     output.texcoord9 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -507,6 +512,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     float sum17 = dirtMapSample.w * (g_selfIllumDeferredMultipliers.z - product2 * sum15) + product2 * sum15;
     float sum18 = sum14 * 0.65999997 + 0.04;
     float value8;
+
     if (g_asmParams.x != 0.0)
     {
         float3 transformed = mul(float4(input.texcoord6.xyz, 1.0), g_asmDistantIndexTexMat).xyz;
@@ -524,6 +530,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
             sum20);
         float asmDepthAtlasTextureSample = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum19, sum20, int2(1, -1));
         float asmDepthAtlasTextureSample1 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum19, sum20, int2(-1, -1));
+
         value8 = condition ? (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, sum19,
             sum20, int2(1, 1)) + (asmDepthAtlasTextureSample1 + (asmDepthAtlasTextureSample + sum21))) * 0.2 : 1.0;
     }
@@ -531,6 +538,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value8 = 1.0;
     }
+
     float3 direction1 = normalize(g_cameraPos.xyz - input.texcoord6.xyz);
     float dotProduct3 = dot(-direction1, input.texcoord3);
     float3 sum22 = input.texcoord3 * -(dotProduct3 * 2.0) - direction1;
@@ -571,9 +579,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     float3 product18 = ratio4 * ratio3
         * ((1.0 - sum39 * 0.04) * exp2(dotProduct8 * (dotProduct8 * -5.55473 - 6.98316)) + product15);
     float value5;
+
     if (EnablePlatesSelfIlluminationMap)
     {
         float sum16 = g_selfIllumDeferredMultipliers.y + 1.0;
+
         value5 = platesMapSample.w
             * (exp2(platesMapSample.w
             * g_platesSelfIlluminationMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, input.texcoord2).x * 6.0) - 1.0)
@@ -583,48 +593,60 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value5 = g_selfIllumDeferredMultipliers.y;
     }
+
     float3 sum44 = power * lerp(sum17, value5, platesMapSample.w) + value8
         * (product10 * (product9 * (product17 * 0.31668016) + factor1 * product18));
     float blended3, dotProduct5, sum30, dotProduct6, dotProduct7, sum31, sum32;
     float2 sum25;
     float4 shGrid3DSample, shGrid3DSample1;
+
     if (ShGridQuality != 3)
     {
         sum25 = input.texcoord6.xz * g_shGridSize.zw - g_shGridSize.xy;
         shGrid3DSample = g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum25, 0.8125), 0.0);
+
         bool2 condition2 = sum25 < 0.0;
         bool condition3 = condition2.y || condition2.x;
         bool2 condition4 = 1.0 < sum25;
+
         blended3 = lerp(saturate((input.texcoord6.y - shGrid3DSample.w) * g_shGridFade), 1.0, condition3
             || condition4.y || condition4.x ? 1.0 : 0.0);
         shGrid3DSample1 = g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum25, ShGridQuality <= 1 ? 0.3125 : 0.9375),
             0.0);
+
         if (ShGridQuality <= 1)
         {
             dotProduct5 = dot(g_sh9[0], float4(1.0, input.texcoord3.yzx));
             dotProduct6 = dot(g_sh9[1], float4(1.0, input.texcoord3.yzx));
             dotProduct7 = dot(g_sh9[2], float4(1.0, input.texcoord3.yzx));
+
             float4 blended5 = lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum25, 0.0625), 0.0), g_sh9[0],
                 blended3);
             float4 blended6 = lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum25, 0.1875), 0.0), g_sh9[1],
                 blended3);
             float4 blended7 = lerp(shGrid3DSample1, g_sh9[2], blended3);
+
             sum30 = dot(blended5.wyz, input.texcoord3) + blended5.x;
             sum31 = dot(blended6.wyz, input.texcoord3) + blended6.x;
             sum32 = dot(blended7.wyz, input.texcoord3) + blended7.x;
         }
     }
+
     float sum27, blended4, sum28, sum29;
     float3 product5;
     float4 product3;
+
     if (ShGridQuality == 0 || ShGridQuality == 3)
     {
         product3 = input.texcoord3.yzzx * input.texcoord3.xyzz;
+
         float sum26 = input.texcoord3.x * input.texcoord3.x - input.texcoord3.y * input.texcoord3.y;
         float3 product4 = g_sh9[6].xyz * sum26;
+
         sum27 = product4.x + dot(g_sh9[3], product3);
         sum28 = product4.y + dot(g_sh9[4], product3);
         sum29 = product4.z + dot(g_sh9[5], product3);
+
         if (ShGridQuality == 0)
         {
             product5 = lerp(shGrid3DSample.xyz, g_sh9[6].xyz, blended3) * sum26;
@@ -637,6 +659,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         blended4 = lerp(dot(shGrid3DSample1, float4(1.0, input.texcoord3.yzx)), 1.0, blended3);
     }
+
     if (ShGridQuality >= 2)
     {
         sum30 = dot(g_sh9[0].wyz, input.texcoord3) + g_sh9[0].x;
@@ -648,6 +671,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
         sum30 += product5.x + dot(lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum25, 0.4375), 0.0), g_sh9[3],
             blended3), product3);
     }
+
     if (ShGridQuality == 3)
     {
         sum30 += sum27;
@@ -657,6 +681,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
         sum31 += product5.y + dot(lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum25, 0.5625), 0.0), g_sh9[4],
             blended3), product3);
     }
+
     if (ShGridQuality == 3)
     {
         sum31 += sum28;
@@ -666,21 +691,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
         sum32 += product5.z + dot(lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum25, 0.6875), 0.0), g_sh9[5],
             blended3), product3);
     }
+
     if (ShGridQuality == 3)
     {
         sum32 += sum29;
     }
+
     float value9 = max(sum30, 0.0001);
     float value10 = max(sum31, 0.0001);
     float value11 = max(sum32, 0.0001);
+
     if (ShGridQuality == 2)
     {
         value9 *= blended4;
         value10 *= blended4;
         value11 *= blended4;
     }
+
     float product7 = power.z * (value11 * g_sunLight.m_ambientTint.z);
     float value12;
+
     if (ShGridQuality <= 1)
     {
         blended4 = min(value9 / max(dotProduct5, 0.0001), 1.0);
@@ -690,7 +720,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value12 = blended4;
     }
+
     float value13;
+
     if (ShGridQuality <= 1)
     {
         value13 = min(value11 / max(dotProduct7, 0.0001), 1.0);
@@ -699,7 +731,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value13 = blended4;
     }
+
     float value14;
+
     if (ShGridQuality != 3)
     {
         value14 = product6.x * blended4;
@@ -708,7 +742,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value14 = product6.x;
     }
+
     float value15;
+
     if (ShGridQuality != 3)
     {
         value15 = product6.y * value12;
@@ -717,7 +753,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value15 = product6.y;
     }
+
     float value16;
+
     if (ShGridQuality != 3)
     {
         value16 = product6.z * value13;
@@ -726,12 +764,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnablePlatesSelfIlluminationM
     {
         value16 = product6.z;
     }
+
     float product8 = value16 * sum24.z * blended2 * 0.125;
     float sum35 = power.x * (value9 * g_sunLight.m_ambientTint.x) * factor + value14 * sum24.x * blended2 * 0.125;
     float sum36 = power.y * (value10 * g_sunLight.m_ambientTint.y) * factor + value15 * sum24.y * blended2 * 0.125;
+
     output.sv_target0 = float4((sum44.x + sum35) * input.texcoord9.w + input.texcoord9.x, (sum44.y + sum36)
         * input.texcoord9.w + input.texcoord9.y, (sum44.z + (product7 * factor + product8)) * input.texcoord9.w
         + input.texcoord9.z, 1.0);
+
     return output;
 }
 
@@ -803,12 +844,16 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     v9[2].xyzw = vertices[2].field10;
 
     o0.xyzw = (v0[0]).xyzw;
+
     uint4 fxo_tmp_ssa_s1 = asuint((min(v1[1].zwxy, v1[0].zwxy)));
     uint4 fxo_tmp_ssa_s2 = asuint((min(asfloat(fxo_tmp_ssa_s1), v1[2].zwxy)));
+
     r0.xyzw = fxo_tmp_ssa_s2.xyzw;
     o1.xy = (asfloat(r0.xyxx)).xy;
+
     uint4 fxo_tmp_ssa_s3 = asuint((max(v1[1].zwxy, v1[0].zwxy)));
     uint4 fxo_tmp_ssa_s4 = asuint((max(asfloat(fxo_tmp_ssa_s3), v1[2].zwxy)));
+
     r1.xyzw = fxo_tmp_ssa_s4.xyzw;
     o1.zw = (asfloat(r1.xxxy)).zw;
     o2.xy = (v1[0].xyxx).xy;
@@ -816,6 +861,7 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     o4.xyz = (v4[0].xyzx).xyz;
     o5.xyz = (v5[0].xyzx).xyz;
     o6.xyzw = (v6[0]).xyzw;
+
     precise float4 fxo_tmp_precise_s5 = ((-v1[2].xyxx) + v1[1].xyxx);
     uint4 fxo_tmp_ssa_s6 = asuint((fxo_tmp_precise_s5));
     uint4 fxo_tmp_expr_s7 = asuint(fxo_tmp_ssa_s6);
@@ -843,10 +889,12 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     uint4 fxo_tmp_ssa_s29 = asuint((fxo_tmp_precise_s28));
     precise float4 fxo_tmp_precise_s30 = (asfloat(uint4(asuint(fxo_tmp_ssa_s29).x, asuint(fxo_tmp_ssa_s29).y, asuint(fxo_tmp_ssa_s29).z, asuint(fxo_tmp_ssa_s29).x)) * float4(0.5f, 0.5f, 0.5f, 0.0f));
     uint4 fxo_tmp_ssa_s31 = asuint((fxo_tmp_precise_s30));
+
     r2.xyz = fxo_tmp_ssa_s27.xyz;
     r2.w = (uint4(fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s19.y) & uint4(fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s19.x)).w;
     r3.xyz = asuint(fxo_tmp_ssa_s31).xyz;
     o7.xyz = (asfloat(r3.xyzx)).xyz;
+
     precise float4 fxo_tmp_precise_s32 = ((-v1[asuint((asfloat(r2.zzzz)).x)].wwww) + v1[asuint((asfloat(r2.xxxx)).x)].wwww);
     uint4 fxo_tmp_ssa_s33 = asuint((fxo_tmp_precise_s32));
     precise float4 fxo_tmp_precise_s34 = ((-v1[asuint((asfloat(uint4(r2.z, r2.z, r2.z, r2.z))).x)].wwww) + v1[asuint((asfloat(uint4(r2.y, r2.y, r2.y, r2.y))).x)].wwww);
@@ -857,17 +905,21 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     precise float4 fxo_tmp_precise_s39 = ((-asfloat(r0)) + asfloat(r1));
     precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x)) / fxo_tmp_precise_s39.yyyy);
     uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
+
     r2.x = asuint(fxo_tmp_ssa_s41).x;
     r2.z = asuint(fxo_tmp_ssa_s35).z;
     r2.w = asuint(fxo_tmp_ssa_s33).w;
     r4.xyz = asuint(fxo_tmp_ssa_s37).xyz;
     r5.xyzw = asuint(fxo_tmp_precise_s39).xyzw;
     o7.w = (asfloat(r2.xxxx)).w;
+
     uint4 fxo_tmp_ssa_s42 = asuint((dot(v4[0].xyzx.xyz, asfloat(r4.xyzx).xyz).xxxx));
     uint4 fxo_tmp_ssa_s43 = asuint((dot(v5[0].xyzx.xyz, asfloat(r4.xyzx).xyz).xxxx));
+
     r2.y = fxo_tmp_ssa_s42.y;
     r2.z = fxo_tmp_ssa_s43.z;
     r4.xyzw = asuint((abs(asfloat(r2.yyzz)))).xyzw;
+
     precise float4 fxo_tmp_precise_s44 = (asfloat(r5.xxyy) * asfloat(r4));
     precise float4 fxo_tmp_precise_s45 = (fxo_tmp_precise_s44 / asfloat(r5.zzww));
     precise float4 fxo_tmp_precise_s46 = (asfloat(r0.zzww) + asfloat(r1.zzww));
@@ -875,6 +927,7 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     precise float4 fxo_tmp_precise_s48 = (fxo_tmp_precise_s47 / asfloat(r5.xxyy));
     precise float4 fxo_tmp_precise_s49 = mad(fxo_tmp_precise_s48, float4(-1.0f, -1.0f, 1.0f, 1.0f), float4(0.0f, 1.0f, -1.0f, 0.0f));
     precise float4 fxo_tmp_precise_s50 = (fxo_tmp_precise_s45 * fxo_tmp_precise_s49);
+
     r4.xyzw = asuint(fxo_tmp_precise_s50).xyzw;
     r5.xyzw = asuint(fxo_tmp_precise_s49).xyzw;
     r6.xyzw = asuint(fxo_tmp_precise_s47).xyzw;
@@ -941,6 +994,7 @@ void fxo_entry2(triangle fxo_geometry_input_1 vertices[3], inout TriangleStream<
     stageVertex.field10 = o9.xyzw;
     geometryStream.Append(stageVertex);
     geometryStream.RestartStrip();
+
     return;
 }
 

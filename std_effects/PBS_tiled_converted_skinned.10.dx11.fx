@@ -475,6 +475,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum18 = dot(world2.xyz, float3(sum14, sum15)) * input.blendweight0.x + dot(world5.xyz, float3(sum14, sum15))
         * input.blendweight0.y;
     float3 value6;
+
     if (g_writeGBufferVelocityBranch)
     {
         int3 value3 = int3(input.blendindices0 * 255.0 + g_prevWorldOffset);
@@ -486,6 +487,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             + dot(g_world[value4.z], input.position0) * input.blendweight0.y;
         float sum21 = dot(g_world[value4.y], input.position0) * input.blendweight0.x
             + dot(g_world[value4.w], input.position0) * input.blendweight0.y;
+
         value6 = -mul(float4(float3(dot(g_world[value3.z], input.position0) * sum + sum19,
             dot(g_world[value5.x], input.position0) * sum + sum20, dot(g_world[value5.y], input.position0) * sum
             + sum21), 1.0), g_reprojectionMat).xyw;
@@ -494,6 +496,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         value6 = 0.0;
     }
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord2 = normalize(float3(dot(world6.xyz, float3(sum4, sum5)) * sum + sum6,
@@ -505,6 +508,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord5 = float3(sum1, sum2, sum3);
     output.texcoord6 = float4(value6, 0.0);
     output.texcoord8 = float3(g_world[0].w, g_world[1].w, g_world[2].w);
+
     return output;
 }
 
@@ -538,24 +542,29 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float value20, albedoHeightTile0W, rtaTile0W;
     float2 metallicAOTile0Xy, rtaTile0Xy;
     float3 normalGlossSpecTile0Xyw;
+
     if (factor2 < factor && factor1 < factor)
     {
         float sum6 = 1.0 - g_tile0TintBase.w;
         float4 rtaTile0Sample;
+
         if (UseRTA)
         {
             rtaTile0Sample = rtaTile0.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum3, product3.zw,
                 product4.zw);
         }
+
         value20 = sum6 * 2.0;
         metallicAOTile0Xy = metallicAOTile0.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum3, product3.zw,
             product4.zw).xy;
         albedoHeightTile0W = albedoHeightTile0Sample.w;
         normalGlossSpecTile0Xyw = normalGlossSpecTile0.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum3,
             product3.zw, product4.zw).xyw;
+
         if (UseRTA)
         {
             rtaTile0Xy = rtaTile0Sample.xy;
+
             if (AlphaTestEnable)
             {
                 rtaTile0W = rtaTile0Sample.w;
@@ -566,20 +575,24 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         float sum7 = 1.0 - g_tile1TintBase.w;
         float4 rtaTile1Sample;
+
         if (UseRTA)
         {
             rtaTile1Sample = rtaTile1.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum4, product5.xy,
                 product6.xy);
         }
+
         value20 = sum7 * 2.0;
         metallicAOTile0Xy = metallicAOTile1.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum4, product5.xy,
             product6.xy).xy;
         albedoHeightTile0W = albedoHeightTile1Sample.w;
         normalGlossSpecTile0Xyw = normalGlossSpecTile1.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum4,
             product5.xy, product6.xy).xyw;
+
         if (UseRTA)
         {
             rtaTile0Xy = rtaTile1Sample.xy;
+
             if (AlphaTestEnable)
             {
                 rtaTile0W = rtaTile1Sample.w;
@@ -590,32 +603,38 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         float sum8 = 1.0 - g_tile2TintBase.w;
         float4 rtaTile2Sample;
+
         if (UseRTA)
         {
             rtaTile2Sample = rtaTile2.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum5, product5.zw,
                 product6.zw);
         }
+
         value20 = sum8 * 2.0;
         metallicAOTile0Xy = metallicAOTile2.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum5, product5.zw,
             product6.zw).xy;
         albedoHeightTile0W = albedoHeightTile2Sample.w;
         normalGlossSpecTile0Xyw = normalGlossSpecTile2.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, sum5,
             product5.zw, product6.zw).xyw;
+
         if (UseRTA)
         {
             rtaTile0Xy = rtaTile2Sample.xy;
+
             if (AlphaTestEnable)
             {
                 rtaTile0W = rtaTile2Sample.w;
             }
         }
     }
+
     float4 sum9 = g_saturationParams + 1.0;
     float3 factor3 = saturate(lerp(dot(albedoHeightTile1Sample.xyz, float3(0.2125, 0.7154, 0.0721)),
         albedoHeightTile1Sample.xyz, sum9.y));
     float3 factor4 = saturate(lerp(dot(albedoHeightTile2Sample.xyz, float3(0.2125, 0.7154, 0.0721)),
         albedoHeightTile2Sample.xyz, sum9.z));
     float3 value21;
+
     if (!UseRTA)
     {
         value21 = g_tile0TintBase.xyz * 2.0;
@@ -624,10 +643,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value21 = rtaTile0Xy.x * (g_tile0TintBase.xyz * 2.0 - 1.0) + 1.0;
     }
+
     float3 factor5 = saturate(value21
         * saturate(lerp(dot(albedoHeightTile0Sample.xyz, float3(0.2125, 0.7154, 0.0721)), albedoHeightTile0Sample.xyz,
         sum9.x)));
     float3 value22;
+
     if (!UseRTA)
     {
         value22 = g_tile1TintBase.xyz * 2.0;
@@ -636,7 +657,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value22 = rtaTile0Xy.x * (g_tile1TintBase.xyz * 2.0 - 1.0) + 1.0;
     }
+
     float3 value23;
+
     if (!UseRTA)
     {
         value23 = g_tile2TintBase.xyz * 2.0;
@@ -645,6 +668,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value23 = rtaTile0Xy.x * (g_tile2TintBase.xyz * 2.0 - 1.0) + 1.0;
     }
+
     float sum10 = factor + 0.0;
     float sum11 = factor1 + 0.0;
     float sum12 = factor2 + 0.01;
@@ -672,6 +696,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float dotProduct1 = dot(float3(ratio, ratio1, ratio2), g_dirtColorParams.yzw);
     float dotProduct2 = dot(float3(ratio, ratio1, ratio2), g_glossColorParams.xyz);
     float2 value24;
+
     if (0.5 < g_layoutExtra.x)
     {
         value24 = globalNormalTex.SampleGrad(SS_FILTER_LINEAR_ADDRESS_WRAP_shared, value19.zw * g_tileUVScale.zw,
@@ -681,6 +706,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value24 = sum15.yx;
     }
+
     float sum16 = 1.0 - min(dot(value24, value24), 1.0);
     float3 sum17 = factor6 * 2.0 - 1.0;
     float4 factor9 = saturate(g_dirtTint * 2.0
@@ -700,6 +726,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     float2 value34 = dynamicObject ? float2(13.0, 141.0) : float2(12.0, 140.0);
     float value35 = applyOverlay ? value34.y : value34.x;
     float value36 = g_enableTerrainBlending ? value35 + 64.0 : value35;
+
     if (!UseRTA)
     {
         output.sv_target0.z = 0.0;
@@ -708,12 +735,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target0.z = rtaTile0Xy.y;
     }
+
     output.sv_target0.xw = float2(lerp(metallicAOTile0Xy.x, lerp(sum22, value28, saturate(sum23)), product26),
         (0.0 < input.texcoord6.w ? value36 + 32.0 : value36) * 0.003921569);
     output.sv_target1 = float4(normalize(sqrt(sum16) * product2
         + (value24.x * input.texcoord3 + value24.y * input.texcoord4)) * 0.5 + 0.5, 1.0 - blendMaskSample.w
         * metallicAOTile0Xy.y);
     output.sv_target2.w = 0.0;
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord6.xy / input.texcoord6.z;
@@ -722,8 +751,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 8.0;
@@ -777,18 +808,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         bool condition14 = value2 == 5u;
         float value18 = value2 == 2u ? 0.13846155 : value2 == 3u ? 0.63076925 : value2 == 4u ? 0.046153847
             : condition14 ? 0.53846157 : value17;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.015384615 : value2 == 1u ? 0.50769234 : value18) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (AlphaTestEnable)
     {
         float product1 = -float(alphaReference) * 0.003921569;
+
         if (product1 + 1.0 < 0.0)
         {
             discard;
         }
+
         if (UseRTA)
         {
             if (product1 + rtaTile0W < 0.0)
@@ -797,36 +832,49 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
             }
         }
     }
+
     float product19;
+
     if (UseRTA)
     {
         product19 = (1.0 - rtaTile0Xy.x) * dot(float3(ratio, ratio1, ratio2), g_rtaRecolorParams.xyz);
     }
+
     float sum2, value32, value33, product34, factor13, sum27;
     float2 product27, product28, product29;
+
     if (MacroMode != 0)
     {
         float sum1 = 1.0 - g_macroTint.w;
+
         sum2 = sum1 * 2.0;
+
         float product31 = g_macroParams.w * 0.017453292;
+
         value32 = sin(product31);
         value33 = cos(product31);
+
         float2 factor12 = saturate((length(input.texcoord5 - g_cameraPos.xyz) - g_macroFade.xz)
             / max(g_macroFade.yw, 0.0001));
+
         product34 = (1.0 - factor12.y) * factor12.x;
         factor13 = saturate(1.0 - float((0.0 < g_macroParams.z ? 1 : 0) + (g_macroParams.z < 0.0 ? -1 : 0)));
         sum27 = 1.0 - factor11;
+
         if (MacroMode == 3)
         {
             float3 direction = normalize(abs(product2));
             float3 value29 = 1e-07 >= max(max(direction.z, direction.y), direction.x) - abs(product2)
                 * rsqrt(dot(abs(product2), abs(product2))) ? 1.0 : 0.0;
+
             product27 = value29.y * input.texcoord5.xz;
             product28 = input.texcoord5.yz * value29.x;
             product29 = value29.z * input.texcoord5.xy;
         }
     }
+
     float dotProduct3, value25;
+
     if (ColorTexMode == 1)
     {
         dotProduct3 = dot(factor6, float3(0.2125, 0.7154, 0.0721));
@@ -835,12 +883,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value25 = sum17.x;
     }
+
     if (ColorTexMode == 1)
     {
         value25 = dotProduct3 * 2.0 - 1.0;
     }
+
     float sum18 = dotProduct1 * value25 + 1.0;
     float2 value26;
+
     if (ColorTexMode == 0)
     {
         value26 = dotProduct1 * sum17.yz + 1.0;
@@ -849,38 +900,50 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value26 = sum18;
     }
+
     float product17;
+
     if (DitherTestEnable && UseRTA || !DitherTestEnable && (ColorTexMode == 1 || MacroMode == 0 || !UseRTA))
     {
         product17 = sum13.x * sum18;
     }
+
     float2 product18;
+
     if (!DitherTestEnable || ColorTexMode == 0 || UseRTA)
     {
         product18 = sum13.yz * value26;
     }
+
     float product20, factor7;
     float2 product21;
+
     if (!UseRTA && DitherTestEnable || UseRTA && (!DitherTestEnable && MacroMode != 0 || ColorTexMode == 1))
     {
         product20 = sum13.x * sum18;
+
         if (ColorTexMode == 1)
         {
             product21 = sum13.yz * sum18;
         }
+
         if (DitherTestEnable)
         {
             factor7 = product20;
         }
     }
+
     if (!DitherTestEnable && (ColorTexMode == 1 || !UseRTA))
     {
         factor7 = product17;
     }
+
     float3 sum19;
+
     if (ColorTexMode == 1)
     {
         float2 value27;
+
         if (DitherTestEnable || MacroMode != 0 && UseRTA)
         {
             value27 = product21;
@@ -889,23 +952,29 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         {
             value27 = product18;
         }
+
         sum19 = factor6 - dotProduct3 + dot(float3(factor7, value27), float3(0.2125, 0.7154, 0.0721));
     }
+
     float product24;
     float2 factor8;
+
     if (ColorTexMode == 1 || UseRTA)
     {
         float2 product22 = -sum13.yz * value26;
         float product23 = -sum13.x * sum18;
         float2 product25;
+
         if (ColorTexMode == 1)
         {
             product24 = dotProduct1 * (product23 + sum19.x);
             product25 = dotProduct1 * (product22 + sum19.yz);
+
             if (DitherTestEnable)
             {
                 factor7 = saturate(product24 + product20);
             }
+
             if (DitherTestEnable || MacroMode != 0 && UseRTA)
             {
                 factor8 = saturate(product25 + product21);
@@ -916,22 +985,27 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
             product24 = product19 * (product23 + sum13.x);
             product25 = product19 * (product22 + sum13.yz);
         }
+
         if (ColorTexMode == 0 || !DitherTestEnable && (MacroMode == 0 || !UseRTA))
         {
             factor8 = product25 + product18;
+
             if (ColorTexMode == 1)
             {
                 factor8 = saturate(factor8);
             }
         }
+
         if (DitherTestEnable && ColorTexMode == 0 || !DitherTestEnable && (ColorTexMode == 1 || MacroMode == 0))
         {
             factor7 = product24 + product17;
+
             if (ColorTexMode == 1)
             {
                 factor7 = saturate(factor7);
             }
         }
+
         if (ColorTexMode == 1 && UseRTA && (DitherTestEnable || MacroMode != 0))
         {
             factor8 = lerp(factor8, product18, product19);
@@ -941,6 +1015,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         factor8 = product18;
     }
+
     if (UseRTA)
     {
         if (ColorTexMode == 1)
@@ -953,6 +1028,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
             {
                 factor7 = lerp(factor7, product17, product19);
             }
+
             if (!DitherTestEnable)
             {
                 factor7 = lerp(factor7, product20, product19);
@@ -963,20 +1039,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
             factor7 = product24 + product20;
         }
     }
+
     float3 blended = lerp(float3(factor7, factor8), factor9.xyz * (dotProduct1 * g_dirtColor.x * sum17 + 1.0),
         product26);
     float value30;
     float2 sum24;
+
     if (MacroMode == 2)
     {
         float3 product30 = input.texcoord8 * g_macroParamsWorldScale.xyz;
+
         sum24 = product30.y + product30.xz + value19.xy;
     }
     else if (MacroMode == 1)
     {
         value30 = value19.y;
     }
+
     float value31;
+
     if (MacroMode == 2)
     {
         value30 = sum24.y;
@@ -989,6 +1070,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value31 = value19.x;
     }
+
     if (MacroMode == 2)
     {
         value31 = sum24.x;
@@ -997,13 +1079,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
     {
         value31 = product29.x + (product27.x - product28.y * 1.0);
     }
+
     float4 macroTexSample;
+
     if (MacroMode != 0)
     {
         float sum25 = value30 + g_tileMacroParams.w - 0.5;
         float sum26 = value31 + g_tileMacroParams.z - 0.5;
         float product32 = (sum26 * value33 - sum25 * value32 + 0.5) * g_tileMacroParams.x;
         float product33 = (sum25 * value33 + sum26 * value32 + 0.5) * g_tileMacroParams.y;
+
         macroTexSample = macroTex.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, float2(product32, product33),
             float2(ddx(product32), ddx(product33)), float2(ddy(product32), ddy(product33)));
         output.sv_target0.y = saturate(1.0
@@ -1015,18 +1100,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         output.sv_target0.y = factor11;
         output.sv_target2.xyz = blended;
     }
+
     if (MacroMode != 0)
     {
         output.sv_target2.xyz = lerp(blended, blended
             * (product34 * (g_macroTint.xyz * 2.0 * macroTexSample.xyz * 2.0 - 1.0) + 1.0), g_macroParams.y);
     }
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry2(PS_INPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 
@@ -1047,6 +1136,7 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT_1 input, uniform int ShadowAlgo)
         + (dot(g_world[value1.y], input.position0) * input.blendweight0.x + dot(g_world[value1.w], input.position0)
         * input.blendweight0.y);
     float4 transformed = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -1055,8 +1145,10 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -1065,13 +1157,16 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(sum1, sum2, sum3), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry4(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_2 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -1079,12 +1174,14 @@ PS_OUTPUT_2 fxo_entry4(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
     else
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
+
         if (ShadowAlgo == 3)
         {
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
             float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
                 + asmIndexTextureSample.xy;
             float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
             if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
                 && 0.0 < asmIndexTextureSample.w)
             {
@@ -1092,6 +1189,7 @@ PS_OUTPUT_2 fxo_entry4(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
             }
         }
     }
+
     return output;
 }
 

@@ -430,11 +430,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum1 = dot(float2(product2, product1), product) + g_world[3].x;
     float sum2 = product3 + g_world[3].y;
     float sum3 = dot(float2(product2, product1), float2(product.y, -product.x)) + g_world[3].z;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = float3(sum1, sum2, sum3);
     output.texcoord1 = input.texcoord0;
     output.texcoord3 = input.position0.z;
     output.texcoord2 = float3(product1, product3, product2);
+
     return output;
 }
 
@@ -468,6 +470,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float4 borderNoiseTexSample1 = g_borderNoiseTex.Sample(SS_FILTER_AUTO_ADDRESS_AUTO_shared, input.texcoord2.zy
         * g_borderNoiseUV2.xy + g_borderNoiseUV2.zw * g_time.x);
     float4 value5;
+
     if (condition)
     {
         float4 product3 = farPlaneTexSample * g_tintColor;
@@ -478,20 +481,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float sum3 = 1.0 - (3.0 - factor * 2.0) * (factor * factor);
         float factor1 = saturate(ratio * (product4 - input.texcoord2.x - value4.y));
         float sum4 = 3.0 - factor1 * 2.0;
+
         value5 = saturate(sum3 - sum4 * (factor1 * factor1) + 1.0) * g_borderColor.w
             * (g_borderColor - g_tintColor * farPlaneTexSample) + product3;
     }
     else
     {
         float factor2 = saturate((borderNoiseTexSample1.x + borderNoiseTexSample.x) * 0.5);
+
         value5 = float4(lerp(g_tintColor.xyz, g_borderTextureColor.xyz, factor2), factor2 * g_borderTextureColor.w);
     }
+
     float2 value6 = max(g_alphaParams.zw, float2(0.0, 0.0001));
     float factor3 = saturate(1.0 / value6.y * (input.texcoord2.z - value6.x));
     float product5 = factor3 * factor3 * (3.0 - factor3 * 2.0);
     float3 product6 = value5.xyz * g_colorMultiplier;
+
     output.sv_target0 = float4(min(max(tex2D(g_lastFrameAvgLumMapSampler, float2(0.0, 0.0)).x, 0.02), 50.0) * product6,
         product5 * (product * value5.w));
+
     return output;
 }
 

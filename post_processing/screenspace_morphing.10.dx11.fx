@@ -336,11 +336,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -352,7 +354,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseDebug)
         0.0, 0.0));
     float3 ratio = historyMorphingTextureSample.xyz
         / (1.0 - dot(historyMorphingTextureSample.xyz, float3(0.299, 0.587, 0.114)));
+
     output.sv_target0.xyz = ratio * ratio;
+
     if (UseDebug)
     {
         output.sv_target0.w = 1.0;
@@ -360,6 +364,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseDebug)
     else
     {
         output.sv_target0.w = historyMorphingTextureSample.w;
+
         if (0.0 >= historyMorphingTextureSample.w)
         {
             if (-1 != 0)
@@ -368,6 +373,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseDebug)
             }
         }
     }
+
     return output;
 }
 
@@ -383,20 +389,24 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool UsePointFilter)
     float value3 = condition ? value2 - 32.0 : value2;
     float value5;
     float3 historyMorphingTextureXyz;
+
     if (value3 - float(int(value3) / 8) * 8.0 != 4.0)
     {
         float3 ratio = 1.0 / rsqrt(tex2Dlod(g_hdrInputTexturePOINTSampler,
             float4(factor * g_hdrInputTextureDRRParams.xy, 0.0, 0.0)).xyz);
+
         value5 = 0.0;
         historyMorphingTextureXyz = ratio / (dot(ratio, float3(0.299, 0.587, 0.114)) + 1.0);
     }
     else
     {
         float value4;
+
         if (condition)
         {
             float3 ratio1 = 1.0 / rsqrt(tex2Dlod(g_hdrInputTexturePOINTSampler,
                 float4(factor * g_hdrInputTextureDRRParams.xy, 0.0, 0.0)).xyz);
+
             value4 = 1.0;
             historyMorphingTextureXyz = ratio1 / (dot(ratio1, float3(0.299, 0.587, 0.114)) + 1.0);
         }
@@ -411,6 +421,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool UsePointFilter)
             bool2 condition2 = sum >= 1.0;
             float historyMorphingTextureW;
             float4 historyMorphingTextureSample, historyMorphingTextureSample1;
+
             if (!UsePointFilter)
             {
                 historyMorphingTextureSample = tex2Dlod(g_historyMorphingLINEARSampler,
@@ -423,11 +434,14 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool UsePointFilter)
                     float4(saturate(sum) * g_historyMorphingTextureDRRParams.xy, 0.0, 0.0));
                 historyMorphingTextureW = historyMorphingTextureSample1.w;
             }
+
             if (!UsePointFilter)
             {
                 historyMorphingTextureW = historyMorphingTextureSample.w;
             }
+
             value4 = condition2.y || condition2.x || condition1.y || condition1.x ? 0.0 : historyMorphingTextureW;
+
             if (UsePointFilter)
             {
                 historyMorphingTextureXyz = historyMorphingTextureSample1.xyz;
@@ -437,9 +451,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool UsePointFilter)
                 historyMorphingTextureXyz = historyMorphingTextureSample.xyz;
             }
         }
+
         value5 = saturate(value4 - g_morphingTime);
     }
+
     output.sv_target0 = float4(historyMorphingTextureXyz, value5);
+
     return output;
 }
 

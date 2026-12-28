@@ -272,15 +272,19 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.texcoord7.z * g_screen.zw * input.position0.xy * 2.0 + input.texcoord7.xy, 0.0,
         1.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(0.0, 0.0, 0.05882353, 0.0);
+
     return output;
 }
 

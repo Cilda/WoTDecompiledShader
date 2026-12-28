@@ -411,144 +411,45 @@ sampler g_waterDepthMapSampler = sampler_state
 [numthreads(64, 1, 1)]
 void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
+    if (!(dispatchThreadID.x >= g_counters.Load((g_systemGpuId << 5) | 4u)))
+    {
+        uint value = g_lastAliveList[dispatchThreadID.x] * g_particleStride;
+        uint value1 = value + g_fieldOffsets[0].x;
+        uint3 particlesValue = g_particles.Load3(value1);
+        uint value2 = value + g_fieldOffsets[1].z;
+        uint particlesValue1 = g_particles.Load(value2);
+        uint value3 = value + g_fieldOffsets[3].x;
+        uint particlesValue2 = g_particles.Load(value3);
+        uint value4 = particlesValue1 * 0x2c9277b5u + 0xac564b05u;
+        uint value5 = (value4 ^ value4 >> (value4 >> 28u) + 4u) * 0x108ef2d9u;
+        float2 factor = saturate((asfloat(particlesValue.xz) - g_spaceBounds.xy)
+            / (g_spaceBounds.zw - g_spaceBounds.xy));
+        float4 waterDepthMapSample = tex2Dlod(g_waterDepthMapSampler,
+            float4(float2(factor.x, 1.0 - factor.y), 0.0, 0.0));
+        float2 sum = min(max(asfloat(particlesValue.xz), g_atlasDescHM.bound.xy), g_atlasDescHM.bound.zw)
+            - g_atlasDescHM.bound.xy;
+        float2 value6 = min(1.0 / g_atlasDescHM.grid.zw - 1.0, max(floor(sum * g_atlasDescHM.grid.xy), 0.0));
+        float2 sum1 = sum * g_atlasDescHM.grid.xy - value6;
+        float4 atlasIndirectHMSample = tex2Dlod(atlasIndirectHMSampler,
+            float4((value6 + 0.5) * g_atlasDescHM.grid.zw, 0.0, 0.0));
+        float value7 = floor(atlasIndirectHMSample.x * g_atlasDescHM.grid.z);
+        float value8 = floor(atlasIndirectHMSample.x - value7 / g_atlasDescHM.grid.z);
+        float blended = lerp((value8 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x,
+            ((value8 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5) * g_atlasDescHM.tex.x, sum1.x);
+        float blended1 = lerp((value7 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y,
+            ((value7 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5) * g_atlasDescHM.tex.y, sum1.y);
+        float2 value9 = asfloat(particlesValue.y) - asfloat(particlesValue1) * 0.5 < waterDepthMapSample.x
+            && tex2Dlod(atlasTilesHMSampler, float4(float2(blended, blended1), 0.0, 0.0)).x < waterDepthMapSample.x
+            ? g_decayAmount.zw : g_decayAmount.xy;
+        uint value10 = (value5 ^ value5 >> 22u) * 0x2c9277b5u + 0xac564b05u;
+        uint value11 = (value10 ^ value10 >> (value10 >> 28u) + 4u) * 0x108ef2d9u;
 
-    uint4 fxo_tmp_ssa_s1 = ((uint4)((asuint((4u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((27u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((27u).xxxx), 32u) != 0u))) << (asuint((5u).xxxx) & 31u))) | ((asuint(asuint(float4(asfloat(g_particleStride), asfloat(g_systemGpuId), asfloat(g_particleBufferCapacity), asfloat((g_physicalBaseEffect) ? 0xffffffffu : 0u)).yyyy)) << (asuint((5u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((27u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((27u).xxxx), 32u) != 0u))) << (asuint((5u).xxxx) & 31u)))));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_counters.Load4(asuint(uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x)).x)).xxxx));
-    r0.x = asuint(asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) >= asuint(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x)))) ? 0xffffffffu : 0u)).x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        return;
+        g_particles.Store3(value1, particlesValue);
+        g_particles.Store(value2, particlesValue1);
+        g_particles.Store(value3,
+            asuint(asfloat(particlesValue2) - g_particleDeltaTime
+            * lerp(value9.x, value9.y, asfloat(((value11 ^ value11 >> 22u) >> 9u) + 0x3f800000u) - 1.0)));
     }
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_lastAliveList[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = (((uint4(fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x) * asuint(float4(asfloat(g_particleStride), asfloat(g_systemGpuId), asfloat(g_particleBufferCapacity), asfloat((g_physicalBaseEffect) ? 0xffffffffu : 0u)).xxxx)) + asuint(float4(asfloat(g_fieldOffsets[0][0]), asfloat(g_fieldOffsets[0][1]), asfloat(g_fieldOffsets[0][2]), asfloat(g_fieldOffsets[0][3])).xxxx)));
-    uint4 fxo_tmp_ssa_s5 = asuint((asfloat(g_particles.Load4(asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x)).xyzx));
-    uint4 fxo_tmp_ssa_s6 = (((uint4(fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x) * asuint(float4(asfloat(g_particleStride), asfloat(g_systemGpuId), asfloat(g_particleBufferCapacity), asfloat((g_physicalBaseEffect) ? 0xffffffffu : 0u)).xxxx)) + asuint(float4(asfloat(g_fieldOffsets[1][0]), asfloat(g_fieldOffsets[1][1]), asfloat(g_fieldOffsets[1][2]), asfloat(g_fieldOffsets[1][3])).zzzz)));
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(g_particles.Load4(asuint(uint4(fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s6.z, fxo_tmp_ssa_s6.z)).x)).xxxx));
-    uint4 fxo_tmp_ssa_s8 = (((uint4(fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x) * asuint(float4(asfloat(g_particleStride), asfloat(g_systemGpuId), asfloat(g_particleBufferCapacity), asfloat((g_physicalBaseEffect) ? 0xffffffffu : 0u)).xxxx)) + asuint(float4(asfloat(g_fieldOffsets[3][0]), asfloat(g_fieldOffsets[3][1]), asfloat(g_fieldOffsets[3][2]), asfloat(g_fieldOffsets[3][3])).xxxx)));
-    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(g_particles.Load4(asuint(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x)).x)).xxxx));
-    r0.x = fxo_tmp_ssa_s8.x;
-    r0.y = fxo_tmp_ssa_s4.y;
-    r0.z = fxo_tmp_ssa_s6.z;
-    r0.w = fxo_tmp_ssa_s7.w;
-    r1.xyz = fxo_tmp_ssa_s5.xyz;
-    r1.w = fxo_tmp_ssa_s9.w;
-    r2.x = asuint(((uint4(fxo_tmp_ssa_s7.w, fxo_tmp_ssa_s7.w, fxo_tmp_ssa_s7.w, fxo_tmp_ssa_s7.w) * (747796405u).xxxx) + (2891336453u).xxxx)).x;
-    r2.y = (r2.xxxx >> ((28u).xxxx & 31u)).y;
-    r2.y = (asint((r2.yyyy + (4u).xxxx))).y;
-    r2.y = (r2.xxxx >> (r2.yyyy & 31u)).y;
-    uint4 fxo_tmp_expr_s10 = (asuint(r2.xxxx) ^ asuint(r2.yyyy));
-    r2.x = (uint4(fxo_tmp_expr_s10.x, fxo_tmp_expr_s10.x, fxo_tmp_expr_s10.x, fxo_tmp_expr_s10.x) * asuint((5.638329e-29f).xxxx)).x;
-    r2.y = (r2.xxxx >> ((22u).xxxx & 31u)).y;
-    precise float4 fxo_tmp_precise_s11 = (asfloat(r1.xxzx) + (-float4(g_spaceBounds.x, g_spaceBounds.y, g_spaceBounds.z, g_spaceBounds.w).xxyx));
-    uint4 fxo_tmp_ssa_s12 = asuint((fxo_tmp_precise_s11));
-    precise float4 fxo_tmp_expr_s13 = float4(g_spaceBounds.x, g_spaceBounds.y, g_spaceBounds.z, g_spaceBounds.w);
-    precise float4 fxo_tmp_precise_s14 = ((-fxo_tmp_expr_s13.xyxx) + fxo_tmp_expr_s13.zwzz);
-    uint4 fxo_tmp_ssa_s15 = asuint((fxo_tmp_precise_s14));
-    precise float4 fxo_tmp_precise_s16 = saturate((asfloat(uint4(asuint(fxo_tmp_ssa_s12).y, asuint(fxo_tmp_ssa_s12).z, asuint(fxo_tmp_ssa_s12).y, asuint(fxo_tmp_ssa_s12).y)) / asfloat(uint4(asuint(fxo_tmp_ssa_s15).x, asuint(fxo_tmp_ssa_s15).y, asuint(fxo_tmp_ssa_s15).x, asuint(fxo_tmp_ssa_s15).x))));
-    uint4 fxo_tmp_ssa_s17 = asuint((fxo_tmp_precise_s16));
-    uint fxo_tmp_expr_s18 = asuint(fxo_tmp_ssa_s17).y;
-    precise float4 fxo_tmp_precise_s19 = ((-asfloat(uint4(fxo_tmp_expr_s18, fxo_tmp_expr_s18, fxo_tmp_expr_s18, fxo_tmp_expr_s18))) + (1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s20 = asuint((fxo_tmp_precise_s19));
-    uint4 fxo_tmp_ssa_s21 = asuint((tex2Dlod(g_waterDepthMapSampler, float4(asfloat(uint4(asuint(fxo_tmp_ssa_s17).x, asuint(fxo_tmp_ssa_s20).z, asuint(fxo_tmp_ssa_s17).x, asuint(fxo_tmp_ssa_s17).x)).xy, 0.0f, (0.0f).xxxx.x)).yxzw));
-    uint4 fxo_tmp_ssa_s22 = asuint((max(asfloat(r1.xxxz), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xxxy)));
-    uint4 fxo_tmp_ssa_s23 = asuint((min(asfloat(uint4(fxo_tmp_ssa_s22.z, fxo_tmp_ssa_s22.z, fxo_tmp_ssa_s22.z, fxo_tmp_ssa_s22.w)), float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).zzzw)));
-    precise float4 fxo_tmp_precise_s24 = (asfloat(uint4(fxo_tmp_ssa_s23.z, fxo_tmp_ssa_s23.z, fxo_tmp_ssa_s23.z, fxo_tmp_ssa_s23.w)) + (-float4(g_atlasDescHM.bound.x, g_atlasDescHM.bound.y, g_atlasDescHM.bound.z, g_atlasDescHM.bound.w).xxxy));
-    uint4 fxo_tmp_ssa_s25 = asuint((fxo_tmp_precise_s24));
-    precise float4 fxo_tmp_precise_s26 = (asfloat(uint4(asuint(fxo_tmp_ssa_s25).z, asuint(fxo_tmp_ssa_s25).w, asuint(fxo_tmp_ssa_s25).z, asuint(fxo_tmp_ssa_s25).z)) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xyxx);
-    uint4 fxo_tmp_ssa_s27 = asuint((fxo_tmp_precise_s26));
-    uint4 fxo_tmp_ssa_s28 = asuint((floor(asfloat(uint4(asuint(fxo_tmp_ssa_s27).x, asuint(fxo_tmp_ssa_s27).y, asuint(fxo_tmp_ssa_s27).x, asuint(fxo_tmp_ssa_s27).x)))));
-    precise float4 fxo_tmp_precise_s29 = (float4(1.0f, 1.0f, 1.0f, 1.0f) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzw);
-    uint4 fxo_tmp_ssa_s30 = asuint((fxo_tmp_precise_s29));
-    precise float4 fxo_tmp_precise_s31 = (asfloat(uint4(asuint(fxo_tmp_ssa_s30).z, asuint(fxo_tmp_ssa_s30).z, asuint(fxo_tmp_ssa_s30).z, asuint(fxo_tmp_ssa_s30).w)) + float4(0.0f, 0.0f, -1.0f, -1.0f));
-    uint4 fxo_tmp_ssa_s32 = asuint((fxo_tmp_precise_s31));
-    uint4 fxo_tmp_ssa_s33 = asuint((max(asfloat(uint4(fxo_tmp_ssa_s28.x, fxo_tmp_ssa_s28.y, fxo_tmp_ssa_s28.x, fxo_tmp_ssa_s28.x)), float4(0.0f, 0.0f, 0.0f, 0.0f))));
-    uint4 fxo_tmp_ssa_s34 = asuint((min(asfloat(uint4(asuint(fxo_tmp_ssa_s32).z, asuint(fxo_tmp_ssa_s32).w, asuint(fxo_tmp_ssa_s32).z, asuint(fxo_tmp_ssa_s32).z)), asfloat(uint4(fxo_tmp_ssa_s33.x, fxo_tmp_ssa_s33.y, fxo_tmp_ssa_s33.x, fxo_tmp_ssa_s33.x)))));
-    precise float4 fxo_tmp_precise_s35 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s25).z, asuint(fxo_tmp_ssa_s25).z, asuint(fxo_tmp_ssa_s25).z, asuint(fxo_tmp_ssa_s25).w)), float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).xxxy, (-asfloat(uint4(fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.y))));
-    uint4 fxo_tmp_ssa_s36 = asuint((fxo_tmp_precise_s35));
-    precise float4 fxo_tmp_precise_s37 = (asfloat(uint4(fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.y, fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.x)) + float4(0.5f, 0.5f, 0.0f, 0.0f));
-    uint4 fxo_tmp_ssa_s38 = asuint((fxo_tmp_precise_s37));
-    precise float4 fxo_tmp_precise_s39 = (asfloat(uint4(asuint(fxo_tmp_ssa_s38).x, asuint(fxo_tmp_ssa_s38).y, asuint(fxo_tmp_ssa_s38).x, asuint(fxo_tmp_ssa_s38).x)) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zwzz);
-    uint4 fxo_tmp_ssa_s40 = asuint((fxo_tmp_precise_s39));
-    uint4 fxo_tmp_ssa_s41 = asuint((tex2Dlod(atlasIndirectHMSampler, float4(asfloat(uint4(asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).y, asuint(fxo_tmp_ssa_s40).x, asuint(fxo_tmp_ssa_s40).x)).xy, 0.0f, (0.0f).xxxx.x)).xyzw));
-    precise float4 fxo_tmp_precise_s42 = (asfloat(uint4(fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x)) * float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz);
-    uint4 fxo_tmp_ssa_s43 = asuint((fxo_tmp_precise_s42));
-    uint fxo_tmp_expr_s44 = asuint(fxo_tmp_ssa_s43).y;
-    uint4 fxo_tmp_ssa_s45 = asuint((floor(asfloat(uint4(fxo_tmp_expr_s44, fxo_tmp_expr_s44, fxo_tmp_expr_s44, fxo_tmp_expr_s44)))));
-    precise float4 fxo_tmp_precise_s46 = (asfloat(uint4(fxo_tmp_ssa_s45.y, fxo_tmp_ssa_s45.y, fxo_tmp_ssa_s45.y, fxo_tmp_ssa_s45.y)) / float4(g_atlasDescHM.grid.x, g_atlasDescHM.grid.y, g_atlasDescHM.grid.z, g_atlasDescHM.grid.w).zzzz);
-    uint4 fxo_tmp_ssa_s47 = asuint((fxo_tmp_precise_s46));
-    uint fxo_tmp_expr_s48 = asuint(fxo_tmp_ssa_s47).y;
-    precise float4 fxo_tmp_precise_s49 = ((-asfloat(uint4(fxo_tmp_expr_s48, fxo_tmp_expr_s48, fxo_tmp_expr_s48, fxo_tmp_expr_s48))) + asfloat(uint4(fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x)));
-    uint4 fxo_tmp_ssa_s50 = asuint((fxo_tmp_precise_s49));
-    uint fxo_tmp_expr_s51 = asuint(fxo_tmp_ssa_s50).x;
-    uint4 fxo_tmp_ssa_s52 = asuint((floor(asfloat(uint4(fxo_tmp_expr_s51, fxo_tmp_expr_s51, fxo_tmp_expr_s51, fxo_tmp_expr_s51)))));
-    precise float4 fxo_tmp_precise_s53 = mad(asfloat(uint4(fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s45.y, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x)), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww);
-    uint4 fxo_tmp_ssa_s54 = asuint((fxo_tmp_precise_s53));
-    precise float4 fxo_tmp_precise_s55 = (asfloat(uint4(asuint(fxo_tmp_ssa_s54).x, asuint(fxo_tmp_ssa_s54).y, asuint(fxo_tmp_ssa_s54).x, asuint(fxo_tmp_ssa_s54).x)) + float4(0.5f, 0.5f, 0.0f, 0.0f));
-    uint4 fxo_tmp_ssa_s56 = asuint((fxo_tmp_precise_s55));
-    precise float4 fxo_tmp_precise_s57 = (asfloat(uint4(asuint(fxo_tmp_ssa_s56).x, asuint(fxo_tmp_ssa_s56).y, asuint(fxo_tmp_ssa_s56).x, asuint(fxo_tmp_ssa_s56).x)) * float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xyxx);
-    uint4 fxo_tmp_ssa_s58 = asuint((fxo_tmp_precise_s57));
-    precise float4 fxo_tmp_precise_s59 = (asfloat(uint4(fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s45.y)) + float4(0.0f, 0.0f, 1.0f, 1.0f));
-    uint4 fxo_tmp_ssa_s60 = asuint((fxo_tmp_precise_s59));
-    precise float4 fxo_tmp_precise_s61 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s60).z, asuint(fxo_tmp_ssa_s60).z, asuint(fxo_tmp_ssa_s60).z, asuint(fxo_tmp_ssa_s60).w)), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).zzzz, (-float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).wwww));
-    uint4 fxo_tmp_ssa_s62 = asuint((fxo_tmp_precise_s61));
-    precise float4 fxo_tmp_precise_s63 = (asfloat(uint4(asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).z, asuint(fxo_tmp_ssa_s62).w)) + float4(0.0f, 0.0f, -0.5f, -0.5f));
-    uint4 fxo_tmp_ssa_s64 = asuint((fxo_tmp_precise_s63));
-    precise float4 fxo_tmp_precise_s65 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s64).z, asuint(fxo_tmp_ssa_s64).z, asuint(fxo_tmp_ssa_s64).z, asuint(fxo_tmp_ssa_s64).w)), float4(g_atlasDescHM.tex.x, g_atlasDescHM.tex.y, g_atlasDescHM.tex.z, g_atlasDescHM.tex.w).xxxy, (-asfloat(uint4(asuint(fxo_tmp_ssa_s58).x, asuint(fxo_tmp_ssa_s58).x, asuint(fxo_tmp_ssa_s58).x, asuint(fxo_tmp_ssa_s58).y))));
-    uint4 fxo_tmp_ssa_s66 = asuint((fxo_tmp_precise_s65));
-    precise float4 fxo_tmp_precise_s67 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s36).z, asuint(fxo_tmp_ssa_s36).z, asuint(fxo_tmp_ssa_s36).z, asuint(fxo_tmp_ssa_s36).w)), asfloat(uint4(asuint(fxo_tmp_ssa_s66).z, asuint(fxo_tmp_ssa_s66).z, asuint(fxo_tmp_ssa_s66).z, asuint(fxo_tmp_ssa_s66).w)), asfloat(uint4(asuint(fxo_tmp_ssa_s58).x, asuint(fxo_tmp_ssa_s58).x, asuint(fxo_tmp_ssa_s58).x, asuint(fxo_tmp_ssa_s58).y)));
-    uint4 fxo_tmp_ssa_s68 = asuint((fxo_tmp_precise_s67));
-    uint4 fxo_tmp_ssa_s69 = asuint((tex2Dlod(atlasTilesHMSampler, float4(asfloat(uint4(asuint(fxo_tmp_ssa_s68).z, asuint(fxo_tmp_ssa_s68).w, asuint(fxo_tmp_ssa_s68).z, asuint(fxo_tmp_ssa_s68).z)).xy, 0.0f, (0.0f).xxxx.x)).yzxw));
-    uint4 fxo_tmp_ssa_s70 = asuint((asfloat(((asfloat(uint4(fxo_tmp_ssa_s69.z, fxo_tmp_ssa_s69.z, fxo_tmp_ssa_s69.z, fxo_tmp_ssa_s69.z)) < asfloat(uint4(fxo_tmp_ssa_s21.y, fxo_tmp_ssa_s21.y, fxo_tmp_ssa_s21.y, fxo_tmp_ssa_s21.y)))) ? 0xffffffffu : 0u)));
-    precise float4 fxo_tmp_precise_s71 = mad(asfloat(r0.wwww), (-0.5f).xxxx, asfloat(r1.yyyy));
-    uint4 fxo_tmp_ssa_s72 = asuint((fxo_tmp_precise_s71));
-    uint fxo_tmp_expr_s73 = asuint(fxo_tmp_ssa_s72).w;
-    uint4 fxo_tmp_ssa_s74 = (asuint(r2.xxxx) ^ asuint(r2.yyyy));
-    r2.x = fxo_tmp_ssa_s74.x;
-    r2.y = asuint(asfloat(((asfloat(uint4(fxo_tmp_expr_s73, fxo_tmp_expr_s73, fxo_tmp_expr_s73, fxo_tmp_expr_s73)) < asfloat(uint4(fxo_tmp_ssa_s21.y, fxo_tmp_ssa_s21.y, fxo_tmp_ssa_s21.y, fxo_tmp_ssa_s21.y)))) ? 0xffffffffu : 0u)).y;
-    r2.z = fxo_tmp_ssa_s70.z;
-    r2.w = asuint(fxo_tmp_ssa_s72).w;
-    r3.xy = asuint(fxo_tmp_ssa_s58).xy;
-    r3.zw = asuint(fxo_tmp_ssa_s66).zw;
-    r4.x = fxo_tmp_ssa_s52.x;
-    r4.y = fxo_tmp_ssa_s45.y;
-    r2.y = ((r2.yyyy & r2.zzzz)).y;
-    uint4 fxo_tmp_ssa_s75 = asuint((asuint(asfloat(r2.yyyy)) != 0u ? float4(g_decayAmount.x, g_decayAmount.y, g_decayAmount.z, g_decayAmount.w).zzwz : float4(g_decayAmount.x, g_decayAmount.y, g_decayAmount.z, g_decayAmount.w).xxyx));
-    uint4 fxo_tmp_ssa_s76 = ((uint4(r2.x, r2.x, r2.x, r2.x) * (747796405u).xxxx) + (2891336453u).xxxx);
-    r2.x = asuint(fxo_tmp_ssa_s76).x;
-    r2.yz = fxo_tmp_ssa_s75.yz;
-    r2.w = (r2.xxxx >> ((28u).xxxx & 31u)).w;
-    r2.w = (asint((r2.wwww + (4u).xxxx))).w;
-    r2.w = (r2.xxxx >> (r2.wwww & 31u)).w;
-    uint4 fxo_tmp_expr_s77 = (asuint(r2.xxxx) ^ asuint(r2.wwww));
-    r2.x = (uint4(fxo_tmp_expr_s77.x, fxo_tmp_expr_s77.x, fxo_tmp_expr_s77.x, fxo_tmp_expr_s77.x) * asuint((5.638329e-29f).xxxx)).x;
-    r2.w = (r2.xxxx >> ((22u).xxxx & 31u)).w;
-    uint4 fxo_tmp_ssa_s78 = (asuint(r2.xxxx) ^ asuint(r2.wwww));
-    r2.x = fxo_tmp_ssa_s78.x;
-    r2.x = (r2.xxxx >> ((9u).xxxx & 31u)).x;
-    r2.x = (asint((r2.xxxx + (1065353216u).xxxx))).x;
-    precise float4 fxo_tmp_precise_s79 = (asfloat(r2.xxxx) + (-1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s80 = asuint((fxo_tmp_precise_s79));
-    precise float4 fxo_tmp_precise_s81 = ((-asfloat(uint4(r2.y, r2.y, r2.y, r2.y))) + asfloat(uint4(r2.z, r2.z, r2.z, r2.z)));
-    uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-    uint fxo_tmp_expr_s83 = asuint(fxo_tmp_ssa_s80).x;
-    uint fxo_tmp_expr_s84 = asuint(fxo_tmp_ssa_s82).z;
-    precise float4 fxo_tmp_precise_s85 = mad(asfloat(uint4(fxo_tmp_expr_s83, fxo_tmp_expr_s83, fxo_tmp_expr_s83, fxo_tmp_expr_s83)), asfloat(uint4(fxo_tmp_expr_s84, fxo_tmp_expr_s84, fxo_tmp_expr_s84, fxo_tmp_expr_s84)), asfloat(uint4(r2.y, r2.y, r2.y, r2.y)));
-    uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-    precise float4 fxo_tmp_precise_s87 = mad((-float4(g_particleSpeedFactor, g_particleTime, g_particleDeltaTime, asfloat(g_physicsSimulationCount)).zzzz), asfloat(uint4(asuint(fxo_tmp_ssa_s86).x, asuint(fxo_tmp_ssa_s86).x, asuint(fxo_tmp_ssa_s86).x, asuint(fxo_tmp_ssa_s86).x)), asfloat(r1.wwww));
-    uint4 fxo_tmp_ssa_s88 = asuint((fxo_tmp_precise_s87));
-    g_particles.Store(asuint(r0.yyyy).x + 0u, asuint(uint4(r1.x, r1.y, r1.z, r1.x)).x);
-    g_particles.Store(asuint(r0.yyyy).x + 4u, asuint(uint4(r1.x, r1.y, r1.z, r1.x)).y);
-    g_particles.Store(asuint(r0.yyyy).x + 8u, asuint(uint4(r1.x, r1.y, r1.z, r1.x)).z);
-    g_particles.Store(asuint(r0.zzzz).x + 0u, asuint(r0.wwww).x);
-    g_particles.Store(asuint(r0.xxxx).x + 0u, asuint(uint4(asuint(fxo_tmp_ssa_s88).w, asuint(fxo_tmp_ssa_s88).w, asuint(fxo_tmp_ssa_s88).w, asuint(fxo_tmp_ssa_s88).w)).x);
-    r1.w = asuint(fxo_tmp_ssa_s88).w;
-    r2.x = asuint(fxo_tmp_ssa_s86).x;
-    r2.z = asuint(fxo_tmp_ssa_s82).z;
-    return;
 }
 
 technique PARTICLE_KERNEL < int fieldsMask = 4161; int externalAttributes = 4; int dispatchOrderAttribute = 4; >

@@ -309,16 +309,20 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -327,16 +331,20 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
     VS_OUTPUT_1 output;
     float4 transformed = mul(float4(input.position0, 1.0), g_transform);
     float4 sum = transformed.w * g_worldMat[3] + mul(transformed.xyz, (float3x4)g_worldMat);
+
     output.sv_position0 = sum.w * g_viewProjMat[3] + mul(sum.xyz, (float3x4)g_viewProjMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(0.0, 0.0, 0.0,
         tex2D(g_shadowMapSmlSampler, lerp(g_borderTC.xy, g_borderTC.zw, input.texcoord0)).y);
+
     return output;
 }
 
@@ -345,8 +353,10 @@ VS_OUTPUT_1 fxo_entry4(VS_INPUT_1 input)
     VS_OUTPUT_1 output;
     float4 transformed = mul(float4(input.position0, 1.0), g_transform);
     float4 sum = transformed.w * g_worldMat[3] + mul(transformed.xyz, (float3x4)g_worldMat);
+
     output.sv_position0 = sum.w * g_viewProjMat[3] + mul(sum.xyz, (float3x4)g_viewProjMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 

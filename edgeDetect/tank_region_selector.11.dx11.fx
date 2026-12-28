@@ -444,71 +444,39 @@ struct VS_INPUT_2
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int SelectionMode)
 {
     PS_OUTPUT output;
-    if (SelectionMode == 0)
+    float4 colorIdMapSample = tex2Dlod(g_colorIdMapSampler,
+        float4(min(1.0 - g_DRRParams.zw, input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
+
+    output.sv_target0 = float4(0.0, 0.0, 0.0, 1.0);
+
+    if (SelectionMode != 2)
     {
-        float4 colorIdMapSample = tex2Dlod(g_colorIdMapSampler,
-            float4(min(1.0 - g_DRRParams.zw, input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
         if (0.007843138 < abs(g_selectedRegion.x - colorIdMapSample.x))
         {
             discard;
         }
-        if (colorIdMapSample.w < 0.003921569)
-        {
-            discard;
-        }
-        output.sv_target0 = float4(0.0, 0.0, 0.0, 1.0);
     }
-    else if (SelectionMode == 1)
+    else if (0.007843138 < abs(0.007843138 - colorIdMapSample.x))
     {
-        float4 colorIdMapSample = tex2Dlod(g_colorIdMapSampler,
-            float4(min(1.0 - g_DRRParams.zw, input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
-        if (0.007843138 < abs(g_selectedRegion.x - colorIdMapSample.x))
-        {
-            discard;
-        }
-        if (colorIdMapSample.w < 0.003921569)
-        {
-            discard;
-        }
-        output.sv_target0 = float4(0.0, 0.0, 0.0, 1.0);
+        discard;
     }
-    else if (SelectionMode == 2)
+
+    if (colorIdMapSample.w < 0.003921569)
     {
-        float4 colorIdMapSample = tex2Dlod(g_colorIdMapSampler,
-            float4(min(1.0 - g_DRRParams.zw, input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
-        if (0.007843138 < abs(0.007843138 - colorIdMapSample.x))
-        {
-            discard;
-        }
-        if (colorIdMapSample.w < 0.003921569)
-        {
-            discard;
-        }
-        output.sv_target0 = float4(0.0, 0.0, 0.0, 1.0);
+        discard;
     }
-    else
-    {
-        float4 colorIdMapSample = tex2Dlod(g_colorIdMapSampler,
-            float4(min(1.0 - g_DRRParams.zw, input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
-        if (0.007843138 < abs(g_selectedRegion.x - colorIdMapSample.x))
-        {
-            discard;
-        }
-        if (colorIdMapSample.w < 0.003921569)
-        {
-            discard;
-        }
-        output.sv_target0 = float4(0.0, 0.0, 0.0, 1.0);
-    }
+
     return output;
 }
 
@@ -518,20 +486,24 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint DebugColorIdMode, uniform int
     float2 sum = 1.0 - g_DRRParams.zw;
     float4 colorIdMapSample = tex2Dlod(g_colorIdMapSampler,
         float4(min(sum, input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
+
     if (colorIdMapSample.w < 0.003921569)
     {
         discard;
     }
+
     if (DebugColorIdMode == 0)
     {
         bool condition1;
         bool4 condition;
+
         if (EdgeDetectMode == 1)
         {
             condition = g_highlightedRegions1 < 0.003921569
                 || 0.007843138 < abs(g_highlightedRegions1 - colorIdMapSample.x);
             condition1 = condition.y && condition.x;
         }
+
         float2 product1 = min(sum.y, g_screen.w * float2(-1.0, 0.0) + input.texcoord1.y) * g_DRRParams.y;
         float product2 = min(sum.y, g_screen.w + input.texcoord1.y) * g_DRRParams.y;
         float product4 = min(sum.x, input.texcoord1.x - g_screen.z * 1.0) * g_DRRParams.x;
@@ -544,6 +516,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint DebugColorIdMode, uniform int
         float4 colorIdMapSample7 = tex2Dlod(g_colorIdMapSampler, float4(float2(product7, product1.x), 0.0, 0.0));
         float value, product5, value1, product8, sum8, sum9, sum10;
         float4 colorIdMapSample6, colorIdMapSample8;
+
         if (EdgeDetectMode == 0)
         {
             if (0.003921569 < abs(tex2Dlod(g_colorIdMapSampler,
@@ -551,7 +524,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint DebugColorIdMode, uniform int
             {
                 discard;
             }
+
             value = abs(g_selectedRegion.x - colorIdMapSample.x) < 0.003921569 ? 0.075 : 0.2;
+
             float product = min(sum.x, input.texcoord1.x - g_screen.z * 2.0) * g_DRRParams.x;
             float4 colorIdMapSample1 = tex2Dlod(g_colorIdMapSampler, float4(float2(product, product1.x), 0.0, 0.0));
             float4 colorIdMapSample2 = tex2Dlod(g_colorIdMapSampler, float4(float2(product, product1.y), 0.0, 0.0));
@@ -560,11 +535,14 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint DebugColorIdMode, uniform int
                 - tex2Dlod(g_colorIdMapSampler, float4(float2(product, product2), 0.0, 0.0)).x)
                 + (abs(colorIdMapSample.x - colorIdMapSample2.x) + abs(colorIdMapSample.x - colorIdMapSample1.x));
             float4 colorIdMapSample3 = tex2Dlod(g_colorIdMapSampler, float4(float2(product, product3), 0.0, 0.0));
+
             product5 = min(sum.y, input.texcoord1.y - g_screen.w * 2.0) * g_DRRParams.y;
+
             float sum3 = abs(sum2) + (abs(colorIdMapSample.x
                 - tex2Dlod(g_colorIdMapSampler, float4(float2(product4, product5), 0.0, 0.0)).x)
                 + (abs(colorIdMapSample.x - colorIdMapSample3.x) + sum1));
             float4 colorIdMapSample4 = tex2Dlod(g_colorIdMapSampler, float4(float2(product4, product3), 0.0, 0.0));
+
             colorIdMapSample6 = tex2Dlod(g_colorIdMapSampler, float4(float2(product6, product3), 0.0, 0.0));
             colorIdMapSample8 = tex2Dlod(g_colorIdMapSampler, float4(float2(product7, product3), 0.0, 0.0));
             product8 = min(sum.x, g_screen.z * 2.0 + input.texcoord1.x) * g_DRRParams.x;
@@ -579,19 +557,23 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint DebugColorIdMode, uniform int
         {
             value1 = abs(sum4) + abs(sum2);
         }
+
         float sum5 = abs(colorIdMapSample.x
             - tex2Dlod(g_colorIdMapSampler, float4(float2(product6, product2), 0.0, 0.0)).x)
             + (abs(colorIdMapSample.x - colorIdMapSample5.x) + value1);
+
         if (EdgeDetectMode == 0)
         {
             sum5 = abs(colorIdMapSample.x
                 - tex2Dlod(g_colorIdMapSampler, float4(float2(product7, product5), 0.0, 0.0)).x)
                 + (abs(colorIdMapSample.x - colorIdMapSample6.x) + sum5);
         }
+
         float sum6 = abs(colorIdMapSample.x
             - tex2Dlod(g_colorIdMapSampler, float4(float2(product7, product1.y), 0.0, 0.0)).x)
             + (abs(colorIdMapSample.x - colorIdMapSample7.x) + sum5);
         float value2;
+
         if (EdgeDetectMode == 1)
         {
             if ((0.007843138 < abs(g_highlightedRegions2.x - colorIdMapSample.x)
@@ -605,35 +587,43 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform uint DebugColorIdMode, uniform int
             float sum7 = abs(colorIdMapSample.x
                 - tex2Dlod(g_colorIdMapSampler, float4(float2(product8, product5), 0.0, 0.0)).x)
                 + (abs(colorIdMapSample.x - colorIdMapSample8.x) + sum6);
+
             value2 = min(max(value, 0.00001 < abs(sum10) + (abs(sum9) + (abs(sum8) + sum7)) ? 1.0 : 0.0), 0.6);
         }
+
         if (EdgeDetectMode == 1)
         {
             value2 = 0.00001 < sum6 ? 0.6 : 0.15;
         }
+
         output.sv_target0 = float4(g_stripeColor.xyz, value2 * g_opacityMultiplier);
     }
     else
     {
         output.sv_target0 = float4(colorIdMapSample.x.xxx, 1.0);
     }
+
     return output;
 }
 
 PS_OUTPUT fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2Dlod(g_colorIdMapSampler,
         float4(min(1.0 - g_DRRParams.zw, g_cursorPos.xy) * g_DRRParams.xy, 0.0, 0.0)).x;
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry4(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = mul(float4(input.position0.w * g_worldMatrix[3].xyz
         + mul(input.position0.xyz, (float3x3)g_worldMatrix), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -645,22 +635,29 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
     float value1;
     float3 value;
     float4 colorIdMapSample, sum;
+
     if (DebugColorIdMode == 0 && !DepthOnly || DebugColorIdMode == 1)
     {
         colorIdMapSample = tex2Dlod(g_colorIdMapSampler, float4(input.texcoord0, 0.0, 0.0));
+
         if (DebugColorIdMode == 0)
         {
             sum = colorIdMapSample.x + float4(-0.0, -0.2509804, -0.5019608, -0.7529412);
+
             bool3 condition = abs(sum.x) < abs(sum.yzw);
+
             condition1 = condition.z && condition.y && condition.x;
+
             if (SelectionMode == 1 || SelectionMode == 2)
             {
                 if (!condition1)
                 {
                     bool3 condition2 = abs(sum.y) < abs(sum.xzw);
+
                     if (!(condition2.z && condition2.y && condition2.x))
                     {
                         bool3 condition3 = abs(sum.z) < abs(sum.xyw);
+
                         if (!(condition3.z && condition3.y && condition3.x))
                         {
                             value1 = 0.0;
@@ -669,6 +666,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                         else
                         {
                             value1 = 1.0;
+
                             if (SelectionMode == 1)
                             {
                                 value = float(g_partIndex) / float(g_numParts) * 0.99215686 + 0.007843138;
@@ -682,6 +680,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                     else
                     {
                         value1 = 1.0;
+
                         if (SelectionMode == 1)
                         {
                             value = float(g_partIndex) / float(g_numParts) * 0.99215686 + 0.007843138;
@@ -695,6 +694,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                 else
                 {
                     value1 = 1.0;
+
                     if (SelectionMode == 1)
                     {
                         value = float(g_partIndex) / float(g_numParts) * 0.99215686 + 0.007843138;
@@ -707,15 +707,19 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
             }
         }
     }
+
     if (UsePreciseEdge)
     {
         float4 normalMapSample = tex2D(g_normalMapSampler, input.texcoord0);
+
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(g_alphaReference) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     float value5;
+
     if (DebugColorIdMode == 0)
     {
         if (!DepthOnly)
@@ -723,9 +727,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
             if (SelectionMode == 0 || SelectionMode == 3)
             {
                 float3 value4;
+
                 if (condition1)
                 {
                     bool condition4;
+
                     if (SelectionMode == 0)
                     {
                         condition4 = false;
@@ -734,6 +740,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                     {
                         condition4 = false && 0.0 >= 0.49215686;
                     }
+
                     value5 = 1.0;
                     value4 = (asfloat(condition4 ? -1 : 0) + float(g_partIndex)) / float(g_numParts) * 0.99215686
                         + 0.007843138;
@@ -741,9 +748,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                 else
                 {
                     bool3 condition5 = abs(sum.y) < abs(sum.xzw);
+
                     if (condition5.z && condition5.y && condition5.x)
                     {
                         float value2;
+
                         if (SelectionMode == 0)
                         {
                             value2 = 0.2509804;
@@ -752,12 +761,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                         {
                             value2 = 0.2509804 >= 0.49215686 ? 0.2509804 : 0.0;
                         }
+
                         value5 = 1.0;
                         value4 = (value2 + float(g_partIndex)) / float(g_numParts) * 0.99215686 + 0.007843138;
                     }
                     else
                     {
                         bool3 condition6 = abs(sum.z) < abs(sum.xyw);
+
                         if (!(condition6.z && condition6.y && condition6.x))
                         {
                             value5 = 0.0;
@@ -766,6 +777,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                         else
                         {
                             float value3;
+
                             if (SelectionMode == 0)
                             {
                                 value3 = 0.5019608;
@@ -774,11 +786,13 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
                             {
                                 value3 = 0.5019608 >= 0.49215686 ? 0.5019608 : 0.0;
                             }
+
                             value5 = 1.0;
                             value4 = (value3 + float(g_partIndex)) / float(g_numParts) * 0.99215686 + 0.007843138;
                         }
                     }
                 }
+
                 output.sv_target0.xyz = value4;
             }
             else
@@ -795,6 +809,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
     {
         output.sv_target0.xyz = tex2D(g_metallicGlossMapSampler, input.texcoord0).z;
     }
+
     if (DebugColorIdMode == 0)
     {
         if (DepthOnly)
@@ -815,6 +830,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform uint DebugColorIdMode, uniform b
     {
         output.sv_target0.w = 1.0;
     }
+
     return output;
 }
 
@@ -831,10 +847,12 @@ VS_OUTPUT_1 fxo_entry6(VS_INPUT_1 input)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -859,11 +877,13 @@ VS_OUTPUT_1 fxo_entry7(VS_INPUT_2 input)
         * dot(input.position0.yzw, float3(direction.x, rotationTextureSample.y, transformTextureSample.y));
     float4 sum4 = g_worldMatrix[2].z * g_viewProjMat[2]
         + (g_worldMatrix[2].x * g_viewProjMat[0] + g_worldMatrix[2].y * g_viewProjMat[1]);
+
     output.sv_position0 = dotProduct * (g_worldMatrix[2].w * g_viewProjMat[3] + sum4) + sum3
         + (g_worldMatrix[3].w * g_viewProjMat[3]
         + (g_worldMatrix[3].z * g_viewProjMat[2]
         + (g_worldMatrix[3].x * g_viewProjMat[0] + g_worldMatrix[3].y * g_viewProjMat[1])));
     output.texcoord0 = 0.0;
+
     return output;
 }
 
@@ -876,6 +896,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform int SelectionMode)
     float3 sum1 = g_screen.zww * float3(-2.0, -1.0, 0.0) + input.texcoord1.xyy;
     float3 product1 = min(sum.xyy, sum1) * g_DRRParams.xyy;
     float3 value;
+
     if (SelectionMode != 2)
     {
         value = product1;
@@ -884,6 +905,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform int SelectionMode)
     {
         value = min(sum1, sum.xyy) * g_DRRParams.xyy;
     }
+
     float sum2 = colorIdMapSample.x - tex2Dlod(g_colorIdMapSampler, float4(value.xy, 0.0, 0.0)).x;
     float product2 = min(sum.y, g_screen.w + input.texcoord1.y) * g_DRRParams.y;
     float product3 = min(sum.y, g_screen.w * 2.0 + input.texcoord1.y) * g_DRRParams.y;
@@ -919,8 +941,10 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform int SelectionMode)
     bool condition = 0.003921569 < abs((SelectionMode != 2 ? g_selectedRegion.x : 0.007843138) - colorIdMapSample.x);
     float3 value1 = condition ? g_blurColor.xyz : g_selectedEdgeColor.xyz;
     float value2 = sqrt(condition ? tex2Dlod(g_blurredMaskSampler, float4(product, 0.0, 0.0)).w : 0.0);
+
     output.sv_target0 = float4(value1, max(condition ? 0.0 : 0.00001 < abs(sum23) + sum22 ? 1.0 : 0.0, value2)
         * g_opacityMultiplier * 0.6);
+
     if (SelectionMode != 2)
     {
         if (g_selectedRegion.x < 0.003921569)
@@ -928,6 +952,7 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT input, uniform int SelectionMode)
             discard;
         }
     }
+
     return output;
 }
 

@@ -542,8 +542,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     float3 sum = input.position0.z * input.texcoord3.xyz
         + (input.position0.x * input.texcoord1.xyz + input.position0.y * input.texcoord2.xyz) + input.texcoord4.xyz;
+
     output.sv_position0 = mul(float4(sum, 1.0), g_jitteredViewProjMat);
     output.texcoord0 = sum;
+
     return output;
 }
 
@@ -588,11 +590,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         ? mul(float4(input.texcoord0, 1.0), g_afCascade3[1].textureMatrix).xy : transformed1;
     int value31 = condition2 ? (!condition2 ? -1 : 0) : condition5 ? 1 : !condition2 ? -1 : 0;
     float value32;
+
     if (!(condition2 || condition5))
     {
         float3 transformed3 = mul(float4(input.texcoord0, 1.0), g_afCascade3[2].cullMatrix).xyw;
         float2 ratio8 = transformed3.xy / transformed3.z;
         float3 transformed4 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
         if (0.0 < dot(normalize(transformed4.xy / transformed4.z), normalize(ratio8)))
         {
             value32 = 1.0;
@@ -600,11 +604,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         else
         {
             float2 factor5 = saturate((abs(ratio8) - 0.8) * 5.263158);
+
             value32 = 1.0 - max(factor5.y, factor5.x);
         }
+
         bool2 condition6 = ratio8 >= -1.0;
         bool2 condition7 = 1.0 >= ratio8;
         bool condition8 = condition7.y && condition7.x && condition6.y && condition6.x;
+
         value30 = condition8 ? mul(float4(input.texcoord0, 1.0), g_afCascade3[2].textureMatrix).xy : value30;
         value31 = condition8 ? 2 : value31;
     }
@@ -612,8 +619,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
     {
         value32 = 1.0;
     }
+
     bool condition9 = value31 >= 0;
     float value33;
+
     if (condition9)
     {
         value33 = value32 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value30, 0.0, 0.0)).x;
@@ -622,12 +631,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
     {
         value33 = 0.0;
     }
+
     float value34 = condition9 ? value33 : 0.0;
     bool condition10 = abs(value34) < 0.00001;
+
     output.sv_target1.w = 0.0;
     output.sv_target2 = float(waterID) * 0.003921569;
+
     float product12, product13, product14, value35;
     float2 sum14, sum13;
+
     if (!UseWave2)
     {
         float2 product1 = product * float2(0.5, 0.4);
@@ -640,6 +653,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         float2 gradientX1 = ddx(product4);
         float2 gradientY1 = ddy(product4);
         float dotProduct1 = dot(gradientX1, gradientX1);
+
         sum13 = dotProduct6 * product1 + product10.x;
         sum14 = dotProduct7 * product1 + product10.y;
         product12 = log2(min(max(max(dot(gradientY.xy, gradientY.xy), dot(gradientX.xy, gradientX.xy)), 1.0), 65536.0))
@@ -648,6 +662,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             * 0.11111111;
         product14 = (log2(min(max(max(dot(gradientY1, gradientY1), dotProduct1), 1.0), 65536.0)) * 0.5 + 2.0)
             * 0.11111111;
+
         if (condition10)
         {
             value35 = 0.0;
@@ -657,20 +672,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             value35 = 1.0;
         }
     }
+
     float sum3, sum6, sum12, value5, value7, sum32, sum33, sum7, sum11;
     float2 sum, sum1, product5, sum18, sum23, sum25, sum26, sum30, sum31, sum19, sum24;
     float3 direction4;
     float4 flowMap1Sample, waveHeightMapTexture1Sample, waveHeightMapTexture1Sample1;
+
     if (UseAmplitudes || UseFlowmap)
     {
         sum = g_spaceBounds.zw - g_spaceBounds.xy;
         sum1 = input.texcoord0.xz - (g_spaceBounds.xy + g_spaceBounds.zw) * 0.5;
         product5 = sum * 0.5;
+
         float2 factor = saturate((g_flowMapParameters.xy * sum1 + product5) / sum);
+
         if (UseAmplitudes)
         {
             flowMap1Sample = tex2D(g_flowMapAmplitudesSampler, factor);
         }
+
         if (UseFlowmap)
         {
             float2 product6 = (tex2D(g_flowMapDirectionsSampler, factor).yw * 2.0 - 1.0) * g_flowMapParameters.w;
@@ -678,15 +698,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             float2 sum2 = value + float2(0.5, -0.5);
             float2 product7 = frac(sum2.x) * -product6;
             float2 product8 = value * -product6;
+
             sum3 = abs(sum2.y) * 2.0;
+
             float dotProduct2 = dot(product7.yx, g_textureRotation.xy);
             float dotProduct3 = dot(product7.yx, float2(product9, g_textureRotation.x));
             float dotProduct4 = dot(product8.yx, g_textureRotation.xy);
             float dotProduct5 = dot(product8.yx, float2(product9, g_textureRotation.x));
+
             sum6 = dotProduct4 + sum4;
             sum7 = dotProduct5 + sum5;
             sum11 = dotProduct2 + sum4;
             sum12 = dotProduct3 + sum5;
+
             if (!UseWave2)
             {
                 sum18 = dotProduct4 * float2(0.5, 0.4) + sum13;
@@ -696,9 +720,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
                 sum25 = tex2D(g_normalSampler1Sampler, float2(sum23.x, sum24.x)).yw * 2.0 - 1.0;
                 value5 = sqrt(1.0 - dot(sum25.yx, sum25.yx));
                 sum26 = tex2D(g_normalSampler2Sampler, float2(sum23.x, sum24.x)).yw * 2.0 - 1.0;
+
                 float2 sum27 = tex2D(g_normalSampler1Sampler, float2(sum18.y, sum19.y)).yw * 2.0 - 1.0;
                 float sum28 = 1.0 - dot(sum27.yx, sum27.yx);
                 float2 sum29 = tex2D(g_normalSampler2Sampler, float2(sum18.y, sum19.y)).yw * 2.0 - 1.0;
+
                 direction4 = normalize(float3(lerp(sum27.yx, sum29.yx, factor1),
                     lerp(sqrt(sum28), sqrt(1.0 - dot(sum29.yx, sum29.yx)), factor1)));
                 sum30 = tex2D(g_normalSampler1Sampler, float2(sum23.y, sum24.y)).yw * 2.0 - 1.0;
@@ -715,6 +741,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             }
         }
     }
+
     if (!UseFlowmap && !UseWave2)
     {
         sum11 = sum13.x;
@@ -722,29 +749,36 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         sum12 = sum14.x;
         sum7 = sum14.x;
     }
+
     float dotProduct10, blended, blended2, value9;
     float3 direction1, value6, direction5;
+
     if (UseFlowmap || !UseWave2)
     {
         float2 sum15 = tex2D(g_normalSampler1Sampler, float2(sum11, sum12)).yw * 2.0 - 1.0;
         float sum16 = 1.0 - dot(sum15.yx, sum15.yx);
         float2 sum17 = tex2D(g_normalSampler2Sampler, float2(sum11, sum12)).yw * 2.0 - 1.0;
+
         direction1 = normalize(float3(lerp(sum15.yx, sum17.yx, factor1),
             lerp(sqrt(sum16), sqrt(1.0 - dot(sum17.yx, sum17.yx)), factor1)));
+
         if (!UseFlowmap)
         {
             sum11 = sum13.y;
             sum12 = sum14.y;
         }
+
         blended = lerp(tex2Dlod(g_waveHeightTextureSampler1Sampler, float4(float2(sum11, sum12), 0.0, value8)).w * 2.0
             - 1.0, tex2Dlod(g_waveHeightTextureSampler2Sampler, float4(float2(sum11, sum12), 0.0, value8)).w * 2.0
             - 1.0, animationInterpolator);
         blended2 = lerp(tex2Dlod(g_waveHeightTextureSampler1Sampler, float4(float2(sum6, sum7), 0.0, value8)).w * 2.0
             - 1.0, tex2Dlod(g_waveHeightTextureSampler2Sampler, float4(float2(sum6, sum7), 0.0, value8)).w * 2.0 - 1.0,
             animationInterpolator);
+
         if (!UseWave2)
         {
             float value3;
+
             if (UseFlowmap)
             {
                 value3 = sum18.x;
@@ -753,7 +787,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             {
                 value3 = sum13.y;
             }
+
             float value4;
+
             if (UseFlowmap)
             {
                 value4 = sum19.x;
@@ -762,11 +798,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             {
                 value4 = sum14.y;
             }
+
             float2 sum20 = tex2D(g_normalSampler1Sampler, float2(value3, value4)).yw * 2.0 - 1.0;
             float sum21 = 1.0 - dot(sum20.yx, sum20.yx);
             float2 sum22 = tex2D(g_normalSampler2Sampler, float2(value3, value4)).yw * 2.0 - 1.0;
             float3 direction3 = normalize(float3(lerp(sum20.yx, sum22.yx, factor1),
                 lerp(sqrt(sum21), sqrt(1.0 - dot(sum22.yx, sum22.yx)), factor1)));
+
             if (UseFlowmap)
             {
                 value6 = lerp(direction3,
@@ -777,15 +815,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             {
                 value6 = direction1;
             }
+
             dotProduct10 = dot(float2(g_textureRotation.x, product9), value6.xy);
+
             if (UseFlowmap)
             {
                 direction3 = lerp(direction4,
                     normalize(float3(lerp(sum30.yx, sum31.yx, factor1),
                     lerp(value7, sqrt(1.0 - dot(sum31.yx, sum31.yx)), factor1))), sum3);
             }
+
             direction5 = normalize(float3(dot(float2(g_textureRotation.x, product9), direction3.xy), direction3.z,
                 dot(g_textureRotation.yx, direction3.xy)));
+
             if (UseFlowmap)
             {
                 value9 = lerp(lerp(sum32, sum33, animationInterpolator),
@@ -797,6 +839,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             {
                 value9 = blended;
             }
+
             if (UseFlowmap)
             {
                 sum4 = sum18.x;
@@ -804,14 +847,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             }
         }
     }
+
     float blended1;
+
     if (!UseFlowmap || !UseWave2)
     {
         blended1 = lerp(tex2Dlod(g_waveHeightTextureSampler1Sampler, float4(float2(sum4, sum5), 0.0, value8)).w * 2.0
             - 1.0, tex2Dlod(g_waveHeightTextureSampler2Sampler, float4(float2(sum4, sum5), 0.0, value8)).w * 2.0 - 1.0,
             animationInterpolator);
     }
+
     float value1;
+
     if (UseAmplitudes)
     {
         value1 = flowMap1Sample.x * g_scaleParameters.w;
@@ -820,26 +867,31 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
     {
         value1 = g_scaleParameters.w;
     }
+
     if (!UseFlowmap)
     {
         sum6 = sum4;
         sum7 = sum5;
     }
+
     float2 sum8 = tex2D(g_normalSampler1Sampler, float2(sum6, sum7)).yw * 2.0 - 1.0;
     float sum9 = 1.0 - dot(sum8.yx, sum8.yx);
     float2 sum10 = tex2D(g_normalSampler2Sampler, float2(sum6, sum7)).yw * 2.0 - 1.0;
     float3 direction = normalize(float3(lerp(sum8.yx, sum10.yx, factor1),
         lerp(sqrt(sum9), sqrt(1.0 - dot(sum10.yx, sum10.yx)), factor1)));
+
     if (UseFlowmap)
     {
         direction = lerp(direction, direction1, sum3);
     }
+
     float dotProduct8 = dot(float2(g_textureRotation.x, product9), direction.xy);
     float dotProduct9 = dot(g_textureRotation.yx, direction.xy);
     float3 direction2 = normalize(float3(dotProduct8, direction.z, dotProduct9));
     float ratio1 = value1 * g_scaleParameters.y / ratio.y;
     float value54;
     float2 value53;
+
     if (!condition10)
     {
         float ratio9 = length(sum34) / value11 / (value12 * 0.125);
@@ -862,11 +914,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             ? mul(float4(float3(sum52, sum53), 1.0), g_afCascade3[1].textureMatrix).xy : transformed6;
         int value38 = condition13 ? (!condition13 ? -1 : 0) : condition16 ? 1 : !condition13 ? -1 : 0;
         float value39;
+
         if (!(condition13 || condition16))
         {
             float3 transformed8 = mul(float4(float3(sum52, sum53), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio12 = transformed8.xy / transformed8.z;
             float3 transformed9 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed9.xy / transformed9.z), normalize(ratio12)))
             {
                 value39 = 1.0;
@@ -874,11 +928,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             else
             {
                 float2 factor6 = saturate((abs(ratio12) - 0.8) * 5.263158);
+
                 value39 = 1.0 - max(factor6.y, factor6.x);
             }
+
             bool2 condition17 = ratio12 >= -1.0;
             bool2 condition18 = 1.0 >= ratio12;
             bool condition19 = condition17.y && condition17.x && condition18.y && condition18.x;
+
             value37 = condition19 ? mul(float4(float3(sum52, sum53), 1.0), g_afCascade3[2].textureMatrix).xy : value37;
             value38 = condition19 ? 2 : value38;
         }
@@ -886,8 +943,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value39 = 1.0;
         }
+
         bool condition20 = value38 >= 0;
         float value40;
+
         if (condition20)
         {
             value40 = value39 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value37, 0.0, 0.0)).x;
@@ -896,6 +955,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value40 = 0.0;
         }
+
         float product28 = value36 * -1.0;
         float sum54 = product28 + input.texcoord0.x;
         float3 transformed10 = mul(float4(float3(sum54, sum53), 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -913,11 +973,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             ? mul(float4(float3(sum54, sum53), 1.0), g_afCascade3[1].textureMatrix).xy : transformed11;
         int value42 = condition23 ? (!condition23 ? -1 : 0) : condition26 ? 1 : !condition23 ? -1 : 0;
         float value43;
+
         if (!(condition23 || condition26))
         {
             float3 transformed13 = mul(float4(float3(sum54, sum53), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio15 = transformed13.xy / transformed13.z;
             float3 transformed14 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed14.xy / transformed14.z), normalize(ratio15)))
             {
                 value43 = 1.0;
@@ -925,11 +987,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             else
             {
                 float2 factor7 = saturate((abs(ratio15) - 0.8) * 5.263158);
+
                 value43 = 1.0 - max(factor7.y, factor7.x);
             }
+
             bool2 condition27 = ratio15 >= -1.0;
             bool2 condition28 = 1.0 >= ratio15;
             bool condition29 = condition27.y && condition27.x && condition28.y && condition28.x;
+
             value41 = condition29 ? mul(float4(float3(sum54, sum53), 1.0), g_afCascade3[2].textureMatrix).xy : value41;
             value42 = condition29 ? 2 : value42;
         }
@@ -937,8 +1002,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value43 = 1.0;
         }
+
         bool condition30 = value42 >= 0;
         float value44;
+
         if (condition30)
         {
             value44 = value43 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value41, 0.0, 0.0)).x;
@@ -947,6 +1014,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value44 = 0.0;
         }
+
         float sum55 = product27 + input.texcoord0.x;
         float sum56 = value36 + input.texcoord0.z;
         float3 transformed15 = mul(float4(float3(sum55, sum53.x, sum56), 1.0), g_afCascade3[0].cullMatrix).xyw;
@@ -964,11 +1032,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             ? mul(float4(float3(sum55, sum53.x, sum56), 1.0), g_afCascade3[1].textureMatrix).xy : transformed16;
         int value46 = condition33 ? (!condition33 ? -1 : 0) : condition36 ? 1 : !condition33 ? -1 : 0;
         float value47;
+
         if (!(condition33 || condition36))
         {
             float3 transformed18 = mul(float4(float3(sum55, sum53.x, sum56), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio18 = transformed18.xy / transformed18.z;
             float3 transformed19 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed19.xy / transformed19.z), normalize(ratio18)))
             {
                 value47 = 1.0;
@@ -976,11 +1046,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             else
             {
                 float2 factor8 = saturate((abs(ratio18) - 0.8) * 5.263158);
+
                 value47 = 1.0 - max(factor8.y, factor8.x);
             }
+
             bool2 condition37 = ratio18 >= -1.0;
             bool2 condition38 = 1.0 >= ratio18;
             bool condition39 = condition38.y && condition38.x && condition37.y && condition37.x;
+
             value46 = condition39 ? 2 : value46;
             value45 = condition39 ? mul(float4(float3(sum55, sum53.x, sum56), 1.0), g_afCascade3[2].textureMatrix).xy
                 : value45;
@@ -989,8 +1062,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value47 = 1.0;
         }
+
         bool condition40 = value46 >= 0;
         float value48;
+
         if (condition40)
         {
             value48 = value47 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value45, 0.0, 0.0)).x;
@@ -999,6 +1074,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value48 = 0.0;
         }
+
         float sum57 = product28 + input.texcoord0.z;
         float3 transformed20 = mul(float4(float3(sum55, sum53.x, sum57), 1.0), g_afCascade3[0].cullMatrix).xyw;
         float2 ratio19 = transformed20.xy / transformed20.z;
@@ -1015,11 +1091,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             ? mul(float4(float3(sum55, sum53.x, sum57), 1.0), g_afCascade3[1].textureMatrix).xy : transformed21;
         int value50 = condition43 ? (!condition43 ? -1 : 0) : condition46 ? 1 : !condition43 ? -1 : 0;
         float value51;
+
         if (!(condition43 || condition46))
         {
             float3 transformed23 = mul(float4(float3(sum55, sum53.x, sum57), 1.0), g_afCascade3[2].cullMatrix).xyw;
             float2 ratio21 = transformed23.xy / transformed23.z;
             float3 transformed24 = mul(float4(g_cameraPos.xyz, 1.0), g_afCascade3[2].cullMatrix).xyw;
+
             if (0.0 < dot(normalize(transformed24.xy / transformed24.z), normalize(ratio21)))
             {
                 value51 = 1.0;
@@ -1027,11 +1105,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             else
             {
                 float2 factor9 = saturate((abs(ratio21) - 0.8) * 5.263158);
+
                 value51 = 1.0 - max(factor9.y, factor9.x);
             }
+
             bool2 condition47 = ratio21 >= -1.0;
             bool2 condition48 = 1.0 >= ratio21;
             bool condition49 = condition48.y && condition48.x && condition47.y && condition47.x;
+
             value49 = condition49 ? mul(float4(float3(sum55, sum53.x, sum57), 1.0), g_afCascade3[2].textureMatrix).xy
                 : value49;
             value50 = condition49 ? 2 : value50;
@@ -1040,8 +1121,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value51 = 1.0;
         }
+
         bool condition50 = value50 >= 0;
         float value52;
+
         if (condition50)
         {
             value52 = value51 * tex2Dlod(g_afAtlasSampler3Sampler, float4(value49, 0.0, 0.0)).x;
@@ -1050,11 +1133,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value52 = 0.0;
         }
+
         float sum58 = (condition20 ? value40 : 0.0) - (condition30 ? value44 : 0.0);
         float sum59 = (condition40 ? value48 : 0.0) - (condition50 ? value52 : 0.0);
         float3 direction8 = normalize(float3(0.0 * sum59 - value36 * sum58, 0.0 * sum58 - sum59 * value36, value36
             * value36 + -0.0));
         float dotProduct13 = dot(direction8.xy, direction8.xy);
+
         value53 = direction8.xy;
         value54 = (dotProduct13 < 0.1 ? dotProduct13 : 1.0) * direction8.z;
     }
@@ -1064,46 +1149,63 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value35 = 0.0;
         }
+
         value53 = 0.0;
         value54 = 0.0;
     }
+
     float factor2, sum60, sum38, product23, value15, sum41, sum39, value17, value21, product26, sum42, sum40, sum36,
         sum35;
     float2 ratio3, sum46, sum47;
     float4 flowMap1Sample1, waveHeightMapTexture21Sample;
+
     if (UseWave2)
     {
         float2 product11 = g_scrollParameters.zw * g_time.x;
+
         factor2 = saturate(animationInterpolator2);
+
         float value2 = rsqrt(dot(float3(dotProduct8, direction.z, dotProduct9),
             float3(dotProduct8, direction.z, dotProduct9)));
+
         sum35 = product18 * (0.0 - dotProduct9 * value2) + direction2.z;
         sum36 = product18 * (0.0 - dotProduct8 * value2) + direction2.x;
         ratio3 = 1.0 / g_scaleParameters2.xz;
+
         float product19 = ratio3.y * ratio3.x;
+
         product23 = g_textureRotation.w * -1.0;
         sum39 = dot(input.texcoord0.xz, g_textureRotation.zw) * product19 + product11.x;
         sum40 = dot(input.texcoord0.xz, float2(product23, g_textureRotation.z)) * product19 + product11.y;
+
         float product24 = g_scaleParameters2.z * g_scaleParameters2.x * 0.00390625;
+
         value21 = max(log2(0.31622776 / abs(product24)), 0.0);
+
         float product25 = product24 * product24;
         float value22 = min(log2(max(sqrt(product17 / (factor3 * product25)), 1.0)) * 0.25, 1.0);
+
         product26 = value22 * value22;
         sum60 = product18 * (1.0 - direction.z * value2) + direction2.y;
+
         float2 factor4;
+
         if (UseAmplitudes || UseFlowmap)
         {
             factor4 = saturate((g_flowMapParameters2.xy * sum1 + product5) / sum);
+
             if (UseAmplitudes)
             {
                 flowMap1Sample1 = tex2D(g_flowMapAmplitudesSampler, factor4);
                 value15 = flowMap1Sample1.y * g_scaleParameters2.w;
             }
         }
+
         if (!UseAmplitudes)
         {
             value15 = g_scaleParameters2.w;
         }
+
         if (UseFlowmap)
         {
             float2 product20 = (tex2D(g_flowMapDirectionsSampler, factor4).yw * 2.0 - 1.0) * g_flowMapParameters2.w;
@@ -1111,6 +1213,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
             float2 sum37 = value14 + float2(0.5, -0.5);
             float2 product21 = -product20 * frac(sum37.x);
             float2 product22 = -product20 * value14;
+
             sum38 = abs(sum37.y) * 2.0;
             sum41 = dot(product22.yx, g_textureRotation.zw) + sum39;
             sum42 = dot(product22.yx, float2(product23, g_textureRotation.z)) + sum40;
@@ -1123,7 +1226,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
                 float4(float2(sum41, sum42), 0.0, value21));
         }
     }
+
     float blended3;
+
     if (UseFlowmap)
     {
         blended3 = lerp(blended2, blended, sum3);
@@ -1134,18 +1239,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         sum41 = sum39;
         sum42 = sum40;
     }
+
     float blended4, value16, blended6, dotProduct11, dotProduct12;
     float3 direction6, direction7;
+
     if (UseWave2)
     {
         float2 sum43 = tex2D(g_normalSampler21Sampler, float2(sum41, sum42)).yw * 2.0 - 1.0;
         float sum44 = 1.0 - dot(sum43.yx, sum43.yx);
         float2 sum45 = tex2D(g_normalSampler22Sampler, float2(sum41, sum42)).yw * 2.0 - 1.0;
+
         direction7 = normalize(float3(lerp(sum43.yx, sum45.yx, factor2),
             lerp(sqrt(sum44), sqrt(1.0 - dot(sum45.yx, sum45.yx)), factor2)));
         blended6 = lerp(tex2Dlod(g_waveHeightTextureSampler21Sampler, float4(float2(sum39, sum40), 0.0, value21)).w
             * 2.0 - 1.0, tex2Dlod(g_waveHeightTextureSampler22Sampler, float4(float2(sum39, sum40), 0.0, value21)).w
             * 2.0 - 1.0, animationInterpolator2);
+
         if (UseFlowmap)
         {
             blended6 = lerp(lerp(waveHeightMapTexture21Sample.w * 2.0 - 1.0,
@@ -1163,6 +1272,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
     else
     {
         float value10;
+
         if (UseFlowmap)
         {
             value10 = lerp(blended3,
@@ -1174,17 +1284,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value10 = lerp(blended1, blended2, product12);
         }
+
         blended4 = lerp(value10, value9, product13);
         direction6 = normalize(lerp(lerp(lerp(lerp(direction2,
             normalize(float3(dotProduct10, value6.z, dot(g_textureRotation.yx, value6.xy))), product12), direction5,
             product13), float3(0.0, 1.0, 0.0), product14), float3(0.0, 1.0, 0.0), product18));
     }
+
     float value29, ratio5;
     float2 ratio4, sum51;
+
     if (UseWave2)
     {
         float value18, value19;
         float3 blended5;
+
         if (UseFlowmap)
         {
             blended5 = lerp(direction7,
@@ -1200,7 +1314,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value18 = direction7.z;
         }
+
         float2 value20;
+
         if (UseFlowmap)
         {
             value20 = normalize(float3(dotProduct11, blended5.z, dotProduct12)).xz;
@@ -1209,7 +1325,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value20 = normalize(float3(dotProduct11, direction7.z, dotProduct12)).zx;
         }
+
         float value23;
+
         if (UseFlowmap)
         {
             value23 = -dotProduct11 * value19;
@@ -1218,7 +1336,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value23 = -dotProduct12 * value16;
         }
+
         float value24;
+
         if (UseFlowmap)
         {
             value24 = -dotProduct12 * value19;
@@ -1227,7 +1347,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value24 = -dotProduct11 * value16;
         }
+
         float value25;
+
         if (UseFlowmap)
         {
             value25 = -blended5.z * value19;
@@ -1236,10 +1358,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value25 = -direction7.z * value16;
         }
+
         float sum48 = product26 * (value23 + 0.0) + value20.x;
         float sum49 = product26 * (value25 + 1.0) + normalize(float3(dotProduct11, value18, dotProduct12)).y;
         float sum50 = product26 * (value24 + 0.0) + value20.y;
         float value26;
+
         if (UseFlowmap)
         {
             value26 = sum48;
@@ -1248,7 +1372,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value26 = sum50;
         }
+
         float value27;
+
         if (UseFlowmap)
         {
             value27 = sum50;
@@ -1257,7 +1383,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value27 = sum48;
         }
+
         float2 value28;
+
         if (UseFlowmap)
         {
             value28 = normalize(float3(sum48, sum49, sum50)).xz;
@@ -1266,20 +1394,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value28 = normalize(float3(sum50, sum49, sum48)).xz;
         }
+
         ratio5 = normalize(float3(value26, sum49, value27)).y / max(g_scaleParameters2.w, 0.00001);
         ratio4 = value28 / 1.0;
+
         if (UseAmplitudes)
         {
             sum51 = flowMap1Sample1.y * (ratio4 + -0.0) + 0.0;
         }
+
         value29 = ratio1 * blended3 + blended6 * (value15 * g_scaleParameters2.y / ratio3.y);
     }
     else
     {
         value29 = ratio1 * (blended4 - product14 * blended4);
     }
+
     output.sv_target0 = float4(mul(float4(input.texcoord0, 1.0), g_viewMat).xyz, value29 + value34);
+
     float value56;
+
     if (UseWave2)
     {
         value56 = normalize(float3(sum36, sum60, sum35)).y;
@@ -1288,7 +1422,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
     {
         value56 = direction6.y;
     }
+
     float2 value55;
+
     if (UseWave2)
     {
         value55 = normalize(float3(sum36, sum60, sum35)).xz;
@@ -1297,14 +1433,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
     {
         value55 = direction6.zx;
     }
+
     float ratio23 = value56 / max(g_scaleParameters.w, 0.00001);
     float2 ratio22 = value55 / 1.0;
     float3 value58, product29;
+
     if (UseAmplitudes)
     {
         float sum62 = flowMap1Sample.x * (ratio23 - 1.0) + 1.0;
         float2 sum61 = flowMap1Sample.x * (ratio22 + -0.0) + 0.0;
         float3 value57;
+
         if (!UseWave2)
         {
             value57 = normalize(float3(sum61.y, sum62, sum61.x));
@@ -1313,7 +1452,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             value57 = normalize(float3(sum61.x, sum62, sum61.y));
         }
+
         product29 = flowMap1Sample.x * value57;
+
         if (UseWave2)
         {
             value58 = product29 + normalize(float3(sum51.x, flowMap1Sample1.y * (ratio5 - 1.0) + 1.0, sum51.y))
@@ -1324,8 +1465,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
     {
         value58 = normalize(float3(ratio22.x, ratio23, ratio22.y)) + normalize(float3(ratio4.x, ratio5, ratio4.y));
     }
+
     float2 sum64;
     float3 direction9;
+
     if (UseWave2)
     {
         direction9 = normalize(value58 + float3(0.0, 0.00001, 0.0));
@@ -1337,13 +1480,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseAmplitudes, uniform bool U
         {
             product29 = normalize(float3(ratio22.y, ratio23, ratio22.x));
         }
+
         float2 sum63 = product29.xz + value53 * value35 + 0.0;
+
         output.sv_target1.xyz = normalize(float3(sum63.x, product29.y + value54 * value35 + 0.00001, sum63.y));
     }
+
     if (UseWave2)
     {
         output.sv_target1.xyz = normalize(float3(sum64.x, direction9.y + value54, sum64.y));
     }
+
     return output;
 }
 

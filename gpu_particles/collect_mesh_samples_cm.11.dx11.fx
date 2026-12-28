@@ -388,931 +388,199 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xyz, 1.0);
     output.texcoord0 = input.position0.xyz;
     output.normal0 = float3(float(input.normal0 & 255u) * 0.007874016 - 1.0,
         float2(input.normal0 >> uint2(8u, 16u) & 255u) * 0.007874016 - 1.0);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
-void fxo_entry1(VS_OUTPUT input, uniform bool UseAlbedoTexture, uniform bool UseMaskDissolve, uniform bool UseMaskTexture)
+void fxo_entry1(VS_OUTPUT input, uniform bool UseAlbedoTexture, uniform bool UseMaskDissolve,
+    uniform bool UseMaskTexture)
 {
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    if (UseMaskTexture == true) {
-        if (UseMaskDissolve == true) {
-            if (UseAlbedoTexture == true) {
-                uint4 r3 = 0u;
-                uint4 r4 = 0u;
-                uint4 r5 = 0u;
+    uint value = uint(input.texcoord0.y * 4096.0 + (g_time.x * 128000.0 + input.texcoord0.x * 2048.0)) * 0x2c9277b5u
+        + 0xac564b05u;
+    uint value1 = (value ^ value >> (value >> 28u) + 4u) * 0x108ef2d9u;
+    uint value2 = ((value1 ^ value1 >> 22u) >> 9u) + 0x3f800000u;
 
-                v0.xyzw = input.sv_position0;
-                v1.xyz = input.texcoord0;
-                v2.xyz = input.normal0;
-                v3.xy = input.texcoord1;
-
-                precise float4 fxo_tmp_precise_s1 = (v1.xxxx * (2048.0f).xxxx);
-                uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-                uint fxo_tmp_expr_s3 = asuint(fxo_tmp_ssa_s2).x;
-                precise float4 fxo_tmp_precise_s4 = mad(float4(g_time.x, g_time.y, g_time.z, g_time.w).xxxx, (128000.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3)));
-                uint4 fxo_tmp_ssa_s5 = asuint((fxo_tmp_precise_s4));
-                uint fxo_tmp_expr_s6 = asuint(fxo_tmp_ssa_s5).x;
-                precise float4 fxo_tmp_precise_s7 = mad(v1.yyyy, (4096.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6)));
-                uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-                uint fxo_tmp_expr_s9 = asuint(fxo_tmp_ssa_s8).x;
-                uint4 fxo_tmp_ssa_s10 = asuint((asfloat(uint4(asfloat(uint4(fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9))))));
-                uint fxo_expr_3 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_4 = uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3);
-                int4 fxo_expr_5 = (fxo_expr_4 * (747796405u).xxxx);
-                int4 fxo_expr_6 = (fxo_expr_5 + (2891336453u).xxxx);
-                uint4 fxo_ssa_90_0 = (uint4(fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x) >> ((28u).xxxx & 31u));
-                uint fxo_expr_7 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_8 = uint4(fxo_expr_7, fxo_expr_7, fxo_expr_7, fxo_expr_7);
-                int4 fxo_expr_9 = (fxo_expr_8 * (747796405u).xxxx);
-                int4 fxo_expr_10 = (fxo_expr_9 + (2891336453u).xxxx);
-                uint fxo_expr_11 = fxo_ssa_90_0.y;
-                uint4 fxo_expr_12 = uint4(fxo_expr_11, fxo_expr_11, fxo_expr_11, fxo_expr_11);
-                uint4 fxo_expr_13 = (fxo_expr_12 + (4u).xxxx);
-                uint4 fxo_ssa_104_0 = (uint4(fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x) >> (uint4(asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y) & 31u));
-                uint fxo_expr_14 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_15 = uint4(fxo_expr_14, fxo_expr_14, fxo_expr_14, fxo_expr_14);
-                int4 fxo_expr_16 = (fxo_expr_15 * (747796405u).xxxx);
-                int4 fxo_expr_17 = (fxo_expr_16 + (2891336453u).xxxx);
-                uint4 fxo_expr_18 = uint4(fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x);
-                uint fxo_expr_19 = fxo_ssa_104_0.y;
-                uint4 fxo_expr_20 = uint4(fxo_expr_19, fxo_expr_19, fxo_expr_19, fxo_expr_19);
-                uint4 fxo_expr_21 = (asuint(fxo_expr_18) ^ asuint(fxo_expr_20));
-                uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_23 = (fxo_expr_22 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_ssa_126_0 = (uint4(fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x) >> ((22u).xxxx & 31u));
-                uint4 fxo_expr_24 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_25 = (fxo_expr_24 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_expr_26 = uint4(fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x);
-                uint fxo_expr_27 = fxo_ssa_126_0.y;
-                uint4 fxo_expr_28 = uint4(fxo_expr_27, fxo_expr_27, fxo_expr_27, fxo_expr_27);
-                uint4 fxo_expr_29 = (asuint(fxo_expr_26) ^ asuint(fxo_expr_28));
-                uint4 fxo_ssa_140_0 = (uint4(fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x) >> ((9u).xxxx & 31u));
-                uint fxo_expr_30 = fxo_ssa_140_0.x;
-                uint4 fxo_expr_31 = uint4(fxo_expr_30, fxo_expr_30, fxo_expr_30, fxo_expr_30);
-                uint4 fxo_expr_32 = (fxo_expr_31 + (1065353216u).xxxx);
-                precise float4 fxo_precise_154 = (asfloat(uint4(asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x)) + (-1.0f).xxxx);
-                uint4 fxo_ssa_154_0 = asuint((fxo_precise_154));
-                uint4 fxo_tmp_ssa_s37 = asuint((float4(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_meshSamplesCapacity), asfloat(g_numStructs)).zzzz))));
-                uint4 fxo_tmp_ssa_s38 = asuint((asfloat(g_maxMeshSamplesCounterStatic.Load4(asuint((0u).xxxx).x)).xxxx));
-                uint4 fxo_tmp_ssa_s39 = asuint((float4(uint4(fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z))));
-                precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y)) / asfloat(uint4(fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z)));
-                uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-                uint4 fxo_ssa_188_0 = asuint((asfloat(((asfloat(uint4(asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y)) < asfloat(uint4(asuint(fxo_ssa_154_0).x, asuint(fxo_ssa_154_0).x, asuint(fxo_ssa_154_0).x, asuint(fxo_ssa_154_0).x)))) ? 0xffffffffu : 0u)));
-                r0.x = fxo_ssa_188_0.x;
-                r0.y = asuint(fxo_tmp_ssa_s41).y;
-                r0.z = fxo_tmp_ssa_s39.z;
-                if (asuint((r0.xxxx).x) != 0u) {
-                    discard;
-                }
-                uint4 fxo_tmp_ssa_s43 = asuint((tex2Dlod(AlbedoSampler, float4(v3.xyxx.xy, 0.0f, (0.0f).xxxx.x)).xyzw));
-                precise float4 fxo_tmp_precise_s44 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).zwzz * float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).yyyy);
-                uint4 fxo_tmp_ssa_s45 = asuint((fxo_tmp_precise_s44));
-                precise float4 fxo_tmp_precise_s46 = mad(float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).xxxx, float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).yyyy, float4(asfloat((g_useLifetimeForDissolve) ? 0xffffffffu : 0u), asfloat((g_useLifetimeUVOffsetForDissolve) ? 0xffffffffu : 0u), g_additionalStageDissolveFactor, 0.0f).zzzz);
-                uint4 fxo_tmp_ssa_s47 = asuint((fxo_tmp_precise_s46));
-                uint4 fxo_tmp_ssa_s48 = asuint((asuint(float4(asfloat((g_useLifetimeForDissolve) ? 0xffffffffu : 0u), asfloat((g_useLifetimeUVOffsetForDissolve) ? 0xffffffffu : 0u), g_additionalStageDissolveFactor, 0.0f).yyxy) != 0u ? asfloat(uint4(asuint(fxo_tmp_ssa_s45).x, asuint(fxo_tmp_ssa_s45).y, asuint(fxo_tmp_ssa_s47).z, asuint(fxo_tmp_ssa_s45).x)) : float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).zwxz));
-                r0.xyzw = fxo_tmp_ssa_s43.xyzw;
-                r1.xyz = fxo_tmp_ssa_s48.xyz;
-                if (asuint((asuint(float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).zzzz)).x) != 0u) {
-                    if (asuint((asuint(float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).wwww)).x) == 0u) {
-                        precise float4 fxo_tmp_precise_s69 = (asfloat(r1.xyxx) + v3.xyxx);
-                        uint4 fxo_tmp_ssa_s70 = asuint((fxo_tmp_precise_s69));
-                        r2.xy = fxo_tmp_ssa_s70.xy;
-                        precise float4 fxo_tmp_precise_s71 = (asfloat(r2.xyxx) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).xxxx);
-                        uint4 fxo_tmp_ssa_s72 = asuint((fxo_tmp_precise_s71));
-                        r2.xy = fxo_tmp_ssa_s72.xy;
-                        r1.w = asuint((g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r2.xyxx).xy).yzwx)).w;
-                        precise float4 fxo_tmp_precise_s73 = ((-asfloat(r1.zzzz)) + asfloat(r1.wwww));
-                        uint4 fxo_tmp_ssa_s74 = asuint((fxo_tmp_precise_s73));
-                        r2.x = fxo_tmp_ssa_s74.x;
-                        precise float4 fxo_tmp_precise_s75 = (asfloat(r2.xxxx) + float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy);
-                        uint4 fxo_tmp_ssa_s76 = asuint((fxo_tmp_precise_s75));
-                        r2.x = fxo_tmp_ssa_s76.x;
-                        r2.y = asuint((asfloat(((asfloat(r2.xxxx) < (0.0f).xxxx)) ? 0xffffffffu : 0u))).y;
-                        if (asuint((r2.yyyy).x) != 0u) {
-                            discard;
-                        }
-                        r1.w = asuint((asfloat(((asfloat(r1.zzzz) >= asfloat(r1.wwww))) ? 0xffffffffu : 0u))).w;
-                        r2.y = ((r1.wwww & (1065353216u).xxxx)).y;
-                        precise float4 fxo_tmp_precise_s77 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy + (1e-04f).xxxx);
-                        uint4 fxo_tmp_ssa_s78 = asuint((fxo_tmp_precise_s77));
-                        r2.z = fxo_tmp_ssa_s78.z;
-                        r2.x = asuint((max(asfloat(r2.xxxx), (0.0f).xxxx))).x;
-                        r2.x = asuint((min(asfloat(r2.zzzz), asfloat(r2.xxxx)))).x;
-                        precise float4 fxo_tmp_precise_s79 = (asfloat(r2.xxxx) / asfloat(r2.zzzz));
-                        uint4 fxo_tmp_ssa_s80 = asuint((fxo_tmp_precise_s79));
-                        r2.x = fxo_tmp_ssa_s80.x;
-                        precise float4 fxo_tmp_precise_s81 = (asfloat(r0.xyzx) + (-float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xyzx));
-                        uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-                        r3.xyz = fxo_tmp_ssa_s82.xyz;
-                        precise float4 fxo_tmp_precise_s83 = mad(asfloat(r2.xxxx), asfloat(r3.xyzx), float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xyzx);
-                        uint4 fxo_tmp_ssa_s84 = asuint((fxo_tmp_precise_s83));
-                        r3.xyz = fxo_tmp_ssa_s84.xyz;
-                        precise float4 fxo_tmp_precise_s85 = ((-asfloat(r2.xxxx)) + (1.0f).xxxx);
-                        uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-                        r3.w = fxo_tmp_ssa_s86.w;
-                        precise float4 fxo_tmp_precise_s87 = ((-asfloat(r0.xxyz)) + float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xxyz);
-                        uint4 fxo_tmp_ssa_s88 = asuint((fxo_tmp_precise_s87));
-                        r2.xzw = fxo_tmp_ssa_s88.xzw;
-                        precise float4 fxo_tmp_precise_s89 = mad(asfloat(r2.yyyy), asfloat(r2.xzwx), asfloat(r0.xyzx));
-                        uint4 fxo_tmp_ssa_s90 = asuint((fxo_tmp_precise_s89));
-                        r2.xyz = fxo_tmp_ssa_s90.xyz;
-                        r2.w = asuint((asuint(asfloat(r1.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-                        r2.xyzw = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).yyyy) != 0u ? asfloat(r3) : asfloat(r2))).xyzw;
-                        r3.xyz = r0.xyzx.xyz;
-                        r3.w = asuint(((0.0f).xxxx)).w;
-                        r2.xyzw = asuint((asuint(asfloat(r1.wwww)) != 0u ? asfloat(r2) : asfloat(r3))).xyzw;
-                    }
-                    else {
-                        precise float4 fxo_tmp_precise_s91 = (asfloat(r1.xyxx) + v3.xyxx);
-                        uint4 fxo_tmp_ssa_s92 = asuint((fxo_tmp_precise_s91));
-                        r3.xy = fxo_tmp_ssa_s92.xy;
-                        precise float4 fxo_tmp_precise_s93 = (asfloat(r3.xyxx) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).xxxx);
-                        uint4 fxo_tmp_ssa_s94 = asuint((fxo_tmp_precise_s93));
-                        r3.xy = fxo_tmp_ssa_s94.xy;
-                        r1.w = asuint((g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r3.xyxx).xy).yzwx)).w;
-                        precise float4 fxo_tmp_precise_s95 = (float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xyzx * float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).xxxx);
-                        uint4 fxo_tmp_ssa_s96 = asuint((fxo_tmp_precise_s95));
-                        r3.xyz = fxo_tmp_ssa_s96.xyz;
-                        if (asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).wwww)).x) != 0u) {
-                            precise float4 fxo_tmp_precise_s115 = (float4(g_dissolveUV2OffsetX, g_dissolveUV2OffsetY, 0.0f, 0.0f).xyxx * float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).yyyy);
-                            uint4 fxo_tmp_ssa_s116 = asuint((fxo_tmp_precise_s115));
-                            r4.xy = fxo_tmp_ssa_s116.xy;
-                            r4.xy = asuint((asuint(float4(asfloat((g_useLifetimeForDissolve) ? 0xffffffffu : 0u), asfloat((g_useLifetimeUVOffsetForDissolve) ? 0xffffffffu : 0u), g_additionalStageDissolveFactor, 0.0f).yyyy) != 0u ? asfloat(r4.xyxx) : float4(g_dissolveUV2OffsetX, g_dissolveUV2OffsetY, 0.0f, 0.0f).xyxx)).xy;
-                            precise float4 fxo_tmp_precise_s117 = (asfloat(r4.xyxx) + v3.xyxx);
-                            uint4 fxo_tmp_ssa_s118 = asuint((fxo_tmp_precise_s117));
-                            r4.xy = fxo_tmp_ssa_s118.xy;
-                            precise float4 fxo_tmp_precise_s119 = (asfloat(r4.xyxx) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).yyyy);
-                            uint4 fxo_tmp_ssa_s120 = asuint((fxo_tmp_precise_s119));
-                            r4.xy = fxo_tmp_ssa_s120.xy;
-                            r3.w = asuint((g_dissolveRegionsMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r4.xyxx).xy).yzwx)).w;
-                            precise float4 fxo_tmp_precise_s121 = ((-asfloat(r1.wwww)) + (1.0f).xxxx);
-                            uint4 fxo_tmp_ssa_s122 = asuint((fxo_tmp_precise_s121));
-                            r4.x = fxo_tmp_ssa_s122.x;
-                            precise float4 fxo_tmp_precise_s123 = saturate(mad(asfloat(r3.wwww), asfloat(r4.xxxx), asfloat(r1.wwww)));
-                            uint4 fxo_tmp_ssa_s124 = asuint((fxo_tmp_precise_s123));
-                            r4.x = fxo_tmp_ssa_s124.x;
-                            precise float4 fxo_tmp_precise_s125 = (asfloat(r3.wwww) * asfloat(r4.xxxx));
-                            uint4 fxo_tmp_ssa_s126 = asuint((fxo_tmp_precise_s125));
-                            r4.x = fxo_tmp_ssa_s126.x;
-                            precise float4 fxo_tmp_precise_s127 = (asfloat(r1.wwww) * asfloat(r3.wwww));
-                            uint4 fxo_tmp_ssa_s128 = asuint((fxo_tmp_precise_s127));
-                            r3.w = fxo_tmp_ssa_s128.w;
-                            r3.w = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).zzzz) != 0u ? asfloat(r3.wwww) : asfloat(r4.xxxx))).w;
-                        }
-                        else {
-                            r3.w = r1.wwww.w;
-                        }
-                        precise float4 fxo_tmp_precise_s97 = ((-asfloat(r1.zzzz)) + asfloat(r3.wwww));
-                        uint4 fxo_tmp_ssa_s98 = asuint((fxo_tmp_precise_s97));
-                        r4.x = fxo_tmp_ssa_s98.x;
-                        precise float4 fxo_tmp_precise_s99 = (asfloat(r4.xxxx) + float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy);
-                        uint4 fxo_tmp_ssa_s100 = asuint((fxo_tmp_precise_s99));
-                        r4.x = fxo_tmp_ssa_s100.x;
-                        r4.y = asuint((asfloat(((asfloat(r4.xxxx) < (0.0f).xxxx)) ? 0xffffffffu : 0u))).y;
-                        if (asuint((r4.yyyy).x) != 0u) {
-                            discard;
-                        }
-                        r3.w = asuint((asfloat(((asfloat(r1.zzzz) >= asfloat(r3.wwww))) ? 0xffffffffu : 0u))).w;
-                        precise float4 fxo_tmp_precise_s101 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy + (1e-04f).xxxx);
-                        uint4 fxo_tmp_ssa_s102 = asuint((fxo_tmp_precise_s101));
-                        r4.y = fxo_tmp_ssa_s102.y;
-                        r4.x = asuint((max(asfloat(r4.xxxx), (0.0f).xxxx))).x;
-                        r4.x = asuint((min(asfloat(r4.yyyy), asfloat(r4.xxxx)))).x;
-                        precise float4 fxo_tmp_precise_s103 = (asfloat(r4.xxxx) / asfloat(r4.yyyy));
-                        uint4 fxo_tmp_ssa_s104 = asuint((fxo_tmp_precise_s103));
-                        r4.x = fxo_tmp_ssa_s104.x;
-                        precise float4 fxo_tmp_precise_s105 = mad((-float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xxyz), float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).xxxx, asfloat(r0.xxyz));
-                        uint4 fxo_tmp_ssa_s106 = asuint((fxo_tmp_precise_s105));
-                        r4.yzw = fxo_tmp_ssa_s106.yzw;
-                        precise float4 fxo_tmp_precise_s107 = mad(asfloat(r4.xxxx), asfloat(r4.yzwy), asfloat(r3.xyzx));
-                        uint4 fxo_tmp_ssa_s108 = asuint((fxo_tmp_precise_s107));
-                        r5.xyz = fxo_tmp_ssa_s108.xyz;
-                        precise float4 fxo_tmp_precise_s109 = ((-asfloat(r4.xxxx)) + (1.0f).xxxx);
-                        uint4 fxo_tmp_ssa_s110 = asuint((fxo_tmp_precise_s109));
-                        r5.w = fxo_tmp_ssa_s110.w;
-                        r1.w = asuint((asfloat(((asfloat(r1.zzzz) >= asfloat(r1.wwww))) ? 0xffffffffu : 0u))).w;
-                        r3.x = ((r1.wwww & (1065353216u).xxxx)).x;
-                        precise float4 fxo_tmp_precise_s111 = mad(float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xyzx, float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).xxxx, (-asfloat(r0.xyzx)));
-                        uint4 fxo_tmp_ssa_s112 = asuint((fxo_tmp_precise_s111));
-                        r4.xyz = fxo_tmp_ssa_s112.xyz;
-                        precise float4 fxo_tmp_precise_s113 = mad(asfloat(r3.xxxx), asfloat(r4.xyzx), asfloat(r0.xyzx));
-                        uint4 fxo_tmp_ssa_s114 = asuint((fxo_tmp_precise_s113));
-                        r4.xyz = fxo_tmp_ssa_s114.xyz;
-                        r4.w = asuint((asuint(asfloat(r1.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-                        r4.xyzw = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).yyyy) != 0u ? asfloat(r5) : asfloat(r4))).xyzw;
-                        r5.xyz = r0.xyzx.xyz;
-                        r5.w = asuint(((0.0f).xxxx)).w;
-                        r2.xyzw = asuint((asuint(asfloat(r3.wwww)) != 0u ? asfloat(r4) : asfloat(r5))).xyzw;
-                    }
-                }
-                else {
-                    precise float4 fxo_tmp_precise_s129 = (asfloat(r1.xyxx) + v3.xyxx);
-                    uint4 fxo_tmp_ssa_s130 = asuint((fxo_tmp_precise_s129));
-                    r1.xy = fxo_tmp_ssa_s130.xy;
-                    precise float4 fxo_tmp_precise_s131 = (asfloat(r1.xyxx) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).xxxx);
-                    uint4 fxo_tmp_ssa_s132 = asuint((fxo_tmp_precise_s131));
-                    r1.xy = fxo_tmp_ssa_s132.xy;
-                    r1.x = asuint((g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r1.xyxx).xy).xyzw)).x;
-                    precise float4 fxo_tmp_precise_s133 = ((-asfloat(r1.zzzz)) + asfloat(r1.xxxx));
-                    uint4 fxo_tmp_ssa_s134 = asuint((fxo_tmp_precise_s133));
-                    r1.y = fxo_tmp_ssa_s134.y;
-                    precise float4 fxo_tmp_precise_s135 = (asfloat(r1.yyyy) + float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy);
-                    uint4 fxo_tmp_ssa_s136 = asuint((fxo_tmp_precise_s135));
-                    r1.y = fxo_tmp_ssa_s136.y;
-                    r1.w = asuint((asfloat(((asfloat(r1.yyyy) < (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
-                    if (asuint((r1.wwww).x) != 0u) {
-                        discard;
-                    }
-                    r1.x = asuint((asfloat(((asfloat(r1.zzzz) >= asfloat(r1.xxxx))) ? 0xffffffffu : 0u))).x;
-                    r1.z = ((r1.xxxx & (1065353216u).xxxx)).z;
-                    precise float4 fxo_tmp_precise_s137 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy + (1e-04f).xxxx);
-                    uint4 fxo_tmp_ssa_s138 = asuint((fxo_tmp_precise_s137));
-                    r1.w = fxo_tmp_ssa_s138.w;
-                    r1.y = asuint((max(asfloat(r1.yyyy), (0.0f).xxxx))).y;
-                    r1.y = asuint((min(asfloat(r1.wwww), asfloat(r1.yyyy)))).y;
-                    precise float4 fxo_tmp_precise_s139 = (asfloat(r1.yyyy) / asfloat(r1.wwww));
-                    uint4 fxo_tmp_ssa_s140 = asuint((fxo_tmp_precise_s139));
-                    r1.y = fxo_tmp_ssa_s140.y;
-                    precise float4 fxo_tmp_precise_s141 = (asfloat(r0.xyzx) + (-float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xyzx));
-                    uint4 fxo_tmp_ssa_s142 = asuint((fxo_tmp_precise_s141));
-                    r3.xyz = fxo_tmp_ssa_s142.xyz;
-                    precise float4 fxo_tmp_precise_s143 = mad(asfloat(r1.yyyy), asfloat(r3.xyzx), float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xyzx);
-                    uint4 fxo_tmp_ssa_s144 = asuint((fxo_tmp_precise_s143));
-                    r3.xyz = fxo_tmp_ssa_s144.xyz;
-                    precise float4 fxo_tmp_precise_s145 = ((-asfloat(r1.yyyy)) + (1.0f).xxxx);
-                    uint4 fxo_tmp_ssa_s146 = asuint((fxo_tmp_precise_s145));
-                    r3.w = fxo_tmp_ssa_s146.w;
-                    precise float4 fxo_tmp_precise_s147 = ((-asfloat(r0.xyzx)) + float4(g_dissolveEdgeColor.x, g_dissolveEdgeColor.y, g_dissolveEdgeColor.z, g_dissolveEdgeColor.w).xyzx);
-                    uint4 fxo_tmp_ssa_s148 = asuint((fxo_tmp_precise_s147));
-                    r4.xyz = fxo_tmp_ssa_s148.xyz;
-                    precise float4 fxo_tmp_precise_s149 = mad(asfloat(r1.zzzz), asfloat(r4.xyzx), asfloat(r0.xyzx));
-                    uint4 fxo_tmp_ssa_s150 = asuint((fxo_tmp_precise_s149));
-                    r4.xyz = fxo_tmp_ssa_s150.xyz;
-                    r4.w = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).w;
-                    r3.xyzw = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).yyyy) != 0u ? asfloat(r3) : asfloat(r4))).xyzw;
-                    r4.xyz = r0.xyzx.xyz;
-                    r4.w = asuint(((0.0f).xxxx)).w;
-                    r2.xyzw = asuint((asuint(asfloat(r1.xxxx)) != 0u ? asfloat(r3) : asfloat(r4))).xyzw;
-                }
-            }
-        }
-    }
-    else {
-    }
-    if (UseMaskTexture == true) {
-        if (UseMaskDissolve == true) {
-            if (UseAlbedoTexture == true) {
-                r0.x = asuint(asfloat(((asfloat(r2.wwww) < float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).zzzz)) ? 0xffffffffu : 0u)).x;
-            }
-            else {
-
-                v0.xyzw = input.sv_position0;
-                v1.xyz = input.texcoord0;
-                v2.xyz = input.normal0;
-                v3.xy = input.texcoord1;
-
-                precise float4 fxo_tmp_precise_s1 = (v1.xxxx * (2048.0f).xxxx);
-                uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-                uint fxo_tmp_expr_s3 = asuint(fxo_tmp_ssa_s2).x;
-                precise float4 fxo_tmp_precise_s4 = mad(float4(g_time.x, g_time.y, g_time.z, g_time.w).xxxx, (128000.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3)));
-                uint4 fxo_tmp_ssa_s5 = asuint((fxo_tmp_precise_s4));
-                uint fxo_tmp_expr_s6 = asuint(fxo_tmp_ssa_s5).x;
-                precise float4 fxo_tmp_precise_s7 = mad(v1.yyyy, (4096.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6)));
-                uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-                uint fxo_tmp_expr_s9 = asuint(fxo_tmp_ssa_s8).x;
-                uint4 fxo_tmp_ssa_s10 = asuint((asfloat(uint4(asfloat(uint4(fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9))))));
-                uint fxo_expr_3 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_4 = uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3);
-                int4 fxo_expr_5 = (fxo_expr_4 * (747796405u).xxxx);
-                int4 fxo_expr_6 = (fxo_expr_5 + (2891336453u).xxxx);
-                uint4 fxo_ssa_83_0 = (uint4(fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x) >> ((28u).xxxx & 31u));
-                uint fxo_expr_7 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_8 = uint4(fxo_expr_7, fxo_expr_7, fxo_expr_7, fxo_expr_7);
-                int4 fxo_expr_9 = (fxo_expr_8 * (747796405u).xxxx);
-                int4 fxo_expr_10 = (fxo_expr_9 + (2891336453u).xxxx);
-                uint fxo_expr_11 = fxo_ssa_83_0.y;
-                uint4 fxo_expr_12 = uint4(fxo_expr_11, fxo_expr_11, fxo_expr_11, fxo_expr_11);
-                uint4 fxo_expr_13 = (fxo_expr_12 + (4u).xxxx);
-                uint4 fxo_ssa_97_0 = (uint4(fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x) >> (uint4(asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y) & 31u));
-                uint fxo_expr_14 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_15 = uint4(fxo_expr_14, fxo_expr_14, fxo_expr_14, fxo_expr_14);
-                int4 fxo_expr_16 = (fxo_expr_15 * (747796405u).xxxx);
-                int4 fxo_expr_17 = (fxo_expr_16 + (2891336453u).xxxx);
-                uint4 fxo_expr_18 = uint4(fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x);
-                uint fxo_expr_19 = fxo_ssa_97_0.y;
-                uint4 fxo_expr_20 = uint4(fxo_expr_19, fxo_expr_19, fxo_expr_19, fxo_expr_19);
-                uint4 fxo_expr_21 = (asuint(fxo_expr_18) ^ asuint(fxo_expr_20));
-                uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_23 = (fxo_expr_22 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_ssa_119_0 = (uint4(fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x) >> ((22u).xxxx & 31u));
-                uint4 fxo_expr_24 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_25 = (fxo_expr_24 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_expr_26 = uint4(fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x);
-                uint fxo_expr_27 = fxo_ssa_119_0.y;
-                uint4 fxo_expr_28 = uint4(fxo_expr_27, fxo_expr_27, fxo_expr_27, fxo_expr_27);
-                uint4 fxo_expr_29 = (asuint(fxo_expr_26) ^ asuint(fxo_expr_28));
-                uint4 fxo_ssa_133_0 = (uint4(fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x) >> ((9u).xxxx & 31u));
-                uint fxo_expr_30 = fxo_ssa_133_0.x;
-                uint4 fxo_expr_31 = uint4(fxo_expr_30, fxo_expr_30, fxo_expr_30, fxo_expr_30);
-                uint4 fxo_expr_32 = (fxo_expr_31 + (1065353216u).xxxx);
-                precise float4 fxo_precise_147 = (asfloat(uint4(asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x)) + (-1.0f).xxxx);
-                uint4 fxo_ssa_147_0 = asuint((fxo_precise_147));
-                uint4 fxo_tmp_ssa_s37 = asuint((float4(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_meshSamplesCapacity), asfloat(g_numStructs)).zzzz))));
-                uint4 fxo_tmp_ssa_s38 = asuint((asfloat(g_maxMeshSamplesCounterStatic.Load4(asuint((0u).xxxx).x)).xxxx));
-                uint4 fxo_tmp_ssa_s39 = asuint((float4(uint4(fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z))));
-                precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y)) / asfloat(uint4(fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z)));
-                uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-                uint4 fxo_ssa_181_0 = asuint((asfloat(((asfloat(uint4(asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y)) < asfloat(uint4(asuint(fxo_ssa_147_0).x, asuint(fxo_ssa_147_0).x, asuint(fxo_ssa_147_0).x, asuint(fxo_ssa_147_0).x)))) ? 0xffffffffu : 0u)));
-                r0.x = fxo_ssa_181_0.x;
-                r0.y = asuint(fxo_tmp_ssa_s41).y;
-                r0.z = fxo_tmp_ssa_s39.z;
-            }
-        }
-        else {
-
-            v0.xyzw = input.sv_position0;
-            v1.xyz = input.texcoord0;
-            v2.xyz = input.normal0;
-            v3.xy = input.texcoord1;
-
-            precise float4 fxo_tmp_precise_s1 = (v1.xxxx * (2048.0f).xxxx);
-            uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-            uint fxo_tmp_expr_s3 = asuint(fxo_tmp_ssa_s2).x;
-            precise float4 fxo_tmp_precise_s4 = mad(float4(g_time.x, g_time.y, g_time.z, g_time.w).xxxx, (128000.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3)));
-            uint4 fxo_tmp_ssa_s5 = asuint((fxo_tmp_precise_s4));
-            uint fxo_tmp_expr_s6 = asuint(fxo_tmp_ssa_s5).x;
-            precise float4 fxo_tmp_precise_s7 = mad(v1.yyyy, (4096.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6)));
-            uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-            uint fxo_tmp_expr_s9 = asuint(fxo_tmp_ssa_s8).x;
-            uint4 fxo_tmp_ssa_s10 = asuint((asfloat(uint4(asfloat(uint4(fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9))))));
-            uint fxo_expr_3 = fxo_tmp_ssa_s10.x;
-            uint4 fxo_expr_4 = uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3);
-            int4 fxo_expr_5 = (fxo_expr_4 * (747796405u).xxxx);
-            int4 fxo_expr_6 = (fxo_expr_5 + (2891336453u).xxxx);
-            if (UseAlbedoTexture == true) {
-                uint4 fxo_ssa_86_0 = (uint4(fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x) >> ((28u).xxxx & 31u));
-                uint fxo_expr_7 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_8 = uint4(fxo_expr_7, fxo_expr_7, fxo_expr_7, fxo_expr_7);
-                int4 fxo_expr_9 = (fxo_expr_8 * (747796405u).xxxx);
-                int4 fxo_expr_10 = (fxo_expr_9 + (2891336453u).xxxx);
-                uint fxo_expr_11 = fxo_ssa_86_0.y;
-                uint4 fxo_expr_12 = uint4(fxo_expr_11, fxo_expr_11, fxo_expr_11, fxo_expr_11);
-                uint4 fxo_expr_13 = (fxo_expr_12 + (4u).xxxx);
-                uint4 fxo_ssa_100_0 = (uint4(fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x) >> (uint4(asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y) & 31u));
-                uint fxo_expr_14 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_15 = uint4(fxo_expr_14, fxo_expr_14, fxo_expr_14, fxo_expr_14);
-                int4 fxo_expr_16 = (fxo_expr_15 * (747796405u).xxxx);
-                int4 fxo_expr_17 = (fxo_expr_16 + (2891336453u).xxxx);
-                uint4 fxo_expr_18 = uint4(fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x);
-                uint fxo_expr_19 = fxo_ssa_100_0.y;
-                uint4 fxo_expr_20 = uint4(fxo_expr_19, fxo_expr_19, fxo_expr_19, fxo_expr_19);
-                uint4 fxo_expr_21 = (asuint(fxo_expr_18) ^ asuint(fxo_expr_20));
-                uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_23 = (fxo_expr_22 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_ssa_122_0 = (uint4(fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x) >> ((22u).xxxx & 31u));
-                uint4 fxo_expr_24 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_25 = (fxo_expr_24 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_expr_26 = uint4(fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x);
-                uint fxo_expr_27 = fxo_ssa_122_0.y;
-                uint4 fxo_expr_28 = uint4(fxo_expr_27, fxo_expr_27, fxo_expr_27, fxo_expr_27);
-                uint4 fxo_expr_29 = (asuint(fxo_expr_26) ^ asuint(fxo_expr_28));
-                uint4 fxo_ssa_136_0 = (uint4(fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x) >> ((9u).xxxx & 31u));
-                uint fxo_expr_30 = fxo_ssa_136_0.x;
-                uint4 fxo_expr_31 = uint4(fxo_expr_30, fxo_expr_30, fxo_expr_30, fxo_expr_30);
-                uint4 fxo_expr_32 = (fxo_expr_31 + (1065353216u).xxxx);
-                precise float4 fxo_precise_150 = (asfloat(uint4(asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x)) + (-1.0f).xxxx);
-                uint4 fxo_ssa_150_0 = asuint((fxo_precise_150));
-                uint4 fxo_tmp_ssa_s37 = asuint((float4(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_meshSamplesCapacity), asfloat(g_numStructs)).zzzz))));
-                uint4 fxo_tmp_ssa_s38 = asuint((asfloat(g_maxMeshSamplesCounterStatic.Load4(asuint((0u).xxxx).x)).xxxx));
-                uint4 fxo_tmp_ssa_s39 = asuint((float4(uint4(fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z))));
-                precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y)) / asfloat(uint4(fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z)));
-                uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-                uint4 fxo_ssa_184_0 = asuint((asfloat(((asfloat(uint4(asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y)) < asfloat(uint4(asuint(fxo_ssa_150_0).x, asuint(fxo_ssa_150_0).x, asuint(fxo_ssa_150_0).x, asuint(fxo_ssa_150_0).x)))) ? 0xffffffffu : 0u)));
-                r0.x = fxo_ssa_184_0.x;
-                r0.y = asuint(fxo_tmp_ssa_s41).y;
-                r0.z = fxo_tmp_ssa_s39.z;
-            }
-            else {
-                uint4 fxo_ssa_79_0 = (uint4(fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x) >> ((28u).xxxx & 31u));
-                uint fxo_expr_7 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_8 = uint4(fxo_expr_7, fxo_expr_7, fxo_expr_7, fxo_expr_7);
-                int4 fxo_expr_9 = (fxo_expr_8 * (747796405u).xxxx);
-                int4 fxo_expr_10 = (fxo_expr_9 + (2891336453u).xxxx);
-                uint fxo_expr_11 = fxo_ssa_79_0.y;
-                uint4 fxo_expr_12 = uint4(fxo_expr_11, fxo_expr_11, fxo_expr_11, fxo_expr_11);
-                uint4 fxo_expr_13 = (fxo_expr_12 + (4u).xxxx);
-                uint4 fxo_ssa_93_0 = (uint4(fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x) >> (uint4(asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y) & 31u));
-                uint fxo_expr_14 = fxo_tmp_ssa_s10.x;
-                uint4 fxo_expr_15 = uint4(fxo_expr_14, fxo_expr_14, fxo_expr_14, fxo_expr_14);
-                int4 fxo_expr_16 = (fxo_expr_15 * (747796405u).xxxx);
-                int4 fxo_expr_17 = (fxo_expr_16 + (2891336453u).xxxx);
-                uint4 fxo_expr_18 = uint4(fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x);
-                uint fxo_expr_19 = fxo_ssa_93_0.y;
-                uint4 fxo_expr_20 = uint4(fxo_expr_19, fxo_expr_19, fxo_expr_19, fxo_expr_19);
-                uint4 fxo_expr_21 = (asuint(fxo_expr_18) ^ asuint(fxo_expr_20));
-                uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_23 = (fxo_expr_22 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_ssa_115_0 = (uint4(fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x) >> ((22u).xxxx & 31u));
-                uint4 fxo_expr_24 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-                uint4 fxo_expr_25 = (fxo_expr_24 * asuint((5.638329e-29f).xxxx));
-                uint4 fxo_expr_26 = uint4(fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x);
-                uint fxo_expr_27 = fxo_ssa_115_0.y;
-                uint4 fxo_expr_28 = uint4(fxo_expr_27, fxo_expr_27, fxo_expr_27, fxo_expr_27);
-                uint4 fxo_expr_29 = (asuint(fxo_expr_26) ^ asuint(fxo_expr_28));
-                uint4 fxo_ssa_129_0 = (uint4(fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x) >> ((9u).xxxx & 31u));
-                uint fxo_expr_30 = fxo_ssa_129_0.x;
-                uint4 fxo_expr_31 = uint4(fxo_expr_30, fxo_expr_30, fxo_expr_30, fxo_expr_30);
-                uint4 fxo_expr_32 = (fxo_expr_31 + (1065353216u).xxxx);
-                precise float4 fxo_precise_143 = (asfloat(uint4(asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x)) + (-1.0f).xxxx);
-                uint4 fxo_ssa_143_0 = asuint((fxo_precise_143));
-                uint4 fxo_tmp_ssa_s37 = asuint((float4(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_meshSamplesCapacity), asfloat(g_numStructs)).zzzz))));
-                uint4 fxo_tmp_ssa_s38 = asuint((asfloat(g_maxMeshSamplesCounterStatic.Load4(asuint((0u).xxxx).x)).xxxx));
-                uint4 fxo_tmp_ssa_s39 = asuint((float4(uint4(fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z))));
-                precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y)) / asfloat(uint4(fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z)));
-                uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-                uint4 fxo_ssa_177_0 = asuint((asfloat(((asfloat(uint4(asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y)) < asfloat(uint4(asuint(fxo_ssa_143_0).x, asuint(fxo_ssa_143_0).x, asuint(fxo_ssa_143_0).x, asuint(fxo_ssa_143_0).x)))) ? 0xffffffffu : 0u)));
-                r0.x = fxo_ssa_177_0.x;
-                r0.y = asuint(fxo_tmp_ssa_s41).y;
-                r0.z = fxo_tmp_ssa_s39.z;
-            }
-        }
-    }
-    else {
-
-        v0.xyzw = input.sv_position0;
-        v1.xyz = input.texcoord0;
-        v2.xyz = input.normal0;
-        v3.xy = input.texcoord1;
-
-        precise float4 fxo_tmp_precise_s1 = (v1.xxxx * (2048.0f).xxxx);
-        uint4 fxo_tmp_ssa_s2 = asuint((fxo_tmp_precise_s1));
-        uint fxo_tmp_expr_s3 = asuint(fxo_tmp_ssa_s2).x;
-        precise float4 fxo_tmp_precise_s4 = mad(float4(g_time.x, g_time.y, g_time.z, g_time.w).xxxx, (128000.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3, fxo_tmp_expr_s3)));
-        uint4 fxo_tmp_ssa_s5 = asuint((fxo_tmp_precise_s4));
-        uint fxo_tmp_expr_s6 = asuint(fxo_tmp_ssa_s5).x;
-        precise float4 fxo_tmp_precise_s7 = mad(v1.yyyy, (4096.0f).xxxx, asfloat(uint4(fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6, fxo_tmp_expr_s6)));
-        uint4 fxo_tmp_ssa_s8 = asuint((fxo_tmp_precise_s7));
-        uint fxo_tmp_expr_s9 = asuint(fxo_tmp_ssa_s8).x;
-        uint4 fxo_tmp_ssa_s10 = asuint((asfloat(uint4(asfloat(uint4(fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9, fxo_tmp_expr_s9))))));
-        uint fxo_expr_3 = fxo_tmp_ssa_s10.x;
-        uint4 fxo_expr_4 = uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3);
-        int4 fxo_expr_5 = (fxo_expr_4 * (747796405u).xxxx);
-        int4 fxo_expr_6 = (fxo_expr_5 + (2891336453u).xxxx);
-        if (UseAlbedoTexture == true) {
-            uint4 fxo_ssa_79_0 = (uint4(fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x) >> ((28u).xxxx & 31u));
-            uint fxo_expr_7 = fxo_tmp_ssa_s10.x;
-            uint4 fxo_expr_8 = uint4(fxo_expr_7, fxo_expr_7, fxo_expr_7, fxo_expr_7);
-            int4 fxo_expr_9 = (fxo_expr_8 * (747796405u).xxxx);
-            int4 fxo_expr_10 = (fxo_expr_9 + (2891336453u).xxxx);
-            uint fxo_expr_11 = fxo_ssa_79_0.y;
-            uint4 fxo_expr_12 = uint4(fxo_expr_11, fxo_expr_11, fxo_expr_11, fxo_expr_11);
-            uint4 fxo_expr_13 = (fxo_expr_12 + (4u).xxxx);
-            uint4 fxo_ssa_93_0 = (uint4(fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x) >> (uint4(asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y) & 31u));
-            uint fxo_expr_14 = fxo_tmp_ssa_s10.x;
-            uint4 fxo_expr_15 = uint4(fxo_expr_14, fxo_expr_14, fxo_expr_14, fxo_expr_14);
-            int4 fxo_expr_16 = (fxo_expr_15 * (747796405u).xxxx);
-            int4 fxo_expr_17 = (fxo_expr_16 + (2891336453u).xxxx);
-            uint4 fxo_expr_18 = uint4(fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x);
-            uint fxo_expr_19 = fxo_ssa_93_0.y;
-            uint4 fxo_expr_20 = uint4(fxo_expr_19, fxo_expr_19, fxo_expr_19, fxo_expr_19);
-            uint4 fxo_expr_21 = (asuint(fxo_expr_18) ^ asuint(fxo_expr_20));
-            uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-            uint4 fxo_expr_23 = (fxo_expr_22 * asuint((5.638329e-29f).xxxx));
-            uint4 fxo_ssa_115_0 = (uint4(fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x) >> ((22u).xxxx & 31u));
-            uint4 fxo_expr_24 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-            uint4 fxo_expr_25 = (fxo_expr_24 * asuint((5.638329e-29f).xxxx));
-            uint4 fxo_expr_26 = uint4(fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x);
-            uint fxo_expr_27 = fxo_ssa_115_0.y;
-            uint4 fxo_expr_28 = uint4(fxo_expr_27, fxo_expr_27, fxo_expr_27, fxo_expr_27);
-            uint4 fxo_expr_29 = (asuint(fxo_expr_26) ^ asuint(fxo_expr_28));
-            uint4 fxo_ssa_129_0 = (uint4(fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x) >> ((9u).xxxx & 31u));
-            uint fxo_expr_30 = fxo_ssa_129_0.x;
-            uint4 fxo_expr_31 = uint4(fxo_expr_30, fxo_expr_30, fxo_expr_30, fxo_expr_30);
-            uint4 fxo_expr_32 = (fxo_expr_31 + (1065353216u).xxxx);
-            precise float4 fxo_precise_143 = (asfloat(uint4(asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x)) + (-1.0f).xxxx);
-            uint4 fxo_ssa_143_0 = asuint((fxo_precise_143));
-            uint4 fxo_tmp_ssa_s37 = asuint((float4(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_meshSamplesCapacity), asfloat(g_numStructs)).zzzz))));
-            uint4 fxo_tmp_ssa_s38 = asuint((asfloat(g_maxMeshSamplesCounterStatic.Load4(asuint((0u).xxxx).x)).xxxx));
-            uint4 fxo_tmp_ssa_s39 = asuint((float4(uint4(fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z))));
-            precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y)) / asfloat(uint4(fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z)));
-            uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-            uint4 fxo_ssa_177_0 = asuint((asfloat(((asfloat(uint4(asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y)) < asfloat(uint4(asuint(fxo_ssa_143_0).x, asuint(fxo_ssa_143_0).x, asuint(fxo_ssa_143_0).x, asuint(fxo_ssa_143_0).x)))) ? 0xffffffffu : 0u)));
-            r0.x = fxo_ssa_177_0.x;
-            r0.y = asuint(fxo_tmp_ssa_s41).y;
-            r0.z = fxo_tmp_ssa_s39.z;
-        }
-        else {
-            uint4 fxo_ssa_69_0 = (uint4(fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x, fxo_expr_6.x) >> ((28u).xxxx & 31u));
-            uint fxo_expr_7 = fxo_tmp_ssa_s10.x;
-            uint4 fxo_expr_8 = uint4(fxo_expr_7, fxo_expr_7, fxo_expr_7, fxo_expr_7);
-            int4 fxo_expr_9 = (fxo_expr_8 * (747796405u).xxxx);
-            int4 fxo_expr_10 = (fxo_expr_9 + (2891336453u).xxxx);
-            uint fxo_expr_11 = fxo_ssa_69_0.y;
-            uint4 fxo_expr_12 = uint4(fxo_expr_11, fxo_expr_11, fxo_expr_11, fxo_expr_11);
-            uint4 fxo_expr_13 = (fxo_expr_12 + (4u).xxxx);
-            uint4 fxo_ssa_83_0 = (uint4(fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x, fxo_expr_10.x) >> (uint4(asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y, asint(fxo_expr_13).y) & 31u));
-            uint fxo_expr_14 = fxo_tmp_ssa_s10.x;
-            uint4 fxo_expr_15 = uint4(fxo_expr_14, fxo_expr_14, fxo_expr_14, fxo_expr_14);
-            int4 fxo_expr_16 = (fxo_expr_15 * (747796405u).xxxx);
-            int4 fxo_expr_17 = (fxo_expr_16 + (2891336453u).xxxx);
-            uint4 fxo_expr_18 = uint4(fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x, fxo_expr_17.x);
-            uint fxo_expr_19 = fxo_ssa_83_0.y;
-            uint4 fxo_expr_20 = uint4(fxo_expr_19, fxo_expr_19, fxo_expr_19, fxo_expr_19);
-            uint4 fxo_expr_21 = (asuint(fxo_expr_18) ^ asuint(fxo_expr_20));
-            uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-            uint4 fxo_expr_23 = (fxo_expr_22 * asuint((5.638329e-29f).xxxx));
-            uint4 fxo_ssa_105_0 = (uint4(fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x, fxo_expr_23.x) >> ((22u).xxxx & 31u));
-            uint4 fxo_expr_24 = uint4(fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x, fxo_expr_21.x);
-            uint4 fxo_expr_25 = (fxo_expr_24 * asuint((5.638329e-29f).xxxx));
-            uint4 fxo_expr_26 = uint4(fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x, fxo_expr_25.x);
-            uint fxo_expr_27 = fxo_ssa_105_0.y;
-            uint4 fxo_expr_28 = uint4(fxo_expr_27, fxo_expr_27, fxo_expr_27, fxo_expr_27);
-            uint4 fxo_expr_29 = (asuint(fxo_expr_26) ^ asuint(fxo_expr_28));
-            uint4 fxo_ssa_119_0 = (uint4(fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x, fxo_expr_29.x) >> ((9u).xxxx & 31u));
-            uint fxo_expr_30 = fxo_ssa_119_0.x;
-            uint4 fxo_expr_31 = uint4(fxo_expr_30, fxo_expr_30, fxo_expr_30, fxo_expr_30);
-            uint4 fxo_expr_32 = (fxo_expr_31 + (1065353216u).xxxx);
-            precise float4 fxo_precise_133 = (asfloat(uint4(asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x, asint(fxo_expr_32).x)) + (-1.0f).xxxx);
-            uint4 fxo_ssa_133_0 = asuint((fxo_precise_133));
-            uint4 fxo_tmp_ssa_s37 = asuint((float4(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_meshSamplesCapacity), asfloat(g_numStructs)).zzzz))));
-            uint4 fxo_tmp_ssa_s38 = asuint((asfloat(g_maxMeshSamplesCounterStatic.Load4(asuint((0u).xxxx).x)).xxxx));
-            uint4 fxo_tmp_ssa_s39 = asuint((float4(uint4(fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z))));
-            precise float4 fxo_tmp_precise_s40 = (asfloat(uint4(fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y, fxo_tmp_ssa_s37.y)) / asfloat(uint4(fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z, fxo_tmp_ssa_s39.z)));
-            uint4 fxo_tmp_ssa_s41 = asuint((fxo_tmp_precise_s40));
-            uint4 fxo_ssa_167_0 = asuint((asfloat(((asfloat(uint4(asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y, asuint(fxo_tmp_ssa_s41).y)) < asfloat(uint4(asuint(fxo_ssa_133_0).x, asuint(fxo_ssa_133_0).x, asuint(fxo_ssa_133_0).x, asuint(fxo_ssa_133_0).x)))) ? 0xffffffffu : 0u)));
-            r0.x = fxo_ssa_167_0.x;
-            r0.y = asuint(fxo_tmp_ssa_s41).y;
-            r0.z = fxo_tmp_ssa_s39.z;
-        }
-    }
-    if (asuint((r0.xxxx).x) != 0u) {
+    if (float(g_meshSamplesCapacity) / float(g_maxMeshSamplesCounterStatic.Load(0u)) < asfloat(value2) - 1.0)
+    {
         discard;
     }
-    if (UseMaskTexture == true) {
-        if (UseMaskDissolve == true) {
-            if (UseAlbedoTexture == false) {
-                precise float4 fxo_tmp_precise_s44 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).zwzz * float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).yyyy);
-                uint4 fxo_tmp_ssa_s45 = asuint((fxo_tmp_precise_s44));
-                precise float4 fxo_tmp_precise_s46 = mad(float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).xxxx, float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).yyyy, float4(asfloat((g_useLifetimeForDissolve) ? 0xffffffffu : 0u), asfloat((g_useLifetimeUVOffsetForDissolve) ? 0xffffffffu : 0u), g_additionalStageDissolveFactor, 0.0f).zzzz);
-                uint4 fxo_tmp_ssa_s47 = asuint((fxo_tmp_precise_s46));
-                uint4 fxo_tmp_ssa_s48 = asuint((asuint(float4(asfloat((g_useLifetimeForDissolve) ? 0xffffffffu : 0u), asfloat((g_useLifetimeUVOffsetForDissolve) ? 0xffffffffu : 0u), g_additionalStageDissolveFactor, 0.0f).yyxy) != 0u ? asfloat(uint4(asuint(fxo_tmp_ssa_s45).x, asuint(fxo_tmp_ssa_s45).y, asuint(fxo_tmp_ssa_s47).z, asuint(fxo_tmp_ssa_s45).x)) : float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).zwxz));
-                r0.xyz = fxo_tmp_ssa_s48.xyz;
-                if (asuint((asuint(float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).zzzz)).x) != 0u) {
-                    if (asuint((asuint(float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).wwww)).x) == 0u) {
-                        precise float4 fxo_tmp_precise_s153 = (asfloat(r0.xyxx) + v3.xyxx);
-                        uint4 fxo_tmp_ssa_s154 = asuint((fxo_tmp_precise_s153));
-                        r1.xy = fxo_tmp_ssa_s154.xy;
-                        precise float4 fxo_tmp_precise_s155 = (asfloat(r1.xyxx) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).xxxx);
-                        uint4 fxo_tmp_ssa_s156 = asuint((fxo_tmp_precise_s155));
-                        r1.xy = fxo_tmp_ssa_s156.xy;
-                        r0.w = asuint((g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r1.xyxx).xy).yzwx)).w;
-                        precise float4 fxo_tmp_precise_s157 = ((-asfloat(r0.zzzz)) + asfloat(r0.wwww));
-                        uint4 fxo_tmp_ssa_s158 = asuint((fxo_tmp_precise_s157));
-                        r1.x = fxo_tmp_ssa_s158.x;
-                        precise float4 fxo_tmp_precise_s159 = (asfloat(r1.xxxx) + float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy);
-                        uint4 fxo_tmp_ssa_s160 = asuint((fxo_tmp_precise_s159));
-                        r1.x = fxo_tmp_ssa_s160.x;
-                        r1.y = asuint((asfloat(((asfloat(r1.xxxx) < (0.0f).xxxx)) ? 0xffffffffu : 0u))).y;
-                        if (asuint((r1.yyyy).x) != 0u) {
-                            discard;
-                        }
-                        r0.w = asuint((asfloat(((asfloat(r0.zzzz) >= asfloat(r0.wwww))) ? 0xffffffffu : 0u))).w;
-                        precise float4 fxo_tmp_precise_s161 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy + (1e-04f).xxxx);
-                        uint4 fxo_tmp_ssa_s162 = asuint((fxo_tmp_precise_s161));
-                        r1.y = fxo_tmp_ssa_s162.y;
-                        r1.x = asuint((max(asfloat(r1.xxxx), (0.0f).xxxx))).x;
-                        r1.x = asuint((min(asfloat(r1.yyyy), asfloat(r1.xxxx)))).x;
-                        precise float4 fxo_tmp_precise_s163 = (asfloat(r1.xxxx) / asfloat(r1.yyyy));
-                        uint4 fxo_tmp_ssa_s164 = asuint((fxo_tmp_precise_s163));
-                        r1.x = fxo_tmp_ssa_s164.x;
-                        precise float4 fxo_tmp_precise_s165 = ((-asfloat(r1.xxxx)) + (1.0f).xxxx);
-                        uint4 fxo_tmp_ssa_s166 = asuint((fxo_tmp_precise_s165));
-                        r1.x = fxo_tmp_ssa_s166.x;
-                        r1.y = asuint((asuint(asfloat(r0.wwww)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).y;
-                        r1.x = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).yyyy) != 0u ? asfloat(r1.xxxx) : asfloat(r1.yyyy))).x;
-                        r0.w = ((r0.wwww & r1.xxxx)).w;
-                    }
-                    else {
-                        precise float4 fxo_tmp_precise_s167 = (asfloat(r0.xyxx) + v3.xyxx);
-                        uint4 fxo_tmp_ssa_s168 = asuint((fxo_tmp_precise_s167));
-                        r1.xy = fxo_tmp_ssa_s168.xy;
-                        precise float4 fxo_tmp_precise_s169 = (asfloat(r1.xyxx) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).xxxx);
-                        uint4 fxo_tmp_ssa_s170 = asuint((fxo_tmp_precise_s169));
-                        r1.xy = fxo_tmp_ssa_s170.xy;
-                        r1.x = asuint((g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r1.xyxx).xy).xyzw)).x;
-                        if (asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).wwww)).x) != 0u) {
-                            precise float4 fxo_tmp_precise_s181 = (float4(g_dissolveUV2OffsetX, g_dissolveUV2OffsetY, 0.0f, 0.0f).xxyx * float4(asfloat((g_useSecondUVSet) ? 0xffffffffu : 0u), g_lifeTimeParticle, asfloat((g_useDualUV) ? 0xffffffffu : 0u), asfloat((g_useUV1likeUV2) ? 0xffffffffu : 0u)).yyyy);
-                            uint4 fxo_tmp_ssa_s182 = asuint((fxo_tmp_precise_s181));
-                            r1.yz = fxo_tmp_ssa_s182.yz;
-                            r1.yz = asuint((asuint(float4(asfloat((g_useLifetimeForDissolve) ? 0xffffffffu : 0u), asfloat((g_useLifetimeUVOffsetForDissolve) ? 0xffffffffu : 0u), g_additionalStageDissolveFactor, 0.0f).yyyy) != 0u ? asfloat(r1.yyzy) : float4(g_dissolveUV2OffsetX, g_dissolveUV2OffsetY, 0.0f, 0.0f).xxyx)).yz;
-                            precise float4 fxo_tmp_precise_s183 = (asfloat(r1.yyzy) + v3.xxyx);
-                            uint4 fxo_tmp_ssa_s184 = asuint((fxo_tmp_precise_s183));
-                            r1.yz = fxo_tmp_ssa_s184.yz;
-                            precise float4 fxo_tmp_precise_s185 = (asfloat(r1.yyzy) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).yyyy);
-                            uint4 fxo_tmp_ssa_s186 = asuint((fxo_tmp_precise_s185));
-                            r1.yz = fxo_tmp_ssa_s186.yz;
-                            r1.y = asuint((g_dissolveRegionsMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r1.yzyy).xy).yxzw)).y;
-                            precise float4 fxo_tmp_precise_s187 = ((-asfloat(r1.xxxx)) + (1.0f).xxxx);
-                            uint4 fxo_tmp_ssa_s188 = asuint((fxo_tmp_precise_s187));
-                            r1.z = fxo_tmp_ssa_s188.z;
-                            precise float4 fxo_tmp_precise_s189 = saturate(mad(asfloat(r1.yyyy), asfloat(r1.zzzz), asfloat(r1.xxxx)));
-                            uint4 fxo_tmp_ssa_s190 = asuint((fxo_tmp_precise_s189));
-                            r1.z = fxo_tmp_ssa_s190.z;
-                            precise float4 fxo_tmp_precise_s191 = (asfloat(r1.yyyy) * asfloat(r1.zzzz));
-                            uint4 fxo_tmp_ssa_s192 = asuint((fxo_tmp_precise_s191));
-                            r1.z = fxo_tmp_ssa_s192.z;
-                            precise float4 fxo_tmp_precise_s193 = (asfloat(r1.yyyy) * asfloat(r1.xxxx));
-                            uint4 fxo_tmp_ssa_s194 = asuint((fxo_tmp_precise_s193));
-                            r1.y = fxo_tmp_ssa_s194.y;
-                            r1.y = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).zzzz) != 0u ? asfloat(r1.yyyy) : asfloat(r1.zzzz))).y;
-                        }
-                        else {
-                            r1.y = r1.xxxx.y;
-                        }
-                        precise float4 fxo_tmp_precise_s171 = ((-asfloat(r0.zzzz)) + asfloat(r1.yyyy));
-                        uint4 fxo_tmp_ssa_s172 = asuint((fxo_tmp_precise_s171));
-                        r1.z = fxo_tmp_ssa_s172.z;
-                        precise float4 fxo_tmp_precise_s173 = (asfloat(r1.zzzz) + float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy);
-                        uint4 fxo_tmp_ssa_s174 = asuint((fxo_tmp_precise_s173));
-                        r1.z = fxo_tmp_ssa_s174.z;
-                        r1.w = asuint((asfloat(((asfloat(r1.zzzz) < (0.0f).xxxx)) ? 0xffffffffu : 0u))).w;
-                        if (asuint((r1.wwww).x) != 0u) {
-                            discard;
-                        }
-                        precise float4 fxo_tmp_precise_s175 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy + (1e-04f).xxxx);
-                        uint4 fxo_tmp_ssa_s176 = asuint((fxo_tmp_precise_s175));
-                        r1.w = fxo_tmp_ssa_s176.w;
-                        r1.z = asuint((max(asfloat(r1.zzzz), (0.0f).xxxx))).z;
-                        r1.z = asuint((min(asfloat(r1.wwww), asfloat(r1.zzzz)))).z;
-                        precise float4 fxo_tmp_precise_s177 = (asfloat(r1.zzzz) / asfloat(r1.wwww));
-                        uint4 fxo_tmp_ssa_s178 = asuint((fxo_tmp_precise_s177));
-                        r1.z = fxo_tmp_ssa_s178.z;
-                        precise float4 fxo_tmp_precise_s179 = ((-asfloat(r1.zzzz)) + (1.0f).xxxx);
-                        uint4 fxo_tmp_ssa_s180 = asuint((fxo_tmp_precise_s179));
-                        r1.z = fxo_tmp_ssa_s180.z;
-                        r1.xy = asuint((asfloat(((asfloat(r0.zzzz) >= asfloat(r1.xyxx))) ? 0xffffffffu : 0u))).xy;
-                        r1.x = asuint((asuint(asfloat(r1.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).x;
-                        r1.x = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).yyyy) != 0u ? asfloat(r1.zzzz) : asfloat(r1.xxxx))).x;
-                        r0.w = ((r1.xxxx & r1.yyyy)).w;
-                    }
-                }
-                else {
-                    precise float4 fxo_tmp_precise_s195 = (asfloat(r0.xyxx) + v3.xyxx);
-                    uint4 fxo_tmp_ssa_s196 = asuint((fxo_tmp_precise_s195));
-                    r0.xy = fxo_tmp_ssa_s196.xy;
-                    precise float4 fxo_tmp_precise_s197 = (asfloat(r0.xyxx) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).xxxx);
-                    uint4 fxo_tmp_ssa_s198 = asuint((fxo_tmp_precise_s197));
-                    r0.xy = fxo_tmp_ssa_s198.xy;
-                    r0.x = asuint((g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared, asfloat(r0.xyxx).xy).xyzw)).x;
-                    precise float4 fxo_tmp_precise_s199 = ((-asfloat(r0.zzzz)) + asfloat(r0.xxxx));
-                    uint4 fxo_tmp_ssa_s200 = asuint((fxo_tmp_precise_s199));
-                    r0.y = fxo_tmp_ssa_s200.y;
-                    precise float4 fxo_tmp_precise_s201 = (asfloat(r0.yyyy) + float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy);
-                    uint4 fxo_tmp_ssa_s202 = asuint((fxo_tmp_precise_s201));
-                    r0.y = fxo_tmp_ssa_s202.y;
-                    r1.x = asuint((asfloat(((asfloat(r0.yyyy) < (0.0f).xxxx)) ? 0xffffffffu : 0u))).x;
-                    if (asuint((r1.xxxx).x) != 0u) {
-                        discard;
-                    }
-                    r0.x = asuint((asfloat(((asfloat(r0.zzzz) >= asfloat(r0.xxxx))) ? 0xffffffffu : 0u))).x;
-                    precise float4 fxo_tmp_precise_s203 = (float4(g_dissolveFactor, g_dissolveEdgeThreshold, g_dissolveUV1OffsetX, g_dissolveUV1OffsetY).yyyy + (1e-04f).xxxx);
-                    uint4 fxo_tmp_ssa_s204 = asuint((fxo_tmp_precise_s203));
-                    r0.z = fxo_tmp_ssa_s204.z;
-                    r0.y = asuint((max(asfloat(r0.yyyy), (0.0f).xxxx))).y;
-                    r0.y = asuint((min(asfloat(r0.zzzz), asfloat(r0.yyyy)))).y;
-                    precise float4 fxo_tmp_precise_s205 = (asfloat(r0.yyyy) / asfloat(r0.zzzz));
-                    uint4 fxo_tmp_ssa_s206 = asuint((fxo_tmp_precise_s205));
-                    r0.y = fxo_tmp_ssa_s206.y;
-                    precise float4 fxo_tmp_precise_s207 = ((-asfloat(r0.yyyy)) + (1.0f).xxxx);
-                    uint4 fxo_tmp_ssa_s208 = asuint((fxo_tmp_precise_s207));
-                    r0.y = fxo_tmp_ssa_s208.y;
-                    r0.z = asuint((asuint(asfloat(r0.xxxx)) != 0u ? (0.0f).xxxx : (1.0f).xxxx)).z;
-                    r0.y = asuint((asuint(float4(g_dissolveEdgeColorIntensity, asfloat((g_edgeGradient) ? 0xffffffffu : 0u), asfloat((g_MultiplyBlend) ? 0xffffffffu : 0u), asfloat((g_use2ndNoiseMap) ? 0xffffffffu : 0u)).yyyy) != 0u ? asfloat(r0.yyyy) : asfloat(r0.zzzz))).y;
-                    r0.w = ((r0.yyyy & r0.xxxx)).w;
-                }
-                uint4 fxo_tmp_ssa_s151 = asuint(asfloat(((asfloat(r0.wwww) < float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).zzzz)) ? 0xffffffffu : 0u));
-                r0.x = fxo_tmp_ssa_s151.x;
-                if (asuint((r0.xxxx).x) != 0u) {
+
+    float2 direction = normalize(input.normal0).xy;
+    float4 albedoSample;
+
+    if (UseAlbedoTexture)
+    {
+        albedoSample = tex2Dlod(AlbedoSampler, float4(input.texcoord1, 0.0, 0.0));
+    }
+
+    float3 albedoXyz;
+
+    if (UseMaskDissolve && UseMaskTexture)
+    {
+        float value3 = g_useLifetimeUVOffsetForDissolve ? g_dissolveUV1OffsetX * g_lifeTimeParticle
+            : g_dissolveUV1OffsetX;
+        float value4 = g_useLifetimeUVOffsetForDissolve ? g_dissolveUV1OffsetY * g_lifeTimeParticle
+            : g_dissolveUV1OffsetY;
+        float value5 = g_useLifetimeForDissolve ? g_dissolveFactor * g_lifeTimeParticle
+            + g_additionalStageDissolveFactor : g_dissolveFactor;
+        float value7;
+
+        if (g_useDualUV)
+        {
+            if (!g_useUV1likeUV2)
+            {
+                float4 dissolveDetailMapSample = g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared,
+                    float2((value3 + input.texcoord1.x) * g_dissolveMapScale, (value4 + input.texcoord1.y)
+                    * g_dissolveMapScale));
+                float sum = dissolveDetailMapSample.x - value5 + g_dissolveEdgeThreshold;
+
+                if (sum < 0.0)
+                {
                     discard;
                 }
+
+                bool condition = value5 >= dissolveDetailMapSample.x;
+                float sum1 = g_dissolveEdgeThreshold + 0.0001;
+                float ratio = min(sum1, max(sum, 0.0)) / sum1;
+
+                if (UseAlbedoTexture)
+                {
+                    albedoXyz = condition ? (g_edgeGradient ? lerp(g_dissolveEdgeColor.xyz, albedoSample.xyz, ratio)
+                        : lerp(albedoSample.xyz, g_dissolveEdgeColor.xyz, condition ? 1.0 : 0.0)) : albedoSample.xyz;
+                }
+
+                value7 = condition ? (g_edgeGradient ? 1.0 - ratio : condition ? 0.0 : 1.0) : 0.0;
+            }
+            else
+            {
+                float4 dissolveDetailMapSample1 = g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared,
+                    float2((value3 + input.texcoord1.x) * g_dissolveMapScale, (value4 + input.texcoord1.y)
+                    * g_dissolveMapScale));
+                float dissolveDetailMapX;
+
+                if (g_use2ndNoiseMap)
+                {
+                    float product = g_dissolveUV2OffsetY * g_lifeTimeParticle;
+                    float value6 = g_useLifetimeUVOffsetForDissolve ? g_dissolveUV2OffsetX * g_lifeTimeParticle
+                        : g_dissolveUV2OffsetX;
+                    float4 dissolveRegionsMapSample = g_dissolveRegionsMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared,
+                        float2((value6 + input.texcoord1.x) * g_dissolveMapScaleUV2,
+                        ((g_useLifetimeUVOffsetForDissolve ? product : g_dissolveUV2OffsetY) + input.texcoord1.y)
+                        * g_dissolveMapScaleUV2));
+
+                    dissolveDetailMapX = g_MultiplyBlend ? dissolveDetailMapSample1.x * dissolveRegionsMapSample.x
+                        : dissolveRegionsMapSample.x
+                        * saturate(lerp(dissolveDetailMapSample1.x, 1.0, dissolveRegionsMapSample.x));
+                }
+                else
+                {
+                    dissolveDetailMapX = dissolveDetailMapSample1.x;
+                }
+
+                float sum2 = dissolveDetailMapX - value5 + g_dissolveEdgeThreshold;
+
+                if (sum2 < 0.0)
+                {
+                    discard;
+                }
+
+                bool condition1 = value5 >= dissolveDetailMapX;
+                float sum3 = g_dissolveEdgeThreshold + 0.0001;
+                float ratio1 = min(sum3, max(sum2, 0.0)) / sum3;
+                bool condition2 = value5 >= dissolveDetailMapSample1.x;
+
+                if (UseAlbedoTexture)
+                {
+                    albedoXyz = condition1 ? (g_edgeGradient ? ratio1
+                        * (albedoSample.xyz - g_dissolveEdgeColor.xyz * g_dissolveEdgeColorIntensity)
+                        + g_dissolveEdgeColor.xyz * g_dissolveEdgeColorIntensity
+                        : lerp(albedoSample.xyz, g_dissolveEdgeColor.xyz * g_dissolveEdgeColorIntensity, condition2
+                        ? 1.0 : 0.0)) : albedoSample.xyz;
+                }
+
+                value7 = condition1 ? (g_edgeGradient ? 1.0 - ratio1 : condition2 ? 0.0 : 1.0) : 0.0;
             }
         }
-        else {
-            uint4 fxo_tmp_ssa_s209 = asuint((tex2Dlod(MaskSampler, float4(v3.xyxx.xy, 0.0f, (0.0f).xxxx.x)).xyzw));
-            uint4 fxo_tmp_ssa_s210 = asuint((asfloat(((asfloat(uint4(fxo_tmp_ssa_s209.x, fxo_tmp_ssa_s209.x, fxo_tmp_ssa_s209.x, fxo_tmp_ssa_s209.x)) < float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).zzzz)) ? 0xffffffffu : 0u)));
-            r0.x = fxo_tmp_ssa_s210.x;
-            if (asuint((r0.xxxx).x) != 0u) {
+        else
+        {
+            float4 dissolveDetailMapSample2 = g_dissolveDetailMap.Sample(SS_FILTER_AUTO_ADDRESS_WRAP_shared,
+                float2((value3 + input.texcoord1.x) * g_dissolveMapScale, (value4 + input.texcoord1.y)
+                * g_dissolveMapScale));
+            float sum4 = dissolveDetailMapSample2.x - value5 + g_dissolveEdgeThreshold;
+
+            if (sum4 < 0.0)
+            {
                 discard;
             }
-            if (UseAlbedoTexture == true) {
-                uint4 fxo_tmp_ssa_s43 = asuint((tex2Dlod(AlbedoSampler, float4(v3.xyxx.xy, 0.0f, (0.0f).xxxx.x)).xyzw));
-                float4 fxo_tmp_expr_s49 = dot(v2.xyzx.xyz, v2.xyzx.xyz).xxxx;
-                uint4 fxo_tmp_ssa_s50 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x)))));
-                precise float4 fxo_tmp_precise_s51 = (asfloat(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)) * v2.xyxx);
-                uint4 fxo_tmp_ssa_s52 = asuint((fxo_tmp_precise_s51));
-                precise float4 fxo_tmp_precise_s211 = (asfloat(fxo_tmp_ssa_s43) * float4(255.0f, 255.0f, 255.0f, 255.0f));
-                uint4 fxo_tmp_ssa_s212 = asuint((asfloat(uint4(fxo_tmp_precise_s211))));
-                uint4 fxo_tmp_ssa_s213 = ((uint4)((asuint(uint4(0u, 0u, 0u, 0u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(0u, 8u, 8u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(0u, 8u, 8u, 0u)), 32u) != 0u))) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u))) | ((asuint(fxo_tmp_ssa_s212.yyzy) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(0u, 8u, 8u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(0u, 8u, 8u, 0u)), 32u) != 0u))) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u)))));
-                uint4 fxo_tmp_ssa_s214 = ((uint4)((asuint(uint4(fxo_tmp_ssa_s213.y, fxo_tmp_ssa_s213.y, fxo_tmp_ssa_s213.y, fxo_tmp_ssa_s213.y)) & ~(((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((24u).xxxx) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s212.x, fxo_tmp_ssa_s212.x, fxo_tmp_ssa_s212.x, fxo_tmp_ssa_s212.x)) << (asuint((24u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((24u).xxxx) & 31u)))));
-                uint fxo_tmp_expr_s215 = fxo_tmp_ssa_s214.x;
-                uint4 fxo_tmp_expr_s216 = uint4(fxo_tmp_expr_s215, fxo_tmp_expr_s215, fxo_tmp_expr_s215, fxo_tmp_expr_s215);
-                uint fxo_tmp_expr_s217 = fxo_tmp_ssa_s213.z;
-                uint4 fxo_tmp_expr_s218 = uint4(fxo_tmp_expr_s217, fxo_tmp_expr_s217, fxo_tmp_expr_s217, fxo_tmp_expr_s217);
-                uint4 fxo_tmp_expr_s219 = (fxo_tmp_expr_s216 + fxo_tmp_expr_s218);
-                uint4 fxo_tmp_ssa_s220 = ((uint4)((asuint(uint4(asint(fxo_tmp_expr_s219).x, asint(fxo_tmp_expr_s219).x, asint(fxo_tmp_expr_s219).x, asint(fxo_tmp_expr_s219).x)) & ~(((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s212.w, fxo_tmp_ssa_s212.w, fxo_tmp_ssa_s212.w, fxo_tmp_ssa_s212.w)) << (asuint((0u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u)))));
-                uint fxo_atomic_previous_314;
-                g_meshSamplesCounter.InterlockedAdd(asuint((0u).xxxx).x, asuint((1u).xxxx).x, fxo_atomic_previous_314);
-                uint4 fxo_tmp_ssa_s67 = asuint((v1.xyzx));
-                uint4 fxo_ssa_328_0 = asuint(((0.0f).xxxx));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_328_0.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_328_0.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_328_0.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_328_0.w)).w;
-                uint4 fxo_ssa_342_0 = asuint(((0.0f).xxxx));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_342_0.z, fxo_tmp_ssa_s220.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_342_0.z, fxo_tmp_ssa_s220.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_342_0.z, fxo_tmp_ssa_s220.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x, (fxo_atomic_previous_314.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_342_0.z, fxo_tmp_ssa_s220.w)).w;
-                r0.x = (fxo_atomic_previous_314.xxxx).x;
-                r0.yz = fxo_tmp_ssa_s213.yz;
-                r0.w = fxo_tmp_ssa_s212.w;
-                r1.xy = asuint(fxo_tmp_ssa_s52).xy;
-                r1.z = fxo_ssa_342_0.z;
-                r1.w = fxo_tmp_ssa_s220.w;
-                r2.xyz = fxo_tmp_ssa_s67.xyz;
-                r2.w = fxo_ssa_328_0.w;
+
+            bool condition3 = value5 >= dissolveDetailMapSample2.x;
+            float sum5 = g_dissolveEdgeThreshold + 0.0001;
+            float ratio2 = min(sum5, max(sum4, 0.0)) / sum5;
+
+            if (UseAlbedoTexture)
+            {
+                albedoXyz = condition3 ? (g_edgeGradient ? lerp(g_dissolveEdgeColor.xyz, albedoSample.xyz, ratio2)
+                    : lerp(albedoSample.xyz, g_dissolveEdgeColor.xyz, condition3 ? 1.0 : 0.0)) : albedoSample.xyz;
             }
+
+            value7 = condition3 ? (g_edgeGradient ? 1.0 - ratio2 : condition3 ? 0.0 : 1.0) : 0.0;
+        }
+
+        if (value7 < g_maskThreshold)
+        {
+            discard;
         }
     }
-    else {
-        if (UseAlbedoTexture == true) {
-            uint4 fxo_tmp_ssa_s43 = asuint((tex2Dlod(AlbedoSampler, float4(v3.xyxx.xy, 0.0f, (0.0f).xxxx.x)).xyzw));
-            float4 fxo_tmp_expr_s49 = dot(v2.xyzx.xyz, v2.xyzx.xyz).xxxx;
-            uint4 fxo_tmp_ssa_s50 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x)))));
-            precise float4 fxo_tmp_precise_s51 = (asfloat(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)) * v2.xyxx);
-            uint4 fxo_tmp_ssa_s52 = asuint((fxo_tmp_precise_s51));
-            precise float4 fxo_tmp_precise_s211 = (asfloat(fxo_tmp_ssa_s43) * float4(255.0f, 255.0f, 255.0f, 255.0f));
-            uint4 fxo_tmp_ssa_s212 = asuint((asfloat(uint4(fxo_tmp_precise_s211))));
-            uint4 fxo_tmp_ssa_s213 = ((uint4)((asuint(uint4(0u, 0u, 0u, 0u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(0u, 8u, 8u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(0u, 8u, 8u, 0u)), 32u) != 0u))) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u))) | ((asuint(fxo_tmp_ssa_s212.yyzy) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(0u, 8u, 8u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(0u, 8u, 8u, 0u)), 32u) != 0u))) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u)))));
-            uint4 fxo_tmp_ssa_s214 = ((uint4)((asuint(uint4(fxo_tmp_ssa_s213.y, fxo_tmp_ssa_s213.y, fxo_tmp_ssa_s213.y, fxo_tmp_ssa_s213.y)) & ~(((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((24u).xxxx) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s212.x, fxo_tmp_ssa_s212.x, fxo_tmp_ssa_s212.x, fxo_tmp_ssa_s212.x)) << (asuint((24u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((24u).xxxx) & 31u)))));
-            uint fxo_tmp_expr_s215 = fxo_tmp_ssa_s214.x;
-            uint4 fxo_tmp_expr_s216 = uint4(fxo_tmp_expr_s215, fxo_tmp_expr_s215, fxo_tmp_expr_s215, fxo_tmp_expr_s215);
-            uint fxo_tmp_expr_s217 = fxo_tmp_ssa_s213.z;
-            uint4 fxo_tmp_expr_s218 = uint4(fxo_tmp_expr_s217, fxo_tmp_expr_s217, fxo_tmp_expr_s217, fxo_tmp_expr_s217);
-            uint4 fxo_tmp_expr_s219 = (fxo_tmp_expr_s216 + fxo_tmp_expr_s218);
-            uint4 fxo_tmp_ssa_s220 = ((uint4)((asuint(uint4(asint(fxo_tmp_expr_s219).x, asint(fxo_tmp_expr_s219).x, asint(fxo_tmp_expr_s219).x, asint(fxo_tmp_expr_s219).x)) & ~(((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s212.w, fxo_tmp_ssa_s212.w, fxo_tmp_ssa_s212.w, fxo_tmp_ssa_s212.w)) << (asuint((0u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u)))));
-            uint fxo_atomic_previous_283;
-            g_meshSamplesCounter.InterlockedAdd(asuint((0u).xxxx).x, asuint((1u).xxxx).x, fxo_atomic_previous_283);
-            uint4 fxo_tmp_ssa_s67 = asuint((v1.xyzx));
-            uint4 fxo_ssa_297_0 = asuint(((0.0f).xxxx));
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_297_0.w)).x;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_297_0.w)).y;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_297_0.w)).z;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_297_0.w)).w;
-            uint4 fxo_ssa_311_0 = asuint(((0.0f).xxxx));
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_311_0.z, fxo_tmp_ssa_s220.w)).x;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_311_0.z, fxo_tmp_ssa_s220.w)).y;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_311_0.z, fxo_tmp_ssa_s220.w)).z;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x, (fxo_atomic_previous_283.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_311_0.z, fxo_tmp_ssa_s220.w)).w;
-            r0.x = (fxo_atomic_previous_283.xxxx).x;
-            r0.yz = fxo_tmp_ssa_s213.yz;
-            r0.w = fxo_tmp_ssa_s212.w;
-            r1.xy = asuint(fxo_tmp_ssa_s52).xy;
-            r1.z = fxo_ssa_311_0.z;
-            r1.w = fxo_tmp_ssa_s220.w;
-            r2.xyz = fxo_tmp_ssa_s67.xyz;
-            r2.w = fxo_ssa_297_0.w;
+    else if (UseAlbedoTexture)
+    {
+        albedoXyz = albedoSample.xyz;
+    }
+
+    uint3 value8;
+
+    if (UseAlbedoTexture)
+    {
+        value8 = uint3(albedoXyz * 255.0);
+    }
+
+    if (!UseMaskDissolve && UseMaskTexture)
+    {
+        if (tex2Dlod(MaskSampler, float4(input.texcoord1, 0.0, 0.0)).x < g_maskThreshold)
+        {
+            discard;
         }
     }
-    if (UseMaskTexture == true) {
-        if (UseMaskDissolve == true) {
-            float4 fxo_tmp_expr_s49 = dot(v2.xyzx.xyz, v2.xyzx.xyz).xxxx;
-            uint4 fxo_tmp_ssa_s50 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x)))));
-            precise float4 fxo_tmp_precise_s51 = (asfloat(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)) * v2.xyxx);
-            uint4 fxo_tmp_ssa_s52 = asuint((fxo_tmp_precise_s51));
-            if (UseAlbedoTexture == true) {
-                precise float4 fxo_tmp_precise_s53 = (asfloat(r2.xyzx) * float4(255.0f, 255.0f, 255.0f, 0.0f));
-                uint4 fxo_tmp_ssa_s54 = asuint((fxo_tmp_precise_s53));
-                uint4 fxo_tmp_ssa_s55 = asuint((asfloat(uint4(asfloat(uint4(asuint(fxo_tmp_ssa_s54).x, asuint(fxo_tmp_ssa_s54).y, asuint(fxo_tmp_ssa_s54).z, asuint(fxo_tmp_ssa_s54).x))))));
-                uint4 fxo_tmp_ssa_s56 = ((uint4)((asuint(uint4(0u, 0u, 0u, 0u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(0u, 8u, 8u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(0u, 8u, 8u, 0u)), 32u) != 0u))) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s55.y, fxo_tmp_ssa_s55.y, fxo_tmp_ssa_s55.z, fxo_tmp_ssa_s55.y)) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(0u, 8u, 8u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(0u, 8u, 8u, 0u)), 32u) != 0u))) << (asuint(uint4(0u, 16u, 8u, 0u)) & 31u)))));
-                uint4 fxo_tmp_ssa_s57 = ((uint4)((asuint(uint4(fxo_tmp_ssa_s56.y, fxo_tmp_ssa_s56.y, fxo_tmp_ssa_s56.y, fxo_tmp_ssa_s56.y)) & ~(((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((24u).xxxx) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s55.x, fxo_tmp_ssa_s55.x, fxo_tmp_ssa_s55.x, fxo_tmp_ssa_s55.x)) << (asuint((24u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((24u).xxxx) & 31u)))));
-                precise float4 fxo_tmp_precise_s58 = (asfloat(uint4(r0.w, r0.w, r0.w, r0.w)) * (255.0f).xxxx);
-                uint4 fxo_tmp_ssa_s59 = asuint((fxo_tmp_precise_s58));
-                uint4 fxo_tmp_ssa_s60 = asuint((asfloat(uint4(asfloat(uint4(asuint(fxo_tmp_ssa_s59).y, asuint(fxo_tmp_ssa_s59).y, asuint(fxo_tmp_ssa_s59).y, asuint(fxo_tmp_ssa_s59).y))))));
-                uint fxo_tmp_expr_s61 = fxo_tmp_ssa_s57.x;
-                uint4 fxo_tmp_expr_s62 = uint4(fxo_tmp_expr_s61, fxo_tmp_expr_s61, fxo_tmp_expr_s61, fxo_tmp_expr_s61);
-                uint fxo_tmp_expr_s63 = fxo_tmp_ssa_s56.z;
-                uint4 fxo_tmp_expr_s64 = uint4(fxo_tmp_expr_s63, fxo_tmp_expr_s63, fxo_tmp_expr_s63, fxo_tmp_expr_s63);
-                uint4 fxo_tmp_expr_s65 = (fxo_tmp_expr_s62 + fxo_tmp_expr_s64);
-                uint4 fxo_tmp_ssa_s66 = ((uint4)((asuint(uint4(asint(fxo_tmp_expr_s65).x, asint(fxo_tmp_expr_s65).x, asint(fxo_tmp_expr_s65).x, asint(fxo_tmp_expr_s65).x)) & ~(((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y)) << (asuint((0u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((8u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((8u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u)))));
-                uint fxo_atomic_previous_1014;
-                g_meshSamplesCounter.InterlockedAdd(asuint((0u).xxxx).x, asuint((1u).xxxx).x, fxo_atomic_previous_1014);
-                uint4 fxo_tmp_ssa_s67 = asuint((v1.xyzx));
-                uint4 fxo_ssa_1028_0 = asuint(((0.0f).xxxx));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_1028_0.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_1028_0.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_1028_0.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_ssa_1028_0.w)).w;
-                uint4 fxo_ssa_1042_0 = asuint(((0.0f).xxxx));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_1042_0.z, fxo_tmp_ssa_s66.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_1042_0.z, fxo_tmp_ssa_s66.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_1042_0.z, fxo_tmp_ssa_s66.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x, (fxo_atomic_previous_1014.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_ssa_1042_0.z, fxo_tmp_ssa_s66.w)).w;
-                r0.x = (fxo_atomic_previous_1014.xxxx).x;
-                r0.y = fxo_tmp_ssa_s60.y;
-                r0.z = fxo_tmp_ssa_s56.z;
-                r1.xy = asuint(fxo_tmp_ssa_s52).xy;
-                r1.z = fxo_ssa_1042_0.z;
-                r1.w = fxo_tmp_ssa_s66.w;
-                r2.xyz = fxo_tmp_ssa_s67.xyz;
-                r2.w = fxo_ssa_1028_0.w;
-            }
-            else {
-                uint fxo_atomic_previous_729;
-                g_meshSamplesCounter.InterlockedAdd(asuint((0u).xxxx).x, asuint((1u).xxxx).x, fxo_atomic_previous_729);
-                uint4 fxo_tmp_ssa_s67 = asuint((v1.xyzx));
-                uint4 fxo_tmp_ssa_s68 = asuint(((0.0f).xxxx));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).w;
-                uint4 fxo_tmp_ssa_s152 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x, (fxo_atomic_previous_729.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).w;
-                r0.xy = asuint(fxo_tmp_ssa_s52).xy;
-                r0.zw = fxo_tmp_ssa_s152.zw;
-                r1.x = (fxo_atomic_previous_729.xxxx).x;
-                r2.xyz = fxo_tmp_ssa_s67.xyz;
-                r2.w = fxo_tmp_ssa_s68.w;
-            }
-        }
-        else {
-            if (UseAlbedoTexture == false) {
-                float4 fxo_tmp_expr_s49 = dot(v2.xyzx.xyz, v2.xyzx.xyz).xxxx;
-                uint4 fxo_tmp_ssa_s50 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x)))));
-                precise float4 fxo_tmp_precise_s51 = (asfloat(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)) * v2.xyxx);
-                uint4 fxo_tmp_ssa_s52 = asuint((fxo_tmp_precise_s51));
-                uint fxo_atomic_previous_230;
-                g_meshSamplesCounter.InterlockedAdd(asuint((0u).xxxx).x, asuint((1u).xxxx).x, fxo_atomic_previous_230);
-                uint4 fxo_tmp_ssa_s67 = asuint((v1.xyzx));
-                uint4 fxo_tmp_ssa_s68 = asuint(((0.0f).xxxx));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).w;
-                uint4 fxo_tmp_ssa_s152 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).x;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).y;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).z;
-                g_meshSamples[asuint(uint4((fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x, (fxo_atomic_previous_230.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).w;
-                r0.xy = asuint(fxo_tmp_ssa_s52).xy;
-                r0.zw = fxo_tmp_ssa_s152.zw;
-                r1.x = (fxo_atomic_previous_230.xxxx).x;
-                r2.xyz = fxo_tmp_ssa_s67.xyz;
-                r2.w = fxo_tmp_ssa_s68.w;
-            }
-        }
+
+    uint value9;
+
+    if (UseAlbedoTexture)
+    {
+        value9 = (uint(albedoSample.w * 255.0) & 255u)
+            | (((value8.x << 24) | ((((value8.y & 255u) << 16) | 0u) & 0xffffffu)) + (((value8.z & 255u) << 8) | 0u)
+            & 0xffffff00u);
     }
-    else {
-        if (UseAlbedoTexture == false) {
-            float4 fxo_tmp_expr_s49 = dot(v2.xyzx.xyz, v2.xyzx.xyz).xxxx;
-            uint4 fxo_tmp_ssa_s50 = asuint((rsqrt(asfloat(uint4(asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x, asuint(fxo_tmp_expr_s49).x)))));
-            precise float4 fxo_tmp_precise_s51 = (asfloat(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)) * v2.xyxx);
-            uint4 fxo_tmp_ssa_s52 = asuint((fxo_tmp_precise_s51));
-            uint fxo_atomic_previous_196;
-            g_meshSamplesCounter.InterlockedAdd(asuint((0u).xxxx).x, asuint((1u).xxxx).x, fxo_atomic_previous_196);
-            uint4 fxo_tmp_ssa_s67 = asuint((v1.xyzx));
-            uint4 fxo_tmp_ssa_s68 = asuint(((0.0f).xxxx));
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).x;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).y;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).z;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 3u] = asuint(uint4(fxo_tmp_ssa_s67.x, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.z, fxo_tmp_ssa_s68.w)).w;
-            uint4 fxo_tmp_ssa_s152 = asuint((float4(0.0f, 0.0f, 0.0f, 0.0f)));
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).x;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).y;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).z;
-            g_meshSamples[asuint(uint4((fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x, (fxo_atomic_previous_196.xxxx).x)).x].words[(asuint((16u).xxxx).x >> 2u) + 3u] = asuint(uint4(asuint(fxo_tmp_ssa_s52).x, asuint(fxo_tmp_ssa_s52).y, fxo_tmp_ssa_s152.z, fxo_tmp_ssa_s152.w)).w;
-            r0.xy = asuint(fxo_tmp_ssa_s52).xy;
-            r0.zw = fxo_tmp_ssa_s152.zw;
-            r1.x = (fxo_atomic_previous_196.xxxx).x;
-            r2.xyz = fxo_tmp_ssa_s67.xyz;
-            r2.w = fxo_tmp_ssa_s68.w;
-        }
+    else
+    {
+        value9 = 0u;
     }
-    return;
+
+    uint previous;
+
+    g_meshSamplesCounter.InterlockedAdd(0u, 1u, previous);
+    g_meshSamples[previous].words[0] = asuint(input.texcoord0.x);
+    g_meshSamples[previous].words[1] = asuint(input.texcoord0.y);
+    g_meshSamples[previous].words[2] = asuint(input.texcoord0.z);
+    g_meshSamples[previous].words[3] = 0u;
+    g_meshSamples[previous].words[4] = asuint(direction.x);
+    g_meshSamples[previous].words[5] = asuint(direction.y);
+    g_meshSamples[previous].words[6] = 0u;
+    g_meshSamples[previous].words[7] = value9;
 }
 
 
@@ -1593,6 +861,7 @@ void fxo_entry2(triangle fxo_geometry_input_2 vertices[3], inout TriangleStream<
     uint4 fxo_ssa_844_0 = asuint((fxo_precise_844));
     precise float4 fxo_precise_851 = (asfloat(uint4(asuint(fxo_ssa_844_0).x, asuint(fxo_ssa_844_0).y, asuint(fxo_ssa_844_0).x, asuint(fxo_ssa_844_0).x)) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).wwww);
     uint4 fxo_ssa_851_0 = asuint((fxo_precise_851));
+
     r0.xy = asuint(fxo_ssa_644_0).xy;
     r0.z = asuint(fxo_ssa_616_0).z;
     r0.w = asuint(fxo_ssa_752_0).w;
@@ -1617,6 +886,7 @@ void fxo_entry2(triangle fxo_geometry_input_2 vertices[3], inout TriangleStream<
     stageVertex.field2 = o2.xyz;
     stageVertex.field3 = o3.xy;
     geometryStream.Append(stageVertex);
+
     uint4 fxo_ssa_896_0 = asuint(((0.0f).xxxx));
     precise float4 fxo_precise_901 = (asfloat(uint4(r0.x, r0.y, fxo_ssa_896_0.z, r0.x)) * asfloat(r1.wzww));
     precise float4 fxo_precise_908 = mad(asfloat(r1.wwzw), asfloat(uint4(r0.y, fxo_ssa_896_0.z, r0.x, r0.y)), (-fxo_precise_901));
@@ -1632,6 +902,7 @@ void fxo_entry2(triangle fxo_geometry_input_2 vertices[3], inout TriangleStream<
     uint4 fxo_ssa_959_0 = asuint((fxo_precise_959));
     precise float4 fxo_precise_966 = (asfloat(uint4(asuint(fxo_ssa_959_0).x, asuint(fxo_ssa_959_0).y, asuint(fxo_ssa_959_0).x, asuint(fxo_ssa_959_0).x)) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).wwww);
     uint4 fxo_ssa_966_0 = asuint((fxo_precise_966));
+
     r0.xy = asuint(fxo_ssa_966_0).xy;
     r0.z = asuint(fxo_ssa_959_0).z;
     r2.xy = asuint(fxo_ssa_944_0).xy;
@@ -1648,6 +919,7 @@ void fxo_entry2(triangle fxo_geometry_input_2 vertices[3], inout TriangleStream<
     stageVertex.field2 = o2.xyz;
     stageVertex.field3 = o3.xy;
     geometryStream.Append(stageVertex);
+
     uint4 fxo_ssa_1011_0 = asuint(((0.0f).xxxx));
     precise float4 fxo_precise_1016 = (asfloat(uint4(r3.x, r3.y, fxo_ssa_1011_0.z, r3.x)) * asfloat(r1.wzww));
     precise float4 fxo_precise_1023 = mad(asfloat(r1.wwzw), asfloat(uint4(r3.y, fxo_ssa_1011_0.z, r3.x, r3.y)), (-fxo_precise_1016));
@@ -1663,6 +935,7 @@ void fxo_entry2(triangle fxo_geometry_input_2 vertices[3], inout TriangleStream<
     uint4 fxo_ssa_1074_0 = asuint((fxo_precise_1074));
     precise float4 fxo_precise_1081 = (asfloat(uint4(asuint(fxo_ssa_1074_0).x, asuint(fxo_ssa_1074_0).y, asuint(fxo_ssa_1074_0).x, asuint(fxo_ssa_1074_0).x)) * float4(g_dissolveMapScale, g_dissolveMapScaleUV2, g_maskThreshold, g_triangleScale).wwww);
     uint4 fxo_ssa_1081_0 = asuint((fxo_precise_1081));
+
     r0.xy = asuint(fxo_ssa_1081_0).xy;
     r0.z = asuint(fxo_ssa_1074_0).z;
     r0.w = asuint(fxo_ssa_1042_0).w;
@@ -1679,6 +952,7 @@ void fxo_entry2(triangle fxo_geometry_input_2 vertices[3], inout TriangleStream<
     stageVertex.field3 = o3.xy;
     geometryStream.Append(stageVertex);
     geometryStream.RestartStrip();
+
     return;
 }
 
@@ -1686,36 +960,25 @@ VS_OUTPUT fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT output;
     float2 value = g_useSecondUVSet ? input.texcoord1 : input.texcoord0;
+
     output.sv_position0 = float4(value, 0.5, 1.0);
     output.texcoord0 = input.position0.xyz;
     output.normal0 = float3(float(input.normal0 & 255u) * 0.007874016 - 1.0,
         float2(input.normal0 >> uint2(8u, 16u) & 255u) * 0.007874016 - 1.0);
     output.texcoord1 = value;
+
     return output;
 }
 
 void fxo_entry4(VS_OUTPUT input)
 {
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 v2 = 0;
-    float4 v3 = 0;
-
-    v0.xyzw = input.sv_position0;
-    v1.xyz = input.texcoord0;
-    v2.xyz = input.normal0;
-    v3.xy = input.texcoord1;
-
-    g_maxMeshSamplesCounter.InterlockedAdd(asuint((0u).xxxx).x, asuint((1u).xxxx).x);
-    return;
+    g_maxMeshSamplesCounter.InterlockedAdd(0u, 1u);
 }
 
 [numthreads(1, 1, 1)]
 void fxo_entry5()
 {
-
-    g_targetToClean.Store(asuint((0u).xxxx).x + 0u, asuint((0u).xxxx).x);
-    return;
+    g_targetToClean.Store(0u, 0u);
 }
 
 technique COLLECT_MESH_SAMPLES_UNIFORMLY_KERNEL < int dispatchOrderAttribute = 30; >

@@ -306,19 +306,23 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(0.0, 0.0, 0.0, 0.5
         - tex2Dlod(g_nonTerrainMapSampler,
         float4(min(1.0 - g_nonTerrainMapDRRParams.zw, input.texcoord1) * g_nonTerrainMapDRRParams.xy, 0.0, 0.0)).w
         * 0.5);
+
     return output;
 }
 
@@ -329,7 +333,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     output.sv_target0 = float4(0.0, 0.0, 0.0, min(abs(value3 - float(int(value3) / 8) * 8.0 - 1.0), 1.0));
+
     return output;
 }
 

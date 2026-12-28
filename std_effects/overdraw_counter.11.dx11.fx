@@ -292,9 +292,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -302,7 +304,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 previousMipSample = tex2Dlod(g_previousMipSampler, float4(float2(0.5, 0.5), 0.0, 0.0));
+
     output.sv_target0 = 0.5 >= min(1.0 / sqrt(previousMipSample.x * 999.99994), 1.0) ? 0.5 : 1.0;
+
     return output;
 }
 
@@ -316,7 +320,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float4 previousMipSample2 = tex2Dlod(g_previousMipSampler, float4(float2(sum.x, sum1.y), 0.0, 0.0));
     float sum2 = previousMipSample2.x + (previousMipSample.x + previousMipSample1.x)
         + tex2Dlod(g_previousMipSampler, float4(input.texcoord1 - g_packedParameters.xy, 0.0, 0.0)).x;
+
     output.sv_target0 = 0.0 < g_packedParameters.z ? sum2 / g_packedParameters.z : sum2;
+
     return output;
 }
 

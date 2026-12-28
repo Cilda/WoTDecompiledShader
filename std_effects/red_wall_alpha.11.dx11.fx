@@ -444,6 +444,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     float sum11 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product3 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum8.x, sum6, sum8.y), 1.0), g_viewProjMat);
     output.texcoord0 = float4(lerp(transformed.y, transformed.x, input.texcoord0.x), input.texcoord0.y,
         input.position0.x + 0.5, 0.5 - input.position0.z * 1.0);
@@ -452,10 +453,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     output.texcoord2.xz = sum8;
     output.texcoord3 = float4(condition ? product3 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product3, condition ? sum11 * g_localFogForwardParams.w : sum11);
+
     float value3;
+
     if (EnableDistanceFade == 1)
     {
         float2 sum7 = g_cameraPos.xz - transformed;
+
         value3 = max((1.0 - saturate(length(float3(sum7.x, g_cameraPos.y - sum4, sum7.y)) / g_redWallParams.x))
             * g_redWallParams.y, g_redWallParams2.x);
     }
@@ -463,6 +467,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     {
         value3 = g_redWallParams2.x;
     }
+
     if (EnableDistanceFade != 0)
     {
         output.texcoord2.y = 1.0 - (1.0 - input.texcoord0.y) * (g_redWallParams.y / value3);
@@ -471,6 +476,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     {
         output.texcoord2.y = input.texcoord0.y;
     }
+
     return output;
 }
 
@@ -480,21 +486,25 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableCenterPoint, uniform bo
     bool4 condition = 0.5 < g_wallVisibility;
     bool2 condition1 = 0.99 < input.texcoord1.xz && condition.xz;
     bool2 condition2 = input.texcoord1.xz < -0.99 && condition.yw;
+
     if (condition2.y || condition1.y || condition2.x || condition1.x)
     {
         discard;
     }
+
     float value3 = max(dot(g_sh9[0].xy, float2(1.0, 1.0)), 0.0001);
     float value4 = max(dot(g_sh9[1].xy, float2(1.0, 1.0)), 0.0001);
     float value5 = max(dot(g_sh9[2].xy, float2(1.0, 1.0)), 0.0001);
     float3 product = saturate(-g_sunLight.m_dir.y) * g_wallColor.xyz * g_sunLight.m_color.xyz;
     float sum3 = 1.0 - tex2Dlod(g_borderMaskSmlSampler, float4(input.texcoord0.zw, 0.0, 0.0)).y;
     float sum1, factor1, value;
+
     if (EnableCenterPoint)
     {
         float sum = 1.0 - input.texcoord2.y;
         float factor = saturate(g_centerPointParams.x / g_redWallParams.y);
         float blended = lerp(g_redWallParams.z, g_centerPointParams.y, saturate(sum / factor));
+
         sum1 = blended - saturate((sum - factor) / (1.0 - factor)) * blended;
         factor1 = saturate(1.0 / (sum1 - g_groundLineParams.y)
             * (sum * g_redWallParams.y * g_groundLineParams.x - g_groundLineParams.y));
@@ -502,35 +512,46 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableCenterPoint, uniform bo
     else
     {
         float factor2 = saturate(input.texcoord2.y);
+
         value = (g_wallColor.w + 1.0) * (factor2 * factor2 * factor2 * g_redWallParams.z);
     }
+
     if (EnableCenterPoint)
     {
         value = max(sum1, factor1 * factor1 * (3.0 - factor1 * 2.0));
     }
+
     float value1, value6;
     float2 value2;
+
     if (EnableStripes)
     {
         value1 = floor((input.texcoord0.y * g_redWallParams.y + input.texcoord0.x) * 0.7071);
+
         float sum2 = value1 * 2.0;
+
         value2 = sum2 >= -sum2 ? float2(2.0, 0.5) : float2(-2.0, -0.5);
     }
     else
     {
         value6 = sum3;
     }
+
     if (EnableStripes)
     {
         value6 = abs(frac(value2.y * value1) * value2.x);
     }
+
     float product1 = value6 * value;
+
     if (EnableStripes)
     {
         product1 *= sum3;
     }
+
     output.sv_target0 = float4(product.x + value3 * g_wallColor.x, product.y + value4 * g_wallColor.y, product.z
         + value5 * g_wallColor.z, saturate(product1));
+
     return output;
 }
 

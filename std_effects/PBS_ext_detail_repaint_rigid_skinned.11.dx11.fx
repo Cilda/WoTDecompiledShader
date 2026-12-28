@@ -408,6 +408,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum12 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product1 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world.xyz, float3(sum, sum1, sum2)),
@@ -419,6 +420,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(dotProduct, dotProduct1, dotProduct2);
     output.texcoord5 = float4(condition ? product1 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product1, condition ? sum12 * g_localFogForwardParams.w : sum12);
+
     return output;
 }
 
@@ -443,9 +445,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
     float3 product2 = saturate(dot(-g_sunLight.m_dir.yzx, direction)) * blended * g_sunLight.m_color.xyz;
     float sum4 = product2.x + max(dot(g_sh9[0], float4(1.0, direction)), 0.0001) * blended.x;
     float sum5 = product2.y + max(dot(g_sh9[1], float4(1.0, direction)), 0.0001) * blended.y;
+
     output.sv_target0 = float4(value8.x * sum4 * input.texcoord5.w + input.texcoord5.x, value8.x * sum5
         * input.texcoord5.w + input.texcoord5.y, value8.x * (product2.z + product1) * input.texcoord5.w
         + input.texcoord5.z, 0.0);
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 4.0;
@@ -462,11 +466,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
         bool condition2 = value2 == 5u;
         float value6 = value2 == 2u ? 0.1764706 : value2 == 3u ? 0.64705884 : value2 == 4u ? 0.7647059 : condition2
             ? 0.29411766 : value5;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.05882353 : value2 == 1u ? 0.5294118 : value6) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569
@@ -475,6 +481,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     return output;
 }
 
@@ -483,15 +490,19 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
     VS_OUTPUT_1 output;
     int value = int(input.blendindices0);
     int2 value1 = value + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value], input.position0),
         dot(g_world[value1.x], input.position0), dot(g_world[value1.y], input.position0)), 1.0), g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

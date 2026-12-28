@@ -344,9 +344,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -359,6 +361,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
     uniform bool UseBilinearWeights, uniform bool UseMaskRT, uniform bool WriteDepth)
 {
     PS_OUTPUT output;
+
     if (UseMaskRT)
     {
         if (tex2Dlod(g_maskTextureLINEARSampler,
@@ -368,20 +371,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
             discard;
         }
     }
+
     float4 tableValue;
+
     if (UseBilateralUpscale && UseBilinearWeights)
     {
         float2 value = frac((input.texcoord1 * g_screen.xy + 1.0) * 0.5);
         float2 value1 = floor(value * 2.0);
+
         tableValue = fxo_table1_0[int(value1.y * 2.0 + value1.x)];
     }
+
     float ratio, dotProduct, ratio4, ratio1, ratio2, ratio3;
     float4 hierarchicalZMapSample, halfResTextureSample1, halfResTextureSample2, halfResTextureSample3,
         halfResTextureSample4;
+
     if (UseBilateralUpscale || WriteDepth)
     {
         hierarchicalZMapSample = tex2Dlod(g_hierarchicalZMapSampler,
             float4(saturate(input.texcoord1) * g_DRRParams.xy, 0.0, 0.0));
+
         if (UseBilateralUpscale)
         {
             float2 factor = saturate(input.texcoord1 - g_screen.zw * 1.0);
@@ -390,6 +399,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
             float2 product2 = factor * g_halfResTextureDRRParams.xy;
             float2 product1 = factor1 * g_DRRParams.xy;
             float2 product3 = factor1 * g_halfResTextureDRRParams.xy;
+
             ratio = 1.0 / (abs(abs(hierarchicalZMapSample.x)
                 - abs(tex2Dlod(g_hierarchicalZMapSampler, float4(product, 0.0, 1.0)).x)) + 1e-07);
             ratio1 = 1.0 / (abs(abs(hierarchicalZMapSample.x)
@@ -398,6 +408,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
                 - abs(tex2Dlod(g_hierarchicalZMapSampler, float4(float2(product.x, product1.y), 0.0, 1.0)).x)) + 1e-07);
             ratio3 = 1.0 / (abs(abs(hierarchicalZMapSample.x)
                 - abs(tex2Dlod(g_hierarchicalZMapSampler, float4(product1, 0.0, 1.0)).x)) + 1e-07);
+
             if (UseBilinearWeights)
             {
                 ratio *= tableValue.x;
@@ -405,6 +416,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
                 ratio2 *= tableValue.z;
                 ratio3 *= tableValue.w;
             }
+
             halfResTextureSample1 = tex2Dlod(g_halfResTexturePOINTSampler, float4(product2, 0.0, 0.0));
             halfResTextureSample2 = tex2Dlod(g_halfResTexturePOINTSampler,
                 float4(float2(product3.x, product2.y), 0.0, 0.0));
@@ -412,7 +424,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
                 float4(float2(product2.x, product3.y), 0.0, 0.0));
             halfResTextureSample4 = tex2Dlod(g_halfResTexturePOINTSampler, float4(product3, 0.0, 0.0));
             dotProduct = dot(float4(ratio, ratio1, ratio2, ratio3), float4(1.0, 1.0, 1.0, 1.0));
+
             float value2;
+
             if (UsageMask == 1 || UsageMask == 2 && !WriteDepth)
             {
                 value2 = 0.0;
@@ -422,13 +436,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
                 value2 = dot(float4(ratio * halfResTextureSample1.w, ratio1 * halfResTextureSample2.w, ratio2
                     * halfResTextureSample3.w, ratio3 * halfResTextureSample4.w), float4(1.0, 1.0, 1.0, 1.0));
             }
+
             if (UsageMask == 1 || UsageMask >= 2 && !WriteDepth)
             {
                 ratio4 = value2 / dotProduct;
             }
         }
     }
+
     float4 halfResTextureSample;
+
     if (!UseBilateralUpscale)
     {
         halfResTextureSample = tex2Dlod(g_halfResTextureLINEARSampler,
@@ -439,6 +456,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
     {
         output.sv_target0.x = dot(float4(ratio * halfResTextureSample1.x, ratio1 * halfResTextureSample2.x, ratio2
             * halfResTextureSample3.x, ratio3 * halfResTextureSample4.x), float4(1.0, 1.0, 1.0, 1.0)) / dotProduct;
+
         if (UsageMask == 0)
         {
             output.sv_target0.y = 0.0;
@@ -449,6 +467,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
                 * halfResTextureSample3.y, ratio3 * halfResTextureSample4.y), float4(1.0, 1.0, 1.0, 1.0)) / dotProduct;
         }
     }
+
     if (!UseBilateralUpscale)
     {
         output.sv_target0.y = halfResTextureSample.y;
@@ -467,6 +486,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
     {
         output.sv_target0.z = ratio4;
     }
+
     if (WriteDepth)
     {
         output.sv_target0.w = 1.0 / rsqrt(min(abs(hierarchicalZMapSample.x) * 4.0, 1.0));
@@ -486,6 +506,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int UsageMask, uniform bool UseBil
     {
         output.sv_target0.w = halfResTextureSample.w;
     }
+
     return output;
 }
 

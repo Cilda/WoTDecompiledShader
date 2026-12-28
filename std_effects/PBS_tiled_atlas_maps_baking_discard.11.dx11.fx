@@ -283,21 +283,26 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = 0.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     if (-1 != 0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
     output.sv_target1 = 0.0;
     output.sv_target2 = 0.0;
     output.sv_target3 = 0.0;
+
     return output;
 }
 

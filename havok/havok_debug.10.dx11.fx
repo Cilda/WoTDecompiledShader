@@ -301,9 +301,11 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float4 sum = input.position0.w * g_world[3] + mul(input.position0.xyz, (float3x4)g_world);
+
     output.sv_position0 = sum.w * g_viewProjMat[3] + mul(sum.xyz, (float3x4)g_viewProjMat);
     output.texcoord0 = sum.xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -312,23 +314,29 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AngleSpecific, uniform bool W
     PS_OUTPUT output;
     float value;
     float3 direction;
+
     if (AngleSpecific || !WireFrame)
     {
         float3 gradientX = ddx(input.texcoord0);
         float3 gradientY = ddy(input.texcoord0);
+
         direction = normalize(gradientX.yzx * gradientY.zxy - gradientX.zxy * gradientY.yzx);
+
         if (AngleSpecific)
         {
             value = input.texcoord1.x / min(max(dot(-g_cameraDir, direction), 0.001), 1.0);
         }
     }
+
     if (!AngleSpecific)
     {
         value = input.texcoord1.x;
     }
+
     float4 diffuseMapSample = tex2D(diffuseSampler,
         float2((min(max(value, gradientRange.x), gradientRange.y) - gradientRange.x)
         / (gradientRange.y - gradientRange.x), 0.5));
+
     if (WireFrame)
     {
         output.sv_target0 = diffuseMapSample;
@@ -338,6 +346,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AngleSpecific, uniform bool W
         output.sv_target0 = float4(saturate(saturate(dot(-g_sunLight.m_dir, direction)) * g_sunLight.m_color.xyz + 0.6)
             * diffuseMapSample.xyz, input.texcoord1.y);
     }
+
     return output;
 }
 

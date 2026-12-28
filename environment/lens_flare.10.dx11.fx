@@ -393,10 +393,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float ratio = g_screen.y / g_screen.x;
     float3 transformed = mul(float4(g_cameraPos.xyz - g_sunLight.m_dir * g_farPlane.x, 1.0), g_viewProjMat).xyw;
     float2 ratio1 = transformed.xy / transformed.z;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = float4(input.texcoord0.xyx * float3(1.0, 1.0, 2.0) + float3(0.0, 0.0, -1.0), ratio
         * (input.texcoord0.y * 2.0 - 1.0));
     output.texcoord1 = float2(ratio1.x, ratio * -ratio1.y);
+
     return output;
 }
 
@@ -414,31 +416,38 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool GlareEnabled, uniform bool Ha
     float value2 = 0.0;
     float value3 = 0.0;
     float value1 = 0.0;
+
     [loop]
     while (true)
     {
         float value4 = float(index);
+
         if (value4 >= 8.0)
         {
             break;
         }
+
         float2 value5 = frac(product * value4 + sum);
         float vectorLength = length(0.5 - value5);
         float sum3 = 1.0 - vectorLength * 1.4142271;
         float value6 = min(vectorLength * 7.0711355, 1.0);
         float product2 = sum3 * sum3 * (value6 * value6);
         float4 product3 = min(sum2.xyxy, value.xyxy * product1.xxyy + value5.xyxy) * inputTextureDRRParams.xyxy;
+
         index += 1;
         value2 += tex2Dlod(inputTextureLINEARSampler, float4(product3.xy, 0.0, 0.0)).y * product2;
         value3 += tex2Dlod(inputTextureLINEARSampler, float4(product3.zw, 0.0, 0.0)).z * product2;
         value1 += tex2Dlod(inputTextureLINEARSampler, float4(min(sum2, value5) * inputTextureDRRParams.xy, 0.0, 0.0)).x
             * product2;
     }
+
     float4 colorTextureSample = tex2D(colorSampler, (length(sum1) / (g_lensFlareParams1.z * 0.7071)).xx);
     float product8 = colorTextureSample.x * value1;
     float product9 = colorTextureSample.y * value2;
     float product10 = colorTextureSample.z * value3;
+
     output.sv_target0.w = 1.0;
+
     if (HaloEnabled)
     {
         float product4 = tex2D(starSampler, input.texcoord0.xy).y * g_lensFlareParams2.y;
@@ -449,13 +458,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool GlareEnabled, uniform bool Ha
         float value7 = min(vectorLength1 * 7.0711355, 1.0);
         float product6 = value7 * value7 * (product5 * product5 * sum5);
         float4 product7 = min(sum2.xyxy, value.xyxy * product1.xxyy + sum4.xyxy) * inputTextureDRRParams.xyxy;
+
         product8 += product4 * (product6
             * tex2Dlod(inputTextureLINEARSampler, float4(min(sum2, sum4) * inputTextureDRRParams.xy, 0.0, 0.0)).x);
         product9 += product4 * (product6 * tex2Dlod(inputTextureLINEARSampler, float4(product7.xy, 0.0, 0.0)).y);
         product10 += product4 * (product6 * tex2Dlod(inputTextureLINEARSampler, float4(product7.zw, 0.0, 0.0)).z);
     }
+
     float value8;
     float4 sunTextureSample;
+
     if (StarBurstEnabled)
     {
         sunTextureSample = tex2Dlod(sunSampler,
@@ -463,23 +475,29 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool GlareEnabled, uniform bool Ha
             * 0.5 + 0.5, 0.0, 0.0));
         value8 = exp2(sunTextureSample.w * 9.0);
     }
+
     float3 ratio, value9;
+
     if (GlareEnabled)
     {
         ratio = tex2Dlod(glareTextureLINEARSampler,
             float4(min(1.0 - glareTextureDRRParams.zw, input.texcoord0.xy) * glareTextureDRRParams.xy, 0.0, 0.0)).xyz
             * g_lensFlareParams1.y / g_lensFlareParams1.w;
+
         if (!StarBurstEnabled)
         {
             value9 = ratio;
         }
     }
+
     if (StarBurstEnabled)
     {
         value9 = value8 * (sunTextureSample.xyz * sunTextureSample.xyz) * g_sunLight.m_color.xyz * g_sunTintColor.xyz
             * (g_temporalSunVisibility * g_HDRParams.y) * 0.125;
     }
+
     float sum7, sum8, sum6;
+
     if (GlareEnabled || StarBurstEnabled)
     {
         sum6 = product8 + value9.x;
@@ -490,6 +508,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool GlareEnabled, uniform bool Ha
     {
         output.sv_target0.xyz = float3(product8, product9, product10);
     }
+
     if (!GlareEnabled && StarBurstEnabled || GlareEnabled && !StarBurstEnabled)
     {
         output.sv_target0.xyz = float3(sum6, sum7, sum8);
@@ -498,17 +517,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool GlareEnabled, uniform bool Ha
     {
         output.sv_target0.xyz = float3(sum6 + ratio.x, sum7 + ratio.y, sum8 + ratio.z);
     }
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -524,12 +546,14 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
     PS_OUTPUT output;
     float2 sum = 1.0 - g_hdrBufferDRRParams.zw;
     float3 value = 0.0;
+
     [loop]
     for (int index = 0; index < 3; index++)
     {
         float product = fxo_table3_0[index] * g_glareSize;
         float product1 = g_screen.x * fxo_table3_1[index] / g_screen.y * g_glareSize;
         float3 value1 = 0.0;
+
         [loop]
         for (int index1 = 0; index1 < 6; index1++)
         {
@@ -542,13 +566,17 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input)
                 float4(float2(min(sum.x, sum1) * g_hdrBufferDRRParams.x,
                 min(sum.y, product1 * value2 + input.texcoord1.y) * g_hdrBufferDRRParams.y), 0.0, 0.0));
             float3 sum2 = power * float3(0.5, 0.2, -0.7) + float3(0.2, 0.2, 0.9);
+
             value1 = power * tex2Dlod(g_hdrBufferLINEARSampler,
                 float4(float2(product2, value3 * g_hdrBufferDRRParams.y), 0.0, 0.0)).xyz * sum2
                 + (power * hdrBufferSample.xyz * sum2 + value1);
         }
+
         value += value1 * 0.12508097;
     }
+
     output.sv_target0 = float4(value * 0.33333334, 1.0);
+
     return output;
 }
 
@@ -574,8 +602,10 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT_1 input)
         * 0.2;
     float dotProduct = dot(product3, float3(0.2125, 0.7154, 0.0721));
     float3 ratio = product3 / max(dotProduct, 0.0001);
+
     output.sv_target0 = float4(saturate(dotProduct - g_objectThreshold) * g_lensFlareParams1.w
         * (ratio * min(dotProduct, g_objectThreshold * 2.0)), 1.0);
+
     return output;
 }
 
@@ -589,11 +619,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input)
     float value = max(1.0 - min(length(float2(ratio.x * 0.5 + 0.5 - input.texcoord1.x, sum - sum1)), 1.0) * 20.0, 0.0);
     float3 product = value * value * g_temporalSunVisibility * g_sunLight.m_color.xyz;
     bool3 condition = product * g_HDRParams.y - 0.0001 < 0.0;
+
     if (condition.z || condition.y || condition.x)
     {
         discard;
     }
+
     output.sv_target0 = float4(product * g_HDRParams.y * g_lensFlareParams1.x, 1.0);
+
     return output;
 }
 

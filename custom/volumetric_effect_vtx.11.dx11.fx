@@ -285,6 +285,9 @@ shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 texture2D diffuseMap < bool exposed = true; string name = "Diffuse Map"; string desc = "The albedo map for the material"; string groupName = "Volumetric Settings.Diffuse Map"; >;
 Texture2D distortionMap < bool exposed = true; string name = "Distortion Map"; string desc = "The distortion map for the material"; string groupName = "Volumetric Settings.Distortion Map"; >;
 
+#define FXO_BLEND(x0) (x0 < 6) ? (x0 < 3) ? (x0 < 2) ? ZERO : ONE : (x0 < 4) ? SRC_COLOR : (x0 < 5) ? INV_SRC_COLOR : SRC_ALPHA : (x0 < 9) ? (x0 < 7) ? INV_SRC_ALPHA : (x0 < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (x0 < 10) ? DEST_COLOR : (x0 < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT
+#define FXO_BLENDALPHA(x0) (x0 < 6) ? (x0 < 3) ? (x0 < 2) ? ZERO : ONE : (x0 < 4) ? SRC_ALPHA : (x0 < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (x0 < 9) ? (x0 < 7) ? INV_SRC_ALPHA : (x0 < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (x0 < 10) ? DEST_ALPHA : (x0 < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT
+
 sampler diffuseSampler = sampler_state
 {
     Texture = diffuseMap;
@@ -360,6 +363,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
     float4 transformed1 = mul(float4(transformed, 1.0), g_viewProjMat);
     float2 value3;
+
     if (UseTime)
     {
         value3 = g_time.x * diffuseUVSpeedAlphaOffset.xy;
@@ -368,7 +372,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         value3 = diffuseUVSpeedAlphaOffset.xy;
     }
+
     float2 value4;
+
     if (UseTime)
     {
         value4 = g_time.x * distortion_UV_Speed_Amount.xy;
@@ -377,6 +383,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         value4 = distortion_UV_Speed_Amount.xy;
     }
+
     float4 factor = saturate((transformed.xzxz - g_fogParams.m_innerBB) * g_fogParams.m_outerBB);
     float2 value8 = max(factor.yw, factor.xz);
     float value9 = 0.0 != g_fogParams.m_colorEdgeFog.w ? max(value8.y, value8.x)
@@ -393,28 +400,34 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = float4(transformed1.xy, transformed1.z - diffuseUVSpeedAlphaOffset.w, transformed1.w);
     output.texcoord1 = value4 + input.texcoord0;
     output.texcoord3 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum1 * g_localFogForwardParams.w : sum1);
     output.texcoord4 = float4(transformed, transformed1.w);
+
     float power;
     float3 direction, product;
+
     if (AlphaFreshnelEnable || EnableLighting)
     {
         uint value = input.normal0 >> 16u & 255u;
         float value1 = float(input.normal0 >> 8u & 255u);
         float3 transformed2 = mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value1 * 0.007874016 - 1.0,
             float(value) * 0.007874016 - 1.0), (float3x3)g_world);
+
         if (EnableLighting)
         {
             direction = normalize(transformed2.yzx);
             product = lightMultipliers.y * g_sunLight.m_color.xyz;
         }
+
         if (AlphaFreshnelEnable)
         {
             float3 direction1 = normalize(g_cameraPos.xyz - transformed);
             float value2;
+
             if (EnableLighting)
             {
                 value2 = dot(direction1.yzx, direction);
@@ -423,10 +436,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
             {
                 value2 = dot(direction1, normalize(transformed2));
             }
+
             power = pow(1.0 - abs(value2), alphaFadeAmountFresnel.z);
         }
     }
+
     float value5;
+
     if (!EnableLighting)
     {
         value5 = TintlColor.x;
@@ -435,7 +451,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         value5 = product.x + max(dot(g_sh9[0], float4(1.0, direction)), 0.0001) * lightMultipliers.z + selfIllumLight.x;
     }
+
     float value6;
+
     if (!EnableLighting)
     {
         value6 = TintlColor.y;
@@ -444,7 +462,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         value6 = product.y + max(dot(g_sh9[1], float4(1.0, direction)), 0.0001) * lightMultipliers.z + selfIllumLight.y;
     }
+
     float value7;
+
     if (!EnableLighting)
     {
         value7 = TintlColor.z;
@@ -453,7 +473,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         value7 = product.z + max(dot(g_sh9[2], float4(1.0, direction)), 0.0001) * lightMultipliers.z + selfIllumLight.z;
     }
+
     float3 value11;
+
     if (AlphaFreshnelEnable)
     {
         value11 = lerp(input.color0.xyz, FreshnelColor.xyz, power);
@@ -462,7 +484,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         value11 = input.color0.xyz;
     }
+
     float value12;
+
     if (AlphaFreshnelEnable)
     {
         value12 = lerp(input.color0.w, -input.color0.w * alphaFadeAmountFresnel.w, power);
@@ -471,9 +495,11 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         value12 = input.color0.w;
     }
+
     float product3 = value11.x * value5;
     float product4 = value11.y * value6;
     float product5 = value11.z * value7;
+
     if (!EnableLighting)
     {
         output.texcoord2.xyz = float3(product3, product4, product5);
@@ -482,9 +508,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     {
         output.texcoord2.xyz = float3(product3 * TintlColor.x, product4 * TintlColor.y, product5 * TintlColor.z);
     }
+
     output.texcoord2.w = value12 * TintlColor.w;
+
     float2 product6 = abs(diffuseUVSpeedAlphaOffset.z - value12) * distortion_UV_Speed_Amount.zw;
+
     output.texcoord0 = float4(product6 * 0.5 + (value3 + input.texcoord0), -product6);
+
     return output;
 }
 
@@ -504,6 +534,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaAdditiveEnable)
         * saturate(saturate((input.texcoord4.w - fadeMinDistance) / (fadeMaxDistance - fadeMinDistance))
         + alphaFadeAmountFresnel.x);
     float value;
+
     if (AlphaAdditiveEnable)
     {
         value = saturate((product + diffuseMapSample.w - 1.0) * alphaFadeAmountFresnel.y);
@@ -512,6 +543,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaAdditiveEnable)
     {
         value = saturate(diffuseMapSample.w * product);
     }
+
     if (g_visTunnelObjectsParams.enabled != 0 && g_enableVisTunnel)
     {
         float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
@@ -530,13 +562,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaAdditiveEnable)
         float2 tableValue = fxo_table1_0[value2];
         float sum2 = dot(tableValue, input.sv_position0.xy) * 0.7548777
             + dot(float2(fxo_table1_1[value2], tableValue.x), input.sv_position0.xy) * 0.5698403;
+
         value *= pow(value1 - frac(product1 * 0.41421357 + sum2), g_visibilityTunnelCompensation) >= 0.0001 ? 1.0 : 0.0;
     }
+
     float3 product2 = pow(diffuseMapSample.xyz, g_gammaCorrection.x) * input.texcoord2.xyz;
     float value3 = g_enableEnvMultiplier ? g_envLumMultipliers.x : 1.0;
     float3 product3 = value3 * product2;
+
     output.sv_target0 = float4((1.0 - saturate(fogAdjustBlend))
         * (product3 * input.texcoord3.w + input.texcoord3.xyz - product2 * value3) + product3, value);
+
     return output;
 }
 
@@ -547,11 +583,11 @@ technique ColorTransparent < int renderType = 0; int channelType = 1; bool skinn
         RenderState = RenderState
         {
             BlendEnable = true;
-            SrcBlend = (srcBlend < 6) ? (srcBlend < 3) ? (srcBlend < 2) ? ZERO : ONE : (srcBlend < 4) ? SRC_COLOR : (srcBlend < 5) ? INV_SRC_COLOR : SRC_ALPHA : (srcBlend < 9) ? (srcBlend < 7) ? INV_SRC_ALPHA : (srcBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (srcBlend < 10) ? DEST_COLOR : (srcBlend < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT;
-            DestBlend = (destBlend < 6) ? (destBlend < 3) ? (destBlend < 2) ? ZERO : ONE : (destBlend < 4) ? SRC_COLOR : (destBlend < 5) ? INV_SRC_COLOR : SRC_ALPHA : (destBlend < 9) ? (destBlend < 7) ? INV_SRC_ALPHA : (destBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (destBlend < 10) ? DEST_COLOR : (destBlend < 11) ? INV_DEST_COLOR : SRC_ALPHA_SAT;
+            SrcBlend = FXO_BLEND(srcBlend);
+            DestBlend = FXO_BLEND(destBlend);
             BlendOp = ADD;
-            SrcBlendAlpha = (srcBlend < 6) ? (srcBlend < 3) ? (srcBlend < 2) ? ZERO : ONE : (srcBlend < 4) ? SRC_ALPHA : (srcBlend < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (srcBlend < 9) ? (srcBlend < 7) ? INV_SRC_ALPHA : (srcBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (srcBlend < 10) ? DEST_ALPHA : (srcBlend < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT;
-            DestBlendAlpha = (destBlend < 6) ? (destBlend < 3) ? (destBlend < 2) ? ZERO : ONE : (destBlend < 4) ? SRC_ALPHA : (destBlend < 5) ? INV_SRC_ALPHA : SRC_ALPHA : (destBlend < 9) ? (destBlend < 7) ? INV_SRC_ALPHA : (destBlend < 8) ? DEST_ALPHA : INV_DEST_ALPHA : (destBlend < 10) ? DEST_ALPHA : (destBlend < 11) ? INV_DEST_ALPHA : SRC_ALPHA_SAT;
+            SrcBlendAlpha = FXO_BLENDALPHA(srcBlend);
+            DestBlendAlpha = FXO_BLENDALPHA(destBlend);
             BlendOpAlpha = ADD;
             DepthAccess = READ;
             DepthBias = 0.0;

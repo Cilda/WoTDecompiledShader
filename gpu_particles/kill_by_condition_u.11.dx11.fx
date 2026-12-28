@@ -300,99 +300,27 @@ RWBuffer g_indirectArgs;
 [numthreads(64, 1, 1)]
 void fxo_entry0(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
+    if (!(dispatchThreadID.x >= g_counters.Load((g_systemGpuId << 5) | 4u)))
+    {
+        uint3 value = g_lastAliveList[dispatchThreadID.x] * g_particleStride + g_fieldOffsets[0].xyz;
+        uint3 particlesValue = g_particles.Load3(value.x);
+        uint3 particlesValue1 = g_particles.Load3(value.z);
+        uint particlesValue2 = g_particles.Load(value.y);
+        float value1 = float(particlesValue2 & 0xfffffu);
+        float2 sum = g_parameters.yz + float2(-0.0001, 0.0001);
+        float value2 = dot(asfloat(particlesValue1), asfloat(particlesValue1)) < 1e-07 ? 0.0
+            : length(asfloat(particlesValue1));
+        float3 sum1 = asfloat(particlesValue) - g_cameraPos.xyz;
+        bool condition = g_parameters.x < (dot(sum1, sum1) < 1e-07 ? 0.0 : length(sum1));
+        float dotProduct = dot(sum1.xz, sum1.xz);
+        bool condition1 = g_parameters.x < (dotProduct == 0.0 ? 0.0 : length(sum1.xz)) && g_killByXZDistance
+            || condition && g_killByDistance;
+        bool condition2 = sum.x < value2 && g_killByMaxSpeed;
 
-    uint4 fxo_tmp_ssa_s1 = ((uint4)((asuint((4u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((27u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((27u).xxxx), 32u) != 0u))) << (asuint((5u).xxxx) & 31u))) | ((asuint(asuint(float4(asfloat(g_particleStride), asfloat(g_systemGpuId), asfloat(g_particleBufferCapacity), asfloat((g_physicalBaseEffect) ? 0xffffffffu : 0u)).yyyy)) << (asuint((5u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((27u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((27u).xxxx), 32u) != 0u))) << (asuint((5u).xxxx) & 31u)))));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_counters.Load4(asuint(uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x)).x)).xxxx));
-    r0.x = asuint(asfloat(((asuint(uint4(dispatchThreadID, 0u).xxxx) >= asuint(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x)))) ? 0xffffffffu : 0u)).x;
-    if (asuint((r0.xxxx).x) != 0u) {
-        return;
+        g_particles.Store(value.y,
+            ((value2 < sum.y && g_killByMinSpeed || condition2 || condition1 ? 0u : uint(value1)) & 0xfffffu)
+            | (particlesValue2 & 0xfff00000u));
     }
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_lastAliveList[asuint(asuint(uint4(dispatchThreadID, 0u).xxxx)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = (((uint4(fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x, fxo_tmp_ssa_s3.x) * asuint(float4(asfloat(g_particleStride), asfloat(g_systemGpuId), asfloat(g_particleBufferCapacity), asfloat((g_physicalBaseEffect) ? 0xffffffffu : 0u)).xxxx)) + asuint(float4(asfloat(g_fieldOffsets[0][0]), asfloat(g_fieldOffsets[0][1]), asfloat(g_fieldOffsets[0][2]), asfloat(g_fieldOffsets[0][3])).xzyx)));
-    uint4 fxo_tmp_ssa_s5 = asuint((asfloat(g_particles.Load4(asuint(uint4(fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x, fxo_tmp_ssa_s4.x)).x)).xyzx));
-    uint4 fxo_tmp_ssa_s6 = asuint((asfloat(g_particles.Load4(asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x)).xyxz));
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(g_particles.Load4(asuint(uint4(fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.z)).x)).xxxx));
-    r0.xy = fxo_tmp_ssa_s6.xy;
-    r0.z = fxo_tmp_ssa_s4.z;
-    r0.w = fxo_tmp_ssa_s6.w;
-    r1.xyz = fxo_tmp_ssa_s5.xyz;
-    r1.w = fxo_tmp_ssa_s7.w;
-    r2.x = ((r1.wwww & (1048575u).xxxx)).x;
-    uint4 fxo_tmp_ssa_s8 = asuint((float4(r2.xxxx)));
-    precise float4 fxo_tmp_precise_s9 = (float4(g_parameters.x, g_parameters.y, g_parameters.z, g_parameters.w).yyzy + float4(0.0f, -1e-04f, 1e-04f, 0.0f));
-    uint4 fxo_tmp_ssa_s10 = asuint((fxo_tmp_precise_s9));
-    float4 fxo_expr_0 = asfloat(r0.xywx);
-    float4 fxo_expr_1 = dot(fxo_expr_0.xyz, fxo_expr_0.xyz).xxxx;
-    float4 fxo_expr_2 = asfloat(r0.xywx);
-    float4 fxo_expr_3 = dot(fxo_expr_2.xyz, fxo_expr_2.xyz).xxxx;
-    uint4 fxo_ssa_150_0 = asuint((sqrt(asfloat(uint4(asuint(fxo_expr_3).x, asuint(fxo_expr_3).x, asuint(fxo_expr_3).x, asuint(fxo_expr_3).x)))));
-    uint4 fxo_expr_4 = asuint(fxo_expr_1);
-    uint4 fxo_expr_5 = uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x);
-    bool4 fxo_expr_6 = (asfloat(fxo_expr_5) < (1e-07f).xxxx);
-    float4 fxo_expr_7 = asfloat((fxo_expr_6) ? 0xffffffffu : 0u);
-    uint4 fxo_ssa_155_0 = asuint((asuint(asfloat(uint4(asuint(fxo_expr_7).y, asuint(fxo_expr_7).y, asuint(fxo_expr_7).y, asuint(fxo_expr_7).y))) != 0u ? (0.0f).xxxx : asfloat(uint4(fxo_ssa_150_0.x, fxo_ssa_150_0.x, fxo_ssa_150_0.x, fxo_ssa_150_0.x))));
-    precise float4 fxo_tmp_precise_s19 = (asfloat(r1.xyzx) + (-float4(g_cameraPos.x, g_cameraPos.y, g_cameraPos.z, g_cameraPos.w).xyzx));
-    uint4 fxo_tmp_ssa_s20 = asuint((fxo_tmp_precise_s19));
-    uint4 fxo_tmp_ssa_s21 = asuint((asfloat(((asint(asuint(float4(asfloat((g_killByDistance) ? 0xffffffffu : 0u), asfloat((g_killByMaxSpeed) ? 0xffffffffu : 0u), asfloat((g_killByMinSpeed) ? 0xffffffffu : 0u), asfloat((g_killByXZDistance) ? 0xffffffffu : 0u)).xwyz)) != asint(uint4(0u, 0u, 0u, 0u)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_expr_8 = asuint(fxo_tmp_ssa_s20);
-    uint4 fxo_expr_9 = uint4(fxo_expr_8.x, fxo_expr_8.y, fxo_expr_8.z, fxo_expr_8.x);
-    float4 fxo_expr_10 = asfloat(fxo_expr_9);
-    float4 fxo_expr_11 = dot(fxo_expr_10.xyz, fxo_expr_10.xyz).xxxx;
-    float4 fxo_expr_12 = asfloat(fxo_expr_9);
-    float4 fxo_expr_13 = dot(fxo_expr_12.xyz, fxo_expr_12.xyz).xxxx;
-    uint4 fxo_ssa_198_0 = asuint((sqrt(asfloat(uint4(asuint(fxo_expr_13).y, asuint(fxo_expr_13).y, asuint(fxo_expr_13).y, asuint(fxo_expr_13).y)))));
-    uint4 fxo_expr_14 = asuint(fxo_expr_11);
-    uint4 fxo_expr_15 = uint4(fxo_expr_14.y, fxo_expr_14.y, fxo_expr_14.y, fxo_expr_14.y);
-    bool4 fxo_expr_16 = (asfloat(fxo_expr_15) < (1e-07f).xxxx);
-    float4 fxo_expr_17 = asfloat((fxo_expr_16) ? 0xffffffffu : 0u);
-    uint4 fxo_ssa_203_0 = asuint((asuint(asfloat(uint4(asuint(fxo_expr_17).w, asuint(fxo_expr_17).w, asuint(fxo_expr_17).w, asuint(fxo_expr_17).w))) != 0u ? (0.0f).xxxx : asfloat(uint4(fxo_ssa_198_0.y, fxo_ssa_198_0.y, fxo_ssa_198_0.y, fxo_ssa_198_0.y))));
-    uint4 fxo_ssa_212_0 = asuint((asfloat(((float4(g_parameters.x, g_parameters.y, g_parameters.z, g_parameters.w).xxxx < asfloat(uint4(fxo_ssa_203_0.y, fxo_ssa_203_0.y, fxo_ssa_203_0.y, fxo_ssa_203_0.y)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_expr_18 = asuint(fxo_tmp_ssa_s20);
-    uint4 fxo_expr_19 = uint4(fxo_expr_18.x, fxo_expr_18.z, fxo_expr_18.x, fxo_expr_18.x);
-    float4 fxo_expr_20 = asfloat(fxo_expr_19);
-    float4 fxo_expr_21 = dot(fxo_expr_20.xy, fxo_expr_20.xy).xxxx;
-    float4 fxo_expr_22 = asfloat(fxo_expr_19);
-    float4 fxo_expr_23 = dot(fxo_expr_22.xy, fxo_expr_22.xy).xxxx;
-    uint4 fxo_ssa_234_0 = asuint((sqrt(asfloat(uint4(asuint(fxo_expr_23).w, asuint(fxo_expr_23).w, asuint(fxo_expr_23).w, asuint(fxo_expr_23).w)))));
-    uint4 fxo_expr_24 = asuint(fxo_expr_21);
-    uint4 fxo_expr_25 = uint4(fxo_expr_24.w, fxo_expr_24.w, fxo_expr_24.w, fxo_expr_24.w);
-    bool4 fxo_expr_26 = (asfloat(fxo_expr_25) == (0.0f).xxxx);
-    float4 fxo_expr_27 = asfloat((fxo_expr_26) ? 0xffffffffu : 0u);
-    uint4 fxo_ssa_239_0 = asuint((asuint(asfloat(uint4(asuint(fxo_expr_27).x, asuint(fxo_expr_27).x, asuint(fxo_expr_27).x, asuint(fxo_expr_27).x))) != 0u ? (0.0f).xxxx : asfloat(uint4(fxo_ssa_234_0.w, fxo_ssa_234_0.w, fxo_ssa_234_0.w, fxo_ssa_234_0.w))));
-    uint4 fxo_ssa_248_0 = asuint((asfloat(((float4(g_parameters.x, g_parameters.y, g_parameters.z, g_parameters.w).xxxx < asfloat(uint4(fxo_ssa_239_0.w, fxo_ssa_239_0.w, fxo_ssa_239_0.w, fxo_ssa_239_0.w)))) ? 0xffffffffu : 0u)));
-    r0.x = fxo_ssa_155_0.x;
-    r0.y = fxo_ssa_212_0.y;
-    r0.w = fxo_ssa_248_0.w;
-    r1.x = asuint(asfloat(((asfloat(uint4(asuint(fxo_expr_21).w, asuint(fxo_expr_21).w, asuint(fxo_expr_21).w, asuint(fxo_expr_21).w)) == (0.0f).xxxx)) ? 0xffffffffu : 0u)).x;
-    r1.yz = asuint(fxo_tmp_ssa_s20).yz;
-    r2.x = fxo_tmp_ssa_s8.x;
-    r2.yz = asuint(fxo_tmp_ssa_s10).yz;
-    r3.xyzw = fxo_tmp_ssa_s21.xyzw;
-    r0.yw = ((r0.yyyw & r3.xxxy)).yw;
-    uint4 fxo_ssa_0 = (asuint(r0.wwww) | asuint(r0.yyyy));
-    uint4 fxo_tmp_ssa_s44 = asuint(asfloat(((asfloat(r2.yyyy) < asfloat(uint4(r0.x, r0.x, r0.x, r0.x)))) ? 0xffffffffu : 0u));
-    r0.y = fxo_ssa_0.y;
-    r0.w = fxo_tmp_ssa_s44.w;
-    r0.w = ((r0.wwww & r3.zzzz)).w;
-    uint4 fxo_tmp_ssa_s45 = asuint(asfloat(((asfloat(uint4(r0.x, r0.x, r0.x, r0.x)) < asfloat(r2.zzzz))) ? 0xffffffffu : 0u));
-    uint4 fxo_ssa_3 = (asuint(r0.wwww) | asuint(r0.yyyy));
-    r0.x = fxo_tmp_ssa_s45.x;
-    r0.y = fxo_ssa_3.y;
-    r0.x = ((r0.xxxx & r3.wwww)).x;
-    precise float4 fxo_tmp_precise_s46 = (asfloat(r2.xxxx) * (1.0f).xxxx);
-    uint4 fxo_tmp_ssa_s47 = asuint((fxo_tmp_precise_s46));
-    uint4 fxo_tmp_ssa_s48 = asuint((asfloat(uint4(asfloat(uint4(asuint(fxo_tmp_ssa_s47).y, asuint(fxo_tmp_ssa_s47).y, asuint(fxo_tmp_ssa_s47).y, asuint(fxo_tmp_ssa_s47).y))))));
-    uint4 fxo_tmp_expr_s49 = (asuint(r0.xxxx) | asuint(r0.yyyy));
-    uint4 fxo_tmp_ssa_s50 = asuint((asuint(asfloat(uint4(fxo_tmp_expr_s49.x, fxo_tmp_expr_s49.x, fxo_tmp_expr_s49.x, fxo_tmp_expr_s49.x))) != 0u ? (0.0f).xxxx : asfloat(uint4(fxo_tmp_ssa_s48.y, fxo_tmp_ssa_s48.y, fxo_tmp_ssa_s48.y, fxo_tmp_ssa_s48.y))));
-    uint4 fxo_tmp_ssa_s51 = ((uint4)((asuint(r1.wwww) & ~(((0xffffffffu >> ((32u - min(asuint((20u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((20u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u))) | ((asuint(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)) << (asuint((0u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((20u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((20u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u)))));
-    g_particles.Store(asuint(uint4(r0.z, r0.z, r0.z, r0.z)).x + 0u, asuint(uint4(fxo_tmp_ssa_s51.x, fxo_tmp_ssa_s51.x, fxo_tmp_ssa_s51.x, fxo_tmp_ssa_s51.x)).x);
-    r0.x = fxo_tmp_ssa_s51.x;
-    r0.y = fxo_tmp_ssa_s48.y;
-    return;
 }
 
 technique PARTICLE_KERNEL < int fieldsMask = 7; int externalAttributes = 0; int dispatchOrderAttribute = 4; >

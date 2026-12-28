@@ -313,14 +313,18 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool AlphaFreshnelEnable, uniform b
     uniform bool UseTime)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(0.0, 0.0, -10000.0, 0.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 

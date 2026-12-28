@@ -291,16 +291,20 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = input.position0;
     output.texcoord0 = input.texcoord0;
     output.color0 = input.color0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(input.color0.xyz, tex2D(g_alphaTextureSampler, input.texcoord0).w * input.color0.w);
+
     return output;
 }
 

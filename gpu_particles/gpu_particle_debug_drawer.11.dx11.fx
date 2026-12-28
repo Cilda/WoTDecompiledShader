@@ -306,6 +306,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         & 0xfffffffdu)) ^ fxo_table0_0[input.sv_vertexid0 % 18u];
     bool condition1 = shapeId == 0u;
     float3 value2;
+
     if (condition1)
     {
         value2 = max(userData0.x, max(userData0.z, userData0.y));
@@ -330,7 +331,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         value2 = 0.0;
     }
+
     float3 value5;
+
     if (condition1)
     {
         value5 = 0.0;
@@ -343,6 +346,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         float value3 = f16tof32(((asuint(userData0.x) & 2047u) << 4) | 0u);
         uint2 value4 = asuint(userData0.x) >> uint2(7u, 17u) & uint2(32752u, 32736u);
+
         value5 = float3(userData0.y * (value3 * 2.0 - 1.0) * 0.5, userData0.y * (f16tof32(value4) * 2.0 - 1.0) * 0.5);
     }
     else if (shapeId == 3u)
@@ -357,14 +361,17 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         value5 = 0.0;
     }
+
     float sum = position.x + ((float(uint(value1 & 1)) * 2.0 - 1.0) * value2.x * 1.05 + value5.x);
     float sum1 = position.y + ((float(uint(value1) >> 2u) * 2.0 - 1.0) * value2.y * 1.05 + value5.y);
     float sum2 = position.z + ((float(uint(value1) >> 1u & 1u) * 2.0 - 1.0) * value2.z * 1.05 + value5.z);
+
     output.sv_position0 = mul(float4(float3(sum, sum1, sum2), 1.0), g_viewProjMat);
     output.texcoord0 = float3(sum, sum1, sum2);
     output.texcoord1 = 0.0;
     output.texcoord2 = 0.0;
     output.texcoord3 = uint2(value, shapeId);
+
     return output;
 }
 
@@ -382,6 +389,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float product = float(packedColor >> 24u) * 0.003921569;
     float2 value = float2(packedColor >> uint2(16u, 8u) & 255u);
     float value27, value28;
+
     if (shapeId == 0u)
     {
         bool2 condition = rotation != 0u;
@@ -427,6 +435,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
             * (dot(float3(sum10, sum11, sum12), float3(sum10 / value4.x, sum11 / value4.y, sum12 / value4.z)) - 1.0);
         float value5 = sqrt(sum15);
         bool condition2 = sum14 < 0.0 ? false : 0.0 < (-dotProduct1 - sqrt(sum14)) / dotProduct;
+
         value27 = condition2 ? 1.0 : 0.0;
         value28 = ((-dotProduct3 - value5) / dotProduct2 < 0.0 || sum15 < 0.0) && condition2 ? 1.0 : 0.0;
     }
@@ -481,6 +490,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float sum33 = 1.0 - value15 * value16;
         float sum34 = 1.0 - value16 * value17;
         bool condition6 = 0.0 < value10;
+
         value27 = condition6 ? 1.0 : 0.0;
         value28 = 0.0 < sum32 - sum34 * sum33 * (1.0 - value17 * value15) + 1.0 && condition6 ? 1.0 : 0.0;
     }
@@ -525,6 +535,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float product27 = (sum47 + -0.0) * sum40;
         float sum54 = product27 - sum48 * sum41;
         float value20;
+
         if (!(condition9 ? dotProduct4 < product25.x
             : dot(float3(sum52, sum53, sum54), float3(sum52, sum53, sum54)) < product25.y && userData0.y < sum46))
         {
@@ -542,12 +553,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
                 + (product28 * dotProduct5 - sum56 * product30)) * sum57;
             float ratio10 = (-sum58 - sqrt(sum59)) / sum57;
             float sum60 = ratio10 * sum40 + sum46;
+
             value20 = sum59 < 0.0 ? -1.0 : sum60 < userData0.y && 0.0 < sum60 ? ratio10 : -1.0;
         }
         else
         {
             value20 = condition9 ? ratio9 : -sum48 / sum40;
         }
+
         float3 product31 = userData0.yzw * outlineScale;
         float sum61 = sum46 - product31.x;
         float2 product32 = product24 * (product31.yz * product31.yz);
@@ -555,6 +568,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float sum63 = sum61 * sum40 - sum40 * sum61;
         float sum64 = product27 - sum41 * sum61;
         float value21;
+
         if (!(condition9 ? dotProduct4 < product32.x : product31.x < sum46
             && dot(float3(sum62, sum63, sum64), float3(sum62, sum63, sum64)) < product32.y))
         {
@@ -572,13 +586,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
                 + (product33 * dotProduct6 - sum66 * product35));
             float ratio11 = (-sum68 - sqrt(sum69)) / sum67;
             float sum70 = ratio11 * sum40 + sum46;
+
             value21 = sum69 < 0.0 ? -1.0 : sum70 < product31.x && 0.0 < sum70 ? ratio11 : -1.0;
         }
         else
         {
             value21 = condition9 ? ratio9 : -sum61 / sum40;
         }
+
         bool condition10 = 0.0 < value20;
+
         value27 = condition10 ? 1.0 : 0.0;
         value28 = condition10 && 0.0 >= value21 ? 1.0 : 0.0;
     }
@@ -618,6 +635,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         bool condition13 = value24 >= 0.0;
         float product42 = userData0.w * outlineScale;
         bool condition14 = condition13 && userData0.w * userData0.w >= dotProduct8;
+
         value27 = condition14 ? 1.0 : 0.0;
         value28 = (condition13 ? !(product42 * product42 >= dotProduct8) : true) && condition14 ? 1.0 : 0.0;
     }
@@ -661,6 +679,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float sum101 = sum97 * ratio15 + sum98;
         bool condition20 = 0.0 < (condition16 && condition17 ? ratio12 : abs(sum89 * ratio13 + sum90) < value25
             ? ratio13 : -1.0) && condition15;
+
         value27 = condition20 ? 1.0 : 0.0;
         value28 = (condition18 ? (condition19 ? ratio14 : abs(sum101) < value26 ? ratio15 : -1.0) < 0.0 : true)
             && condition20 ? 1.0 : 0.0;
@@ -670,9 +689,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         value27 = 0.0;
         value28 = 0.0;
     }
+
     bool condition21 = outline != 0u && 0.0 != value28 || outline == 0u && 0.0 != value27;
+
     output.sv_target0 = float4(condition21 ? product : 0.0, condition21 ? value * 0.003921569 : 0.0, condition21
         ? float(packedColor & 255u) * 0.003921569 : 0.0);
+
     return output;
 }
 

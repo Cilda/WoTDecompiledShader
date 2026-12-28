@@ -426,6 +426,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float value4 = float(input.binormal0 >> 8u & 255u);
     float value5 = float(input.binormal0 >> 16u & 255u);
     float3 value6;
+
     if (g_writeGBufferVelocityBranch)
     {
         value6 = mul(float4(mul(float4(input.position0.xyz, 1.0), g_prevWorld).xyz, 1.0), g_reprojectionMat).xyw;
@@ -434,6 +435,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     {
         value6 = 0.0;
     }
+
     output.sv_position0 = transformed1;
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
@@ -448,6 +450,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord8 = g_world[0].xyz;
     output.texcoord9 = g_world[1].xyz;
     output.texcoord10 = g_world[2].xyz;
+
     return output;
 }
 
@@ -461,6 +464,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool WriteGBufferVelocity)
     float4 normalMapSample = tex2D(normalSampler, input.texcoord0);
     float2 sum1 = normalMapSample.yw * 2.0 - 1.0;
     float3 direction1 = normalize(float3(sum1, sqrt(1.0 - min(dot(sum1, sum1), 1.0))));
+
     output.sv_target0 = float4(g_metallic, normalMapSample.z,
         max(dot(float4(direction, 1.0),
         float4(sum.y * input.texcoord10 + (sum.z * input.texcoord8 + sum.x * input.texcoord9),
@@ -468,6 +472,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool WriteGBufferVelocity)
     output.sv_target1 = float4(normalize(direction1.z * input.texcoord1
         + (direction1.x * input.texcoord2 + direction1.y * input.texcoord3)) * 0.5 + 0.5, 1.0 - normalMapSample.x);
     output.sv_target2 = tex2D(albedoSampler, input.texcoord0);
+
     if (WriteGBufferVelocity)
     {
         output.sv_target3.xy = input.sv_position0.xy * g_TAAParams.zw - input.texcoord5.xy / input.texcoord5.z;
@@ -476,8 +481,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool WriteGBufferVelocity)
     {
         output.sv_target3.xy = 0.0;
     }
+
     output.sv_target3.zw = 0.0;
     output.sv_target4 = 0.0;
+
     return output;
 }
 
@@ -502,6 +509,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     float sum7 = float(input.binormal0 >> 8u & 255u) * 0.007874016 - 1.0;
     float sum8 = float(input.binormal0 >> 16u & 255u) * 0.007874016 - 1.0;
     float3 value1;
+
     if (g_writeGBufferVelocityBranch)
     {
         value1 = mul(float4(float3(dotProduct, dotProduct1, dotProduct2), 1.0), g_reprojectionMat).xyw;
@@ -510,6 +518,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     {
         value1 = 0.0;
     }
+
     output.sv_position0 = transformed;
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(instancingStream.xyz, float3(sum, sum1, sum2)),
@@ -524,6 +533,7 @@ VS_OUTPUT fxo_entry2(VS_INPUT_1 input)
     output.texcoord8 = float3(instancingStream.x, instancingStream1.x, instancingStream2.x);
     output.texcoord9 = float3(instancingStream.y, instancingStream1.y, instancingStream2.y);
     output.texcoord10 = float3(instancingStream.z, instancingStream1.z, instancingStream2.z);
+
     return output;
 }
 
@@ -532,6 +542,7 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT_2 input, uniform int ShadowAlgo)
     VS_OUTPUT_1 output;
     float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
     float4 transformed1 = mul(float4(transformed, 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed1.w + transformed1.z;
@@ -540,8 +551,10 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed1.z;
     }
+
     output.sv_position0.xyw = transformed1.xyw;
     output.texcoord0 = input.texcoord0;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -550,13 +563,16 @@ VS_OUTPUT_1 fxo_entry3(VS_INPUT_2 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(transformed, 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed1.z;
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input, uniform int ShadowAlgo)
 {
     PS_OUTPUT_1 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -564,12 +580,14 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input, uniform int ShadowAlgo)
     else
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
+
         if (ShadowAlgo == 3)
         {
             float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
             float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
                 + asmIndexTextureSample.xy;
             float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
             if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
                 && 0.0 < asmIndexTextureSample.w)
             {
@@ -577,6 +595,7 @@ PS_OUTPUT_1 fxo_entry4(VS_OUTPUT_1 input, uniform int ShadowAlgo)
             }
         }
     }
+
     return output;
 }
 
@@ -588,6 +607,7 @@ VS_OUTPUT_1 fxo_entry5(VS_INPUT_3 input, uniform int ShadowAlgo)
     float dotProduct1 = dot(g_instancingStream[value][0], float4(input.position0.xyz, 1.0));
     float dotProduct2 = dot(g_instancingStream[value][2], float4(input.position0.xyz, 1.0));
     float4 transformed = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_viewProjMat);
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
@@ -596,8 +616,10 @@ VS_OUTPUT_1 fxo_entry5(VS_INPUT_3 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = transformed.z;
     }
+
     output.sv_position0.xyw = transformed.xyw;
     output.texcoord0 = input.texcoord0;
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -606,7 +628,9 @@ VS_OUTPUT_1 fxo_entry5(VS_INPUT_3 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = transformed.z;
+
     return output;
 }
 

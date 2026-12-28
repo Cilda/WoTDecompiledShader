@@ -317,18 +317,22 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float4 transformed = mul(float4(input.position0.xyz, 1.0), world);
     float2 product = (input.texcoord0 - 0.5) * input.position0.w;
     float dotProduct = dot(g_viewMat[0].xy, product);
+
     output.sv_position0 = transformed.w * g_viewProjMat[3]
         + mul(float3(transformed.x + dotProduct, transformed.y + dot(g_viewMat[1].xy, product), transformed.z
         + dot(g_viewMat[2].xy, product)), (float3x4)g_viewProjMat);
     output.color0 = input.color0;
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2D(particleTextureSampler, input.texcoord0) * input.color0;
+
     return output;
 }
 
@@ -341,9 +345,11 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
     float4 sum = transformed.w * g_viewProjMat[3]
         + mul(float3(transformed.x + dotProduct, transformed.y + dot(g_viewMat[1].xy, product), transformed.z
         + dot(g_viewMat[2].xy, product)), (float3x4)g_viewProjMat);
+
     output.sv_position0 = sum;
     output.color0 = 1.0 / sum.w * saturate((sum.w - 2.0) * 0.33333334) * input.color0;
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 

@@ -292,11 +292,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -311,7 +313,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float4 sum2 = g_bounds.xyxy + float4(0.5, 0.5, -0.5, -0.5);
     bool4 condition = sum2 < sum1.xyxy;
     bool2 condition1 = condition.zw && sum1 < sum2.xy && !(condition.y || condition.x);
+
     output.sv_target0 = condition1.y || condition1.x ? float4(1.0, 1.0, 1.0, 0.8) : 0.0;
+
     return output;
 }
 
@@ -325,7 +329,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float dotProduct = dot(sum, sum);
     float2 sum1 = g_sphere.x + float2(0.5, -0.5);
     float2 product = sum1 * sum1;
+
     output.sv_target0 = product.y < dotProduct && dotProduct < product.x ? float4(1.0, 1.0, 1.0, 0.8) : 0.0;
+
     return output;
 }
 

@@ -387,11 +387,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -407,10 +409,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool BUseAlphaBlend)
     float product = dot(srcMapSample, fxo_table1_0[value.x]) * g_visibilityMask.x;
     float product1 = dot(srcMapSample, fxo_table1_0[value.y]) * g_visibilityMask.y;
     float product2 = dot(srcMapSample, fxo_table1_0[value.z]) * g_visibilityMask.z;
+
     output.sv_target0.w = 0.0;
+
     if (BUseAlphaBlend)
     {
         float sum = 1.0 - srcMapSample.w;
+
         output.sv_target0.xyz = float3(g_backColor.x * sum + (product * srcMapSample.w + g_offset.x), g_backColor.y
             * sum + (product1 * srcMapSample.w + g_offset.y), g_backColor.z * sum
             + (product2 * srcMapSample.w + g_offset.z));
@@ -419,21 +424,26 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool BUseAlphaBlend)
     {
         output.sv_target0.xyz = float3(product + g_offset.x, product1 + g_offset.y, product2 + g_offset.z);
     }
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
 {
     PS_OUTPUT output;
+
     output.sv_target0.w = 0.0;
+
     bool condition2, condition3, condition5;
     float value9, value10, value11, value12, sum1;
     float2 sum, value8;
     float3 product1;
     float4 gBufferChannel0Sample, debugVisTextureSample, gBufferChannel2Sample;
+
     if (Channel != -1)
     {
         float2 product = saturate(input.texcoord1) * g_DRRParams.xy;
+
         if (Channel == 5)
         {
             product1 = tex2Dlod(g_GBufferChannel4Sampler, float4(product, 0.0, 0.0)).xyz * 5.0;
@@ -442,14 +452,17 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
         {
             bool condition4;
             float4 gBufferChannel1Sample;
+
             if (Channel == 3 || Channel == 4 || Channel == 6 || Channel == 8 || Channel == 9 || Channel == 11
                 || Channel == 12)
             {
                 gBufferChannel0Sample = tex2Dlod(g_GBufferChannel0Sampler, float4(product, 0.0, 0.0));
+
                 if (Channel == 12)
                 {
                     debugVisTextureSample = tex2Dlod(g_debugVisSampler, float4(product, 0.0, 0.0));
                 }
+
                 if (Channel == 6 || Channel == 8 || Channel == 9 || Channel == 11 || Channel == 12)
                 {
                     float value = ceil(gBufferChannel0Sample.w * 255.0);
@@ -459,23 +472,30 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
                     int value4 = int(value3) / 8;
                     float value5;
                     float3 value6;
+
                     if (Channel == 6 || Channel == 8 || Channel == 11 || Channel == 12)
                     {
                         value5 = float(value4);
+
                         if (Channel == 8)
                         {
                             value4 = int(value3 - value5 * 8.0);
+
                             bool condition = value4 == 6;
+
                             value6 = value4 == 3 ? float3(0.0, 0.5, 0.4) : value4 == 4 ? float3(0.4, 0.4, 0.5)
                                 : value4 == 5 ? float3(0.5, 0.4, 0.4) : condition ? float3(1.0, 1.0, 0.0)
                                 : float3(0.5, 0.5, 0.4);
                         }
                     }
+
                     if (Channel == 8 || Channel == 9)
                     {
                         bool condition1 = value4 == 2;
+
                         condition2 = value4 == 1;
                         condition3 = value4 == 0;
+
                         if (Channel == 8)
                         {
                             value9 = condition1 ? 0.5 : value6.y;
@@ -484,7 +504,9 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
                         {
                             value9 = 0.5;
                         }
+
                         float2 value7;
+
                         if (Channel == 8)
                         {
                             value7 = value6.xz;
@@ -493,6 +515,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
                         {
                             value7 = float2(0.0, 0.4);
                         }
+
                         value8 = condition3 ? 0.0 : condition2 ? 0.25 : condition1
                             ? float2(Channel == 8 ? 0.0 : 1.0, 0.2) : value7;
                     }
@@ -502,9 +525,11 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
                         {
                             condition4 = value5 == 1.0;
                         }
+
                         if (Channel == 6 || Channel == 12)
                         {
                             condition5 = value5 == 2.0;
+
                             if (Channel == 6)
                             {
                                 value10 = condition5 || condition4 ? 0.0 : gBufferChannel0Sample.z;
@@ -516,14 +541,18 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
             else if (Channel == 2 || Channel == 7)
             {
                 gBufferChannel1Sample = tex2Dlod(g_GBufferChannel1Sampler, float4(product, 0.0, 0.0));
+
                 if (Channel == 2)
                 {
                     float3 product2 = normalize(gBufferChannel1Sample.xyz * 2.0 - 1.0) * 0.5;
+
                     sum = product2.yz + 0.5;
                     value11 = product2.x;
                 }
             }
+
             float gBufferChannel1W;
+
             if (Channel == 12)
             {
                 value11 = -saturate(debugVisTextureSample.y - 0.5) * 2.0;
@@ -536,10 +565,12 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
             {
                 gBufferChannel1W = condition4 ? gBufferChannel0Sample.z : 0.0;
             }
+
             if (Channel == 12)
             {
                 gBufferChannel1W = saturate(debugVisTextureSample.y * 2.0);
             }
+
             if (Channel == 7 || Channel == 11 || Channel == 12)
             {
                 sum1 = 1.0 - gBufferChannel1W;
@@ -559,6 +590,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
     {
         output.sv_target0.x = 0.0;
     }
+
     if (Channel == 1)
     {
         output.sv_target0.x = gBufferChannel2Sample.x;
@@ -604,6 +636,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
     {
         output.sv_target0.y = value12;
     }
+
     if (Channel == 1)
     {
         output.sv_target0.y = gBufferChannel2Sample.y;
@@ -645,6 +678,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
     {
         output.sv_target0.z = value12;
     }
+
     if (Channel == 1)
     {
         output.sv_target0.z = gBufferChannel2Sample.z;
@@ -681,6 +715,7 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform int Channel)
     {
         output.sv_target0.z = saturate((condition5 ? gBufferChannel0Sample.z : 0.0) + debugVisTextureSample.x);
     }
+
     return output;
 }
 

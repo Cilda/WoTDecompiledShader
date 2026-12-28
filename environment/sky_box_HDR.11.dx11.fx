@@ -323,6 +323,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
     float4 transformed = mul(float4(float3(product.x, (input.position0.y - g_cameraPos.y * parallax) * g_farPlane.x
         * 0.04, product.y), 1.0), g_world);
     float3 sum = transformed.w * g_environmentMat[3].xyw + mul(transformed.xyz, (float3x4)g_environmentMat).xyw;
+
     output.sv_position0 = float4(sum.xy, 0.0, sum.z);
     output.texcoord0 = float4(transformed.xyz + g_cameraPos.xyz, normalize(input.position0.xyz).y);
     output.texcoord1 = input.texcoord0;
@@ -331,6 +332,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableAnimatedSkybox, uniform 
     output.texcoord4 = 0.0;
     output.texcoord5 = 0.0;
     output.texcoord6 = 0.0;
+
     return output;
 }
 
@@ -340,6 +342,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSampler, input.texcoord1);
     float factor;
+
     if (OcclusionTest)
     {
         output.sv_target0.w = diffuseMapSample.w;
@@ -350,6 +353,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
         factor = saturate((g_fogParams.m_scatterStartEnabled.z - input.texcoord0.w)
             * g_fogParams.m_scatterStartEnabled.w);
     }
+
     if (OcclusionTest)
     {
         if (diffuseMapSample.w - float(occlusionAlphaRef) * 0.003921569 < 0.0)
@@ -357,7 +361,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
             discard;
         }
     }
+
     float3 product, value;
+
     if (!UseUncompressedSkybox)
     {
         product = exp2(diffuseMapSample.w * 9.0) * (diffuseMapSample.xyz * diffuseMapSample.xyz);
@@ -366,15 +372,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
     {
         value = diffuseMapSample.xyz * g_toneMapExposureForward;
     }
+
     if (!OcclusionTest)
     {
         if (!UseUncompressedSkybox)
         {
             value = product * g_toneMapExposureForward * 0.125;
         }
+
         float3 power = pow(value / (g_toneMapBurnValueForward * value + 1.0), 0.45454547);
         float3 sum = factor * factor * g_fogParams.m_scatterStartEnabled.y
             * (g_fogParams.m_colorEdgeFog.xyz - power * g_HDRParams.z) + power * g_HDRParams.z;
+
         output.sv_target0.xyz = 0.0 != g_localFogForwardEnable.x ? sum * g_localFogForwardParams.w
             + g_localFogForwardParams.xyz : sum;
     }
@@ -386,6 +395,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableAnimatedSkybox, uniform
     {
         output.sv_target0.xyz = product * 0.125;
     }
+
     return output;
 }
 

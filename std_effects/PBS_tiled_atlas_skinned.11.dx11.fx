@@ -430,6 +430,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 product7 = input.texcoord1 * ratio1.zw;
     float2 product5 = ratio1.xz * value15.xw;
     float2 product6 = ratio1.yw * value16.xw;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = dotProduct2 * g_sunLight.m_color.xyz;
@@ -441,6 +442,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord5 = float4(product5.x, product6.x, value15.y * ratio1.x, value16.y * ratio1.y);
     output.texcoord6 = float4(ratio1.x * value15.z, ratio1.y * value16.z, product7.x + product5.y, product7.y
         + product6.y);
+
     return output;
 }
 
@@ -482,9 +484,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
         saturate((sum2 * sum2 - blended) * (g_dirtColor.w * 6.0) + sum2 * sum2) * dirtMapSample.w);
     float3 blended2 = lerp(blended1, blended1 * 0.24 / (max(blended1.x, 0.05) + 0.01), 0.24);
     float value1 = input8 ? 1.0 : -1.0;
+
     output.sv_target0 = float4((blended2
         * (saturate(value1 * input.texcoord1) * (atlasBlendSample.w * 0.5 + 0.5) + atlasBlendSample.w
         * input.texcoord3.xyz) + input.texcoord2) * input.texcoord4.w + input.texcoord4.xyz, 0.0);
+
     if (AlphaTestEnable)
     {
         if (1.0 - float(alphaReference) * 0.003921569 < 0.0)
@@ -492,6 +496,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input8 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     return output;
 }
 

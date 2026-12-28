@@ -322,11 +322,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -335,7 +337,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseBilateralUpsample)
     PS_OUTPUT output;
     float4 hierarchicalZMapSample = tex2Dlod(g_hierarchicalZMapSampler, float4(input.texcoord1, 0.0, 0.0));
     float2 value = floor(sqrt(abs(hierarchicalZMapSample.x)) * float2(255.9961, 65535.0));
+
     output.sv_target0.zw = value * 0.003921569 - value.x * float2(0.0, 1.0039216);
+
     if (UseBilateralUpsample)
     {
         float2 sum = g_screen.zw + input.texcoord1;
@@ -352,6 +356,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseBilateralUpsample)
         bool2 condition1 = abs(halfResTextureSample2.xy - halfResTextureSample1.xy) < 0.2;
         bool2 condition2 = abs(halfResTextureSample3.xy - halfResTextureSample2.xy) < 0.2;
         float2 halfResTextureXy;
+
         if (condition.y && condition.x && condition1.y && condition1.x && condition2.y && condition2.x)
         {
             halfResTextureXy = halfResTextureSample.xy;
@@ -371,10 +376,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseBilateralUpsample)
             float2 product4 = ratio2 * halfResTextureSample2.xy;
             float2 product5 = ratio3 * halfResTextureSample3.xy;
             float dotProduct = dot(float4(ratio, ratio1, ratio2, ratio3), float4(1.0, 1.0, 1.0, 1.0));
+
             halfResTextureXy = float2(dot(float4(product2.x, product3.x, product4.x, product5.x),
                 float4(1.0, 1.0, 1.0, 1.0)) / dotProduct,
                 dot(float4(product2.y, product3.y, product4.y, product5.y), float4(1.0, 1.0, 1.0, 1.0)) / dotProduct);
         }
+
         output.sv_target0.xy = halfResTextureXy;
     }
     else
@@ -383,6 +390,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool UseBilateralUpsample)
             float4(min(1.0 - g_halfResTextureDRRParams.zw, input.texcoord1) * g_halfResTextureDRRParams.xy, 0.0,
             0.0)).xy;
     }
+
     return output;
 }
 

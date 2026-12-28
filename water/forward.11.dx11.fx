@@ -470,6 +470,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool SimplifiedDeferred)
     float product5 = g_scaleParameters.z * g_scaleParameters.x * 0.001953125;
     float product6 = ratio2 * ratio2;
     float product7 = product5 * product5;
+
     if (!SimplifiedDeferred)
     {
         output.sv_position0 = mul(float4(input.position0, 1.0), g_viewProjMat);
@@ -478,20 +479,25 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool SimplifiedDeferred)
     {
         output.sv_position0 = mul(float4(input.position0, 1.0), g_jitteredViewProjMat);
     }
+
     output.texcoord1 = float4(lerp(power / max(power.z + (power.y + power.x), 1.0),
         saturate(product4 * g_fogColorAndInvDepth.xyz), value4), value4);
     output.texcoord2 = float4(input.position0, input.texcoord0.x * 2.0);
     output.texcoord3 = min(log2(max(sqrt(product6 / (factor2 * product7)), 1.0)) * 0.25, 1.0);
+
     float3 product3;
+
     if (SimplifiedDeferred)
     {
         float value2 = max(g_fogParams.m_scatterColorSunExp.w, 0.0001);
         float3 direction = normalize(sum);
         float blended = lerp(1.0 - min(exp2(-(max(product1 - g_fogParams.m_scatterStartEnabled.x, 0.0) * ratio)), 1.0),
             1.0, value1);
+
         product3 = (product2 + blended
             * (pow(saturate(dot(direction, -g_sunLight.m_dir)), value2) * g_fogParams.m_scatterColorSunExp.xyz))
             * g_fogParams.m_scatterStartEnabled.y;
+
         if (g_volumetricFogParams.fogEnabled != 0u)
         {
             float3 transformed = mul(float4(input.position0, 1.0), g_jitteredViewProjMat).xyw;
@@ -500,6 +506,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool SimplifiedDeferred)
             float sum2 = value3 * (length(sum) / g_volumetricFogParams.fogDistance) / g_volumetricFogParams.curveCConst
                 + 1.0;
             float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared, float3(factor1, saturate(log2(sum2) * g_volumetricFogParams.curvePConst * 1.0000002 / value3)), 0.0);
+
             product3 = product3 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
             sum1 *= volumetricFogTextureSample.w;
         }
@@ -508,8 +515,10 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool SimplifiedDeferred)
     {
         product3 = product2 * g_fogParams.m_scatterStartEnabled.y;
     }
+
     output.texcoord0 = float4(condition ? product3 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product3, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -537,6 +546,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SimplifiedDeferred)
     float dotProduct1 = dot(-direction1, blended1);
     float sum5 = 1.0 - abs(dot(direction1, blended));
     float value;
+
     if (!SimplifiedDeferred)
     {
         value = g_reflectionIntensityMinOpacity.x;
@@ -545,6 +555,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SimplifiedDeferred)
     {
         value = g_reflectionIntensityMinOpacity.x * g_simplifiedDeferredParams.waterReflectionAttenuation;
     }
+
     float factor1 = saturate(sum5 * (sum5 * sum5) * 0.98 + 0.02);
     float3 product3 = pow(saturate(dot(normalize(direction1 - g_sunLight.m_dir), blended)), 512.0)
         * g_sunLight.m_color.xyz;
@@ -555,15 +566,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool SimplifiedDeferred)
     float3 product4 = product3 * 0.5;
     float value1 = max(saturate(dot(product4, product4) + factor1 + input.texcoord1.w),
         g_reflectionIntensityMinOpacity.y);
+
     output.sv_target0 = float4((sum6 / max(1.0 - sum6, 0.0001) * input.texcoord0.w + input.texcoord0.xyz) * value1,
         value1);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = g_color;
+
     return output;
 }
 

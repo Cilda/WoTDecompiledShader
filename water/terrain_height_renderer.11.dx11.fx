@@ -374,9 +374,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -395,9 +397,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float sum2 = (value1 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5;
     float blended = lerp((value2 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.x,
         ((value2 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5) * g_atlasDescHM.tex.x, sum1.x);
+
     output.sv_target0 = 1.0 - (tex2Dlod(atlasTilesHMSampler,
         float4(float2(blended, lerp(product, sum2 * g_atlasDescHM.tex.y, sum1.y)), 0.0, 0.0)).x - waterData.z)
         / (waterData.y - waterData.z);
+
     return output;
 }
 

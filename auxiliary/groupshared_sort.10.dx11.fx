@@ -274,4413 +274,4959 @@ shared Texture2DArray g_lightMaskTexture2DArray : LightMaskTexture2DArray;
 RWStructuredBuffer<uint> g_keys;
 RWStructuredBuffer<uint> g_values;
 
+struct fxo_shared_0_2x1024_element { uint words[2]; };
+groupshared fxo_shared_0_2x1024_element fxo_shared_0_2x1024[1024];
+
+struct fxo_shared_0_2x128_element { uint words[2]; };
+groupshared fxo_shared_0_2x128_element fxo_shared_0_2x128[128];
+
+struct fxo_shared_0_2x2048_element { uint words[2]; };
+groupshared fxo_shared_0_2x2048_element fxo_shared_0_2x2048[2048];
+
+struct fxo_shared_0_2x256_element { uint words[2]; };
+groupshared fxo_shared_0_2x256_element fxo_shared_0_2x256[256];
+
+struct fxo_shared_0_2x4096_element { uint words[2]; };
+groupshared fxo_shared_0_2x4096_element fxo_shared_0_2x4096[4096];
+
+struct fxo_shared_0_2x512_element { uint words[2]; };
+groupshared fxo_shared_0_2x512_element fxo_shared_0_2x512[512];
 
 [numthreads(1024, 1, 1)]
 void fxo_entry0(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
+    uint value = groupID.x * 1024u + groupIndex;
+    bool condition = value < g_keysCount;
+    uint keysValue = g_keys[value];
+    uint valuesValue = g_values[value];
 
-    r0.x = (((uint4(groupID, 0u).xxxx * (1024u).xxxx) + groupIndex.xxxx)).x;
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(r0.xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s2.x)) : float4(0.0f, asfloat(4294967295u), asfloat(4294967295u), 0.0f)));
-    fxo_shared_3_0[(groupID.x * 1024u + groupIndex)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x;
-    fxo_shared_3_0[(groupID.x * 1024u + groupIndex)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).y;
+    fxo_shared_0_2x1024[value].words[0] = condition ? keysValue : 0xffffffffu;
+    fxo_shared_0_2x1024[value].words[1] = condition ? valuesValue : 0xffffffffu;
     GroupMemoryBarrierWithGroupSync();
-    r0.yz = fxo_tmp_ssa_s4.yz;
-    r1.x = fxo_tmp_ssa_s2.x;
-    r1.y = fxo_tmp_ssa_s3.y;
-    r0.y = (groupIndex.xxxx << ((1u).xxxx & 31u)).y;
-    int4 fxo_tmp_expr_s5 = (groupIndex.xxxx * (2u).xxxx);
-    int4 fxo_tmp_expr_s6 = (fxo_tmp_expr_s5 + (1u).xxxx);
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s8 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x)) < asuint(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z)))) ? 0xffffffffu : 0u)));
-    r0.z = asuint(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx)).z;
-    r0.w = (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w;
-    r1.xy = fxo_tmp_ssa_s7.xy;
-    r1.zw = fxo_tmp_ssa_s8.zw;
-    r2.x = fxo_tmp_ssa_s9.x;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint value1 = groupIndex << 1u;
+    uint value2 = groupIndex * 2u + 1u;
+    uint value3 = value2 ^ 1u;
+    uint fxo_shared_0_2x1024Value = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value1 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value2 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value3 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value < fxo_shared_0_2x1024Value2)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value2;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value3;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value1;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r1.xyzw = ((r0.yyyy & uint4(2044u, 2040u, 2032u, 2016u))).xyzw;
-    uint4 fxo_tmp_ssa_s10 = ((uint4)((asuint(r1) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r1.xyzw = fxo_tmp_ssa_s10.xyzw;
-    r1.xyzw = (asint((r1 + uint4(2u, 4u, 8u, 16u)))).xyzw;
-    uint4 fxo_ssa_204_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s12 = asuint((asfloat(uint4(fxo_shared_3_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_222_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x)) < asuint(uint4(fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z)))) ? 0xffffffffu : 0u)));
-    r2.xyzw = (asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw;
-    r3.xy = fxo_ssa_204_0.xy;
-    r3.zw = fxo_tmp_ssa_s12.zw;
-    r4.x = fxo_ssa_222_0.x;
-    if (asuint((r4.xxxx).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_3_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_3_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint4 value4 = value1 & uint4(2044u, 2040u, 2032u, 2016u);
+    uint value5 = ((groupIndex & 1u) | (value4.x & 0xfffffffeu)) + 2u;
+    uint value6 = ((groupIndex & 3u) | (value4.y & 0xfffffffcu)) + 4u;
+    uint value7 = ((groupIndex & 7u) | (value4.z & 0xfffffff8u)) + 8u;
+    uint value8 = ((groupIndex & 15u) | (value4.w & 0xfffffff0u)) + 16u;
+    uint value10 = value6 ^ 7u;
+    uint2 value9 = value5 ^ uint2(3u, 2u);
+    uint value11 = value7 ^ 15u;
+    uint fxo_shared_0_2x1024Value4 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value5 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value6 = fxo_shared_0_2x1024[value9.x].words[0];
+    uint fxo_shared_0_2x1024Value7 = fxo_shared_0_2x1024[value9.x].words[1];
+
+    if (fxo_shared_0_2x1024Value4 < fxo_shared_0_2x1024Value6)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value6;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value7;
+        fxo_shared_0_2x1024[value9.x].words[0] = fxo_shared_0_2x1024Value4;
+        fxo_shared_0_2x1024[value9.x].words[1] = fxo_shared_0_2x1024Value5;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_252_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_261_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_270_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x)) < asuint(uint4(fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_270_0.x;
-    r3.xy = fxo_ssa_252_0.xy;
-    r3.zw = fxo_ssa_261_0.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value8 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value9 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value10 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value11 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value8 < fxo_shared_0_2x1024Value10)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value10;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value11;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value8;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value9;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_300_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s18 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_318_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x)) < asuint(uint4(fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_318_0.x;
-    r3.xy = fxo_ssa_300_0.xy;
-    r3.zw = fxo_tmp_ssa_s18.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_3_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_3_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value12 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value13 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value14 = fxo_shared_0_2x1024[value10].words[0];
+    uint fxo_shared_0_2x1024Value15 = fxo_shared_0_2x1024[value10].words[1];
+
+    if (fxo_shared_0_2x1024Value12 < fxo_shared_0_2x1024Value14)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value14;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value15;
+        fxo_shared_0_2x1024[value10].words[0] = fxo_shared_0_2x1024Value12;
+        fxo_shared_0_2x1024[value10].words[1] = fxo_shared_0_2x1024Value13;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_348_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_357_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_366_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x)) < asuint(uint4(fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_348_0.xy;
-    r3.xy = fxo_ssa_357_0.xy;
-    r3.z = fxo_ssa_366_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value16 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value17 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value18 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value19 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value16 < fxo_shared_0_2x1024Value18)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value18;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value19;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value16;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value17;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_396_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_405_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_414_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x)) < asuint(uint4(fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_396_0.xy;
-    r3.xy = fxo_ssa_405_0.xy;
-    r3.z = fxo_ssa_414_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value20 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value21 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value22 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value23 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value20 < fxo_shared_0_2x1024Value22)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value22;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value23;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value20;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value21;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_444_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s25 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_462_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x)) < asuint(uint4(fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_444_0.xy;
-    r3.xy = fxo_tmp_ssa_s25.xy;
-    r3.z = fxo_ssa_462_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_3_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value24 = fxo_shared_0_2x1024[value7].words[0];
+    uint fxo_shared_0_2x1024Value25 = fxo_shared_0_2x1024[value7].words[1];
+    uint fxo_shared_0_2x1024Value26 = fxo_shared_0_2x1024[value11].words[0];
+    uint fxo_shared_0_2x1024Value27 = fxo_shared_0_2x1024[value11].words[1];
+
+    if (fxo_shared_0_2x1024Value24 < fxo_shared_0_2x1024Value26)
+    {
+        fxo_shared_0_2x1024[value7].words[0] = fxo_shared_0_2x1024Value26;
+        fxo_shared_0_2x1024[value7].words[1] = fxo_shared_0_2x1024Value27;
+        fxo_shared_0_2x1024[value11].words[0] = fxo_shared_0_2x1024Value24;
+        fxo_shared_0_2x1024[value11].words[1] = fxo_shared_0_2x1024Value25;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_502_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s27 = asuint((asfloat(uint4(fxo_shared_3_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_520_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x)) < asuint(uint4(fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_502_0.xy;
-    r2.w = fxo_ssa_520_0.w;
-    r3.xyzw = (asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw;
-    r4.xy = fxo_tmp_ssa_s27.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint value12 = value6 ^ 4u;
+    uint value14 = value7 ^ 8u;
+    uint2 value13 = value8 ^ uint2(31u, 16u);
+    uint fxo_shared_0_2x1024Value28 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value29 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value30 = fxo_shared_0_2x1024[value12].words[0];
+    uint fxo_shared_0_2x1024Value31 = fxo_shared_0_2x1024[value12].words[1];
+
+    if (fxo_shared_0_2x1024Value28 < fxo_shared_0_2x1024Value30)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value30;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value31;
+        fxo_shared_0_2x1024[value12].words[0] = fxo_shared_0_2x1024Value28;
+        fxo_shared_0_2x1024[value12].words[1] = fxo_shared_0_2x1024Value29;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_550_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_559_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_568_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x)) < asuint(uint4(fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_550_0.xy;
-    r2.w = fxo_ssa_568_0.w;
-    r4.xy = fxo_ssa_559_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value32 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value33 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value34 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value35 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value32 < fxo_shared_0_2x1024Value34)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value34;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value35;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value32;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value33;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_598_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_607_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_616_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x)) < asuint(uint4(fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_598_0.xy;
-    r2.w = fxo_ssa_616_0.w;
-    r4.xy = fxo_ssa_607_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value36 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value37 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value38 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value39 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value36 < fxo_shared_0_2x1024Value38)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value38;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value39;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value36;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value37;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_646_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s30 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_664_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x)) < asuint(uint4(fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_646_0.xy;
-    r2.w = fxo_ssa_664_0.w;
-    r4.xy = fxo_tmp_ssa_s30.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value40 = fxo_shared_0_2x1024[value8].words[0];
+    uint fxo_shared_0_2x1024Value41 = fxo_shared_0_2x1024[value8].words[1];
+    uint fxo_shared_0_2x1024Value42 = fxo_shared_0_2x1024[value13.x].words[0];
+    uint fxo_shared_0_2x1024Value43 = fxo_shared_0_2x1024[value13.x].words[1];
+
+    if (fxo_shared_0_2x1024Value40 < fxo_shared_0_2x1024Value42)
+    {
+        fxo_shared_0_2x1024[value8].words[0] = fxo_shared_0_2x1024Value42;
+        fxo_shared_0_2x1024[value8].words[1] = fxo_shared_0_2x1024Value43;
+        fxo_shared_0_2x1024[value13.x].words[0] = fxo_shared_0_2x1024Value40;
+        fxo_shared_0_2x1024[value13.x].words[1] = fxo_shared_0_2x1024Value41;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_694_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_703_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_712_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x)) < asuint(uint4(fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_694_0.xy;
-    r2.w = fxo_ssa_712_0.w;
-    r4.xy = fxo_ssa_703_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value44 = fxo_shared_0_2x1024[value7].words[0];
+    uint fxo_shared_0_2x1024Value45 = fxo_shared_0_2x1024[value7].words[1];
+    uint fxo_shared_0_2x1024Value46 = fxo_shared_0_2x1024[value14].words[0];
+    uint fxo_shared_0_2x1024Value47 = fxo_shared_0_2x1024[value14].words[1];
+
+    if (fxo_shared_0_2x1024Value44 < fxo_shared_0_2x1024Value46)
+    {
+        fxo_shared_0_2x1024[value7].words[0] = fxo_shared_0_2x1024Value46;
+        fxo_shared_0_2x1024[value7].words[1] = fxo_shared_0_2x1024Value47;
+        fxo_shared_0_2x1024[value14].words[0] = fxo_shared_0_2x1024Value44;
+        fxo_shared_0_2x1024[value14].words[1] = fxo_shared_0_2x1024Value45;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_742_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_751_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_760_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x)) < asuint(uint4(fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_742_0.xy;
-    r2.w = fxo_ssa_760_0.w;
-    r4.xy = fxo_ssa_751_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value48 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value49 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value50 = fxo_shared_0_2x1024[value12].words[0];
+    uint fxo_shared_0_2x1024Value51 = fxo_shared_0_2x1024[value12].words[1];
+
+    if (fxo_shared_0_2x1024Value48 < fxo_shared_0_2x1024Value50)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value50;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value51;
+        fxo_shared_0_2x1024[value12].words[0] = fxo_shared_0_2x1024Value48;
+        fxo_shared_0_2x1024[value12].words[1] = fxo_shared_0_2x1024Value49;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_790_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_799_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_808_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x)) < asuint(uint4(fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_790_0.xy;
-    r2.w = fxo_ssa_808_0.w;
-    r4.xy = fxo_ssa_799_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value52 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value53 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value54 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value55 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value52 < fxo_shared_0_2x1024Value54)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value54;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value55;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value52;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value53;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_838_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_847_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_856_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x)) < asuint(uint4(fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_838_0.xy;
-    r2.w = fxo_ssa_856_0.w;
-    r4.xy = fxo_ssa_847_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value56 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value57 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value58 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value59 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value56 < fxo_shared_0_2x1024Value58)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value58;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value59;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value56;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value57;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r4.xyzw = ((r0.yyyy & uint4(1984u, 1920u, 1792u, 1536u))).xyzw;
-    uint4 fxo_tmp_ssa_s36 = ((uint4)((asuint(r4) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r4.xyzw = fxo_tmp_ssa_s36.xyzw;
-    r4.xyzw = (asint((r4 + uint4(32u, 64u, 128u, 256u)))).xyzw;
-    uint4 fxo_ssa_932_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s38 = asuint((asfloat(uint4(fxo_shared_3_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_950_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x)) < asuint(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_932_0.xy;
-    r2.w = fxo_ssa_950_0.w;
-    r5.xyzw = (asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw;
-    r6.xy = fxo_tmp_ssa_s38.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_3_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint4 value15 = value1 & uint4(1984u, 1920u, 1792u, 1536u);
+    uint value16 = ((groupIndex & 31u) | (value15.x & 0xffffffe0u)) + 32u;
+    uint value17 = ((groupIndex & 63u) | (value15.y & 0xffffffc0u)) + 64u;
+    uint value18 = ((groupIndex & 127u) | (value15.z & 0xffffff80u)) + 128u;
+    uint value19 = ((groupIndex & 255u) | (value15.w & 0xffffff00u)) + 256u;
+    uint value21 = value17 ^ 127u;
+    uint2 value20 = value16 ^ uint2(63u, 32u);
+    uint value22 = value18 ^ 255u;
+    uint fxo_shared_0_2x1024Value60 = fxo_shared_0_2x1024[value16].words[0];
+    uint fxo_shared_0_2x1024Value61 = fxo_shared_0_2x1024[value16].words[1];
+    uint fxo_shared_0_2x1024Value62 = fxo_shared_0_2x1024[value20.x].words[0];
+    uint fxo_shared_0_2x1024Value63 = fxo_shared_0_2x1024[value20.x].words[1];
+
+    if (fxo_shared_0_2x1024Value60 < fxo_shared_0_2x1024Value62)
+    {
+        fxo_shared_0_2x1024[value16].words[0] = fxo_shared_0_2x1024Value62;
+        fxo_shared_0_2x1024[value16].words[1] = fxo_shared_0_2x1024Value63;
+        fxo_shared_0_2x1024[value20.x].words[0] = fxo_shared_0_2x1024Value60;
+        fxo_shared_0_2x1024[value20.x].words[1] = fxo_shared_0_2x1024Value61;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_980_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_989_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_998_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_980_0.x, fxo_ssa_980_0.x, fxo_ssa_980_0.x, fxo_ssa_980_0.x)) < asuint(uint4(fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_980_0.xy;
-    r2.w = fxo_ssa_998_0.w;
-    r6.xy = fxo_ssa_989_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value64 = fxo_shared_0_2x1024[value8].words[0];
+    uint fxo_shared_0_2x1024Value65 = fxo_shared_0_2x1024[value8].words[1];
+    uint fxo_shared_0_2x1024Value66 = fxo_shared_0_2x1024[value13.y].words[0];
+    uint fxo_shared_0_2x1024Value67 = fxo_shared_0_2x1024[value13.y].words[1];
+
+    if (fxo_shared_0_2x1024Value64 < fxo_shared_0_2x1024Value66)
+    {
+        fxo_shared_0_2x1024[value8].words[0] = fxo_shared_0_2x1024Value66;
+        fxo_shared_0_2x1024[value8].words[1] = fxo_shared_0_2x1024Value67;
+        fxo_shared_0_2x1024[value13.y].words[0] = fxo_shared_0_2x1024Value64;
+        fxo_shared_0_2x1024[value13.y].words[1] = fxo_shared_0_2x1024Value65;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1028_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1037_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1046_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1028_0.x, fxo_ssa_1028_0.x, fxo_ssa_1028_0.x, fxo_ssa_1028_0.x)) < asuint(uint4(fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1028_0.xy;
-    r2.w = fxo_ssa_1046_0.w;
-    r6.xy = fxo_ssa_1037_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value68 = fxo_shared_0_2x1024[value7].words[0];
+    uint fxo_shared_0_2x1024Value69 = fxo_shared_0_2x1024[value7].words[1];
+    uint fxo_shared_0_2x1024Value70 = fxo_shared_0_2x1024[value14].words[0];
+    uint fxo_shared_0_2x1024Value71 = fxo_shared_0_2x1024[value14].words[1];
+
+    if (fxo_shared_0_2x1024Value68 < fxo_shared_0_2x1024Value70)
+    {
+        fxo_shared_0_2x1024[value7].words[0] = fxo_shared_0_2x1024Value70;
+        fxo_shared_0_2x1024[value7].words[1] = fxo_shared_0_2x1024Value71;
+        fxo_shared_0_2x1024[value14].words[0] = fxo_shared_0_2x1024Value68;
+        fxo_shared_0_2x1024[value14].words[1] = fxo_shared_0_2x1024Value69;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1076_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1085_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1094_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x)) < asuint(uint4(fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1076_0.xy;
-    r2.w = fxo_ssa_1094_0.w;
-    r6.xy = fxo_ssa_1085_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value72 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value73 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value74 = fxo_shared_0_2x1024[value12].words[0];
+    uint fxo_shared_0_2x1024Value75 = fxo_shared_0_2x1024[value12].words[1];
+
+    if (fxo_shared_0_2x1024Value72 < fxo_shared_0_2x1024Value74)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value74;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value75;
+        fxo_shared_0_2x1024[value12].words[0] = fxo_shared_0_2x1024Value72;
+        fxo_shared_0_2x1024[value12].words[1] = fxo_shared_0_2x1024Value73;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1124_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1133_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1142_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1124_0.x, fxo_ssa_1124_0.x, fxo_ssa_1124_0.x, fxo_ssa_1124_0.x)) < asuint(uint4(fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1124_0.xy;
-    r2.w = fxo_ssa_1142_0.w;
-    r6.xy = fxo_ssa_1133_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value76 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value77 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value78 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value79 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value76 < fxo_shared_0_2x1024Value78)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value78;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value79;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value76;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value77;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1172_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1181_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1190_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1172_0.x, fxo_ssa_1172_0.x, fxo_ssa_1172_0.x, fxo_ssa_1172_0.x)) < asuint(uint4(fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1172_0.xy;
-    r2.w = fxo_ssa_1190_0.w;
-    r6.xy = fxo_ssa_1181_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value80 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value81 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value82 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value83 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value80 < fxo_shared_0_2x1024Value82)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value82;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value83;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value80;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value81;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1220_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s43 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1238_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x)) < asuint(uint4(fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1220_0.xy;
-    r2.w = fxo_ssa_1238_0.w;
-    r6.xy = fxo_tmp_ssa_s43.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_3_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value84 = fxo_shared_0_2x1024[value17].words[0];
+    uint fxo_shared_0_2x1024Value85 = fxo_shared_0_2x1024[value17].words[1];
+    uint fxo_shared_0_2x1024Value86 = fxo_shared_0_2x1024[value21].words[0];
+    uint fxo_shared_0_2x1024Value87 = fxo_shared_0_2x1024[value21].words[1];
+
+    if (fxo_shared_0_2x1024Value84 < fxo_shared_0_2x1024Value86)
+    {
+        fxo_shared_0_2x1024[value17].words[0] = fxo_shared_0_2x1024Value86;
+        fxo_shared_0_2x1024[value17].words[1] = fxo_shared_0_2x1024Value87;
+        fxo_shared_0_2x1024[value21].words[0] = fxo_shared_0_2x1024Value84;
+        fxo_shared_0_2x1024[value21].words[1] = fxo_shared_0_2x1024Value85;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1268_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1277_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1286_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x)) < asuint(uint4(fxo_ssa_1277_0.x, fxo_ssa_1277_0.x, fxo_ssa_1277_0.x, fxo_ssa_1277_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1268_0.xy;
-    r2.w = fxo_ssa_1286_0.w;
-    r5.xy = fxo_ssa_1277_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value88 = fxo_shared_0_2x1024[value16].words[0];
+    uint fxo_shared_0_2x1024Value89 = fxo_shared_0_2x1024[value16].words[1];
+    uint fxo_shared_0_2x1024Value90 = fxo_shared_0_2x1024[value20.y].words[0];
+    uint fxo_shared_0_2x1024Value91 = fxo_shared_0_2x1024[value20.y].words[1];
+
+    if (fxo_shared_0_2x1024Value88 < fxo_shared_0_2x1024Value90)
+    {
+        fxo_shared_0_2x1024[value16].words[0] = fxo_shared_0_2x1024Value90;
+        fxo_shared_0_2x1024[value16].words[1] = fxo_shared_0_2x1024Value91;
+        fxo_shared_0_2x1024[value20.y].words[0] = fxo_shared_0_2x1024Value88;
+        fxo_shared_0_2x1024[value20.y].words[1] = fxo_shared_0_2x1024Value89;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1316_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1325_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1334_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x)) < asuint(uint4(fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1316_0.xy;
-    r2.w = fxo_ssa_1334_0.w;
-    r5.xy = fxo_ssa_1325_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value92 = fxo_shared_0_2x1024[value8].words[0];
+    uint fxo_shared_0_2x1024Value93 = fxo_shared_0_2x1024[value8].words[1];
+    uint fxo_shared_0_2x1024Value94 = fxo_shared_0_2x1024[value13.y].words[0];
+    uint fxo_shared_0_2x1024Value95 = fxo_shared_0_2x1024[value13.y].words[1];
+
+    if (fxo_shared_0_2x1024Value92 < fxo_shared_0_2x1024Value94)
+    {
+        fxo_shared_0_2x1024[value8].words[0] = fxo_shared_0_2x1024Value94;
+        fxo_shared_0_2x1024[value8].words[1] = fxo_shared_0_2x1024Value95;
+        fxo_shared_0_2x1024[value13.y].words[0] = fxo_shared_0_2x1024Value92;
+        fxo_shared_0_2x1024[value13.y].words[1] = fxo_shared_0_2x1024Value93;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1364_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1373_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1382_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x)) < asuint(uint4(fxo_ssa_1373_0.x, fxo_ssa_1373_0.x, fxo_ssa_1373_0.x, fxo_ssa_1373_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1364_0.xy;
-    r2.w = fxo_ssa_1382_0.w;
-    r5.xy = fxo_ssa_1373_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value96 = fxo_shared_0_2x1024[value7].words[0];
+    uint fxo_shared_0_2x1024Value97 = fxo_shared_0_2x1024[value7].words[1];
+    uint fxo_shared_0_2x1024Value98 = fxo_shared_0_2x1024[value14].words[0];
+    uint fxo_shared_0_2x1024Value99 = fxo_shared_0_2x1024[value14].words[1];
+
+    if (fxo_shared_0_2x1024Value96 < fxo_shared_0_2x1024Value98)
+    {
+        fxo_shared_0_2x1024[value7].words[0] = fxo_shared_0_2x1024Value98;
+        fxo_shared_0_2x1024[value7].words[1] = fxo_shared_0_2x1024Value99;
+        fxo_shared_0_2x1024[value14].words[0] = fxo_shared_0_2x1024Value96;
+        fxo_shared_0_2x1024[value14].words[1] = fxo_shared_0_2x1024Value97;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1412_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1421_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1430_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1412_0.x, fxo_ssa_1412_0.x, fxo_ssa_1412_0.x, fxo_ssa_1412_0.x)) < asuint(uint4(fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1412_0.xy;
-    r2.w = fxo_ssa_1430_0.w;
-    r5.xy = fxo_ssa_1421_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value100 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value101 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value102 = fxo_shared_0_2x1024[value12].words[0];
+    uint fxo_shared_0_2x1024Value103 = fxo_shared_0_2x1024[value12].words[1];
+
+    if (fxo_shared_0_2x1024Value100 < fxo_shared_0_2x1024Value102)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value102;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value103;
+        fxo_shared_0_2x1024[value12].words[0] = fxo_shared_0_2x1024Value100;
+        fxo_shared_0_2x1024[value12].words[1] = fxo_shared_0_2x1024Value101;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1460_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1469_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1478_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1460_0.x, fxo_ssa_1460_0.x, fxo_ssa_1460_0.x, fxo_ssa_1460_0.x)) < asuint(uint4(fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1460_0.xy;
-    r2.w = fxo_ssa_1478_0.w;
-    r5.xy = fxo_ssa_1469_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value104 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value105 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value106 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value107 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value104 < fxo_shared_0_2x1024Value106)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value106;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value107;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value104;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value105;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1508_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1517_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1526_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x)) < asuint(uint4(fxo_ssa_1517_0.x, fxo_ssa_1517_0.x, fxo_ssa_1517_0.x, fxo_ssa_1517_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1508_0.xy;
-    r2.w = fxo_ssa_1526_0.w;
-    r5.xy = fxo_ssa_1517_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value108 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value109 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value110 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value111 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value108 < fxo_shared_0_2x1024Value110)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value110;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value111;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value108;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value109;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1556_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s48 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1574_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1556_0.x, fxo_ssa_1556_0.x, fxo_ssa_1556_0.x, fxo_ssa_1556_0.x)) < asuint(uint4(fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1556_0.xy;
-    r2.w = fxo_ssa_1574_0.w;
-    r5.xy = fxo_tmp_ssa_s48.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r5.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r5.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value112 = fxo_shared_0_2x1024[value18].words[0];
+    uint fxo_shared_0_2x1024Value113 = fxo_shared_0_2x1024[value18].words[1];
+    uint fxo_shared_0_2x1024Value114 = fxo_shared_0_2x1024[value22].words[0];
+    uint fxo_shared_0_2x1024Value115 = fxo_shared_0_2x1024[value22].words[1];
+
+    if (fxo_shared_0_2x1024Value112 < fxo_shared_0_2x1024Value114)
+    {
+        fxo_shared_0_2x1024[value18].words[0] = fxo_shared_0_2x1024Value114;
+        fxo_shared_0_2x1024[value18].words[1] = fxo_shared_0_2x1024Value115;
+        fxo_shared_0_2x1024[value22].words[0] = fxo_shared_0_2x1024Value112;
+        fxo_shared_0_2x1024[value22].words[1] = fxo_shared_0_2x1024Value113;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1614_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s50 = asuint((asfloat(uint4(fxo_shared_3_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1632_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1614_0.x, fxo_ssa_1614_0.x, fxo_ssa_1614_0.x, fxo_ssa_1614_0.x)) < asuint(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1614_0.xy;
-    r2.w = fxo_ssa_1632_0.w;
-    r5.xy = fxo_tmp_ssa_s50.xy;
-    r6.xyzw = (asuint(r4.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint value23 = value17 ^ 64u;
+    uint value25 = value18 ^ 128u;
+    uint2 value24 = value19 ^ uint2(511u, 256u);
+    uint fxo_shared_0_2x1024Value116 = fxo_shared_0_2x1024[value17].words[0];
+    uint fxo_shared_0_2x1024Value117 = fxo_shared_0_2x1024[value17].words[1];
+    uint fxo_shared_0_2x1024Value118 = fxo_shared_0_2x1024[value23].words[0];
+    uint fxo_shared_0_2x1024Value119 = fxo_shared_0_2x1024[value23].words[1];
+
+    if (fxo_shared_0_2x1024Value116 < fxo_shared_0_2x1024Value118)
+    {
+        fxo_shared_0_2x1024[value17].words[0] = fxo_shared_0_2x1024Value118;
+        fxo_shared_0_2x1024[value17].words[1] = fxo_shared_0_2x1024Value119;
+        fxo_shared_0_2x1024[value23].words[0] = fxo_shared_0_2x1024Value116;
+        fxo_shared_0_2x1024[value23].words[1] = fxo_shared_0_2x1024Value117;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1662_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1671_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1680_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1662_0.x, fxo_ssa_1662_0.x, fxo_ssa_1662_0.x, fxo_ssa_1662_0.x)) < asuint(uint4(fxo_ssa_1671_0.x, fxo_ssa_1671_0.x, fxo_ssa_1671_0.x, fxo_ssa_1671_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1662_0.xy;
-    r2.w = fxo_ssa_1680_0.w;
-    r5.xy = fxo_ssa_1671_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value120 = fxo_shared_0_2x1024[value16].words[0];
+    uint fxo_shared_0_2x1024Value121 = fxo_shared_0_2x1024[value16].words[1];
+    uint fxo_shared_0_2x1024Value122 = fxo_shared_0_2x1024[value20.y].words[0];
+    uint fxo_shared_0_2x1024Value123 = fxo_shared_0_2x1024[value20.y].words[1];
+
+    if (fxo_shared_0_2x1024Value120 < fxo_shared_0_2x1024Value122)
+    {
+        fxo_shared_0_2x1024[value16].words[0] = fxo_shared_0_2x1024Value122;
+        fxo_shared_0_2x1024[value16].words[1] = fxo_shared_0_2x1024Value123;
+        fxo_shared_0_2x1024[value20.y].words[0] = fxo_shared_0_2x1024Value120;
+        fxo_shared_0_2x1024[value20.y].words[1] = fxo_shared_0_2x1024Value121;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1710_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1719_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1728_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1710_0.x, fxo_ssa_1710_0.x, fxo_ssa_1710_0.x, fxo_ssa_1710_0.x)) < asuint(uint4(fxo_ssa_1719_0.x, fxo_ssa_1719_0.x, fxo_ssa_1719_0.x, fxo_ssa_1719_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1710_0.xy;
-    r2.w = fxo_ssa_1728_0.w;
-    r5.xy = fxo_ssa_1719_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value124 = fxo_shared_0_2x1024[value8].words[0];
+    uint fxo_shared_0_2x1024Value125 = fxo_shared_0_2x1024[value8].words[1];
+    uint fxo_shared_0_2x1024Value126 = fxo_shared_0_2x1024[value13.y].words[0];
+    uint fxo_shared_0_2x1024Value127 = fxo_shared_0_2x1024[value13.y].words[1];
+
+    if (fxo_shared_0_2x1024Value124 < fxo_shared_0_2x1024Value126)
+    {
+        fxo_shared_0_2x1024[value8].words[0] = fxo_shared_0_2x1024Value126;
+        fxo_shared_0_2x1024[value8].words[1] = fxo_shared_0_2x1024Value127;
+        fxo_shared_0_2x1024[value13.y].words[0] = fxo_shared_0_2x1024Value124;
+        fxo_shared_0_2x1024[value13.y].words[1] = fxo_shared_0_2x1024Value125;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1758_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1767_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1776_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1758_0.x, fxo_ssa_1758_0.x, fxo_ssa_1758_0.x, fxo_ssa_1758_0.x)) < asuint(uint4(fxo_ssa_1767_0.x, fxo_ssa_1767_0.x, fxo_ssa_1767_0.x, fxo_ssa_1767_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1758_0.xy;
-    r2.w = fxo_ssa_1776_0.w;
-    r5.xy = fxo_ssa_1767_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value128 = fxo_shared_0_2x1024[value7].words[0];
+    uint fxo_shared_0_2x1024Value129 = fxo_shared_0_2x1024[value7].words[1];
+    uint fxo_shared_0_2x1024Value130 = fxo_shared_0_2x1024[value14].words[0];
+    uint fxo_shared_0_2x1024Value131 = fxo_shared_0_2x1024[value14].words[1];
+
+    if (fxo_shared_0_2x1024Value128 < fxo_shared_0_2x1024Value130)
+    {
+        fxo_shared_0_2x1024[value7].words[0] = fxo_shared_0_2x1024Value130;
+        fxo_shared_0_2x1024[value7].words[1] = fxo_shared_0_2x1024Value131;
+        fxo_shared_0_2x1024[value14].words[0] = fxo_shared_0_2x1024Value128;
+        fxo_shared_0_2x1024[value14].words[1] = fxo_shared_0_2x1024Value129;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1806_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1815_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1824_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1806_0.x, fxo_ssa_1806_0.x, fxo_ssa_1806_0.x, fxo_ssa_1806_0.x)) < asuint(uint4(fxo_ssa_1815_0.x, fxo_ssa_1815_0.x, fxo_ssa_1815_0.x, fxo_ssa_1815_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1806_0.xy;
-    r2.w = fxo_ssa_1824_0.w;
-    r5.xy = fxo_ssa_1815_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value132 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value133 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value134 = fxo_shared_0_2x1024[value12].words[0];
+    uint fxo_shared_0_2x1024Value135 = fxo_shared_0_2x1024[value12].words[1];
+
+    if (fxo_shared_0_2x1024Value132 < fxo_shared_0_2x1024Value134)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value134;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value135;
+        fxo_shared_0_2x1024[value12].words[0] = fxo_shared_0_2x1024Value132;
+        fxo_shared_0_2x1024[value12].words[1] = fxo_shared_0_2x1024Value133;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1854_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1863_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1872_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1854_0.x, fxo_ssa_1854_0.x, fxo_ssa_1854_0.x, fxo_ssa_1854_0.x)) < asuint(uint4(fxo_ssa_1863_0.x, fxo_ssa_1863_0.x, fxo_ssa_1863_0.x, fxo_ssa_1863_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1854_0.xy;
-    r2.w = fxo_ssa_1872_0.w;
-    r5.xy = fxo_ssa_1863_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value136 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value137 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value138 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value139 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value136 < fxo_shared_0_2x1024Value138)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value138;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value139;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value136;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value137;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1902_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1911_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1920_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1902_0.x, fxo_ssa_1902_0.x, fxo_ssa_1902_0.x, fxo_ssa_1902_0.x)) < asuint(uint4(fxo_ssa_1911_0.x, fxo_ssa_1911_0.x, fxo_ssa_1911_0.x, fxo_ssa_1911_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1902_0.xy;
-    r2.w = fxo_ssa_1920_0.w;
-    r5.xy = fxo_ssa_1911_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value140 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value141 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value142 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value143 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value140 < fxo_shared_0_2x1024Value142)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value142;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value143;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value140;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value141;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1950_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s53 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1968_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1950_0.x, fxo_ssa_1950_0.x, fxo_ssa_1950_0.x, fxo_ssa_1950_0.x)) < asuint(uint4(fxo_tmp_ssa_s53.x, fxo_tmp_ssa_s53.x, fxo_tmp_ssa_s53.x, fxo_tmp_ssa_s53.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1950_0.xy;
-    r2.w = fxo_ssa_1968_0.w;
-    r5.xy = fxo_tmp_ssa_s53.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r6.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r6.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value144 = fxo_shared_0_2x1024[value19].words[0];
+    uint fxo_shared_0_2x1024Value145 = fxo_shared_0_2x1024[value19].words[1];
+    uint fxo_shared_0_2x1024Value146 = fxo_shared_0_2x1024[value24.x].words[0];
+    uint fxo_shared_0_2x1024Value147 = fxo_shared_0_2x1024[value24.x].words[1];
+
+    if (fxo_shared_0_2x1024Value144 < fxo_shared_0_2x1024Value146)
+    {
+        fxo_shared_0_2x1024[value19].words[0] = fxo_shared_0_2x1024Value146;
+        fxo_shared_0_2x1024[value19].words[1] = fxo_shared_0_2x1024Value147;
+        fxo_shared_0_2x1024[value24.x].words[0] = fxo_shared_0_2x1024Value144;
+        fxo_shared_0_2x1024[value24.x].words[1] = fxo_shared_0_2x1024Value145;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1998_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2007_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2016_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1998_0.x, fxo_ssa_1998_0.x, fxo_ssa_1998_0.x, fxo_ssa_1998_0.x)) < asuint(uint4(fxo_ssa_2007_0.x, fxo_ssa_2007_0.x, fxo_ssa_2007_0.x, fxo_ssa_2007_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_1998_0.xy;
-    r2.w = fxo_ssa_2016_0.w;
-    r5.xy = fxo_ssa_2007_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value148 = fxo_shared_0_2x1024[value18].words[0];
+    uint fxo_shared_0_2x1024Value149 = fxo_shared_0_2x1024[value18].words[1];
+    uint fxo_shared_0_2x1024Value150 = fxo_shared_0_2x1024[value25].words[0];
+    uint fxo_shared_0_2x1024Value151 = fxo_shared_0_2x1024[value25].words[1];
+
+    if (fxo_shared_0_2x1024Value148 < fxo_shared_0_2x1024Value150)
+    {
+        fxo_shared_0_2x1024[value18].words[0] = fxo_shared_0_2x1024Value150;
+        fxo_shared_0_2x1024[value18].words[1] = fxo_shared_0_2x1024Value151;
+        fxo_shared_0_2x1024[value25].words[0] = fxo_shared_0_2x1024Value148;
+        fxo_shared_0_2x1024[value25].words[1] = fxo_shared_0_2x1024Value149;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2046_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s57 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2064_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2046_0.x, fxo_ssa_2046_0.x, fxo_ssa_2046_0.x, fxo_ssa_2046_0.x)) < asuint(uint4(fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_2046_0.xy;
-    r2.w = fxo_ssa_2064_0.w;
-    r5.xy = fxo_tmp_ssa_s57.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value152 = fxo_shared_0_2x1024[value17].words[0];
+    uint fxo_shared_0_2x1024Value153 = fxo_shared_0_2x1024[value17].words[1];
+    uint fxo_shared_0_2x1024Value154 = fxo_shared_0_2x1024[value23].words[0];
+    uint fxo_shared_0_2x1024Value155 = fxo_shared_0_2x1024[value23].words[1];
+
+    if (fxo_shared_0_2x1024Value152 < fxo_shared_0_2x1024Value154)
+    {
+        fxo_shared_0_2x1024[value17].words[0] = fxo_shared_0_2x1024Value154;
+        fxo_shared_0_2x1024[value17].words[1] = fxo_shared_0_2x1024Value155;
+        fxo_shared_0_2x1024[value23].words[0] = fxo_shared_0_2x1024Value152;
+        fxo_shared_0_2x1024[value23].words[1] = fxo_shared_0_2x1024Value153;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2094_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2103_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2112_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2094_0.x, fxo_ssa_2094_0.x, fxo_ssa_2094_0.x, fxo_ssa_2094_0.x)) < asuint(uint4(fxo_ssa_2103_0.x, fxo_ssa_2103_0.x, fxo_ssa_2103_0.x, fxo_ssa_2103_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_2094_0.xy;
-    r2.w = fxo_ssa_2112_0.w;
-    r5.xy = fxo_ssa_2103_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value156 = fxo_shared_0_2x1024[value16].words[0];
+    uint fxo_shared_0_2x1024Value157 = fxo_shared_0_2x1024[value16].words[1];
+    uint fxo_shared_0_2x1024Value158 = fxo_shared_0_2x1024[value20.y].words[0];
+    uint fxo_shared_0_2x1024Value159 = fxo_shared_0_2x1024[value20.y].words[1];
+
+    if (fxo_shared_0_2x1024Value156 < fxo_shared_0_2x1024Value158)
+    {
+        fxo_shared_0_2x1024[value16].words[0] = fxo_shared_0_2x1024Value158;
+        fxo_shared_0_2x1024[value16].words[1] = fxo_shared_0_2x1024Value159;
+        fxo_shared_0_2x1024[value20.y].words[0] = fxo_shared_0_2x1024Value156;
+        fxo_shared_0_2x1024[value20.y].words[1] = fxo_shared_0_2x1024Value157;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2142_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2151_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2160_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2142_0.x, fxo_ssa_2142_0.x, fxo_ssa_2142_0.x, fxo_ssa_2142_0.x)) < asuint(uint4(fxo_ssa_2151_0.x, fxo_ssa_2151_0.x, fxo_ssa_2151_0.x, fxo_ssa_2151_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_2142_0.xy;
-    r2.w = fxo_ssa_2160_0.w;
-    r5.xy = fxo_ssa_2151_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value160 = fxo_shared_0_2x1024[value8].words[0];
+    uint fxo_shared_0_2x1024Value161 = fxo_shared_0_2x1024[value8].words[1];
+    uint fxo_shared_0_2x1024Value162 = fxo_shared_0_2x1024[value13.y].words[0];
+    uint fxo_shared_0_2x1024Value163 = fxo_shared_0_2x1024[value13.y].words[1];
+
+    if (fxo_shared_0_2x1024Value160 < fxo_shared_0_2x1024Value162)
+    {
+        fxo_shared_0_2x1024[value8].words[0] = fxo_shared_0_2x1024Value162;
+        fxo_shared_0_2x1024[value8].words[1] = fxo_shared_0_2x1024Value163;
+        fxo_shared_0_2x1024[value13.y].words[0] = fxo_shared_0_2x1024Value160;
+        fxo_shared_0_2x1024[value13.y].words[1] = fxo_shared_0_2x1024Value161;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2190_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2199_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2208_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2190_0.x, fxo_ssa_2190_0.x, fxo_ssa_2190_0.x, fxo_ssa_2190_0.x)) < asuint(uint4(fxo_ssa_2199_0.x, fxo_ssa_2199_0.x, fxo_ssa_2199_0.x, fxo_ssa_2199_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_2190_0.xy;
-    r2.w = fxo_ssa_2208_0.w;
-    r5.xy = fxo_ssa_2199_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value164 = fxo_shared_0_2x1024[value7].words[0];
+    uint fxo_shared_0_2x1024Value165 = fxo_shared_0_2x1024[value7].words[1];
+    uint fxo_shared_0_2x1024Value166 = fxo_shared_0_2x1024[value14].words[0];
+    uint fxo_shared_0_2x1024Value167 = fxo_shared_0_2x1024[value14].words[1];
+
+    if (fxo_shared_0_2x1024Value164 < fxo_shared_0_2x1024Value166)
+    {
+        fxo_shared_0_2x1024[value7].words[0] = fxo_shared_0_2x1024Value166;
+        fxo_shared_0_2x1024[value7].words[1] = fxo_shared_0_2x1024Value167;
+        fxo_shared_0_2x1024[value14].words[0] = fxo_shared_0_2x1024Value164;
+        fxo_shared_0_2x1024[value14].words[1] = fxo_shared_0_2x1024Value165;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2238_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2247_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2256_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2238_0.x, fxo_ssa_2238_0.x, fxo_ssa_2238_0.x, fxo_ssa_2238_0.x)) < asuint(uint4(fxo_ssa_2247_0.x, fxo_ssa_2247_0.x, fxo_ssa_2247_0.x, fxo_ssa_2247_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_2238_0.xy;
-    r2.w = fxo_ssa_2256_0.w;
-    r5.xy = fxo_ssa_2247_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value168 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value169 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value170 = fxo_shared_0_2x1024[value12].words[0];
+    uint fxo_shared_0_2x1024Value171 = fxo_shared_0_2x1024[value12].words[1];
+
+    if (fxo_shared_0_2x1024Value168 < fxo_shared_0_2x1024Value170)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value170;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value171;
+        fxo_shared_0_2x1024[value12].words[0] = fxo_shared_0_2x1024Value168;
+        fxo_shared_0_2x1024[value12].words[1] = fxo_shared_0_2x1024Value169;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2286_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2295_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2304_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2286_0.x, fxo_ssa_2286_0.x, fxo_ssa_2286_0.x, fxo_ssa_2286_0.x)) < asuint(uint4(fxo_ssa_2295_0.x, fxo_ssa_2295_0.x, fxo_ssa_2295_0.x, fxo_ssa_2295_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_2286_0.xy;
-    r2.w = fxo_ssa_2304_0.w;
-    r5.xy = fxo_ssa_2295_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value172 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value173 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value174 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value175 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value172 < fxo_shared_0_2x1024Value174)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value174;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value175;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value172;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value173;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2334_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2343_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2352_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2334_0.x, fxo_ssa_2334_0.x, fxo_ssa_2334_0.x, fxo_ssa_2334_0.x)) < asuint(uint4(fxo_ssa_2343_0.x, fxo_ssa_2343_0.x, fxo_ssa_2343_0.x, fxo_ssa_2343_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_2334_0.xy;
-    r2.w = fxo_ssa_2352_0.w;
-    r5.xy = fxo_ssa_2343_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value176 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value177 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value178 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value179 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value176 < fxo_shared_0_2x1024Value178)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value178;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value179;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value176;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value177;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r0.y = ((r0.yyyy & (1024u).xxxx)).y;
-    uint4 fxo_tmp_ssa_s59 = ((uint4)((asuint(r0.yyyy) & ~(((0xffffffffu >> ((32u - min(asuint((9u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((9u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint((0u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((9u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((9u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u)))));
-    r0.y = fxo_tmp_ssa_s59.y;
-    r0.y = (asint((r0.yyyy + (512u).xxxx))).y;
-    uint4 fxo_tmp_ssa_s60 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s61 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(uint4((asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4((asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(uint4((asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(uint4((asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x, (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s62 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y)) < asuint(uint4(fxo_tmp_ssa_s61.x, fxo_tmp_ssa_s61.x, fxo_tmp_ssa_s61.x, fxo_tmp_ssa_s61.x)))) ? 0xffffffffu : 0u)));
-    r2.x = (asuint(r0.yyyy) ^ asuint((1023u).xxxx)).x;
-    r2.y = fxo_tmp_ssa_s60.y;
-    r2.w = fxo_tmp_ssa_s60.w;
-    r3.y = fxo_tmp_ssa_s62.y;
-    r5.xy = fxo_tmp_ssa_s61.xy;
-    if (asuint((r3.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r0.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.ywyy).x;
-        fxo_shared_3_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.ywyy).y;
+
+    uint value26 = ((groupIndex & 511u) | (value1 & 1024u & 0xfffffe00u)) + 512u;
+    uint value27 = value26 ^ 1023u;
+    uint fxo_shared_0_2x1024Value180 = fxo_shared_0_2x1024[value26].words[0];
+    uint fxo_shared_0_2x1024Value181 = fxo_shared_0_2x1024[value26].words[1];
+    uint fxo_shared_0_2x1024Value182 = fxo_shared_0_2x1024[value27].words[0];
+    uint fxo_shared_0_2x1024Value183 = fxo_shared_0_2x1024[value27].words[1];
+
+    if (fxo_shared_0_2x1024Value180 < fxo_shared_0_2x1024Value182)
+    {
+        fxo_shared_0_2x1024[value26].words[0] = fxo_shared_0_2x1024Value182;
+        fxo_shared_0_2x1024[value26].words[1] = fxo_shared_0_2x1024Value183;
+        fxo_shared_0_2x1024[value27].words[0] = fxo_shared_0_2x1024Value180;
+        fxo_shared_0_2x1024[value27].words[1] = fxo_shared_0_2x1024Value181;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2461_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s63 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2479_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2461_0.x, fxo_ssa_2461_0.x, fxo_ssa_2461_0.x, fxo_ssa_2461_0.x)) < asuint(uint4(fxo_tmp_ssa_s63.x, fxo_tmp_ssa_s63.x, fxo_tmp_ssa_s63.x, fxo_tmp_ssa_s63.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2479_0.y;
-    r2.xy = fxo_ssa_2461_0.xy;
-    r5.xy = fxo_tmp_ssa_s63.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value184 = fxo_shared_0_2x1024[value19].words[0];
+    uint fxo_shared_0_2x1024Value185 = fxo_shared_0_2x1024[value19].words[1];
+    uint fxo_shared_0_2x1024Value186 = fxo_shared_0_2x1024[value24.y].words[0];
+    uint fxo_shared_0_2x1024Value187 = fxo_shared_0_2x1024[value24.y].words[1];
+
+    if (fxo_shared_0_2x1024Value184 < fxo_shared_0_2x1024Value186)
+    {
+        fxo_shared_0_2x1024[value19].words[0] = fxo_shared_0_2x1024Value186;
+        fxo_shared_0_2x1024[value19].words[1] = fxo_shared_0_2x1024Value187;
+        fxo_shared_0_2x1024[value24.y].words[0] = fxo_shared_0_2x1024Value184;
+        fxo_shared_0_2x1024[value24.y].words[1] = fxo_shared_0_2x1024Value185;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2509_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2518_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2527_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2509_0.x, fxo_ssa_2509_0.x, fxo_ssa_2509_0.x, fxo_ssa_2509_0.x)) < asuint(uint4(fxo_ssa_2518_0.x, fxo_ssa_2518_0.x, fxo_ssa_2518_0.x, fxo_ssa_2518_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2527_0.y;
-    r2.xy = fxo_ssa_2509_0.xy;
-    r5.xy = fxo_ssa_2518_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_3_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_3_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value188 = fxo_shared_0_2x1024[value18].words[0];
+    uint fxo_shared_0_2x1024Value189 = fxo_shared_0_2x1024[value18].words[1];
+    uint fxo_shared_0_2x1024Value190 = fxo_shared_0_2x1024[value25].words[0];
+    uint fxo_shared_0_2x1024Value191 = fxo_shared_0_2x1024[value25].words[1];
+
+    if (fxo_shared_0_2x1024Value188 < fxo_shared_0_2x1024Value190)
+    {
+        fxo_shared_0_2x1024[value18].words[0] = fxo_shared_0_2x1024Value190;
+        fxo_shared_0_2x1024[value18].words[1] = fxo_shared_0_2x1024Value191;
+        fxo_shared_0_2x1024[value25].words[0] = fxo_shared_0_2x1024Value188;
+        fxo_shared_0_2x1024[value25].words[1] = fxo_shared_0_2x1024Value189;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2557_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s65 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2575_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2557_0.x, fxo_ssa_2557_0.x, fxo_ssa_2557_0.x, fxo_ssa_2557_0.x)) < asuint(uint4(fxo_tmp_ssa_s65.z, fxo_tmp_ssa_s65.z, fxo_tmp_ssa_s65.z, fxo_tmp_ssa_s65.z)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2575_0.y;
-    r2.xy = fxo_ssa_2557_0.xy;
-    r4.zw = fxo_tmp_ssa_s65.zw;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.zwzz).x;
-        fxo_shared_3_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.zwzz).y;
-        fxo_shared_3_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value192 = fxo_shared_0_2x1024[value17].words[0];
+    uint fxo_shared_0_2x1024Value193 = fxo_shared_0_2x1024[value17].words[1];
+    uint fxo_shared_0_2x1024Value194 = fxo_shared_0_2x1024[value23].words[0];
+    uint fxo_shared_0_2x1024Value195 = fxo_shared_0_2x1024[value23].words[1];
+
+    if (fxo_shared_0_2x1024Value192 < fxo_shared_0_2x1024Value194)
+    {
+        fxo_shared_0_2x1024[value17].words[0] = fxo_shared_0_2x1024Value194;
+        fxo_shared_0_2x1024[value17].words[1] = fxo_shared_0_2x1024Value195;
+        fxo_shared_0_2x1024[value23].words[0] = fxo_shared_0_2x1024Value192;
+        fxo_shared_0_2x1024[value23].words[1] = fxo_shared_0_2x1024Value193;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2605_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s67 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2623_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2605_0.x, fxo_ssa_2605_0.x, fxo_ssa_2605_0.x, fxo_ssa_2605_0.x)) < asuint(uint4(fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.y, fxo_tmp_ssa_s67.y)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2623_0.y;
-    r2.xy = fxo_ssa_2605_0.xy;
-    r4.yz = fxo_tmp_ssa_s67.yz;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.yzyy).x;
-        fxo_shared_3_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.yzyy).y;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value196 = fxo_shared_0_2x1024[value16].words[0];
+    uint fxo_shared_0_2x1024Value197 = fxo_shared_0_2x1024[value16].words[1];
+    uint fxo_shared_0_2x1024Value198 = fxo_shared_0_2x1024[value20.y].words[0];
+    uint fxo_shared_0_2x1024Value199 = fxo_shared_0_2x1024[value20.y].words[1];
+
+    if (fxo_shared_0_2x1024Value196 < fxo_shared_0_2x1024Value198)
+    {
+        fxo_shared_0_2x1024[value16].words[0] = fxo_shared_0_2x1024Value198;
+        fxo_shared_0_2x1024[value16].words[1] = fxo_shared_0_2x1024Value199;
+        fxo_shared_0_2x1024[value20.y].words[0] = fxo_shared_0_2x1024Value196;
+        fxo_shared_0_2x1024[value20.y].words[1] = fxo_shared_0_2x1024Value197;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2653_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2662_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2671_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2653_0.x, fxo_ssa_2653_0.x, fxo_ssa_2653_0.x, fxo_ssa_2653_0.x)) < asuint(uint4(fxo_ssa_2662_0.x, fxo_ssa_2662_0.x, fxo_ssa_2662_0.x, fxo_ssa_2662_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2671_0.y;
-    r2.xy = fxo_ssa_2653_0.xy;
-    r4.xy = fxo_ssa_2662_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_3_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value200 = fxo_shared_0_2x1024[value8].words[0];
+    uint fxo_shared_0_2x1024Value201 = fxo_shared_0_2x1024[value8].words[1];
+    uint fxo_shared_0_2x1024Value202 = fxo_shared_0_2x1024[value13.y].words[0];
+    uint fxo_shared_0_2x1024Value203 = fxo_shared_0_2x1024[value13.y].words[1];
+
+    if (fxo_shared_0_2x1024Value200 < fxo_shared_0_2x1024Value202)
+    {
+        fxo_shared_0_2x1024[value8].words[0] = fxo_shared_0_2x1024Value202;
+        fxo_shared_0_2x1024[value8].words[1] = fxo_shared_0_2x1024Value203;
+        fxo_shared_0_2x1024[value13.y].words[0] = fxo_shared_0_2x1024Value200;
+        fxo_shared_0_2x1024[value13.y].words[1] = fxo_shared_0_2x1024Value201;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2701_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s69 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2719_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2701_0.x, fxo_ssa_2701_0.x, fxo_ssa_2701_0.x, fxo_ssa_2701_0.x)) < asuint(uint4(fxo_tmp_ssa_s69.y, fxo_tmp_ssa_s69.y, fxo_tmp_ssa_s69.y, fxo_tmp_ssa_s69.y)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2719_0.y;
-    r2.xy = fxo_ssa_2701_0.xy;
-    r3.y = fxo_tmp_ssa_s69.y;
-    r3.w = fxo_tmp_ssa_s69.w;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.ywyy).x;
-        fxo_shared_3_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.ywyy).y;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value204 = fxo_shared_0_2x1024[value7].words[0];
+    uint fxo_shared_0_2x1024Value205 = fxo_shared_0_2x1024[value7].words[1];
+    uint fxo_shared_0_2x1024Value206 = fxo_shared_0_2x1024[value14].words[0];
+    uint fxo_shared_0_2x1024Value207 = fxo_shared_0_2x1024[value14].words[1];
+
+    if (fxo_shared_0_2x1024Value204 < fxo_shared_0_2x1024Value206)
+    {
+        fxo_shared_0_2x1024[value7].words[0] = fxo_shared_0_2x1024Value206;
+        fxo_shared_0_2x1024[value7].words[1] = fxo_shared_0_2x1024Value207;
+        fxo_shared_0_2x1024[value14].words[0] = fxo_shared_0_2x1024Value204;
+        fxo_shared_0_2x1024[value14].words[1] = fxo_shared_0_2x1024Value205;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s71 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2758_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2767_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s71.z, fxo_tmp_ssa_s71.z, fxo_tmp_ssa_s71.z, fxo_tmp_ssa_s71.z)) < asuint(uint4(fxo_ssa_2758_0.x, fxo_ssa_2758_0.x, fxo_ssa_2758_0.x, fxo_ssa_2758_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2767_0.y;
-    r1.zw = fxo_tmp_ssa_s71.zw;
-    r2.xy = fxo_ssa_2758_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_3_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
+
+    uint fxo_shared_0_2x1024Value208 = fxo_shared_0_2x1024[value6].words[0];
+    uint fxo_shared_0_2x1024Value209 = fxo_shared_0_2x1024[value6].words[1];
+    uint fxo_shared_0_2x1024Value210 = fxo_shared_0_2x1024[value12].words[0];
+    uint fxo_shared_0_2x1024Value211 = fxo_shared_0_2x1024[value12].words[1];
+
+    if (fxo_shared_0_2x1024Value208 < fxo_shared_0_2x1024Value210)
+    {
+        fxo_shared_0_2x1024[value6].words[0] = fxo_shared_0_2x1024Value210;
+        fxo_shared_0_2x1024[value6].words[1] = fxo_shared_0_2x1024Value211;
+        fxo_shared_0_2x1024[value12].words[0] = fxo_shared_0_2x1024Value208;
+        fxo_shared_0_2x1024[value12].words[1] = fxo_shared_0_2x1024Value209;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s73 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s74 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s75 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s73.y, fxo_tmp_ssa_s73.y, fxo_tmp_ssa_s73.y, fxo_tmp_ssa_s73.y)) < asuint(uint4(fxo_tmp_ssa_s74.x, fxo_tmp_ssa_s74.x, fxo_tmp_ssa_s74.x, fxo_tmp_ssa_s74.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_tmp_ssa_s75.y;
-    r1.yz = fxo_tmp_ssa_s73.yz;
-    r2.xy = fxo_tmp_ssa_s74.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_3_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.yzyy).x;
-        fxo_shared_3_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.yzyy).y;
+
+    uint fxo_shared_0_2x1024Value212 = fxo_shared_0_2x1024[value5].words[0];
+    uint fxo_shared_0_2x1024Value213 = fxo_shared_0_2x1024[value5].words[1];
+    uint fxo_shared_0_2x1024Value214 = fxo_shared_0_2x1024[value9.y].words[0];
+    uint fxo_shared_0_2x1024Value215 = fxo_shared_0_2x1024[value9.y].words[1];
+
+    if (fxo_shared_0_2x1024Value212 < fxo_shared_0_2x1024Value214)
+    {
+        fxo_shared_0_2x1024[value5].words[0] = fxo_shared_0_2x1024Value214;
+        fxo_shared_0_2x1024[value5].words[1] = fxo_shared_0_2x1024Value215;
+        fxo_shared_0_2x1024[value9.y].words[0] = fxo_shared_0_2x1024Value212;
+        fxo_shared_0_2x1024[value9.y].words[1] = fxo_shared_0_2x1024Value213;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2845_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2854_0 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2863_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2845_0.x, fxo_ssa_2845_0.x, fxo_ssa_2845_0.x, fxo_ssa_2845_0.x)) < asuint(uint4(fxo_ssa_2854_0.z, fxo_ssa_2854_0.z, fxo_ssa_2854_0.z, fxo_ssa_2854_0.z)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2863_0.y;
-    r1.xy = fxo_ssa_2845_0.xy;
-    r1.zw = fxo_ssa_2854_0.zw;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_3_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_3_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint fxo_shared_0_2x1024Value216 = fxo_shared_0_2x1024[value2].words[0];
+    uint fxo_shared_0_2x1024Value217 = fxo_shared_0_2x1024[value2].words[1];
+    uint fxo_shared_0_2x1024Value218 = fxo_shared_0_2x1024[value3].words[0];
+    uint fxo_shared_0_2x1024Value219 = fxo_shared_0_2x1024[value3].words[1];
+
+    if (fxo_shared_0_2x1024Value216 < fxo_shared_0_2x1024Value218)
+    {
+        fxo_shared_0_2x1024[value2].words[0] = fxo_shared_0_2x1024Value218;
+        fxo_shared_0_2x1024[value2].words[1] = fxo_shared_0_2x1024Value219;
+        fxo_shared_0_2x1024[value3].words[0] = fxo_shared_0_2x1024Value216;
+        fxo_shared_0_2x1024[value3].words[1] = fxo_shared_0_2x1024Value217;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s76 = asuint((asfloat(uint4(fxo_shared_3_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_3_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_3_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s76.y, fxo_tmp_ssa_s76.y, fxo_tmp_ssa_s76.y, fxo_tmp_ssa_s76.y)).x;
-    g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s76.z, fxo_tmp_ssa_s76.z, fxo_tmp_ssa_s76.z, fxo_tmp_ssa_s76.z)).x;
-    r0.yz = fxo_tmp_ssa_s76.yz;
-    return;
+
+    uint fxo_shared_0_2x1024Value220 = fxo_shared_0_2x1024[value].words[0];
+    uint fxo_shared_0_2x1024Value221 = fxo_shared_0_2x1024[value].words[1];
+
+    g_keys[value] = fxo_shared_0_2x1024Value220;
+    g_values[value] = fxo_shared_0_2x1024Value221;
 }
-
 
 [numthreads(128, 1, 1)]
 void fxo_entry1(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
+    uint value = groupID.x * 128u + groupIndex;
+    bool condition = value < g_keysCount;
+    uint keysValue = g_keys[value];
+    uint valuesValue = g_values[value];
 
-    r0.x = (((uint4(groupID, 0u).xxxx * (128u).xxxx) + groupIndex.xxxx)).x;
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(r0.xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s2.x)) : float4(0.0f, asfloat(4294967295u), asfloat(4294967295u), 0.0f)));
-    fxo_shared_0_0[(groupID.x * 128u + groupIndex)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x;
-    fxo_shared_0_0[(groupID.x * 128u + groupIndex)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).y;
+    fxo_shared_0_2x128[value].words[0] = condition ? keysValue : 0xffffffffu;
+    fxo_shared_0_2x128[value].words[1] = condition ? valuesValue : 0xffffffffu;
     GroupMemoryBarrierWithGroupSync();
-    r0.yz = fxo_tmp_ssa_s4.yz;
-    r1.x = fxo_tmp_ssa_s2.x;
-    r1.y = fxo_tmp_ssa_s3.y;
-    r0.y = (groupIndex.xxxx << ((1u).xxxx & 31u)).y;
-    int4 fxo_tmp_expr_s5 = (groupIndex.xxxx * (2u).xxxx);
-    int4 fxo_tmp_expr_s6 = (fxo_tmp_expr_s5 + (1u).xxxx);
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s8 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x)) < asuint(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z)))) ? 0xffffffffu : 0u)));
-    r0.z = asuint(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx)).z;
-    r0.w = (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w;
-    r1.xy = fxo_tmp_ssa_s7.xy;
-    r1.zw = fxo_tmp_ssa_s8.zw;
-    r2.x = fxo_tmp_ssa_s9.x;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint value1 = groupIndex << 1u;
+    uint value2 = groupIndex * 2u + 1u;
+    uint value3 = value2 ^ 1u;
+    uint fxo_shared_0_2x128Value = fxo_shared_0_2x128[value2].words[0];
+    uint fxo_shared_0_2x128Value1 = fxo_shared_0_2x128[value2].words[1];
+    uint fxo_shared_0_2x128Value2 = fxo_shared_0_2x128[value3].words[0];
+    uint fxo_shared_0_2x128Value3 = fxo_shared_0_2x128[value3].words[1];
+
+    if (fxo_shared_0_2x128Value < fxo_shared_0_2x128Value2)
+    {
+        fxo_shared_0_2x128[value2].words[0] = fxo_shared_0_2x128Value2;
+        fxo_shared_0_2x128[value2].words[1] = fxo_shared_0_2x128Value3;
+        fxo_shared_0_2x128[value3].words[0] = fxo_shared_0_2x128Value;
+        fxo_shared_0_2x128[value3].words[1] = fxo_shared_0_2x128Value1;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r1.xyzw = ((r0.yyyy & uint4(252u, 248u, 240u, 224u))).xyzw;
-    uint4 fxo_tmp_ssa_s10 = ((uint4)((asuint(r1) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r1.xyzw = fxo_tmp_ssa_s10.xyzw;
-    r1.xyzw = (asint((r1 + uint4(2u, 4u, 8u, 16u)))).xyzw;
-    uint4 fxo_ssa_204_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s12 = asuint((asfloat(uint4(fxo_shared_0_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_222_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x)) < asuint(uint4(fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z)))) ? 0xffffffffu : 0u)));
-    r2.xyzw = (asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw;
-    r3.xy = fxo_ssa_204_0.xy;
-    r3.zw = fxo_tmp_ssa_s12.zw;
-    r4.x = fxo_ssa_222_0.x;
-    if (asuint((r4.xxxx).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_0_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_0_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint4 value4 = value1 & uint4(252u, 248u, 240u, 224u);
+    uint value5 = ((groupIndex & 1u) | (value4.x & 0xfffffffeu)) + 2u;
+    uint value6 = ((groupIndex & 3u) | (value4.y & 0xfffffffcu)) + 4u;
+    uint value7 = ((groupIndex & 7u) | (value4.z & 0xfffffff8u)) + 8u;
+    uint value8 = ((groupIndex & 15u) | (value4.w & 0xfffffff0u)) + 16u;
+    uint value10 = value6 ^ 7u;
+    uint2 value9 = value5 ^ uint2(3u, 2u);
+    uint value11 = value7 ^ 15u;
+    uint fxo_shared_0_2x128Value4 = fxo_shared_0_2x128[value5].words[0];
+    uint fxo_shared_0_2x128Value5 = fxo_shared_0_2x128[value5].words[1];
+    uint fxo_shared_0_2x128Value6 = fxo_shared_0_2x128[value9.x].words[0];
+    uint fxo_shared_0_2x128Value7 = fxo_shared_0_2x128[value9.x].words[1];
+
+    if (fxo_shared_0_2x128Value4 < fxo_shared_0_2x128Value6)
+    {
+        fxo_shared_0_2x128[value5].words[0] = fxo_shared_0_2x128Value6;
+        fxo_shared_0_2x128[value5].words[1] = fxo_shared_0_2x128Value7;
+        fxo_shared_0_2x128[value9.x].words[0] = fxo_shared_0_2x128Value4;
+        fxo_shared_0_2x128[value9.x].words[1] = fxo_shared_0_2x128Value5;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_252_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_261_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_270_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x)) < asuint(uint4(fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_270_0.x;
-    r3.xy = fxo_ssa_252_0.xy;
-    r3.zw = fxo_ssa_261_0.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x128Value8 = fxo_shared_0_2x128[value2].words[0];
+    uint fxo_shared_0_2x128Value9 = fxo_shared_0_2x128[value2].words[1];
+    uint fxo_shared_0_2x128Value10 = fxo_shared_0_2x128[value3].words[0];
+    uint fxo_shared_0_2x128Value11 = fxo_shared_0_2x128[value3].words[1];
+
+    if (fxo_shared_0_2x128Value8 < fxo_shared_0_2x128Value10)
+    {
+        fxo_shared_0_2x128[value2].words[0] = fxo_shared_0_2x128Value10;
+        fxo_shared_0_2x128[value2].words[1] = fxo_shared_0_2x128Value11;
+        fxo_shared_0_2x128[value3].words[0] = fxo_shared_0_2x128Value8;
+        fxo_shared_0_2x128[value3].words[1] = fxo_shared_0_2x128Value9;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_300_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_309_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_318_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x)) < asuint(uint4(fxo_ssa_309_0.z, fxo_ssa_309_0.z, fxo_ssa_309_0.z, fxo_ssa_309_0.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_318_0.x;
-    r3.xy = fxo_ssa_300_0.xy;
-    r3.zw = fxo_ssa_309_0.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_0_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_0_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x128Value12 = fxo_shared_0_2x128[value6].words[0];
+    uint fxo_shared_0_2x128Value13 = fxo_shared_0_2x128[value6].words[1];
+    uint fxo_shared_0_2x128Value14 = fxo_shared_0_2x128[value10].words[0];
+    uint fxo_shared_0_2x128Value15 = fxo_shared_0_2x128[value10].words[1];
+
+    if (fxo_shared_0_2x128Value12 < fxo_shared_0_2x128Value14)
+    {
+        fxo_shared_0_2x128[value6].words[0] = fxo_shared_0_2x128Value14;
+        fxo_shared_0_2x128[value6].words[1] = fxo_shared_0_2x128Value15;
+        fxo_shared_0_2x128[value10].words[0] = fxo_shared_0_2x128Value12;
+        fxo_shared_0_2x128[value10].words[1] = fxo_shared_0_2x128Value13;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_348_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_357_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_366_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x)) < asuint(uint4(fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_348_0.xy;
-    r3.xy = fxo_ssa_357_0.xy;
-    r3.z = fxo_ssa_366_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value16 = fxo_shared_0_2x128[value5].words[0];
+    uint fxo_shared_0_2x128Value17 = fxo_shared_0_2x128[value5].words[1];
+    uint fxo_shared_0_2x128Value18 = fxo_shared_0_2x128[value9.y].words[0];
+    uint fxo_shared_0_2x128Value19 = fxo_shared_0_2x128[value9.y].words[1];
+
+    if (fxo_shared_0_2x128Value16 < fxo_shared_0_2x128Value18)
+    {
+        fxo_shared_0_2x128[value5].words[0] = fxo_shared_0_2x128Value18;
+        fxo_shared_0_2x128[value5].words[1] = fxo_shared_0_2x128Value19;
+        fxo_shared_0_2x128[value9.y].words[0] = fxo_shared_0_2x128Value16;
+        fxo_shared_0_2x128[value9.y].words[1] = fxo_shared_0_2x128Value17;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_396_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_405_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_414_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x)) < asuint(uint4(fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_396_0.xy;
-    r3.xy = fxo_ssa_405_0.xy;
-    r3.z = fxo_ssa_414_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value20 = fxo_shared_0_2x128[value2].words[0];
+    uint fxo_shared_0_2x128Value21 = fxo_shared_0_2x128[value2].words[1];
+    uint fxo_shared_0_2x128Value22 = fxo_shared_0_2x128[value3].words[0];
+    uint fxo_shared_0_2x128Value23 = fxo_shared_0_2x128[value3].words[1];
+
+    if (fxo_shared_0_2x128Value20 < fxo_shared_0_2x128Value22)
+    {
+        fxo_shared_0_2x128[value2].words[0] = fxo_shared_0_2x128Value22;
+        fxo_shared_0_2x128[value2].words[1] = fxo_shared_0_2x128Value23;
+        fxo_shared_0_2x128[value3].words[0] = fxo_shared_0_2x128Value20;
+        fxo_shared_0_2x128[value3].words[1] = fxo_shared_0_2x128Value21;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_444_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s25 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_462_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x)) < asuint(uint4(fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_444_0.xy;
-    r3.xy = fxo_tmp_ssa_s25.xy;
-    r3.z = fxo_ssa_462_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_0_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value24 = fxo_shared_0_2x128[value7].words[0];
+    uint fxo_shared_0_2x128Value25 = fxo_shared_0_2x128[value7].words[1];
+    uint fxo_shared_0_2x128Value26 = fxo_shared_0_2x128[value11].words[0];
+    uint fxo_shared_0_2x128Value27 = fxo_shared_0_2x128[value11].words[1];
+
+    if (fxo_shared_0_2x128Value24 < fxo_shared_0_2x128Value26)
+    {
+        fxo_shared_0_2x128[value7].words[0] = fxo_shared_0_2x128Value26;
+        fxo_shared_0_2x128[value7].words[1] = fxo_shared_0_2x128Value27;
+        fxo_shared_0_2x128[value11].words[0] = fxo_shared_0_2x128Value24;
+        fxo_shared_0_2x128[value11].words[1] = fxo_shared_0_2x128Value25;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_502_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s27 = asuint((asfloat(uint4(fxo_shared_0_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_520_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x)) < asuint(uint4(fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_502_0.xy;
-    r2.w = fxo_ssa_520_0.w;
-    r3.xyzw = (asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw;
-    r4.xy = fxo_tmp_ssa_s27.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint value12 = value6 ^ 4u;
+    uint value14 = value7 ^ 8u;
+    uint2 value13 = value8 ^ uint2(31u, 16u);
+    uint fxo_shared_0_2x128Value28 = fxo_shared_0_2x128[value6].words[0];
+    uint fxo_shared_0_2x128Value29 = fxo_shared_0_2x128[value6].words[1];
+    uint fxo_shared_0_2x128Value30 = fxo_shared_0_2x128[value12].words[0];
+    uint fxo_shared_0_2x128Value31 = fxo_shared_0_2x128[value12].words[1];
+
+    if (fxo_shared_0_2x128Value28 < fxo_shared_0_2x128Value30)
+    {
+        fxo_shared_0_2x128[value6].words[0] = fxo_shared_0_2x128Value30;
+        fxo_shared_0_2x128[value6].words[1] = fxo_shared_0_2x128Value31;
+        fxo_shared_0_2x128[value12].words[0] = fxo_shared_0_2x128Value28;
+        fxo_shared_0_2x128[value12].words[1] = fxo_shared_0_2x128Value29;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_550_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_559_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_568_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x)) < asuint(uint4(fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_550_0.xy;
-    r2.w = fxo_ssa_568_0.w;
-    r4.xy = fxo_ssa_559_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value32 = fxo_shared_0_2x128[value5].words[0];
+    uint fxo_shared_0_2x128Value33 = fxo_shared_0_2x128[value5].words[1];
+    uint fxo_shared_0_2x128Value34 = fxo_shared_0_2x128[value9.y].words[0];
+    uint fxo_shared_0_2x128Value35 = fxo_shared_0_2x128[value9.y].words[1];
+
+    if (fxo_shared_0_2x128Value32 < fxo_shared_0_2x128Value34)
+    {
+        fxo_shared_0_2x128[value5].words[0] = fxo_shared_0_2x128Value34;
+        fxo_shared_0_2x128[value5].words[1] = fxo_shared_0_2x128Value35;
+        fxo_shared_0_2x128[value9.y].words[0] = fxo_shared_0_2x128Value32;
+        fxo_shared_0_2x128[value9.y].words[1] = fxo_shared_0_2x128Value33;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_598_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_607_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_616_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x)) < asuint(uint4(fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_598_0.xy;
-    r2.w = fxo_ssa_616_0.w;
-    r4.xy = fxo_ssa_607_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value36 = fxo_shared_0_2x128[value2].words[0];
+    uint fxo_shared_0_2x128Value37 = fxo_shared_0_2x128[value2].words[1];
+    uint fxo_shared_0_2x128Value38 = fxo_shared_0_2x128[value3].words[0];
+    uint fxo_shared_0_2x128Value39 = fxo_shared_0_2x128[value3].words[1];
+
+    if (fxo_shared_0_2x128Value36 < fxo_shared_0_2x128Value38)
+    {
+        fxo_shared_0_2x128[value2].words[0] = fxo_shared_0_2x128Value38;
+        fxo_shared_0_2x128[value2].words[1] = fxo_shared_0_2x128Value39;
+        fxo_shared_0_2x128[value3].words[0] = fxo_shared_0_2x128Value36;
+        fxo_shared_0_2x128[value3].words[1] = fxo_shared_0_2x128Value37;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_646_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s30 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_664_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x)) < asuint(uint4(fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_646_0.xy;
-    r2.w = fxo_ssa_664_0.w;
-    r4.xy = fxo_tmp_ssa_s30.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value40 = fxo_shared_0_2x128[value8].words[0];
+    uint fxo_shared_0_2x128Value41 = fxo_shared_0_2x128[value8].words[1];
+    uint fxo_shared_0_2x128Value42 = fxo_shared_0_2x128[value13.x].words[0];
+    uint fxo_shared_0_2x128Value43 = fxo_shared_0_2x128[value13.x].words[1];
+
+    if (fxo_shared_0_2x128Value40 < fxo_shared_0_2x128Value42)
+    {
+        fxo_shared_0_2x128[value8].words[0] = fxo_shared_0_2x128Value42;
+        fxo_shared_0_2x128[value8].words[1] = fxo_shared_0_2x128Value43;
+        fxo_shared_0_2x128[value13.x].words[0] = fxo_shared_0_2x128Value40;
+        fxo_shared_0_2x128[value13.x].words[1] = fxo_shared_0_2x128Value41;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_694_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_703_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_712_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x)) < asuint(uint4(fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_694_0.xy;
-    r2.w = fxo_ssa_712_0.w;
-    r4.xy = fxo_ssa_703_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value44 = fxo_shared_0_2x128[value7].words[0];
+    uint fxo_shared_0_2x128Value45 = fxo_shared_0_2x128[value7].words[1];
+    uint fxo_shared_0_2x128Value46 = fxo_shared_0_2x128[value14].words[0];
+    uint fxo_shared_0_2x128Value47 = fxo_shared_0_2x128[value14].words[1];
+
+    if (fxo_shared_0_2x128Value44 < fxo_shared_0_2x128Value46)
+    {
+        fxo_shared_0_2x128[value7].words[0] = fxo_shared_0_2x128Value46;
+        fxo_shared_0_2x128[value7].words[1] = fxo_shared_0_2x128Value47;
+        fxo_shared_0_2x128[value14].words[0] = fxo_shared_0_2x128Value44;
+        fxo_shared_0_2x128[value14].words[1] = fxo_shared_0_2x128Value45;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_742_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_751_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_760_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x)) < asuint(uint4(fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_742_0.xy;
-    r2.w = fxo_ssa_760_0.w;
-    r4.xy = fxo_ssa_751_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value48 = fxo_shared_0_2x128[value6].words[0];
+    uint fxo_shared_0_2x128Value49 = fxo_shared_0_2x128[value6].words[1];
+    uint fxo_shared_0_2x128Value50 = fxo_shared_0_2x128[value12].words[0];
+    uint fxo_shared_0_2x128Value51 = fxo_shared_0_2x128[value12].words[1];
+
+    if (fxo_shared_0_2x128Value48 < fxo_shared_0_2x128Value50)
+    {
+        fxo_shared_0_2x128[value6].words[0] = fxo_shared_0_2x128Value50;
+        fxo_shared_0_2x128[value6].words[1] = fxo_shared_0_2x128Value51;
+        fxo_shared_0_2x128[value12].words[0] = fxo_shared_0_2x128Value48;
+        fxo_shared_0_2x128[value12].words[1] = fxo_shared_0_2x128Value49;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_790_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_799_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_808_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x)) < asuint(uint4(fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_790_0.xy;
-    r2.w = fxo_ssa_808_0.w;
-    r4.xy = fxo_ssa_799_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value52 = fxo_shared_0_2x128[value5].words[0];
+    uint fxo_shared_0_2x128Value53 = fxo_shared_0_2x128[value5].words[1];
+    uint fxo_shared_0_2x128Value54 = fxo_shared_0_2x128[value9.y].words[0];
+    uint fxo_shared_0_2x128Value55 = fxo_shared_0_2x128[value9.y].words[1];
+
+    if (fxo_shared_0_2x128Value52 < fxo_shared_0_2x128Value54)
+    {
+        fxo_shared_0_2x128[value5].words[0] = fxo_shared_0_2x128Value54;
+        fxo_shared_0_2x128[value5].words[1] = fxo_shared_0_2x128Value55;
+        fxo_shared_0_2x128[value9.y].words[0] = fxo_shared_0_2x128Value52;
+        fxo_shared_0_2x128[value9.y].words[1] = fxo_shared_0_2x128Value53;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_838_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_847_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_856_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x)) < asuint(uint4(fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_838_0.xy;
-    r2.w = fxo_ssa_856_0.w;
-    r4.xy = fxo_ssa_847_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value56 = fxo_shared_0_2x128[value2].words[0];
+    uint fxo_shared_0_2x128Value57 = fxo_shared_0_2x128[value2].words[1];
+    uint fxo_shared_0_2x128Value58 = fxo_shared_0_2x128[value3].words[0];
+    uint fxo_shared_0_2x128Value59 = fxo_shared_0_2x128[value3].words[1];
+
+    if (fxo_shared_0_2x128Value56 < fxo_shared_0_2x128Value58)
+    {
+        fxo_shared_0_2x128[value2].words[0] = fxo_shared_0_2x128Value58;
+        fxo_shared_0_2x128[value2].words[1] = fxo_shared_0_2x128Value59;
+        fxo_shared_0_2x128[value3].words[0] = fxo_shared_0_2x128Value56;
+        fxo_shared_0_2x128[value3].words[1] = fxo_shared_0_2x128Value57;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r2.xyw = ((r0.yyyy & uint4(192u, 128u, 0u, 192u))).xyw;
-    uint4 fxo_tmp_ssa_s36 = ((uint4)((asuint(r2.xyxw) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 0u, 5u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 0u, 5u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 0u, 5u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 0u, 5u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r2.xy = fxo_tmp_ssa_s36.xy;
-    r2.w = fxo_tmp_ssa_s36.w;
-    r2.xyw = (asint((r2.xyxw + uint4(32u, 64u, 0u, 32u)))).xyw;
-    uint4 fxo_ssa_932_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s38 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4((asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4((asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4((asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4((asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x, (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_950_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x)) < asuint(uint4(fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z, fxo_tmp_ssa_s38.z)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_950_0.y;
-    r4.xyz = (asuint(r2.xywx) ^ asuint(uint4(63u, 127u, 32u, 0u))).xyz;
-    r5.xy = fxo_ssa_932_0.xy;
-    r5.zw = fxo_tmp_ssa_s38.zw;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.zwzz).x;
-        fxo_shared_0_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.zwzz).y;
-        fxo_shared_0_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_0_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint2 value15 = value1 & uint2(192u, 128u);
+    uint value16 = ((groupIndex & 31u) | (value15.x & 0xffffffe0u)) + 32u;
+    uint value17 = ((groupIndex & 63u) | (value15.y & 0xffffffc0u)) + 64u;
+    uint value19 = value17 ^ 127u;
+    uint2 value18 = value16 ^ uint2(63u, 32u);
+    uint fxo_shared_0_2x128Value60 = fxo_shared_0_2x128[value16].words[0];
+    uint fxo_shared_0_2x128Value61 = fxo_shared_0_2x128[value16].words[1];
+    uint fxo_shared_0_2x128Value62 = fxo_shared_0_2x128[value18.x].words[0];
+    uint fxo_shared_0_2x128Value63 = fxo_shared_0_2x128[value18.x].words[1];
+
+    if (fxo_shared_0_2x128Value60 < fxo_shared_0_2x128Value62)
+    {
+        fxo_shared_0_2x128[value16].words[0] = fxo_shared_0_2x128Value62;
+        fxo_shared_0_2x128[value16].words[1] = fxo_shared_0_2x128Value63;
+        fxo_shared_0_2x128[value18.x].words[0] = fxo_shared_0_2x128Value60;
+        fxo_shared_0_2x128[value18.x].words[1] = fxo_shared_0_2x128Value61;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s40 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_989_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_998_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s40.x, fxo_tmp_ssa_s40.x, fxo_tmp_ssa_s40.x, fxo_tmp_ssa_s40.x)) < asuint(uint4(fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_998_0.y;
-    r4.x = fxo_tmp_ssa_s40.x;
-    r4.w = fxo_tmp_ssa_s40.w;
-    r5.xy = fxo_ssa_989_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_0_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_0_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xwxx).x;
-        fxo_shared_0_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xwxx).y;
+
+    uint fxo_shared_0_2x128Value64 = fxo_shared_0_2x128[value8].words[0];
+    uint fxo_shared_0_2x128Value65 = fxo_shared_0_2x128[value8].words[1];
+    uint fxo_shared_0_2x128Value66 = fxo_shared_0_2x128[value13.y].words[0];
+    uint fxo_shared_0_2x128Value67 = fxo_shared_0_2x128[value13.y].words[1];
+
+    if (fxo_shared_0_2x128Value64 < fxo_shared_0_2x128Value66)
+    {
+        fxo_shared_0_2x128[value8].words[0] = fxo_shared_0_2x128Value66;
+        fxo_shared_0_2x128[value8].words[1] = fxo_shared_0_2x128Value67;
+        fxo_shared_0_2x128[value13.y].words[0] = fxo_shared_0_2x128Value64;
+        fxo_shared_0_2x128[value13.y].words[1] = fxo_shared_0_2x128Value65;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s43 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1037_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1046_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x)) < asuint(uint4(fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1046_0.y;
-    r4.x = fxo_tmp_ssa_s43.x;
-    r4.w = fxo_tmp_ssa_s43.w;
-    r5.xy = fxo_ssa_1037_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_0_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xwxx).x;
-        fxo_shared_0_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xwxx).y;
+
+    uint fxo_shared_0_2x128Value68 = fxo_shared_0_2x128[value7].words[0];
+    uint fxo_shared_0_2x128Value69 = fxo_shared_0_2x128[value7].words[1];
+    uint fxo_shared_0_2x128Value70 = fxo_shared_0_2x128[value14].words[0];
+    uint fxo_shared_0_2x128Value71 = fxo_shared_0_2x128[value14].words[1];
+
+    if (fxo_shared_0_2x128Value68 < fxo_shared_0_2x128Value70)
+    {
+        fxo_shared_0_2x128[value7].words[0] = fxo_shared_0_2x128Value70;
+        fxo_shared_0_2x128[value7].words[1] = fxo_shared_0_2x128Value71;
+        fxo_shared_0_2x128[value14].words[0] = fxo_shared_0_2x128Value68;
+        fxo_shared_0_2x128[value14].words[1] = fxo_shared_0_2x128Value69;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1076_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1085_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1094_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x)) < asuint(uint4(fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1094_0.y;
-    r4.x = fxo_ssa_1076_0.x;
-    r4.w = fxo_ssa_1076_0.w;
-    r5.xy = fxo_ssa_1085_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xwxx).x;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xwxx).y;
+
+    uint fxo_shared_0_2x128Value72 = fxo_shared_0_2x128[value6].words[0];
+    uint fxo_shared_0_2x128Value73 = fxo_shared_0_2x128[value6].words[1];
+    uint fxo_shared_0_2x128Value74 = fxo_shared_0_2x128[value12].words[0];
+    uint fxo_shared_0_2x128Value75 = fxo_shared_0_2x128[value12].words[1];
+
+    if (fxo_shared_0_2x128Value72 < fxo_shared_0_2x128Value74)
+    {
+        fxo_shared_0_2x128[value6].words[0] = fxo_shared_0_2x128Value74;
+        fxo_shared_0_2x128[value6].words[1] = fxo_shared_0_2x128Value75;
+        fxo_shared_0_2x128[value12].words[0] = fxo_shared_0_2x128Value72;
+        fxo_shared_0_2x128[value12].words[1] = fxo_shared_0_2x128Value73;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s47 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1133_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1142_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x)) < asuint(uint4(fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1142_0.y;
-    r4.x = fxo_tmp_ssa_s47.x;
-    r4.w = fxo_tmp_ssa_s47.w;
-    r5.xy = fxo_ssa_1133_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xwxx).x;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xwxx).y;
+
+    uint fxo_shared_0_2x128Value76 = fxo_shared_0_2x128[value5].words[0];
+    uint fxo_shared_0_2x128Value77 = fxo_shared_0_2x128[value5].words[1];
+    uint fxo_shared_0_2x128Value78 = fxo_shared_0_2x128[value9.y].words[0];
+    uint fxo_shared_0_2x128Value79 = fxo_shared_0_2x128[value9.y].words[1];
+
+    if (fxo_shared_0_2x128Value76 < fxo_shared_0_2x128Value78)
+    {
+        fxo_shared_0_2x128[value5].words[0] = fxo_shared_0_2x128Value78;
+        fxo_shared_0_2x128[value5].words[1] = fxo_shared_0_2x128Value79;
+        fxo_shared_0_2x128[value9.y].words[0] = fxo_shared_0_2x128Value76;
+        fxo_shared_0_2x128[value9.y].words[1] = fxo_shared_0_2x128Value77;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s50 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1181_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1190_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)) < asuint(uint4(fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1190_0.y;
-    r4.x = fxo_tmp_ssa_s50.x;
-    r4.w = fxo_tmp_ssa_s50.w;
-    r5.xy = fxo_ssa_1181_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xwxx).x;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xwxx).y;
+
+    uint fxo_shared_0_2x128Value80 = fxo_shared_0_2x128[value2].words[0];
+    uint fxo_shared_0_2x128Value81 = fxo_shared_0_2x128[value2].words[1];
+    uint fxo_shared_0_2x128Value82 = fxo_shared_0_2x128[value3].words[0];
+    uint fxo_shared_0_2x128Value83 = fxo_shared_0_2x128[value3].words[1];
+
+    if (fxo_shared_0_2x128Value80 < fxo_shared_0_2x128Value82)
+    {
+        fxo_shared_0_2x128[value2].words[0] = fxo_shared_0_2x128Value82;
+        fxo_shared_0_2x128[value2].words[1] = fxo_shared_0_2x128Value83;
+        fxo_shared_0_2x128[value3].words[0] = fxo_shared_0_2x128Value80;
+        fxo_shared_0_2x128[value3].words[1] = fxo_shared_0_2x128Value81;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1220_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s52 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(uint4(r4.y, r4.y, r4.y, r4.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r4.y, r4.y, r4.y, r4.y)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(uint4(r4.y, r4.y, r4.y, r4.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(uint4(r4.y, r4.y, r4.y, r4.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1238_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x)) < asuint(uint4(fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1238_0.y;
-    r4.x = fxo_ssa_1220_0.x;
-    r4.w = fxo_ssa_1220_0.w;
-    r5.xy = fxo_tmp_ssa_s52.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_0_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_0_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xwxx).x;
-        fxo_shared_0_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xwxx).y;
+
+    uint fxo_shared_0_2x128Value84 = fxo_shared_0_2x128[value17].words[0];
+    uint fxo_shared_0_2x128Value85 = fxo_shared_0_2x128[value17].words[1];
+    uint fxo_shared_0_2x128Value86 = fxo_shared_0_2x128[value19].words[0];
+    uint fxo_shared_0_2x128Value87 = fxo_shared_0_2x128[value19].words[1];
+
+    if (fxo_shared_0_2x128Value84 < fxo_shared_0_2x128Value86)
+    {
+        fxo_shared_0_2x128[value17].words[0] = fxo_shared_0_2x128Value86;
+        fxo_shared_0_2x128[value17].words[1] = fxo_shared_0_2x128Value87;
+        fxo_shared_0_2x128[value19].words[0] = fxo_shared_0_2x128Value84;
+        fxo_shared_0_2x128[value19].words[1] = fxo_shared_0_2x128Value85;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1268_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s54 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1286_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x)) < asuint(uint4(fxo_tmp_ssa_s54.x, fxo_tmp_ssa_s54.x, fxo_tmp_ssa_s54.x, fxo_tmp_ssa_s54.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1286_0.y;
-    r2.xy = fxo_ssa_1268_0.xy;
-    r4.xy = fxo_tmp_ssa_s54.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value88 = fxo_shared_0_2x128[value16].words[0];
+    uint fxo_shared_0_2x128Value89 = fxo_shared_0_2x128[value16].words[1];
+    uint fxo_shared_0_2x128Value90 = fxo_shared_0_2x128[value18.y].words[0];
+    uint fxo_shared_0_2x128Value91 = fxo_shared_0_2x128[value18.y].words[1];
+
+    if (fxo_shared_0_2x128Value88 < fxo_shared_0_2x128Value90)
+    {
+        fxo_shared_0_2x128[value16].words[0] = fxo_shared_0_2x128Value90;
+        fxo_shared_0_2x128[value16].words[1] = fxo_shared_0_2x128Value91;
+        fxo_shared_0_2x128[value18.y].words[0] = fxo_shared_0_2x128Value88;
+        fxo_shared_0_2x128[value18.y].words[1] = fxo_shared_0_2x128Value89;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1316_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1325_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1334_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x)) < asuint(uint4(fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1334_0.y;
-    r2.xy = fxo_ssa_1316_0.xy;
-    r4.xy = fxo_ssa_1325_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_0_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_0_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value92 = fxo_shared_0_2x128[value8].words[0];
+    uint fxo_shared_0_2x128Value93 = fxo_shared_0_2x128[value8].words[1];
+    uint fxo_shared_0_2x128Value94 = fxo_shared_0_2x128[value13.y].words[0];
+    uint fxo_shared_0_2x128Value95 = fxo_shared_0_2x128[value13.y].words[1];
+
+    if (fxo_shared_0_2x128Value92 < fxo_shared_0_2x128Value94)
+    {
+        fxo_shared_0_2x128[value8].words[0] = fxo_shared_0_2x128Value94;
+        fxo_shared_0_2x128[value8].words[1] = fxo_shared_0_2x128Value95;
+        fxo_shared_0_2x128[value13.y].words[0] = fxo_shared_0_2x128Value92;
+        fxo_shared_0_2x128[value13.y].words[1] = fxo_shared_0_2x128Value93;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1364_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s57 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1382_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x)) < asuint(uint4(fxo_tmp_ssa_s57.y, fxo_tmp_ssa_s57.y, fxo_tmp_ssa_s57.y, fxo_tmp_ssa_s57.y)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1382_0.y;
-    r2.xy = fxo_ssa_1364_0.xy;
-    r3.y = fxo_tmp_ssa_s57.y;
-    r3.w = fxo_tmp_ssa_s57.w;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.ywyy).x;
-        fxo_shared_0_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.ywyy).y;
-        fxo_shared_0_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x128Value96 = fxo_shared_0_2x128[value7].words[0];
+    uint fxo_shared_0_2x128Value97 = fxo_shared_0_2x128[value7].words[1];
+    uint fxo_shared_0_2x128Value98 = fxo_shared_0_2x128[value14].words[0];
+    uint fxo_shared_0_2x128Value99 = fxo_shared_0_2x128[value14].words[1];
+
+    if (fxo_shared_0_2x128Value96 < fxo_shared_0_2x128Value98)
+    {
+        fxo_shared_0_2x128[value7].words[0] = fxo_shared_0_2x128Value98;
+        fxo_shared_0_2x128[value7].words[1] = fxo_shared_0_2x128Value99;
+        fxo_shared_0_2x128[value14].words[0] = fxo_shared_0_2x128Value96;
+        fxo_shared_0_2x128[value14].words[1] = fxo_shared_0_2x128Value97;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1412_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1421_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1430_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1412_0.z, fxo_ssa_1412_0.z, fxo_ssa_1412_0.z, fxo_ssa_1412_0.z)) < asuint(uint4(fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1430_0.y;
-    r1.zw = fxo_ssa_1412_0.zw;
-    r2.xy = fxo_ssa_1421_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_0_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
+
+    uint fxo_shared_0_2x128Value100 = fxo_shared_0_2x128[value6].words[0];
+    uint fxo_shared_0_2x128Value101 = fxo_shared_0_2x128[value6].words[1];
+    uint fxo_shared_0_2x128Value102 = fxo_shared_0_2x128[value12].words[0];
+    uint fxo_shared_0_2x128Value103 = fxo_shared_0_2x128[value12].words[1];
+
+    if (fxo_shared_0_2x128Value100 < fxo_shared_0_2x128Value102)
+    {
+        fxo_shared_0_2x128[value6].words[0] = fxo_shared_0_2x128Value102;
+        fxo_shared_0_2x128[value6].words[1] = fxo_shared_0_2x128Value103;
+        fxo_shared_0_2x128[value12].words[0] = fxo_shared_0_2x128Value100;
+        fxo_shared_0_2x128[value12].words[1] = fxo_shared_0_2x128Value101;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s60 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1469_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1478_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y)) < asuint(uint4(fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1478_0.y;
-    r1.yz = fxo_tmp_ssa_s60.yz;
-    r2.xy = fxo_ssa_1469_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_0_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.yzyy).x;
-        fxo_shared_0_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.yzyy).y;
+
+    uint fxo_shared_0_2x128Value104 = fxo_shared_0_2x128[value5].words[0];
+    uint fxo_shared_0_2x128Value105 = fxo_shared_0_2x128[value5].words[1];
+    uint fxo_shared_0_2x128Value106 = fxo_shared_0_2x128[value9.y].words[0];
+    uint fxo_shared_0_2x128Value107 = fxo_shared_0_2x128[value9.y].words[1];
+
+    if (fxo_shared_0_2x128Value104 < fxo_shared_0_2x128Value106)
+    {
+        fxo_shared_0_2x128[value5].words[0] = fxo_shared_0_2x128Value106;
+        fxo_shared_0_2x128[value5].words[1] = fxo_shared_0_2x128Value107;
+        fxo_shared_0_2x128[value9.y].words[0] = fxo_shared_0_2x128Value104;
+        fxo_shared_0_2x128[value9.y].words[1] = fxo_shared_0_2x128Value105;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1508_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1517_0 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1526_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x)) < asuint(uint4(fxo_ssa_1517_0.z, fxo_ssa_1517_0.z, fxo_ssa_1517_0.z, fxo_ssa_1517_0.z)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1526_0.y;
-    r1.xy = fxo_ssa_1508_0.xy;
-    r1.zw = fxo_ssa_1517_0.zw;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_0_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_0_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint fxo_shared_0_2x128Value108 = fxo_shared_0_2x128[value2].words[0];
+    uint fxo_shared_0_2x128Value109 = fxo_shared_0_2x128[value2].words[1];
+    uint fxo_shared_0_2x128Value110 = fxo_shared_0_2x128[value3].words[0];
+    uint fxo_shared_0_2x128Value111 = fxo_shared_0_2x128[value3].words[1];
+
+    if (fxo_shared_0_2x128Value108 < fxo_shared_0_2x128Value110)
+    {
+        fxo_shared_0_2x128[value2].words[0] = fxo_shared_0_2x128Value110;
+        fxo_shared_0_2x128[value2].words[1] = fxo_shared_0_2x128Value111;
+        fxo_shared_0_2x128[value3].words[0] = fxo_shared_0_2x128Value108;
+        fxo_shared_0_2x128[value3].words[1] = fxo_shared_0_2x128Value109;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s62 = asuint((asfloat(uint4(fxo_shared_0_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_0_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_0_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s62.y, fxo_tmp_ssa_s62.y, fxo_tmp_ssa_s62.y, fxo_tmp_ssa_s62.y)).x;
-    g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s62.z, fxo_tmp_ssa_s62.z, fxo_tmp_ssa_s62.z, fxo_tmp_ssa_s62.z)).x;
-    r0.yz = fxo_tmp_ssa_s62.yz;
-    return;
+
+    uint fxo_shared_0_2x128Value112 = fxo_shared_0_2x128[value].words[0];
+    uint fxo_shared_0_2x128Value113 = fxo_shared_0_2x128[value].words[1];
+
+    g_keys[value] = fxo_shared_0_2x128Value112;
+    g_values[value] = fxo_shared_0_2x128Value113;
 }
-
 
 [numthreads(1024, 1, 1)]
 void fxo_entry2(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
+    uint value = groupID.x * 2048u + groupIndex;
+    bool condition = value < g_keysCount;
+    uint keysValue = g_keys[value];
+    uint valuesValue = g_values[value];
 
-    r0.x = (((uint4(groupID, 0u).xxxx * (2048u).xxxx) + groupIndex.xxxx)).x;
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(r0.xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s2.x)) : float4(0.0f, asfloat(4294967295u), asfloat(4294967295u), 0.0f)));
-    fxo_shared_4_0[(groupID.x * 2048u + groupIndex)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x;
-    fxo_shared_4_0[(groupID.x * 2048u + groupIndex)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).y;
-    r0.yz = fxo_tmp_ssa_s4.yz;
-    r1.x = fxo_tmp_ssa_s2.x;
-    r1.y = fxo_tmp_ssa_s3.y;
-    r0.y = (asint((r0.xxxx + (1024u).xxxx))).y;
-    uint4 fxo_tmp_ssa_s5 = asuint((asfloat(((asuint(r0.yyyy) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s6 = asuint((asfloat(g_keys[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(g_values[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s8 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s5.z, fxo_tmp_ssa_s5.z, fxo_tmp_ssa_s5.z, fxo_tmp_ssa_s5.z))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s7.y)) : float4(0.0f, 0.0f, asfloat(4294967295u), asfloat(4294967295u))));
-    fxo_shared_4_0[((groupID.x * 2048u + groupIndex) + 1024u)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.w, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z)).x;
-    fxo_shared_4_0[((groupID.x * 2048u + groupIndex) + 1024u)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.w, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z)).y;
-    GroupMemoryBarrierWithGroupSync();
-    r0.zw = fxo_tmp_ssa_s8.zw;
-    r1.x = fxo_tmp_ssa_s6.x;
-    r1.y = fxo_tmp_ssa_s7.y;
-    r0.z = (groupIndex.xxxx << ((1u).xxxx & 31u)).z;
-    uint4 fxo_tmp_ssa_s9 = ((uint4)((asuint(uint4(1u, 1024u, 0u, 0u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 10u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 10u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(1u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(1u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 10u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 10u, 0u, 0u)), 32u) != 0u))) << (asuint(uint4(1u, 0u, 0u, 0u)) & 31u)))));
-    uint4 fxo_tmp_ssa_s10 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s11 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4((asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4((asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4((asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4((asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z, (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s12 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x, fxo_tmp_ssa_s10.x)) < asuint(uint4(fxo_tmp_ssa_s11.z, fxo_tmp_ssa_s11.z, fxo_tmp_ssa_s11.z, fxo_tmp_ssa_s11.z)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_tmp_ssa_s12.w;
-    r1.xy = fxo_tmp_ssa_s9.xy;
-    r1.zw = (asuint(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.y)) ^ asuint(uint4(0u, 0u, 1u, 2047u))).zw;
-    r2.xy = fxo_tmp_ssa_s10.xy;
-    r2.zw = fxo_tmp_ssa_s11.zw;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.zwzz).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.zwzz).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    r2.xyzw = ((r0.zzzz & uint4(2044u, 2040u, 2032u, 2016u))).xyzw;
-    uint4 fxo_tmp_ssa_s13 = ((uint4)((asuint(r2) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r2.xyzw = fxo_tmp_ssa_s13.xyzw;
-    r2.xyzw = (asint((r2 + uint4(2u, 4u, 8u, 16u)))).xyzw;
-    uint4 fxo_ssa_276_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s15 = asuint((asfloat(uint4(fxo_shared_4_0[asuint((asuint(r2.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r2.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r2.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r2.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_294_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_276_0.x, fxo_ssa_276_0.x, fxo_ssa_276_0.x, fxo_ssa_276_0.x)) < asuint(uint4(fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.z, fxo_tmp_ssa_s15.z)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_294_0.w;
-    r3.xyzw = (asuint(r2.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw;
-    r4.xy = fxo_ssa_276_0.xy;
-    r4.zw = fxo_tmp_ssa_s15.zw;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.zwzz).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.zwzz).y;
-        fxo_shared_4_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_4_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_324_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_333_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_342_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_324_0.x, fxo_ssa_324_0.x, fxo_ssa_324_0.x, fxo_ssa_324_0.x)) < asuint(uint4(fxo_ssa_333_0.z, fxo_ssa_333_0.z, fxo_ssa_333_0.z, fxo_ssa_333_0.z)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_342_0.w;
-    r4.xy = fxo_ssa_324_0.xy;
-    r4.zw = fxo_ssa_333_0.zw;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.zwzz).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.zwzz).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_372_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_381_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_390_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_372_0.x, fxo_ssa_372_0.x, fxo_ssa_372_0.x, fxo_ssa_372_0.x)) < asuint(uint4(fxo_ssa_381_0.z, fxo_ssa_381_0.z, fxo_ssa_381_0.z, fxo_ssa_381_0.z)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_390_0.w;
-    r4.xy = fxo_ssa_372_0.xy;
-    r4.zw = fxo_ssa_381_0.zw;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.zwzz).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.zwzz).y;
-        fxo_shared_4_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_4_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_420_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_429_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_438_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_420_0.x, fxo_ssa_420_0.x, fxo_ssa_420_0.x, fxo_ssa_420_0.x)) < asuint(uint4(fxo_ssa_429_0.x, fxo_ssa_429_0.x, fxo_ssa_429_0.x, fxo_ssa_429_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_438_0.w;
-    r3.xy = fxo_ssa_420_0.xy;
-    r4.xy = fxo_ssa_429_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_468_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_477_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_486_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_468_0.x, fxo_ssa_468_0.x, fxo_ssa_468_0.x, fxo_ssa_468_0.x)) < asuint(uint4(fxo_ssa_477_0.x, fxo_ssa_477_0.x, fxo_ssa_477_0.x, fxo_ssa_477_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_486_0.w;
-    r3.xy = fxo_ssa_468_0.xy;
-    r4.xy = fxo_ssa_477_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_516_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s28 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.w, r3.w, r3.w, r3.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.w, r3.w, r3.w, r3.w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.w, r3.w, r3.w, r3.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.w, r3.w, r3.w, r3.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_534_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_516_0.x, fxo_ssa_516_0.x, fxo_ssa_516_0.x, fxo_ssa_516_0.x)) < asuint(uint4(fxo_tmp_ssa_s28.x, fxo_tmp_ssa_s28.x, fxo_tmp_ssa_s28.x, fxo_tmp_ssa_s28.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_534_0.w;
-    r3.xy = fxo_ssa_516_0.xy;
-    r4.xy = fxo_tmp_ssa_s28.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_4_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_574_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s30 = asuint((asfloat(uint4(fxo_shared_4_0[asuint((asuint(r2.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r2.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint((asuint(r2.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r2.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_592_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_574_0.x, fxo_ssa_574_0.x, fxo_ssa_574_0.x, fxo_ssa_574_0.x)) < asuint(uint4(fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_592_0.w;
-    r3.xy = fxo_ssa_574_0.xy;
-    r4.xyzw = (asuint(r2.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw;
-    r5.xy = fxo_tmp_ssa_s30.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_622_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_631_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_640_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_622_0.x, fxo_ssa_622_0.x, fxo_ssa_622_0.x, fxo_ssa_622_0.x)) < asuint(uint4(fxo_ssa_631_0.x, fxo_ssa_631_0.x, fxo_ssa_631_0.x, fxo_ssa_631_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_640_0.w;
-    r3.xy = fxo_ssa_622_0.xy;
-    r5.xy = fxo_ssa_631_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_670_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_679_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_688_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_670_0.x, fxo_ssa_670_0.x, fxo_ssa_670_0.x, fxo_ssa_670_0.x)) < asuint(uint4(fxo_ssa_679_0.x, fxo_ssa_679_0.x, fxo_ssa_679_0.x, fxo_ssa_679_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_688_0.w;
-    r3.xy = fxo_ssa_670_0.xy;
-    r5.xy = fxo_ssa_679_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_718_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s33 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_736_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_718_0.x, fxo_ssa_718_0.x, fxo_ssa_718_0.x, fxo_ssa_718_0.x)) < asuint(uint4(fxo_tmp_ssa_s33.x, fxo_tmp_ssa_s33.x, fxo_tmp_ssa_s33.x, fxo_tmp_ssa_s33.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_736_0.w;
-    r3.xy = fxo_ssa_718_0.xy;
-    r5.xy = fxo_tmp_ssa_s33.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_766_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_775_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_784_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_766_0.x, fxo_ssa_766_0.x, fxo_ssa_766_0.x, fxo_ssa_766_0.x)) < asuint(uint4(fxo_ssa_775_0.x, fxo_ssa_775_0.x, fxo_ssa_775_0.x, fxo_ssa_775_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_784_0.w;
-    r3.xy = fxo_ssa_766_0.xy;
-    r5.xy = fxo_ssa_775_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_814_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_823_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_832_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_814_0.x, fxo_ssa_814_0.x, fxo_ssa_814_0.x, fxo_ssa_814_0.x)) < asuint(uint4(fxo_ssa_823_0.x, fxo_ssa_823_0.x, fxo_ssa_823_0.x, fxo_ssa_823_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_832_0.w;
-    r3.xy = fxo_ssa_814_0.xy;
-    r5.xy = fxo_ssa_823_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_862_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_871_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_880_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_862_0.x, fxo_ssa_862_0.x, fxo_ssa_862_0.x, fxo_ssa_862_0.x)) < asuint(uint4(fxo_ssa_871_0.x, fxo_ssa_871_0.x, fxo_ssa_871_0.x, fxo_ssa_871_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_880_0.w;
-    r3.xy = fxo_ssa_862_0.xy;
-    r5.xy = fxo_ssa_871_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_910_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_919_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_928_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_910_0.x, fxo_ssa_910_0.x, fxo_ssa_910_0.x, fxo_ssa_910_0.x)) < asuint(uint4(fxo_ssa_919_0.x, fxo_ssa_919_0.x, fxo_ssa_919_0.x, fxo_ssa_919_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_928_0.w;
-    r3.xy = fxo_ssa_910_0.xy;
-    r5.xy = fxo_ssa_919_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    r5.xyzw = ((r0.zzzz & uint4(1984u, 1920u, 1792u, 1536u))).xyzw;
-    uint4 fxo_tmp_ssa_s39 = ((uint4)((asuint(r5) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r5.xyzw = fxo_tmp_ssa_s39.xyzw;
-    r5.xyzw = (asint((r5 + uint4(32u, 64u, 128u, 256u)))).xyzw;
-    uint4 fxo_ssa_1004_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s41 = asuint((asfloat(uint4(fxo_shared_4_0[asuint((asuint(r5.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r5.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint((asuint(r5.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r5.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1022_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1004_0.x, fxo_ssa_1004_0.x, fxo_ssa_1004_0.x, fxo_ssa_1004_0.x)) < asuint(uint4(fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x, fxo_tmp_ssa_s41.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1022_0.w;
-    r3.xy = fxo_ssa_1004_0.xy;
-    r6.xyzw = (asuint(r5.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw;
-    r7.xy = fxo_tmp_ssa_s41.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_4_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1052_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1061_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1070_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1052_0.x, fxo_ssa_1052_0.x, fxo_ssa_1052_0.x, fxo_ssa_1052_0.x)) < asuint(uint4(fxo_ssa_1061_0.x, fxo_ssa_1061_0.x, fxo_ssa_1061_0.x, fxo_ssa_1061_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1070_0.w;
-    r3.xy = fxo_ssa_1052_0.xy;
-    r7.xy = fxo_ssa_1061_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1100_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1109_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1118_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1100_0.x, fxo_ssa_1100_0.x, fxo_ssa_1100_0.x, fxo_ssa_1100_0.x)) < asuint(uint4(fxo_ssa_1109_0.x, fxo_ssa_1109_0.x, fxo_ssa_1109_0.x, fxo_ssa_1109_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1118_0.w;
-    r3.xy = fxo_ssa_1100_0.xy;
-    r7.xy = fxo_ssa_1109_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1148_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1157_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1166_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1148_0.x, fxo_ssa_1148_0.x, fxo_ssa_1148_0.x, fxo_ssa_1148_0.x)) < asuint(uint4(fxo_ssa_1157_0.x, fxo_ssa_1157_0.x, fxo_ssa_1157_0.x, fxo_ssa_1157_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1166_0.w;
-    r3.xy = fxo_ssa_1148_0.xy;
-    r7.xy = fxo_ssa_1157_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1196_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1205_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1214_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1196_0.x, fxo_ssa_1196_0.x, fxo_ssa_1196_0.x, fxo_ssa_1196_0.x)) < asuint(uint4(fxo_ssa_1205_0.x, fxo_ssa_1205_0.x, fxo_ssa_1205_0.x, fxo_ssa_1205_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1214_0.w;
-    r3.xy = fxo_ssa_1196_0.xy;
-    r7.xy = fxo_ssa_1205_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1244_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1253_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1262_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1244_0.x, fxo_ssa_1244_0.x, fxo_ssa_1244_0.x, fxo_ssa_1244_0.x)) < asuint(uint4(fxo_ssa_1253_0.x, fxo_ssa_1253_0.x, fxo_ssa_1253_0.x, fxo_ssa_1253_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1262_0.w;
-    r3.xy = fxo_ssa_1244_0.xy;
-    r7.xy = fxo_ssa_1253_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1292_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s46 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1310_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1292_0.x, fxo_ssa_1292_0.x, fxo_ssa_1292_0.x, fxo_ssa_1292_0.x)) < asuint(uint4(fxo_tmp_ssa_s46.x, fxo_tmp_ssa_s46.x, fxo_tmp_ssa_s46.x, fxo_tmp_ssa_s46.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1310_0.w;
-    r3.xy = fxo_ssa_1292_0.xy;
-    r7.xy = fxo_tmp_ssa_s46.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_4_0[asuint(r6.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r6.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1340_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1349_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1358_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1340_0.x, fxo_ssa_1340_0.x, fxo_ssa_1340_0.x, fxo_ssa_1340_0.x)) < asuint(uint4(fxo_ssa_1349_0.x, fxo_ssa_1349_0.x, fxo_ssa_1349_0.x, fxo_ssa_1349_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1358_0.w;
-    r3.xy = fxo_ssa_1340_0.xy;
-    r6.xy = fxo_ssa_1349_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1388_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1397_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1406_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1388_0.x, fxo_ssa_1388_0.x, fxo_ssa_1388_0.x, fxo_ssa_1388_0.x)) < asuint(uint4(fxo_ssa_1397_0.x, fxo_ssa_1397_0.x, fxo_ssa_1397_0.x, fxo_ssa_1397_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1406_0.w;
-    r3.xy = fxo_ssa_1388_0.xy;
-    r6.xy = fxo_ssa_1397_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1436_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1445_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1454_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1436_0.x, fxo_ssa_1436_0.x, fxo_ssa_1436_0.x, fxo_ssa_1436_0.x)) < asuint(uint4(fxo_ssa_1445_0.x, fxo_ssa_1445_0.x, fxo_ssa_1445_0.x, fxo_ssa_1445_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1454_0.w;
-    r3.xy = fxo_ssa_1436_0.xy;
-    r6.xy = fxo_ssa_1445_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1484_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1493_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1502_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1484_0.x, fxo_ssa_1484_0.x, fxo_ssa_1484_0.x, fxo_ssa_1484_0.x)) < asuint(uint4(fxo_ssa_1493_0.x, fxo_ssa_1493_0.x, fxo_ssa_1493_0.x, fxo_ssa_1493_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1502_0.w;
-    r3.xy = fxo_ssa_1484_0.xy;
-    r6.xy = fxo_ssa_1493_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1532_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1541_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1550_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1532_0.x, fxo_ssa_1532_0.x, fxo_ssa_1532_0.x, fxo_ssa_1532_0.x)) < asuint(uint4(fxo_ssa_1541_0.x, fxo_ssa_1541_0.x, fxo_ssa_1541_0.x, fxo_ssa_1541_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1550_0.w;
-    r3.xy = fxo_ssa_1532_0.xy;
-    r6.xy = fxo_ssa_1541_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1580_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1589_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1598_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1580_0.x, fxo_ssa_1580_0.x, fxo_ssa_1580_0.x, fxo_ssa_1580_0.x)) < asuint(uint4(fxo_ssa_1589_0.x, fxo_ssa_1589_0.x, fxo_ssa_1589_0.x, fxo_ssa_1589_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1598_0.w;
-    r3.xy = fxo_ssa_1580_0.xy;
-    r6.xy = fxo_ssa_1589_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1628_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s51 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1646_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1628_0.x, fxo_ssa_1628_0.x, fxo_ssa_1628_0.x, fxo_ssa_1628_0.x)) < asuint(uint4(fxo_tmp_ssa_s51.x, fxo_tmp_ssa_s51.x, fxo_tmp_ssa_s51.x, fxo_tmp_ssa_s51.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1646_0.w;
-    r3.xy = fxo_ssa_1628_0.xy;
-    r6.xy = fxo_tmp_ssa_s51.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1686_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s53 = asuint((asfloat(uint4(fxo_shared_4_0[asuint((asuint(r5.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r5.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint((asuint(r5.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint((asuint(r5.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1704_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1686_0.x, fxo_ssa_1686_0.x, fxo_ssa_1686_0.x, fxo_ssa_1686_0.x)) < asuint(uint4(fxo_tmp_ssa_s53.x, fxo_tmp_ssa_s53.x, fxo_tmp_ssa_s53.x, fxo_tmp_ssa_s53.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1704_0.w;
-    r3.xy = fxo_ssa_1686_0.xy;
-    r6.xy = fxo_tmp_ssa_s53.xy;
-    r7.xyzw = (asuint(r5.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1734_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1743_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1752_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1734_0.x, fxo_ssa_1734_0.x, fxo_ssa_1734_0.x, fxo_ssa_1734_0.x)) < asuint(uint4(fxo_ssa_1743_0.x, fxo_ssa_1743_0.x, fxo_ssa_1743_0.x, fxo_ssa_1743_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1752_0.w;
-    r3.xy = fxo_ssa_1734_0.xy;
-    r6.xy = fxo_ssa_1743_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1782_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1791_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1800_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1782_0.x, fxo_ssa_1782_0.x, fxo_ssa_1782_0.x, fxo_ssa_1782_0.x)) < asuint(uint4(fxo_ssa_1791_0.x, fxo_ssa_1791_0.x, fxo_ssa_1791_0.x, fxo_ssa_1791_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1800_0.w;
-    r3.xy = fxo_ssa_1782_0.xy;
-    r6.xy = fxo_ssa_1791_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1830_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1839_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1848_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1830_0.x, fxo_ssa_1830_0.x, fxo_ssa_1830_0.x, fxo_ssa_1830_0.x)) < asuint(uint4(fxo_ssa_1839_0.x, fxo_ssa_1839_0.x, fxo_ssa_1839_0.x, fxo_ssa_1839_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1848_0.w;
-    r3.xy = fxo_ssa_1830_0.xy;
-    r6.xy = fxo_ssa_1839_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1878_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1887_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1896_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1878_0.x, fxo_ssa_1878_0.x, fxo_ssa_1878_0.x, fxo_ssa_1878_0.x)) < asuint(uint4(fxo_ssa_1887_0.x, fxo_ssa_1887_0.x, fxo_ssa_1887_0.x, fxo_ssa_1887_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1896_0.w;
-    r3.xy = fxo_ssa_1878_0.xy;
-    r6.xy = fxo_ssa_1887_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1926_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1935_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1944_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1926_0.x, fxo_ssa_1926_0.x, fxo_ssa_1926_0.x, fxo_ssa_1926_0.x)) < asuint(uint4(fxo_ssa_1935_0.x, fxo_ssa_1935_0.x, fxo_ssa_1935_0.x, fxo_ssa_1935_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1944_0.w;
-    r3.xy = fxo_ssa_1926_0.xy;
-    r6.xy = fxo_ssa_1935_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1974_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1983_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1992_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1974_0.x, fxo_ssa_1974_0.x, fxo_ssa_1974_0.x, fxo_ssa_1974_0.x)) < asuint(uint4(fxo_ssa_1983_0.x, fxo_ssa_1983_0.x, fxo_ssa_1983_0.x, fxo_ssa_1983_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_1992_0.w;
-    r3.xy = fxo_ssa_1974_0.xy;
-    r6.xy = fxo_ssa_1983_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s55 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s56 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s57 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s55.x, fxo_tmp_ssa_s55.x, fxo_tmp_ssa_s55.x, fxo_tmp_ssa_s55.x)) < asuint(uint4(fxo_tmp_ssa_s56.x, fxo_tmp_ssa_s56.x, fxo_tmp_ssa_s56.x, fxo_tmp_ssa_s56.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_tmp_ssa_s57.w;
-    r3.xy = fxo_tmp_ssa_s55.xy;
-    r6.xy = fxo_tmp_ssa_s56.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2070_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2079_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2088_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2070_0.x, fxo_ssa_2070_0.x, fxo_ssa_2070_0.x, fxo_ssa_2070_0.x)) < asuint(uint4(fxo_ssa_2079_0.x, fxo_ssa_2079_0.x, fxo_ssa_2079_0.x, fxo_ssa_2079_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2088_0.w;
-    r3.xy = fxo_ssa_2070_0.xy;
-    r6.xy = fxo_ssa_2079_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2118_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2127_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2136_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2118_0.x, fxo_ssa_2118_0.x, fxo_ssa_2118_0.x, fxo_ssa_2118_0.x)) < asuint(uint4(fxo_ssa_2127_0.x, fxo_ssa_2127_0.x, fxo_ssa_2127_0.x, fxo_ssa_2127_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2136_0.w;
-    r3.xy = fxo_ssa_2118_0.xy;
-    r6.xy = fxo_ssa_2127_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2166_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2175_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2184_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2166_0.x, fxo_ssa_2166_0.x, fxo_ssa_2166_0.x, fxo_ssa_2166_0.x)) < asuint(uint4(fxo_ssa_2175_0.x, fxo_ssa_2175_0.x, fxo_ssa_2175_0.x, fxo_ssa_2175_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2184_0.w;
-    r3.xy = fxo_ssa_2166_0.xy;
-    r6.xy = fxo_ssa_2175_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2214_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2223_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2232_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2214_0.x, fxo_ssa_2214_0.x, fxo_ssa_2214_0.x, fxo_ssa_2214_0.x)) < asuint(uint4(fxo_ssa_2223_0.x, fxo_ssa_2223_0.x, fxo_ssa_2223_0.x, fxo_ssa_2223_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2232_0.w;
-    r3.xy = fxo_ssa_2214_0.xy;
-    r6.xy = fxo_ssa_2223_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2262_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2271_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2280_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2262_0.x, fxo_ssa_2262_0.x, fxo_ssa_2262_0.x, fxo_ssa_2262_0.x)) < asuint(uint4(fxo_ssa_2271_0.x, fxo_ssa_2271_0.x, fxo_ssa_2271_0.x, fxo_ssa_2271_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2280_0.w;
-    r3.xy = fxo_ssa_2262_0.xy;
-    r6.xy = fxo_ssa_2271_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2310_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2319_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2328_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2310_0.x, fxo_ssa_2310_0.x, fxo_ssa_2310_0.x, fxo_ssa_2310_0.x)) < asuint(uint4(fxo_ssa_2319_0.x, fxo_ssa_2319_0.x, fxo_ssa_2319_0.x, fxo_ssa_2319_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2328_0.w;
-    r3.xy = fxo_ssa_2310_0.xy;
-    r6.xy = fxo_ssa_2319_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2358_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2367_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2376_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2358_0.x, fxo_ssa_2358_0.x, fxo_ssa_2358_0.x, fxo_ssa_2358_0.x)) < asuint(uint4(fxo_ssa_2367_0.x, fxo_ssa_2367_0.x, fxo_ssa_2367_0.x, fxo_ssa_2367_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2376_0.w;
-    r3.xy = fxo_ssa_2358_0.xy;
-    r6.xy = fxo_ssa_2367_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2406_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2415_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2424_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2406_0.x, fxo_ssa_2406_0.x, fxo_ssa_2406_0.x, fxo_ssa_2406_0.x)) < asuint(uint4(fxo_ssa_2415_0.x, fxo_ssa_2415_0.x, fxo_ssa_2415_0.x, fxo_ssa_2415_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2424_0.w;
-    r3.xy = fxo_ssa_2406_0.xy;
-    r6.xy = fxo_ssa_2415_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    r0.z = ((r0.zzzz & (1024u).xxxx)).z;
-    uint4 fxo_tmp_ssa_s62 = ((uint4)((asuint(r0.zzzz) & ~(((0xffffffffu >> ((32u - min(asuint((9u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((9u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint((0u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((9u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((9u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u)))));
-    r0.z = fxo_tmp_ssa_s62.z;
-    r0.z = (asint((r0.zzzz + (512u).xxxx))).z;
-    uint4 fxo_tmp_ssa_s63 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s64 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4((asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4((asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4((asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4((asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s65 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s63.x, fxo_tmp_ssa_s63.x, fxo_tmp_ssa_s63.x, fxo_tmp_ssa_s63.x)) < asuint(uint4(fxo_tmp_ssa_s64.x, fxo_tmp_ssa_s64.x, fxo_tmp_ssa_s64.x, fxo_tmp_ssa_s64.x)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s66 = (asuint(r0.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u)));
-    r0.w = fxo_tmp_ssa_s65.w;
-    r3.xy = fxo_tmp_ssa_s66.xy;
-    r6.xy = fxo_tmp_ssa_s63.xy;
-    r8.xy = fxo_tmp_ssa_s64.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_4_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_4_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2536_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s68 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2554_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2536_0.x, fxo_ssa_2536_0.x, fxo_ssa_2536_0.x, fxo_ssa_2536_0.x)) < asuint(uint4(fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2554_0.w;
-    r3.x = fxo_ssa_2536_0.x;
-    r3.w = fxo_ssa_2536_0.w;
-    r6.xy = fxo_tmp_ssa_s68.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r7.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r7.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2584_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2593_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2602_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2584_0.x, fxo_ssa_2584_0.x, fxo_ssa_2584_0.x, fxo_ssa_2584_0.x)) < asuint(uint4(fxo_ssa_2593_0.x, fxo_ssa_2593_0.x, fxo_ssa_2593_0.x, fxo_ssa_2593_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2602_0.w;
-    r3.x = fxo_ssa_2584_0.x;
-    r3.w = fxo_ssa_2584_0.w;
-    r6.xy = fxo_ssa_2593_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2632_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2641_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2650_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2632_0.x, fxo_ssa_2632_0.x, fxo_ssa_2632_0.x, fxo_ssa_2632_0.x)) < asuint(uint4(fxo_ssa_2641_0.x, fxo_ssa_2641_0.x, fxo_ssa_2641_0.x, fxo_ssa_2641_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2650_0.w;
-    r3.x = fxo_ssa_2632_0.x;
-    r3.w = fxo_ssa_2632_0.w;
-    r6.xy = fxo_ssa_2641_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2680_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2689_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2698_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2680_0.x, fxo_ssa_2680_0.x, fxo_ssa_2680_0.x, fxo_ssa_2680_0.x)) < asuint(uint4(fxo_ssa_2689_0.x, fxo_ssa_2689_0.x, fxo_ssa_2689_0.x, fxo_ssa_2689_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2698_0.w;
-    r3.x = fxo_ssa_2680_0.x;
-    r3.w = fxo_ssa_2680_0.w;
-    r6.xy = fxo_ssa_2689_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2728_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2737_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2746_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2728_0.x, fxo_ssa_2728_0.x, fxo_ssa_2728_0.x, fxo_ssa_2728_0.x)) < asuint(uint4(fxo_ssa_2737_0.x, fxo_ssa_2737_0.x, fxo_ssa_2737_0.x, fxo_ssa_2737_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2746_0.w;
-    r3.x = fxo_ssa_2728_0.x;
-    r3.w = fxo_ssa_2728_0.w;
-    r6.xy = fxo_ssa_2737_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2776_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2785_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2794_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2776_0.x, fxo_ssa_2776_0.x, fxo_ssa_2776_0.x, fxo_ssa_2776_0.x)) < asuint(uint4(fxo_ssa_2785_0.x, fxo_ssa_2785_0.x, fxo_ssa_2785_0.x, fxo_ssa_2785_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2794_0.w;
-    r3.x = fxo_ssa_2776_0.x;
-    r3.w = fxo_ssa_2776_0.w;
-    r6.xy = fxo_ssa_2785_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2824_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2833_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2842_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2824_0.x, fxo_ssa_2824_0.x, fxo_ssa_2824_0.x, fxo_ssa_2824_0.x)) < asuint(uint4(fxo_ssa_2833_0.x, fxo_ssa_2833_0.x, fxo_ssa_2833_0.x, fxo_ssa_2833_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2842_0.w;
-    r3.x = fxo_ssa_2824_0.x;
-    r3.w = fxo_ssa_2824_0.w;
-    r6.xy = fxo_ssa_2833_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2872_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2881_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r3.z, r3.z, r3.z, r3.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2890_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2872_0.x, fxo_ssa_2872_0.x, fxo_ssa_2872_0.x, fxo_ssa_2872_0.x)) < asuint(uint4(fxo_ssa_2881_0.x, fxo_ssa_2881_0.x, fxo_ssa_2881_0.x, fxo_ssa_2881_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2890_0.w;
-    r3.x = fxo_ssa_2872_0.x;
-    r3.w = fxo_ssa_2872_0.w;
-    r6.xy = fxo_ssa_2881_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2920_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2929_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2938_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2920_0.x, fxo_ssa_2920_0.x, fxo_ssa_2920_0.x, fxo_ssa_2920_0.x)) < asuint(uint4(fxo_ssa_2929_0.x, fxo_ssa_2929_0.x, fxo_ssa_2929_0.x, fxo_ssa_2929_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_2938_0.w;
-    r3.x = fxo_ssa_2920_0.x;
-    r3.w = fxo_ssa_2920_0.w;
-    r6.xy = fxo_ssa_2929_0.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s86 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s87 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s88 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s86.x, fxo_tmp_ssa_s86.x, fxo_tmp_ssa_s86.x, fxo_tmp_ssa_s86.x)) < asuint(uint4(fxo_tmp_ssa_s87.x, fxo_tmp_ssa_s87.x, fxo_tmp_ssa_s87.x, fxo_tmp_ssa_s87.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_tmp_ssa_s88.w;
-    r3.x = fxo_tmp_ssa_s86.x;
-    r3.w = fxo_tmp_ssa_s86.w;
-    r6.xy = fxo_tmp_ssa_s87.xy;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_4_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_4_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s89 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3025_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3034_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s89.y, fxo_tmp_ssa_s89.y, fxo_tmp_ssa_s89.y, fxo_tmp_ssa_s89.y)) < asuint(uint4(fxo_ssa_3025_0.x, fxo_ssa_3025_0.x, fxo_ssa_3025_0.x, fxo_ssa_3025_0.x)))) ? 0xffffffffu : 0u)));
-    r0.w = fxo_ssa_3034_0.w;
-    r1.y = fxo_tmp_ssa_s89.y;
-    r1.w = fxo_tmp_ssa_s89.w;
-    r3.x = fxo_ssa_3025_0.x;
-    r3.w = fxo_ssa_3025_0.w;
-    if (asuint((r0.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xwxx).x;
-        fxo_shared_4_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xwxx).y;
-        fxo_shared_4_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3064_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s91 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3082_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3064_0.z, fxo_ssa_3064_0.z, fxo_ssa_3064_0.z, fxo_ssa_3064_0.z)) < asuint(uint4(fxo_tmp_ssa_s91.y, fxo_tmp_ssa_s91.y, fxo_tmp_ssa_s91.y, fxo_tmp_ssa_s91.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3064_0.zw;
-    r1.y = fxo_tmp_ssa_s91.y;
-    r1.w = fxo_tmp_ssa_s91.w;
-    r3.x = fxo_ssa_3082_0.x;
-    if (asuint((r3.xxxx).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r5.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r7.wwww).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r7.wwww).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3112_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s93 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3130_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3112_0.z, fxo_ssa_3112_0.z, fxo_ssa_3112_0.z, fxo_ssa_3112_0.z)) < asuint(uint4(fxo_tmp_ssa_s93.y, fxo_tmp_ssa_s93.y, fxo_tmp_ssa_s93.y, fxo_tmp_ssa_s93.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3112_0.zw;
-    r1.y = fxo_tmp_ssa_s93.y;
-    r1.w = fxo_tmp_ssa_s93.w;
-    r3.x = fxo_ssa_3130_0.x;
-    if (asuint((r3.xxxx).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3160_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s95 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3178_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3160_0.z, fxo_ssa_3160_0.z, fxo_ssa_3160_0.z, fxo_ssa_3160_0.z)) < asuint(uint4(fxo_tmp_ssa_s95.y, fxo_tmp_ssa_s95.y, fxo_tmp_ssa_s95.y, fxo_tmp_ssa_s95.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3160_0.zw;
-    r1.y = fxo_tmp_ssa_s95.y;
-    r1.w = fxo_tmp_ssa_s95.w;
-    r3.x = fxo_ssa_3178_0.x;
-    if (asuint((r3.xxxx).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3208_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r5.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s97 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3226_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3208_0.z, fxo_ssa_3208_0.z, fxo_ssa_3208_0.z, fxo_ssa_3208_0.z)) < asuint(uint4(fxo_tmp_ssa_s97.y, fxo_tmp_ssa_s97.y, fxo_tmp_ssa_s97.y, fxo_tmp_ssa_s97.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3208_0.zw;
-    r1.y = fxo_tmp_ssa_s97.y;
-    r1.w = fxo_tmp_ssa_s97.w;
-    r3.x = fxo_ssa_3226_0.x;
-    if (asuint((r3.xxxx).x) != 0u) {
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3256_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s99 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3274_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3256_0.z, fxo_ssa_3256_0.z, fxo_ssa_3256_0.z, fxo_ssa_3256_0.z)) < asuint(uint4(fxo_tmp_ssa_s99.y, fxo_tmp_ssa_s99.y, fxo_tmp_ssa_s99.y, fxo_tmp_ssa_s99.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3256_0.zw;
-    r1.y = fxo_tmp_ssa_s99.y;
-    r1.w = fxo_tmp_ssa_s99.w;
-    r3.x = fxo_ssa_3274_0.x;
-    if (asuint((r3.xxxx).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3304_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s101 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3322_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3304_0.z, fxo_ssa_3304_0.z, fxo_ssa_3304_0.z, fxo_ssa_3304_0.z)) < asuint(uint4(fxo_tmp_ssa_s101.y, fxo_tmp_ssa_s101.y, fxo_tmp_ssa_s101.y, fxo_tmp_ssa_s101.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3304_0.zw;
-    r1.y = fxo_tmp_ssa_s101.y;
-    r1.w = fxo_tmp_ssa_s101.w;
-    r2.w = fxo_ssa_3322_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3352_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s103 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3370_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3352_0.z, fxo_ssa_3352_0.z, fxo_ssa_3352_0.z, fxo_ssa_3352_0.z)) < asuint(uint4(fxo_tmp_ssa_s103.y, fxo_tmp_ssa_s103.y, fxo_tmp_ssa_s103.y, fxo_tmp_ssa_s103.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3352_0.zw;
-    r1.y = fxo_tmp_ssa_s103.y;
-    r1.w = fxo_tmp_ssa_s103.w;
-    r2.z = fxo_ssa_3370_0.z;
-    if (asuint((r2.zzzz).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3400_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s105 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3418_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3400_0.z, fxo_ssa_3400_0.z, fxo_ssa_3400_0.z, fxo_ssa_3400_0.z)) < asuint(uint4(fxo_tmp_ssa_s105.y, fxo_tmp_ssa_s105.y, fxo_tmp_ssa_s105.y, fxo_tmp_ssa_s105.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3400_0.zw;
-    r1.y = fxo_tmp_ssa_s105.y;
-    r1.w = fxo_tmp_ssa_s105.w;
-    r2.y = fxo_ssa_3418_0.y;
-    if (asuint((r2.yyyy).x) != 0u) {
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3448_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3457_0 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3466_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3448_0.z, fxo_ssa_3448_0.z, fxo_ssa_3448_0.z, fxo_ssa_3448_0.z)) < asuint(uint4(fxo_ssa_3457_0.y, fxo_ssa_3457_0.y, fxo_ssa_3457_0.y, fxo_ssa_3457_0.y)))) ? 0xffffffffu : 0u)));
-    r0.zw = fxo_ssa_3448_0.zw;
-    r1.y = fxo_ssa_3457_0.y;
-    r1.w = fxo_ssa_3457_0.w;
-    r2.x = fxo_ssa_3466_0.x;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.ywyy).x;
-        fxo_shared_4_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.ywyy).y;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r0.zwzz).x;
-        fxo_shared_4_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r0.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s108 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s108.z, fxo_tmp_ssa_s108.z, fxo_tmp_ssa_s108.z, fxo_tmp_ssa_s108.z)).x;
-    g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s108.w, fxo_tmp_ssa_s108.w, fxo_tmp_ssa_s108.w, fxo_tmp_ssa_s108.w)).x;
-    uint4 fxo_tmp_ssa_s109 = asuint((asfloat(uint4(fxo_shared_4_0[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_4_0[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_4_0[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    g_keys[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x] = asuint(uint4(fxo_tmp_ssa_s109.x, fxo_tmp_ssa_s109.x, fxo_tmp_ssa_s109.x, fxo_tmp_ssa_s109.x)).x;
-    g_values[asuint(uint4(r0.y, r0.y, r0.y, r0.y)).x] = asuint(uint4(fxo_tmp_ssa_s109.z, fxo_tmp_ssa_s109.z, fxo_tmp_ssa_s109.z, fxo_tmp_ssa_s109.z)).x;
-    r0.x = fxo_tmp_ssa_s109.x;
-    r0.z = fxo_tmp_ssa_s109.z;
-    r0.w = fxo_tmp_ssa_s108.w;
-    return;
+    fxo_shared_0_2x2048[value].words[0] = condition ? keysValue : 0xffffffffu;
+    fxo_shared_0_2x2048[value].words[1] = condition ? valuesValue : 0xffffffffu;
+
+    uint value1 = value + 1024u;
+    bool condition1 = value1 < g_keysCount;
+    uint keysValue1 = g_keys[value1];
+    uint valuesValue1 = g_values[value1];
+
+    fxo_shared_0_2x2048[value1].words[0] = condition1 ? keysValue1 : 0xffffffffu;
+    fxo_shared_0_2x2048[value1].words[1] = condition1 ? valuesValue1 : 0xffffffffu;
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value2 = groupIndex << 1u;
+    uint value3 = (groupIndex << 1) | 1u;
+    uint value4 = (groupIndex & 1023u) | 1024u;
+    uint value5 = value3 ^ 1u;
+    uint value6 = value4 ^ 2047u;
+    uint fxo_shared_0_2x2048Value = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value1 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value2 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value3 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value < fxo_shared_0_2x2048Value2)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value2;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value3;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value1;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint4 value7 = value2 & uint4(2044u, 2040u, 2032u, 2016u);
+    uint value8 = ((groupIndex & 1u) | (value7.x & 0xfffffffeu)) + 2u;
+    uint value9 = ((groupIndex & 3u) | (value7.y & 0xfffffffcu)) + 4u;
+    uint value10 = ((groupIndex & 7u) | (value7.z & 0xfffffff8u)) + 8u;
+    uint value11 = ((groupIndex & 15u) | (value7.w & 0xfffffff0u)) + 16u;
+    uint value13 = value9 ^ 7u;
+    uint2 value12 = value8 ^ uint2(3u, 2u);
+    uint value14 = value10 ^ 15u;
+    uint fxo_shared_0_2x2048Value4 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value5 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value6 = fxo_shared_0_2x2048[value12.x].words[0];
+    uint fxo_shared_0_2x2048Value7 = fxo_shared_0_2x2048[value12.x].words[1];
+
+    if (fxo_shared_0_2x2048Value4 < fxo_shared_0_2x2048Value6)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value6;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value7;
+        fxo_shared_0_2x2048[value12.x].words[0] = fxo_shared_0_2x2048Value4;
+        fxo_shared_0_2x2048[value12.x].words[1] = fxo_shared_0_2x2048Value5;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value8 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value9 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value10 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value11 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value8 < fxo_shared_0_2x2048Value10)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value10;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value11;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value8;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value9;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value12 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value13 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value14 = fxo_shared_0_2x2048[value13].words[0];
+    uint fxo_shared_0_2x2048Value15 = fxo_shared_0_2x2048[value13].words[1];
+
+    if (fxo_shared_0_2x2048Value12 < fxo_shared_0_2x2048Value14)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value14;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value15;
+        fxo_shared_0_2x2048[value13].words[0] = fxo_shared_0_2x2048Value12;
+        fxo_shared_0_2x2048[value13].words[1] = fxo_shared_0_2x2048Value13;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value16 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value17 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value18 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value19 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value16 < fxo_shared_0_2x2048Value18)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value18;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value19;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value16;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value17;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value20 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value21 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value22 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value23 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value20 < fxo_shared_0_2x2048Value22)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value22;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value23;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value20;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value21;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value24 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value25 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value26 = fxo_shared_0_2x2048[value14].words[0];
+    uint fxo_shared_0_2x2048Value27 = fxo_shared_0_2x2048[value14].words[1];
+
+    if (fxo_shared_0_2x2048Value24 < fxo_shared_0_2x2048Value26)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value26;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value27;
+        fxo_shared_0_2x2048[value14].words[0] = fxo_shared_0_2x2048Value24;
+        fxo_shared_0_2x2048[value14].words[1] = fxo_shared_0_2x2048Value25;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value15 = value9 ^ 4u;
+    uint value17 = value10 ^ 8u;
+    uint2 value16 = value11 ^ uint2(31u, 16u);
+    uint fxo_shared_0_2x2048Value28 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value29 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value30 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value31 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value28 < fxo_shared_0_2x2048Value30)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value30;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value31;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value28;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value29;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value32 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value33 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value34 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value35 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value32 < fxo_shared_0_2x2048Value34)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value34;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value35;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value32;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value33;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value36 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value37 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value38 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value39 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value36 < fxo_shared_0_2x2048Value38)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value38;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value39;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value36;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value37;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value40 = fxo_shared_0_2x2048[value11].words[0];
+    uint fxo_shared_0_2x2048Value41 = fxo_shared_0_2x2048[value11].words[1];
+    uint fxo_shared_0_2x2048Value42 = fxo_shared_0_2x2048[value16.x].words[0];
+    uint fxo_shared_0_2x2048Value43 = fxo_shared_0_2x2048[value16.x].words[1];
+
+    if (fxo_shared_0_2x2048Value40 < fxo_shared_0_2x2048Value42)
+    {
+        fxo_shared_0_2x2048[value11].words[0] = fxo_shared_0_2x2048Value42;
+        fxo_shared_0_2x2048[value11].words[1] = fxo_shared_0_2x2048Value43;
+        fxo_shared_0_2x2048[value16.x].words[0] = fxo_shared_0_2x2048Value40;
+        fxo_shared_0_2x2048[value16.x].words[1] = fxo_shared_0_2x2048Value41;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value44 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value45 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value46 = fxo_shared_0_2x2048[value17].words[0];
+    uint fxo_shared_0_2x2048Value47 = fxo_shared_0_2x2048[value17].words[1];
+
+    if (fxo_shared_0_2x2048Value44 < fxo_shared_0_2x2048Value46)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value46;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value47;
+        fxo_shared_0_2x2048[value17].words[0] = fxo_shared_0_2x2048Value44;
+        fxo_shared_0_2x2048[value17].words[1] = fxo_shared_0_2x2048Value45;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value48 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value49 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value50 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value51 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value48 < fxo_shared_0_2x2048Value50)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value50;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value51;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value48;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value49;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value52 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value53 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value54 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value55 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value52 < fxo_shared_0_2x2048Value54)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value54;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value55;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value52;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value53;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value56 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value57 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value58 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value59 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value56 < fxo_shared_0_2x2048Value58)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value58;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value59;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value56;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value57;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint4 value18 = value2 & uint4(1984u, 1920u, 1792u, 1536u);
+    uint value19 = ((groupIndex & 31u) | (value18.x & 0xffffffe0u)) + 32u;
+    uint value20 = ((groupIndex & 63u) | (value18.y & 0xffffffc0u)) + 64u;
+    uint value21 = ((groupIndex & 127u) | (value18.z & 0xffffff80u)) + 128u;
+    uint value22 = ((groupIndex & 255u) | (value18.w & 0xffffff00u)) + 256u;
+    uint value24 = value20 ^ 127u;
+    uint2 value23 = value19 ^ uint2(63u, 32u);
+    uint value25 = value21 ^ 255u;
+    uint fxo_shared_0_2x2048Value60 = fxo_shared_0_2x2048[value19].words[0];
+    uint fxo_shared_0_2x2048Value61 = fxo_shared_0_2x2048[value19].words[1];
+    uint fxo_shared_0_2x2048Value62 = fxo_shared_0_2x2048[value23.x].words[0];
+    uint fxo_shared_0_2x2048Value63 = fxo_shared_0_2x2048[value23.x].words[1];
+
+    if (fxo_shared_0_2x2048Value60 < fxo_shared_0_2x2048Value62)
+    {
+        fxo_shared_0_2x2048[value19].words[0] = fxo_shared_0_2x2048Value62;
+        fxo_shared_0_2x2048[value19].words[1] = fxo_shared_0_2x2048Value63;
+        fxo_shared_0_2x2048[value23.x].words[0] = fxo_shared_0_2x2048Value60;
+        fxo_shared_0_2x2048[value23.x].words[1] = fxo_shared_0_2x2048Value61;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value64 = fxo_shared_0_2x2048[value11].words[0];
+    uint fxo_shared_0_2x2048Value65 = fxo_shared_0_2x2048[value11].words[1];
+    uint fxo_shared_0_2x2048Value66 = fxo_shared_0_2x2048[value16.y].words[0];
+    uint fxo_shared_0_2x2048Value67 = fxo_shared_0_2x2048[value16.y].words[1];
+
+    if (fxo_shared_0_2x2048Value64 < fxo_shared_0_2x2048Value66)
+    {
+        fxo_shared_0_2x2048[value11].words[0] = fxo_shared_0_2x2048Value66;
+        fxo_shared_0_2x2048[value11].words[1] = fxo_shared_0_2x2048Value67;
+        fxo_shared_0_2x2048[value16.y].words[0] = fxo_shared_0_2x2048Value64;
+        fxo_shared_0_2x2048[value16.y].words[1] = fxo_shared_0_2x2048Value65;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value68 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value69 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value70 = fxo_shared_0_2x2048[value17].words[0];
+    uint fxo_shared_0_2x2048Value71 = fxo_shared_0_2x2048[value17].words[1];
+
+    if (fxo_shared_0_2x2048Value68 < fxo_shared_0_2x2048Value70)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value70;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value71;
+        fxo_shared_0_2x2048[value17].words[0] = fxo_shared_0_2x2048Value68;
+        fxo_shared_0_2x2048[value17].words[1] = fxo_shared_0_2x2048Value69;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value72 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value73 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value74 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value75 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value72 < fxo_shared_0_2x2048Value74)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value74;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value75;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value72;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value73;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value76 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value77 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value78 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value79 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value76 < fxo_shared_0_2x2048Value78)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value78;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value79;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value76;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value77;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value80 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value81 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value82 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value83 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value80 < fxo_shared_0_2x2048Value82)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value82;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value83;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value80;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value81;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value84 = fxo_shared_0_2x2048[value20].words[0];
+    uint fxo_shared_0_2x2048Value85 = fxo_shared_0_2x2048[value20].words[1];
+    uint fxo_shared_0_2x2048Value86 = fxo_shared_0_2x2048[value24].words[0];
+    uint fxo_shared_0_2x2048Value87 = fxo_shared_0_2x2048[value24].words[1];
+
+    if (fxo_shared_0_2x2048Value84 < fxo_shared_0_2x2048Value86)
+    {
+        fxo_shared_0_2x2048[value20].words[0] = fxo_shared_0_2x2048Value86;
+        fxo_shared_0_2x2048[value20].words[1] = fxo_shared_0_2x2048Value87;
+        fxo_shared_0_2x2048[value24].words[0] = fxo_shared_0_2x2048Value84;
+        fxo_shared_0_2x2048[value24].words[1] = fxo_shared_0_2x2048Value85;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value88 = fxo_shared_0_2x2048[value19].words[0];
+    uint fxo_shared_0_2x2048Value89 = fxo_shared_0_2x2048[value19].words[1];
+    uint fxo_shared_0_2x2048Value90 = fxo_shared_0_2x2048[value23.y].words[0];
+    uint fxo_shared_0_2x2048Value91 = fxo_shared_0_2x2048[value23.y].words[1];
+
+    if (fxo_shared_0_2x2048Value88 < fxo_shared_0_2x2048Value90)
+    {
+        fxo_shared_0_2x2048[value19].words[0] = fxo_shared_0_2x2048Value90;
+        fxo_shared_0_2x2048[value19].words[1] = fxo_shared_0_2x2048Value91;
+        fxo_shared_0_2x2048[value23.y].words[0] = fxo_shared_0_2x2048Value88;
+        fxo_shared_0_2x2048[value23.y].words[1] = fxo_shared_0_2x2048Value89;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value92 = fxo_shared_0_2x2048[value11].words[0];
+    uint fxo_shared_0_2x2048Value93 = fxo_shared_0_2x2048[value11].words[1];
+    uint fxo_shared_0_2x2048Value94 = fxo_shared_0_2x2048[value16.y].words[0];
+    uint fxo_shared_0_2x2048Value95 = fxo_shared_0_2x2048[value16.y].words[1];
+
+    if (fxo_shared_0_2x2048Value92 < fxo_shared_0_2x2048Value94)
+    {
+        fxo_shared_0_2x2048[value11].words[0] = fxo_shared_0_2x2048Value94;
+        fxo_shared_0_2x2048[value11].words[1] = fxo_shared_0_2x2048Value95;
+        fxo_shared_0_2x2048[value16.y].words[0] = fxo_shared_0_2x2048Value92;
+        fxo_shared_0_2x2048[value16.y].words[1] = fxo_shared_0_2x2048Value93;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value96 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value97 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value98 = fxo_shared_0_2x2048[value17].words[0];
+    uint fxo_shared_0_2x2048Value99 = fxo_shared_0_2x2048[value17].words[1];
+
+    if (fxo_shared_0_2x2048Value96 < fxo_shared_0_2x2048Value98)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value98;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value99;
+        fxo_shared_0_2x2048[value17].words[0] = fxo_shared_0_2x2048Value96;
+        fxo_shared_0_2x2048[value17].words[1] = fxo_shared_0_2x2048Value97;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value100 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value101 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value102 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value103 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value100 < fxo_shared_0_2x2048Value102)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value102;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value103;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value100;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value101;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value104 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value105 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value106 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value107 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value104 < fxo_shared_0_2x2048Value106)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value106;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value107;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value104;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value105;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value108 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value109 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value110 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value111 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value108 < fxo_shared_0_2x2048Value110)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value110;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value111;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value108;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value109;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value112 = fxo_shared_0_2x2048[value21].words[0];
+    uint fxo_shared_0_2x2048Value113 = fxo_shared_0_2x2048[value21].words[1];
+    uint fxo_shared_0_2x2048Value114 = fxo_shared_0_2x2048[value25].words[0];
+    uint fxo_shared_0_2x2048Value115 = fxo_shared_0_2x2048[value25].words[1];
+
+    if (fxo_shared_0_2x2048Value112 < fxo_shared_0_2x2048Value114)
+    {
+        fxo_shared_0_2x2048[value21].words[0] = fxo_shared_0_2x2048Value114;
+        fxo_shared_0_2x2048[value21].words[1] = fxo_shared_0_2x2048Value115;
+        fxo_shared_0_2x2048[value25].words[0] = fxo_shared_0_2x2048Value112;
+        fxo_shared_0_2x2048[value25].words[1] = fxo_shared_0_2x2048Value113;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value26 = value20 ^ 64u;
+    uint value28 = value21 ^ 128u;
+    uint2 value27 = value22 ^ uint2(511u, 256u);
+    uint fxo_shared_0_2x2048Value116 = fxo_shared_0_2x2048[value20].words[0];
+    uint fxo_shared_0_2x2048Value117 = fxo_shared_0_2x2048[value20].words[1];
+    uint fxo_shared_0_2x2048Value118 = fxo_shared_0_2x2048[value26].words[0];
+    uint fxo_shared_0_2x2048Value119 = fxo_shared_0_2x2048[value26].words[1];
+
+    if (fxo_shared_0_2x2048Value116 < fxo_shared_0_2x2048Value118)
+    {
+        fxo_shared_0_2x2048[value20].words[0] = fxo_shared_0_2x2048Value118;
+        fxo_shared_0_2x2048[value20].words[1] = fxo_shared_0_2x2048Value119;
+        fxo_shared_0_2x2048[value26].words[0] = fxo_shared_0_2x2048Value116;
+        fxo_shared_0_2x2048[value26].words[1] = fxo_shared_0_2x2048Value117;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value120 = fxo_shared_0_2x2048[value19].words[0];
+    uint fxo_shared_0_2x2048Value121 = fxo_shared_0_2x2048[value19].words[1];
+    uint fxo_shared_0_2x2048Value122 = fxo_shared_0_2x2048[value23.y].words[0];
+    uint fxo_shared_0_2x2048Value123 = fxo_shared_0_2x2048[value23.y].words[1];
+
+    if (fxo_shared_0_2x2048Value120 < fxo_shared_0_2x2048Value122)
+    {
+        fxo_shared_0_2x2048[value19].words[0] = fxo_shared_0_2x2048Value122;
+        fxo_shared_0_2x2048[value19].words[1] = fxo_shared_0_2x2048Value123;
+        fxo_shared_0_2x2048[value23.y].words[0] = fxo_shared_0_2x2048Value120;
+        fxo_shared_0_2x2048[value23.y].words[1] = fxo_shared_0_2x2048Value121;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value124 = fxo_shared_0_2x2048[value11].words[0];
+    uint fxo_shared_0_2x2048Value125 = fxo_shared_0_2x2048[value11].words[1];
+    uint fxo_shared_0_2x2048Value126 = fxo_shared_0_2x2048[value16.y].words[0];
+    uint fxo_shared_0_2x2048Value127 = fxo_shared_0_2x2048[value16.y].words[1];
+
+    if (fxo_shared_0_2x2048Value124 < fxo_shared_0_2x2048Value126)
+    {
+        fxo_shared_0_2x2048[value11].words[0] = fxo_shared_0_2x2048Value126;
+        fxo_shared_0_2x2048[value11].words[1] = fxo_shared_0_2x2048Value127;
+        fxo_shared_0_2x2048[value16.y].words[0] = fxo_shared_0_2x2048Value124;
+        fxo_shared_0_2x2048[value16.y].words[1] = fxo_shared_0_2x2048Value125;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value128 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value129 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value130 = fxo_shared_0_2x2048[value17].words[0];
+    uint fxo_shared_0_2x2048Value131 = fxo_shared_0_2x2048[value17].words[1];
+
+    if (fxo_shared_0_2x2048Value128 < fxo_shared_0_2x2048Value130)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value130;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value131;
+        fxo_shared_0_2x2048[value17].words[0] = fxo_shared_0_2x2048Value128;
+        fxo_shared_0_2x2048[value17].words[1] = fxo_shared_0_2x2048Value129;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value132 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value133 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value134 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value135 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value132 < fxo_shared_0_2x2048Value134)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value134;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value135;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value132;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value133;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value136 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value137 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value138 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value139 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value136 < fxo_shared_0_2x2048Value138)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value138;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value139;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value136;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value137;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value140 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value141 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value142 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value143 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value140 < fxo_shared_0_2x2048Value142)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value142;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value143;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value140;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value141;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value144 = fxo_shared_0_2x2048[value22].words[0];
+    uint fxo_shared_0_2x2048Value145 = fxo_shared_0_2x2048[value22].words[1];
+    uint fxo_shared_0_2x2048Value146 = fxo_shared_0_2x2048[value27.x].words[0];
+    uint fxo_shared_0_2x2048Value147 = fxo_shared_0_2x2048[value27.x].words[1];
+
+    if (fxo_shared_0_2x2048Value144 < fxo_shared_0_2x2048Value146)
+    {
+        fxo_shared_0_2x2048[value22].words[0] = fxo_shared_0_2x2048Value146;
+        fxo_shared_0_2x2048[value22].words[1] = fxo_shared_0_2x2048Value147;
+        fxo_shared_0_2x2048[value27.x].words[0] = fxo_shared_0_2x2048Value144;
+        fxo_shared_0_2x2048[value27.x].words[1] = fxo_shared_0_2x2048Value145;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value148 = fxo_shared_0_2x2048[value21].words[0];
+    uint fxo_shared_0_2x2048Value149 = fxo_shared_0_2x2048[value21].words[1];
+    uint fxo_shared_0_2x2048Value150 = fxo_shared_0_2x2048[value28].words[0];
+    uint fxo_shared_0_2x2048Value151 = fxo_shared_0_2x2048[value28].words[1];
+
+    if (fxo_shared_0_2x2048Value148 < fxo_shared_0_2x2048Value150)
+    {
+        fxo_shared_0_2x2048[value21].words[0] = fxo_shared_0_2x2048Value150;
+        fxo_shared_0_2x2048[value21].words[1] = fxo_shared_0_2x2048Value151;
+        fxo_shared_0_2x2048[value28].words[0] = fxo_shared_0_2x2048Value148;
+        fxo_shared_0_2x2048[value28].words[1] = fxo_shared_0_2x2048Value149;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value152 = fxo_shared_0_2x2048[value20].words[0];
+    uint fxo_shared_0_2x2048Value153 = fxo_shared_0_2x2048[value20].words[1];
+    uint fxo_shared_0_2x2048Value154 = fxo_shared_0_2x2048[value26].words[0];
+    uint fxo_shared_0_2x2048Value155 = fxo_shared_0_2x2048[value26].words[1];
+
+    if (fxo_shared_0_2x2048Value152 < fxo_shared_0_2x2048Value154)
+    {
+        fxo_shared_0_2x2048[value20].words[0] = fxo_shared_0_2x2048Value154;
+        fxo_shared_0_2x2048[value20].words[1] = fxo_shared_0_2x2048Value155;
+        fxo_shared_0_2x2048[value26].words[0] = fxo_shared_0_2x2048Value152;
+        fxo_shared_0_2x2048[value26].words[1] = fxo_shared_0_2x2048Value153;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value156 = fxo_shared_0_2x2048[value19].words[0];
+    uint fxo_shared_0_2x2048Value157 = fxo_shared_0_2x2048[value19].words[1];
+    uint fxo_shared_0_2x2048Value158 = fxo_shared_0_2x2048[value23.y].words[0];
+    uint fxo_shared_0_2x2048Value159 = fxo_shared_0_2x2048[value23.y].words[1];
+
+    if (fxo_shared_0_2x2048Value156 < fxo_shared_0_2x2048Value158)
+    {
+        fxo_shared_0_2x2048[value19].words[0] = fxo_shared_0_2x2048Value158;
+        fxo_shared_0_2x2048[value19].words[1] = fxo_shared_0_2x2048Value159;
+        fxo_shared_0_2x2048[value23.y].words[0] = fxo_shared_0_2x2048Value156;
+        fxo_shared_0_2x2048[value23.y].words[1] = fxo_shared_0_2x2048Value157;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value160 = fxo_shared_0_2x2048[value11].words[0];
+    uint fxo_shared_0_2x2048Value161 = fxo_shared_0_2x2048[value11].words[1];
+    uint fxo_shared_0_2x2048Value162 = fxo_shared_0_2x2048[value16.y].words[0];
+    uint fxo_shared_0_2x2048Value163 = fxo_shared_0_2x2048[value16.y].words[1];
+
+    if (fxo_shared_0_2x2048Value160 < fxo_shared_0_2x2048Value162)
+    {
+        fxo_shared_0_2x2048[value11].words[0] = fxo_shared_0_2x2048Value162;
+        fxo_shared_0_2x2048[value11].words[1] = fxo_shared_0_2x2048Value163;
+        fxo_shared_0_2x2048[value16.y].words[0] = fxo_shared_0_2x2048Value160;
+        fxo_shared_0_2x2048[value16.y].words[1] = fxo_shared_0_2x2048Value161;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value164 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value165 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value166 = fxo_shared_0_2x2048[value17].words[0];
+    uint fxo_shared_0_2x2048Value167 = fxo_shared_0_2x2048[value17].words[1];
+
+    if (fxo_shared_0_2x2048Value164 < fxo_shared_0_2x2048Value166)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value166;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value167;
+        fxo_shared_0_2x2048[value17].words[0] = fxo_shared_0_2x2048Value164;
+        fxo_shared_0_2x2048[value17].words[1] = fxo_shared_0_2x2048Value165;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value168 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value169 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value170 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value171 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value168 < fxo_shared_0_2x2048Value170)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value170;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value171;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value168;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value169;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value172 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value173 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value174 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value175 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value172 < fxo_shared_0_2x2048Value174)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value174;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value175;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value172;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value173;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value176 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value177 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value178 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value179 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value176 < fxo_shared_0_2x2048Value178)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value178;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value179;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value176;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value177;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value29 = ((groupIndex & 511u) | (value2 & 1024u & 0xfffffe00u)) + 512u;
+    uint2 value30 = value29 ^ uint2(1023u, 512u);
+    uint fxo_shared_0_2x2048Value180 = fxo_shared_0_2x2048[value29].words[0];
+    uint fxo_shared_0_2x2048Value181 = fxo_shared_0_2x2048[value29].words[1];
+    uint fxo_shared_0_2x2048Value182 = fxo_shared_0_2x2048[value30.x].words[0];
+    uint fxo_shared_0_2x2048Value183 = fxo_shared_0_2x2048[value30.x].words[1];
+
+    if (fxo_shared_0_2x2048Value180 < fxo_shared_0_2x2048Value182)
+    {
+        fxo_shared_0_2x2048[value29].words[0] = fxo_shared_0_2x2048Value182;
+        fxo_shared_0_2x2048[value29].words[1] = fxo_shared_0_2x2048Value183;
+        fxo_shared_0_2x2048[value30.x].words[0] = fxo_shared_0_2x2048Value180;
+        fxo_shared_0_2x2048[value30.x].words[1] = fxo_shared_0_2x2048Value181;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value184 = fxo_shared_0_2x2048[value22].words[0];
+    uint fxo_shared_0_2x2048Value185 = fxo_shared_0_2x2048[value22].words[1];
+    uint fxo_shared_0_2x2048Value186 = fxo_shared_0_2x2048[value27.y].words[0];
+    uint fxo_shared_0_2x2048Value187 = fxo_shared_0_2x2048[value27.y].words[1];
+
+    if (fxo_shared_0_2x2048Value184 < fxo_shared_0_2x2048Value186)
+    {
+        fxo_shared_0_2x2048[value22].words[0] = fxo_shared_0_2x2048Value186;
+        fxo_shared_0_2x2048[value22].words[1] = fxo_shared_0_2x2048Value187;
+        fxo_shared_0_2x2048[value27.y].words[0] = fxo_shared_0_2x2048Value184;
+        fxo_shared_0_2x2048[value27.y].words[1] = fxo_shared_0_2x2048Value185;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value188 = fxo_shared_0_2x2048[value21].words[0];
+    uint fxo_shared_0_2x2048Value189 = fxo_shared_0_2x2048[value21].words[1];
+    uint fxo_shared_0_2x2048Value190 = fxo_shared_0_2x2048[value28].words[0];
+    uint fxo_shared_0_2x2048Value191 = fxo_shared_0_2x2048[value28].words[1];
+
+    if (fxo_shared_0_2x2048Value188 < fxo_shared_0_2x2048Value190)
+    {
+        fxo_shared_0_2x2048[value21].words[0] = fxo_shared_0_2x2048Value190;
+        fxo_shared_0_2x2048[value21].words[1] = fxo_shared_0_2x2048Value191;
+        fxo_shared_0_2x2048[value28].words[0] = fxo_shared_0_2x2048Value188;
+        fxo_shared_0_2x2048[value28].words[1] = fxo_shared_0_2x2048Value189;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value192 = fxo_shared_0_2x2048[value20].words[0];
+    uint fxo_shared_0_2x2048Value193 = fxo_shared_0_2x2048[value20].words[1];
+    uint fxo_shared_0_2x2048Value194 = fxo_shared_0_2x2048[value26].words[0];
+    uint fxo_shared_0_2x2048Value195 = fxo_shared_0_2x2048[value26].words[1];
+
+    if (fxo_shared_0_2x2048Value192 < fxo_shared_0_2x2048Value194)
+    {
+        fxo_shared_0_2x2048[value20].words[0] = fxo_shared_0_2x2048Value194;
+        fxo_shared_0_2x2048[value20].words[1] = fxo_shared_0_2x2048Value195;
+        fxo_shared_0_2x2048[value26].words[0] = fxo_shared_0_2x2048Value192;
+        fxo_shared_0_2x2048[value26].words[1] = fxo_shared_0_2x2048Value193;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value196 = fxo_shared_0_2x2048[value19].words[0];
+    uint fxo_shared_0_2x2048Value197 = fxo_shared_0_2x2048[value19].words[1];
+    uint fxo_shared_0_2x2048Value198 = fxo_shared_0_2x2048[value23.y].words[0];
+    uint fxo_shared_0_2x2048Value199 = fxo_shared_0_2x2048[value23.y].words[1];
+
+    if (fxo_shared_0_2x2048Value196 < fxo_shared_0_2x2048Value198)
+    {
+        fxo_shared_0_2x2048[value19].words[0] = fxo_shared_0_2x2048Value198;
+        fxo_shared_0_2x2048[value19].words[1] = fxo_shared_0_2x2048Value199;
+        fxo_shared_0_2x2048[value23.y].words[0] = fxo_shared_0_2x2048Value196;
+        fxo_shared_0_2x2048[value23.y].words[1] = fxo_shared_0_2x2048Value197;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value200 = fxo_shared_0_2x2048[value11].words[0];
+    uint fxo_shared_0_2x2048Value201 = fxo_shared_0_2x2048[value11].words[1];
+    uint fxo_shared_0_2x2048Value202 = fxo_shared_0_2x2048[value16.y].words[0];
+    uint fxo_shared_0_2x2048Value203 = fxo_shared_0_2x2048[value16.y].words[1];
+
+    if (fxo_shared_0_2x2048Value200 < fxo_shared_0_2x2048Value202)
+    {
+        fxo_shared_0_2x2048[value11].words[0] = fxo_shared_0_2x2048Value202;
+        fxo_shared_0_2x2048[value11].words[1] = fxo_shared_0_2x2048Value203;
+        fxo_shared_0_2x2048[value16.y].words[0] = fxo_shared_0_2x2048Value200;
+        fxo_shared_0_2x2048[value16.y].words[1] = fxo_shared_0_2x2048Value201;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value204 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value205 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value206 = fxo_shared_0_2x2048[value17].words[0];
+    uint fxo_shared_0_2x2048Value207 = fxo_shared_0_2x2048[value17].words[1];
+
+    if (fxo_shared_0_2x2048Value204 < fxo_shared_0_2x2048Value206)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value206;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value207;
+        fxo_shared_0_2x2048[value17].words[0] = fxo_shared_0_2x2048Value204;
+        fxo_shared_0_2x2048[value17].words[1] = fxo_shared_0_2x2048Value205;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value208 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value209 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value210 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value211 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value208 < fxo_shared_0_2x2048Value210)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value210;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value211;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value208;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value209;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value212 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value213 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value214 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value215 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value212 < fxo_shared_0_2x2048Value214)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value214;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value215;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value212;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value213;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value216 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value217 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value218 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value219 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value216 < fxo_shared_0_2x2048Value218)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value218;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value219;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value216;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value217;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value220 = fxo_shared_0_2x2048[value4].words[0];
+    uint fxo_shared_0_2x2048Value221 = fxo_shared_0_2x2048[value4].words[1];
+    uint fxo_shared_0_2x2048Value222 = fxo_shared_0_2x2048[value6].words[0];
+    uint fxo_shared_0_2x2048Value223 = fxo_shared_0_2x2048[value6].words[1];
+
+    if (fxo_shared_0_2x2048Value220 < fxo_shared_0_2x2048Value222)
+    {
+        fxo_shared_0_2x2048[value4].words[0] = fxo_shared_0_2x2048Value222;
+        fxo_shared_0_2x2048[value4].words[1] = fxo_shared_0_2x2048Value223;
+        fxo_shared_0_2x2048[value6].words[0] = fxo_shared_0_2x2048Value220;
+        fxo_shared_0_2x2048[value6].words[1] = fxo_shared_0_2x2048Value221;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value224 = fxo_shared_0_2x2048[value29].words[0];
+    uint fxo_shared_0_2x2048Value225 = fxo_shared_0_2x2048[value29].words[1];
+    uint fxo_shared_0_2x2048Value226 = fxo_shared_0_2x2048[value30.y].words[0];
+    uint fxo_shared_0_2x2048Value227 = fxo_shared_0_2x2048[value30.y].words[1];
+
+    if (fxo_shared_0_2x2048Value224 < fxo_shared_0_2x2048Value226)
+    {
+        fxo_shared_0_2x2048[value29].words[0] = fxo_shared_0_2x2048Value226;
+        fxo_shared_0_2x2048[value29].words[1] = fxo_shared_0_2x2048Value227;
+        fxo_shared_0_2x2048[value30.y].words[0] = fxo_shared_0_2x2048Value224;
+        fxo_shared_0_2x2048[value30.y].words[1] = fxo_shared_0_2x2048Value225;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value228 = fxo_shared_0_2x2048[value22].words[0];
+    uint fxo_shared_0_2x2048Value229 = fxo_shared_0_2x2048[value22].words[1];
+    uint fxo_shared_0_2x2048Value230 = fxo_shared_0_2x2048[value27.y].words[0];
+    uint fxo_shared_0_2x2048Value231 = fxo_shared_0_2x2048[value27.y].words[1];
+
+    if (fxo_shared_0_2x2048Value228 < fxo_shared_0_2x2048Value230)
+    {
+        fxo_shared_0_2x2048[value22].words[0] = fxo_shared_0_2x2048Value230;
+        fxo_shared_0_2x2048[value22].words[1] = fxo_shared_0_2x2048Value231;
+        fxo_shared_0_2x2048[value27.y].words[0] = fxo_shared_0_2x2048Value228;
+        fxo_shared_0_2x2048[value27.y].words[1] = fxo_shared_0_2x2048Value229;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value232 = fxo_shared_0_2x2048[value21].words[0];
+    uint fxo_shared_0_2x2048Value233 = fxo_shared_0_2x2048[value21].words[1];
+    uint fxo_shared_0_2x2048Value234 = fxo_shared_0_2x2048[value28].words[0];
+    uint fxo_shared_0_2x2048Value235 = fxo_shared_0_2x2048[value28].words[1];
+
+    if (fxo_shared_0_2x2048Value232 < fxo_shared_0_2x2048Value234)
+    {
+        fxo_shared_0_2x2048[value21].words[0] = fxo_shared_0_2x2048Value234;
+        fxo_shared_0_2x2048[value21].words[1] = fxo_shared_0_2x2048Value235;
+        fxo_shared_0_2x2048[value28].words[0] = fxo_shared_0_2x2048Value232;
+        fxo_shared_0_2x2048[value28].words[1] = fxo_shared_0_2x2048Value233;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value236 = fxo_shared_0_2x2048[value20].words[0];
+    uint fxo_shared_0_2x2048Value237 = fxo_shared_0_2x2048[value20].words[1];
+    uint fxo_shared_0_2x2048Value238 = fxo_shared_0_2x2048[value26].words[0];
+    uint fxo_shared_0_2x2048Value239 = fxo_shared_0_2x2048[value26].words[1];
+
+    if (fxo_shared_0_2x2048Value236 < fxo_shared_0_2x2048Value238)
+    {
+        fxo_shared_0_2x2048[value20].words[0] = fxo_shared_0_2x2048Value238;
+        fxo_shared_0_2x2048[value20].words[1] = fxo_shared_0_2x2048Value239;
+        fxo_shared_0_2x2048[value26].words[0] = fxo_shared_0_2x2048Value236;
+        fxo_shared_0_2x2048[value26].words[1] = fxo_shared_0_2x2048Value237;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value240 = fxo_shared_0_2x2048[value19].words[0];
+    uint fxo_shared_0_2x2048Value241 = fxo_shared_0_2x2048[value19].words[1];
+    uint fxo_shared_0_2x2048Value242 = fxo_shared_0_2x2048[value23.y].words[0];
+    uint fxo_shared_0_2x2048Value243 = fxo_shared_0_2x2048[value23.y].words[1];
+
+    if (fxo_shared_0_2x2048Value240 < fxo_shared_0_2x2048Value242)
+    {
+        fxo_shared_0_2x2048[value19].words[0] = fxo_shared_0_2x2048Value242;
+        fxo_shared_0_2x2048[value19].words[1] = fxo_shared_0_2x2048Value243;
+        fxo_shared_0_2x2048[value23.y].words[0] = fxo_shared_0_2x2048Value240;
+        fxo_shared_0_2x2048[value23.y].words[1] = fxo_shared_0_2x2048Value241;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value244 = fxo_shared_0_2x2048[value11].words[0];
+    uint fxo_shared_0_2x2048Value245 = fxo_shared_0_2x2048[value11].words[1];
+    uint fxo_shared_0_2x2048Value246 = fxo_shared_0_2x2048[value16.y].words[0];
+    uint fxo_shared_0_2x2048Value247 = fxo_shared_0_2x2048[value16.y].words[1];
+
+    if (fxo_shared_0_2x2048Value244 < fxo_shared_0_2x2048Value246)
+    {
+        fxo_shared_0_2x2048[value11].words[0] = fxo_shared_0_2x2048Value246;
+        fxo_shared_0_2x2048[value11].words[1] = fxo_shared_0_2x2048Value247;
+        fxo_shared_0_2x2048[value16.y].words[0] = fxo_shared_0_2x2048Value244;
+        fxo_shared_0_2x2048[value16.y].words[1] = fxo_shared_0_2x2048Value245;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value248 = fxo_shared_0_2x2048[value10].words[0];
+    uint fxo_shared_0_2x2048Value249 = fxo_shared_0_2x2048[value10].words[1];
+    uint fxo_shared_0_2x2048Value250 = fxo_shared_0_2x2048[value17].words[0];
+    uint fxo_shared_0_2x2048Value251 = fxo_shared_0_2x2048[value17].words[1];
+
+    if (fxo_shared_0_2x2048Value248 < fxo_shared_0_2x2048Value250)
+    {
+        fxo_shared_0_2x2048[value10].words[0] = fxo_shared_0_2x2048Value250;
+        fxo_shared_0_2x2048[value10].words[1] = fxo_shared_0_2x2048Value251;
+        fxo_shared_0_2x2048[value17].words[0] = fxo_shared_0_2x2048Value248;
+        fxo_shared_0_2x2048[value17].words[1] = fxo_shared_0_2x2048Value249;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value252 = fxo_shared_0_2x2048[value9].words[0];
+    uint fxo_shared_0_2x2048Value253 = fxo_shared_0_2x2048[value9].words[1];
+    uint fxo_shared_0_2x2048Value254 = fxo_shared_0_2x2048[value15].words[0];
+    uint fxo_shared_0_2x2048Value255 = fxo_shared_0_2x2048[value15].words[1];
+
+    if (fxo_shared_0_2x2048Value252 < fxo_shared_0_2x2048Value254)
+    {
+        fxo_shared_0_2x2048[value9].words[0] = fxo_shared_0_2x2048Value254;
+        fxo_shared_0_2x2048[value9].words[1] = fxo_shared_0_2x2048Value255;
+        fxo_shared_0_2x2048[value15].words[0] = fxo_shared_0_2x2048Value252;
+        fxo_shared_0_2x2048[value15].words[1] = fxo_shared_0_2x2048Value253;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value256 = fxo_shared_0_2x2048[value8].words[0];
+    uint fxo_shared_0_2x2048Value257 = fxo_shared_0_2x2048[value8].words[1];
+    uint fxo_shared_0_2x2048Value258 = fxo_shared_0_2x2048[value12.y].words[0];
+    uint fxo_shared_0_2x2048Value259 = fxo_shared_0_2x2048[value12.y].words[1];
+
+    if (fxo_shared_0_2x2048Value256 < fxo_shared_0_2x2048Value258)
+    {
+        fxo_shared_0_2x2048[value8].words[0] = fxo_shared_0_2x2048Value258;
+        fxo_shared_0_2x2048[value8].words[1] = fxo_shared_0_2x2048Value259;
+        fxo_shared_0_2x2048[value12.y].words[0] = fxo_shared_0_2x2048Value256;
+        fxo_shared_0_2x2048[value12.y].words[1] = fxo_shared_0_2x2048Value257;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value260 = fxo_shared_0_2x2048[value3].words[0];
+    uint fxo_shared_0_2x2048Value261 = fxo_shared_0_2x2048[value3].words[1];
+    uint fxo_shared_0_2x2048Value262 = fxo_shared_0_2x2048[value5].words[0];
+    uint fxo_shared_0_2x2048Value263 = fxo_shared_0_2x2048[value5].words[1];
+
+    if (fxo_shared_0_2x2048Value260 < fxo_shared_0_2x2048Value262)
+    {
+        fxo_shared_0_2x2048[value3].words[0] = fxo_shared_0_2x2048Value262;
+        fxo_shared_0_2x2048[value3].words[1] = fxo_shared_0_2x2048Value263;
+        fxo_shared_0_2x2048[value5].words[0] = fxo_shared_0_2x2048Value260;
+        fxo_shared_0_2x2048[value5].words[1] = fxo_shared_0_2x2048Value261;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x2048Value264 = fxo_shared_0_2x2048[value].words[0];
+    uint fxo_shared_0_2x2048Value265 = fxo_shared_0_2x2048[value].words[1];
+
+    g_keys[value] = fxo_shared_0_2x2048Value264;
+    g_values[value] = fxo_shared_0_2x2048Value265;
+
+    uint fxo_shared_0_2x2048Value266 = fxo_shared_0_2x2048[value1].words[0];
+    uint fxo_shared_0_2x2048Value267 = fxo_shared_0_2x2048[value1].words[1];
+
+    g_keys[value1] = fxo_shared_0_2x2048Value266;
+    g_values[value1] = fxo_shared_0_2x2048Value267;
 }
-
 
 [numthreads(256, 1, 1)]
 void fxo_entry3(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
+    uint value = groupID.x * 256u + groupIndex;
+    bool condition = value < g_keysCount;
+    uint keysValue = g_keys[value];
+    uint valuesValue = g_values[value];
 
-    r0.x = (((uint4(groupID, 0u).xxxx * (256u).xxxx) + groupIndex.xxxx)).x;
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(r0.xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s2.x)) : float4(0.0f, asfloat(4294967295u), asfloat(4294967295u), 0.0f)));
-    fxo_shared_1_0[(groupID.x * 256u + groupIndex)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x;
-    fxo_shared_1_0[(groupID.x * 256u + groupIndex)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).y;
+    fxo_shared_0_2x256[value].words[0] = condition ? keysValue : 0xffffffffu;
+    fxo_shared_0_2x256[value].words[1] = condition ? valuesValue : 0xffffffffu;
     GroupMemoryBarrierWithGroupSync();
-    r0.yz = fxo_tmp_ssa_s4.yz;
-    r1.x = fxo_tmp_ssa_s2.x;
-    r1.y = fxo_tmp_ssa_s3.y;
-    r0.y = (groupIndex.xxxx << ((1u).xxxx & 31u)).y;
-    int4 fxo_tmp_expr_s5 = (groupIndex.xxxx * (2u).xxxx);
-    int4 fxo_tmp_expr_s6 = (fxo_tmp_expr_s5 + (1u).xxxx);
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s8 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x)) < asuint(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z)))) ? 0xffffffffu : 0u)));
-    r0.z = asuint(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx)).z;
-    r0.w = (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w;
-    r1.xy = fxo_tmp_ssa_s7.xy;
-    r1.zw = fxo_tmp_ssa_s8.zw;
-    r2.x = fxo_tmp_ssa_s9.x;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint value1 = groupIndex << 1u;
+    uint value2 = groupIndex * 2u + 1u;
+    uint value3 = value2 ^ 1u;
+    uint fxo_shared_0_2x256Value = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value1 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value2 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value3 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value < fxo_shared_0_2x256Value2)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value2;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value3;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value1;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r1.xyzw = ((r0.yyyy & uint4(508u, 504u, 496u, 480u))).xyzw;
-    uint4 fxo_tmp_ssa_s10 = ((uint4)((asuint(r1) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r1.xyzw = fxo_tmp_ssa_s10.xyzw;
-    r1.xyzw = (asint((r1 + uint4(2u, 4u, 8u, 16u)))).xyzw;
-    uint4 fxo_ssa_204_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s12 = asuint((asfloat(uint4(fxo_shared_1_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_222_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x)) < asuint(uint4(fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z)))) ? 0xffffffffu : 0u)));
-    r2.xyzw = (asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw;
-    r3.xy = fxo_ssa_204_0.xy;
-    r3.zw = fxo_tmp_ssa_s12.zw;
-    r4.x = fxo_ssa_222_0.x;
-    if (asuint((r4.xxxx).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_1_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_1_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint4 value4 = value1 & uint4(508u, 504u, 496u, 480u);
+    uint value5 = ((groupIndex & 1u) | (value4.x & 0xfffffffeu)) + 2u;
+    uint value6 = ((groupIndex & 3u) | (value4.y & 0xfffffffcu)) + 4u;
+    uint value7 = ((groupIndex & 7u) | (value4.z & 0xfffffff8u)) + 8u;
+    uint value8 = ((groupIndex & 15u) | (value4.w & 0xfffffff0u)) + 16u;
+    uint value10 = value6 ^ 7u;
+    uint2 value9 = value5 ^ uint2(3u, 2u);
+    uint value11 = value7 ^ 15u;
+    uint fxo_shared_0_2x256Value4 = fxo_shared_0_2x256[value5].words[0];
+    uint fxo_shared_0_2x256Value5 = fxo_shared_0_2x256[value5].words[1];
+    uint fxo_shared_0_2x256Value6 = fxo_shared_0_2x256[value9.x].words[0];
+    uint fxo_shared_0_2x256Value7 = fxo_shared_0_2x256[value9.x].words[1];
+
+    if (fxo_shared_0_2x256Value4 < fxo_shared_0_2x256Value6)
+    {
+        fxo_shared_0_2x256[value5].words[0] = fxo_shared_0_2x256Value6;
+        fxo_shared_0_2x256[value5].words[1] = fxo_shared_0_2x256Value7;
+        fxo_shared_0_2x256[value9.x].words[0] = fxo_shared_0_2x256Value4;
+        fxo_shared_0_2x256[value9.x].words[1] = fxo_shared_0_2x256Value5;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_252_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_261_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_270_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x)) < asuint(uint4(fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_270_0.x;
-    r3.xy = fxo_ssa_252_0.xy;
-    r3.zw = fxo_ssa_261_0.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x256Value8 = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value9 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value10 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value11 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value8 < fxo_shared_0_2x256Value10)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value10;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value11;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value8;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value9;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_300_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s18 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_318_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x)) < asuint(uint4(fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_318_0.x;
-    r3.xy = fxo_ssa_300_0.xy;
-    r3.zw = fxo_tmp_ssa_s18.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_1_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_1_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x256Value12 = fxo_shared_0_2x256[value6].words[0];
+    uint fxo_shared_0_2x256Value13 = fxo_shared_0_2x256[value6].words[1];
+    uint fxo_shared_0_2x256Value14 = fxo_shared_0_2x256[value10].words[0];
+    uint fxo_shared_0_2x256Value15 = fxo_shared_0_2x256[value10].words[1];
+
+    if (fxo_shared_0_2x256Value12 < fxo_shared_0_2x256Value14)
+    {
+        fxo_shared_0_2x256[value6].words[0] = fxo_shared_0_2x256Value14;
+        fxo_shared_0_2x256[value6].words[1] = fxo_shared_0_2x256Value15;
+        fxo_shared_0_2x256[value10].words[0] = fxo_shared_0_2x256Value12;
+        fxo_shared_0_2x256[value10].words[1] = fxo_shared_0_2x256Value13;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_348_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_357_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_366_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x)) < asuint(uint4(fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_348_0.xy;
-    r3.xy = fxo_ssa_357_0.xy;
-    r3.z = fxo_ssa_366_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value16 = fxo_shared_0_2x256[value5].words[0];
+    uint fxo_shared_0_2x256Value17 = fxo_shared_0_2x256[value5].words[1];
+    uint fxo_shared_0_2x256Value18 = fxo_shared_0_2x256[value9.y].words[0];
+    uint fxo_shared_0_2x256Value19 = fxo_shared_0_2x256[value9.y].words[1];
+
+    if (fxo_shared_0_2x256Value16 < fxo_shared_0_2x256Value18)
+    {
+        fxo_shared_0_2x256[value5].words[0] = fxo_shared_0_2x256Value18;
+        fxo_shared_0_2x256[value5].words[1] = fxo_shared_0_2x256Value19;
+        fxo_shared_0_2x256[value9.y].words[0] = fxo_shared_0_2x256Value16;
+        fxo_shared_0_2x256[value9.y].words[1] = fxo_shared_0_2x256Value17;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_396_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_405_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_414_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x)) < asuint(uint4(fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_396_0.xy;
-    r3.xy = fxo_ssa_405_0.xy;
-    r3.z = fxo_ssa_414_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value20 = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value21 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value22 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value23 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value20 < fxo_shared_0_2x256Value22)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value22;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value23;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value20;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value21;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_444_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s25 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_462_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x)) < asuint(uint4(fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_444_0.xy;
-    r3.xy = fxo_tmp_ssa_s25.xy;
-    r3.z = fxo_ssa_462_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_1_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value24 = fxo_shared_0_2x256[value7].words[0];
+    uint fxo_shared_0_2x256Value25 = fxo_shared_0_2x256[value7].words[1];
+    uint fxo_shared_0_2x256Value26 = fxo_shared_0_2x256[value11].words[0];
+    uint fxo_shared_0_2x256Value27 = fxo_shared_0_2x256[value11].words[1];
+
+    if (fxo_shared_0_2x256Value24 < fxo_shared_0_2x256Value26)
+    {
+        fxo_shared_0_2x256[value7].words[0] = fxo_shared_0_2x256Value26;
+        fxo_shared_0_2x256[value7].words[1] = fxo_shared_0_2x256Value27;
+        fxo_shared_0_2x256[value11].words[0] = fxo_shared_0_2x256Value24;
+        fxo_shared_0_2x256[value11].words[1] = fxo_shared_0_2x256Value25;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_502_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s27 = asuint((asfloat(uint4(fxo_shared_1_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_520_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x)) < asuint(uint4(fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_502_0.xy;
-    r2.w = fxo_ssa_520_0.w;
-    r3.xyzw = (asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw;
-    r4.xy = fxo_tmp_ssa_s27.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint value12 = value6 ^ 4u;
+    uint value14 = value7 ^ 8u;
+    uint2 value13 = value8 ^ uint2(31u, 16u);
+    uint fxo_shared_0_2x256Value28 = fxo_shared_0_2x256[value6].words[0];
+    uint fxo_shared_0_2x256Value29 = fxo_shared_0_2x256[value6].words[1];
+    uint fxo_shared_0_2x256Value30 = fxo_shared_0_2x256[value12].words[0];
+    uint fxo_shared_0_2x256Value31 = fxo_shared_0_2x256[value12].words[1];
+
+    if (fxo_shared_0_2x256Value28 < fxo_shared_0_2x256Value30)
+    {
+        fxo_shared_0_2x256[value6].words[0] = fxo_shared_0_2x256Value30;
+        fxo_shared_0_2x256[value6].words[1] = fxo_shared_0_2x256Value31;
+        fxo_shared_0_2x256[value12].words[0] = fxo_shared_0_2x256Value28;
+        fxo_shared_0_2x256[value12].words[1] = fxo_shared_0_2x256Value29;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_550_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_559_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_568_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x)) < asuint(uint4(fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_550_0.xy;
-    r2.w = fxo_ssa_568_0.w;
-    r4.xy = fxo_ssa_559_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value32 = fxo_shared_0_2x256[value5].words[0];
+    uint fxo_shared_0_2x256Value33 = fxo_shared_0_2x256[value5].words[1];
+    uint fxo_shared_0_2x256Value34 = fxo_shared_0_2x256[value9.y].words[0];
+    uint fxo_shared_0_2x256Value35 = fxo_shared_0_2x256[value9.y].words[1];
+
+    if (fxo_shared_0_2x256Value32 < fxo_shared_0_2x256Value34)
+    {
+        fxo_shared_0_2x256[value5].words[0] = fxo_shared_0_2x256Value34;
+        fxo_shared_0_2x256[value5].words[1] = fxo_shared_0_2x256Value35;
+        fxo_shared_0_2x256[value9.y].words[0] = fxo_shared_0_2x256Value32;
+        fxo_shared_0_2x256[value9.y].words[1] = fxo_shared_0_2x256Value33;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_598_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_607_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_616_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x)) < asuint(uint4(fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_598_0.xy;
-    r2.w = fxo_ssa_616_0.w;
-    r4.xy = fxo_ssa_607_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value36 = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value37 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value38 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value39 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value36 < fxo_shared_0_2x256Value38)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value38;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value39;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value36;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value37;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_646_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s30 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_664_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x)) < asuint(uint4(fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_646_0.xy;
-    r2.w = fxo_ssa_664_0.w;
-    r4.xy = fxo_tmp_ssa_s30.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value40 = fxo_shared_0_2x256[value8].words[0];
+    uint fxo_shared_0_2x256Value41 = fxo_shared_0_2x256[value8].words[1];
+    uint fxo_shared_0_2x256Value42 = fxo_shared_0_2x256[value13.x].words[0];
+    uint fxo_shared_0_2x256Value43 = fxo_shared_0_2x256[value13.x].words[1];
+
+    if (fxo_shared_0_2x256Value40 < fxo_shared_0_2x256Value42)
+    {
+        fxo_shared_0_2x256[value8].words[0] = fxo_shared_0_2x256Value42;
+        fxo_shared_0_2x256[value8].words[1] = fxo_shared_0_2x256Value43;
+        fxo_shared_0_2x256[value13.x].words[0] = fxo_shared_0_2x256Value40;
+        fxo_shared_0_2x256[value13.x].words[1] = fxo_shared_0_2x256Value41;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_694_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_703_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_712_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x)) < asuint(uint4(fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_694_0.xy;
-    r2.w = fxo_ssa_712_0.w;
-    r4.xy = fxo_ssa_703_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value44 = fxo_shared_0_2x256[value7].words[0];
+    uint fxo_shared_0_2x256Value45 = fxo_shared_0_2x256[value7].words[1];
+    uint fxo_shared_0_2x256Value46 = fxo_shared_0_2x256[value14].words[0];
+    uint fxo_shared_0_2x256Value47 = fxo_shared_0_2x256[value14].words[1];
+
+    if (fxo_shared_0_2x256Value44 < fxo_shared_0_2x256Value46)
+    {
+        fxo_shared_0_2x256[value7].words[0] = fxo_shared_0_2x256Value46;
+        fxo_shared_0_2x256[value7].words[1] = fxo_shared_0_2x256Value47;
+        fxo_shared_0_2x256[value14].words[0] = fxo_shared_0_2x256Value44;
+        fxo_shared_0_2x256[value14].words[1] = fxo_shared_0_2x256Value45;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_742_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_751_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_760_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x)) < asuint(uint4(fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_742_0.xy;
-    r2.w = fxo_ssa_760_0.w;
-    r4.xy = fxo_ssa_751_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value48 = fxo_shared_0_2x256[value6].words[0];
+    uint fxo_shared_0_2x256Value49 = fxo_shared_0_2x256[value6].words[1];
+    uint fxo_shared_0_2x256Value50 = fxo_shared_0_2x256[value12].words[0];
+    uint fxo_shared_0_2x256Value51 = fxo_shared_0_2x256[value12].words[1];
+
+    if (fxo_shared_0_2x256Value48 < fxo_shared_0_2x256Value50)
+    {
+        fxo_shared_0_2x256[value6].words[0] = fxo_shared_0_2x256Value50;
+        fxo_shared_0_2x256[value6].words[1] = fxo_shared_0_2x256Value51;
+        fxo_shared_0_2x256[value12].words[0] = fxo_shared_0_2x256Value48;
+        fxo_shared_0_2x256[value12].words[1] = fxo_shared_0_2x256Value49;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_790_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_799_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_808_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x)) < asuint(uint4(fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_790_0.xy;
-    r2.w = fxo_ssa_808_0.w;
-    r4.xy = fxo_ssa_799_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value52 = fxo_shared_0_2x256[value5].words[0];
+    uint fxo_shared_0_2x256Value53 = fxo_shared_0_2x256[value5].words[1];
+    uint fxo_shared_0_2x256Value54 = fxo_shared_0_2x256[value9.y].words[0];
+    uint fxo_shared_0_2x256Value55 = fxo_shared_0_2x256[value9.y].words[1];
+
+    if (fxo_shared_0_2x256Value52 < fxo_shared_0_2x256Value54)
+    {
+        fxo_shared_0_2x256[value5].words[0] = fxo_shared_0_2x256Value54;
+        fxo_shared_0_2x256[value5].words[1] = fxo_shared_0_2x256Value55;
+        fxo_shared_0_2x256[value9.y].words[0] = fxo_shared_0_2x256Value52;
+        fxo_shared_0_2x256[value9.y].words[1] = fxo_shared_0_2x256Value53;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_838_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_847_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_856_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x)) < asuint(uint4(fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_838_0.xy;
-    r2.w = fxo_ssa_856_0.w;
-    r4.xy = fxo_ssa_847_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value56 = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value57 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value58 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value59 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value56 < fxo_shared_0_2x256Value58)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value58;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value59;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value56;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value57;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r4.xyzw = ((r0.yyyy & uint4(448u, 384u, 448u, 256u))).xyzw;
-    uint4 fxo_tmp_ssa_s36 = ((uint4)((asuint(r4) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 5u, 7u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 5u, 7u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 5u, 7u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 5u, 7u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r4.xyzw = fxo_tmp_ssa_s36.xyzw;
-    r4.xyzw = (asint((r4 + uint4(32u, 64u, 32u, 128u)))).xyzw;
-    uint4 fxo_ssa_932_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s38 = asuint((asfloat(uint4(fxo_shared_1_0[asuint((asuint(r4) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint((asuint(r4) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint((asuint(r4) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint((asuint(r4) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_950_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x)) < asuint(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_950_0.y;
-    r2.xy = fxo_ssa_932_0.xy;
-    r5.xyzw = (asuint(r4) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw;
-    r6.xy = fxo_tmp_ssa_s38.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_1_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_1_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint3 value15 = value1 & uint3(448u, 384u, 256u);
+    uint value16 = ((groupIndex & 31u) | (value15.x & 0xffffffe0u)) + 32u;
+    uint value17 = ((groupIndex & 63u) | (value15.y & 0xffffffc0u)) + 64u;
+    uint value18 = ((groupIndex & 127u) | (value15.z & 0xffffff80u)) + 128u;
+    uint value20 = value17 ^ 127u;
+    uint2 value19 = value16 ^ uint2(63u, 32u);
+    uint value21 = value18 ^ 255u;
+    uint fxo_shared_0_2x256Value60 = fxo_shared_0_2x256[value16].words[0];
+    uint fxo_shared_0_2x256Value61 = fxo_shared_0_2x256[value16].words[1];
+    uint fxo_shared_0_2x256Value62 = fxo_shared_0_2x256[value19.x].words[0];
+    uint fxo_shared_0_2x256Value63 = fxo_shared_0_2x256[value19.x].words[1];
+
+    if (fxo_shared_0_2x256Value60 < fxo_shared_0_2x256Value62)
+    {
+        fxo_shared_0_2x256[value16].words[0] = fxo_shared_0_2x256Value62;
+        fxo_shared_0_2x256[value16].words[1] = fxo_shared_0_2x256Value63;
+        fxo_shared_0_2x256[value19.x].words[0] = fxo_shared_0_2x256Value60;
+        fxo_shared_0_2x256[value19.x].words[1] = fxo_shared_0_2x256Value61;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_980_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_989_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_998_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_980_0.x, fxo_ssa_980_0.x, fxo_ssa_980_0.x, fxo_ssa_980_0.x)) < asuint(uint4(fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_998_0.y;
-    r2.xy = fxo_ssa_980_0.xy;
-    r6.xy = fxo_ssa_989_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_1_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value64 = fxo_shared_0_2x256[value8].words[0];
+    uint fxo_shared_0_2x256Value65 = fxo_shared_0_2x256[value8].words[1];
+    uint fxo_shared_0_2x256Value66 = fxo_shared_0_2x256[value13.y].words[0];
+    uint fxo_shared_0_2x256Value67 = fxo_shared_0_2x256[value13.y].words[1];
+
+    if (fxo_shared_0_2x256Value64 < fxo_shared_0_2x256Value66)
+    {
+        fxo_shared_0_2x256[value8].words[0] = fxo_shared_0_2x256Value66;
+        fxo_shared_0_2x256[value8].words[1] = fxo_shared_0_2x256Value67;
+        fxo_shared_0_2x256[value13.y].words[0] = fxo_shared_0_2x256Value64;
+        fxo_shared_0_2x256[value13.y].words[1] = fxo_shared_0_2x256Value65;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1028_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1037_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1046_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1028_0.x, fxo_ssa_1028_0.x, fxo_ssa_1028_0.x, fxo_ssa_1028_0.x)) < asuint(uint4(fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1046_0.y;
-    r2.xy = fxo_ssa_1028_0.xy;
-    r6.xy = fxo_ssa_1037_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value68 = fxo_shared_0_2x256[value7].words[0];
+    uint fxo_shared_0_2x256Value69 = fxo_shared_0_2x256[value7].words[1];
+    uint fxo_shared_0_2x256Value70 = fxo_shared_0_2x256[value14].words[0];
+    uint fxo_shared_0_2x256Value71 = fxo_shared_0_2x256[value14].words[1];
+
+    if (fxo_shared_0_2x256Value68 < fxo_shared_0_2x256Value70)
+    {
+        fxo_shared_0_2x256[value7].words[0] = fxo_shared_0_2x256Value70;
+        fxo_shared_0_2x256[value7].words[1] = fxo_shared_0_2x256Value71;
+        fxo_shared_0_2x256[value14].words[0] = fxo_shared_0_2x256Value68;
+        fxo_shared_0_2x256[value14].words[1] = fxo_shared_0_2x256Value69;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1076_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1085_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1094_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x)) < asuint(uint4(fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1094_0.y;
-    r2.xy = fxo_ssa_1076_0.xy;
-    r6.xy = fxo_ssa_1085_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value72 = fxo_shared_0_2x256[value6].words[0];
+    uint fxo_shared_0_2x256Value73 = fxo_shared_0_2x256[value6].words[1];
+    uint fxo_shared_0_2x256Value74 = fxo_shared_0_2x256[value12].words[0];
+    uint fxo_shared_0_2x256Value75 = fxo_shared_0_2x256[value12].words[1];
+
+    if (fxo_shared_0_2x256Value72 < fxo_shared_0_2x256Value74)
+    {
+        fxo_shared_0_2x256[value6].words[0] = fxo_shared_0_2x256Value74;
+        fxo_shared_0_2x256[value6].words[1] = fxo_shared_0_2x256Value75;
+        fxo_shared_0_2x256[value12].words[0] = fxo_shared_0_2x256Value72;
+        fxo_shared_0_2x256[value12].words[1] = fxo_shared_0_2x256Value73;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1124_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1133_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1142_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1124_0.x, fxo_ssa_1124_0.x, fxo_ssa_1124_0.x, fxo_ssa_1124_0.x)) < asuint(uint4(fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1142_0.y;
-    r2.xy = fxo_ssa_1124_0.xy;
-    r6.xy = fxo_ssa_1133_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value76 = fxo_shared_0_2x256[value5].words[0];
+    uint fxo_shared_0_2x256Value77 = fxo_shared_0_2x256[value5].words[1];
+    uint fxo_shared_0_2x256Value78 = fxo_shared_0_2x256[value9.y].words[0];
+    uint fxo_shared_0_2x256Value79 = fxo_shared_0_2x256[value9.y].words[1];
+
+    if (fxo_shared_0_2x256Value76 < fxo_shared_0_2x256Value78)
+    {
+        fxo_shared_0_2x256[value5].words[0] = fxo_shared_0_2x256Value78;
+        fxo_shared_0_2x256[value5].words[1] = fxo_shared_0_2x256Value79;
+        fxo_shared_0_2x256[value9.y].words[0] = fxo_shared_0_2x256Value76;
+        fxo_shared_0_2x256[value9.y].words[1] = fxo_shared_0_2x256Value77;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1172_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1181_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1190_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1172_0.x, fxo_ssa_1172_0.x, fxo_ssa_1172_0.x, fxo_ssa_1172_0.x)) < asuint(uint4(fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1190_0.y;
-    r2.xy = fxo_ssa_1172_0.xy;
-    r6.xy = fxo_ssa_1181_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value80 = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value81 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value82 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value83 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value80 < fxo_shared_0_2x256Value82)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value82;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value83;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value80;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value81;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1220_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s43 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1238_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x)) < asuint(uint4(fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1238_0.y;
-    r2.xy = fxo_ssa_1220_0.xy;
-    r6.xy = fxo_tmp_ssa_s43.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_1_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_1_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value84 = fxo_shared_0_2x256[value17].words[0];
+    uint fxo_shared_0_2x256Value85 = fxo_shared_0_2x256[value17].words[1];
+    uint fxo_shared_0_2x256Value86 = fxo_shared_0_2x256[value20].words[0];
+    uint fxo_shared_0_2x256Value87 = fxo_shared_0_2x256[value20].words[1];
+
+    if (fxo_shared_0_2x256Value84 < fxo_shared_0_2x256Value86)
+    {
+        fxo_shared_0_2x256[value17].words[0] = fxo_shared_0_2x256Value86;
+        fxo_shared_0_2x256[value17].words[1] = fxo_shared_0_2x256Value87;
+        fxo_shared_0_2x256[value20].words[0] = fxo_shared_0_2x256Value84;
+        fxo_shared_0_2x256[value20].words[1] = fxo_shared_0_2x256Value85;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1268_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1277_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1286_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x)) < asuint(uint4(fxo_ssa_1277_0.x, fxo_ssa_1277_0.x, fxo_ssa_1277_0.x, fxo_ssa_1277_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1286_0.y;
-    r2.xy = fxo_ssa_1268_0.xy;
-    r5.xy = fxo_ssa_1277_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_1_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_1_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value88 = fxo_shared_0_2x256[value16].words[0];
+    uint fxo_shared_0_2x256Value89 = fxo_shared_0_2x256[value16].words[1];
+    uint fxo_shared_0_2x256Value90 = fxo_shared_0_2x256[value19.y].words[0];
+    uint fxo_shared_0_2x256Value91 = fxo_shared_0_2x256[value19.y].words[1];
+
+    if (fxo_shared_0_2x256Value88 < fxo_shared_0_2x256Value90)
+    {
+        fxo_shared_0_2x256[value16].words[0] = fxo_shared_0_2x256Value90;
+        fxo_shared_0_2x256[value16].words[1] = fxo_shared_0_2x256Value91;
+        fxo_shared_0_2x256[value19.y].words[0] = fxo_shared_0_2x256Value88;
+        fxo_shared_0_2x256[value19.y].words[1] = fxo_shared_0_2x256Value89;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1316_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1325_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1334_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x)) < asuint(uint4(fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1334_0.y;
-    r2.xy = fxo_ssa_1316_0.xy;
-    r5.xy = fxo_ssa_1325_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_1_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value92 = fxo_shared_0_2x256[value8].words[0];
+    uint fxo_shared_0_2x256Value93 = fxo_shared_0_2x256[value8].words[1];
+    uint fxo_shared_0_2x256Value94 = fxo_shared_0_2x256[value13.y].words[0];
+    uint fxo_shared_0_2x256Value95 = fxo_shared_0_2x256[value13.y].words[1];
+
+    if (fxo_shared_0_2x256Value92 < fxo_shared_0_2x256Value94)
+    {
+        fxo_shared_0_2x256[value8].words[0] = fxo_shared_0_2x256Value94;
+        fxo_shared_0_2x256[value8].words[1] = fxo_shared_0_2x256Value95;
+        fxo_shared_0_2x256[value13.y].words[0] = fxo_shared_0_2x256Value92;
+        fxo_shared_0_2x256[value13.y].words[1] = fxo_shared_0_2x256Value93;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1364_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1373_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1382_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x)) < asuint(uint4(fxo_ssa_1373_0.x, fxo_ssa_1373_0.x, fxo_ssa_1373_0.x, fxo_ssa_1373_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1382_0.y;
-    r2.xy = fxo_ssa_1364_0.xy;
-    r5.xy = fxo_ssa_1373_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value96 = fxo_shared_0_2x256[value7].words[0];
+    uint fxo_shared_0_2x256Value97 = fxo_shared_0_2x256[value7].words[1];
+    uint fxo_shared_0_2x256Value98 = fxo_shared_0_2x256[value14].words[0];
+    uint fxo_shared_0_2x256Value99 = fxo_shared_0_2x256[value14].words[1];
+
+    if (fxo_shared_0_2x256Value96 < fxo_shared_0_2x256Value98)
+    {
+        fxo_shared_0_2x256[value7].words[0] = fxo_shared_0_2x256Value98;
+        fxo_shared_0_2x256[value7].words[1] = fxo_shared_0_2x256Value99;
+        fxo_shared_0_2x256[value14].words[0] = fxo_shared_0_2x256Value96;
+        fxo_shared_0_2x256[value14].words[1] = fxo_shared_0_2x256Value97;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1412_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1421_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1430_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1412_0.x, fxo_ssa_1412_0.x, fxo_ssa_1412_0.x, fxo_ssa_1412_0.x)) < asuint(uint4(fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1430_0.y;
-    r2.xy = fxo_ssa_1412_0.xy;
-    r5.xy = fxo_ssa_1421_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value100 = fxo_shared_0_2x256[value6].words[0];
+    uint fxo_shared_0_2x256Value101 = fxo_shared_0_2x256[value6].words[1];
+    uint fxo_shared_0_2x256Value102 = fxo_shared_0_2x256[value12].words[0];
+    uint fxo_shared_0_2x256Value103 = fxo_shared_0_2x256[value12].words[1];
+
+    if (fxo_shared_0_2x256Value100 < fxo_shared_0_2x256Value102)
+    {
+        fxo_shared_0_2x256[value6].words[0] = fxo_shared_0_2x256Value102;
+        fxo_shared_0_2x256[value6].words[1] = fxo_shared_0_2x256Value103;
+        fxo_shared_0_2x256[value12].words[0] = fxo_shared_0_2x256Value100;
+        fxo_shared_0_2x256[value12].words[1] = fxo_shared_0_2x256Value101;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1460_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1469_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1478_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1460_0.x, fxo_ssa_1460_0.x, fxo_ssa_1460_0.x, fxo_ssa_1460_0.x)) < asuint(uint4(fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1478_0.y;
-    r2.xy = fxo_ssa_1460_0.xy;
-    r5.xy = fxo_ssa_1469_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value104 = fxo_shared_0_2x256[value5].words[0];
+    uint fxo_shared_0_2x256Value105 = fxo_shared_0_2x256[value5].words[1];
+    uint fxo_shared_0_2x256Value106 = fxo_shared_0_2x256[value9.y].words[0];
+    uint fxo_shared_0_2x256Value107 = fxo_shared_0_2x256[value9.y].words[1];
+
+    if (fxo_shared_0_2x256Value104 < fxo_shared_0_2x256Value106)
+    {
+        fxo_shared_0_2x256[value5].words[0] = fxo_shared_0_2x256Value106;
+        fxo_shared_0_2x256[value5].words[1] = fxo_shared_0_2x256Value107;
+        fxo_shared_0_2x256[value9.y].words[0] = fxo_shared_0_2x256Value104;
+        fxo_shared_0_2x256[value9.y].words[1] = fxo_shared_0_2x256Value105;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1508_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1517_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1526_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x)) < asuint(uint4(fxo_ssa_1517_0.x, fxo_ssa_1517_0.x, fxo_ssa_1517_0.x, fxo_ssa_1517_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1526_0.y;
-    r2.xy = fxo_ssa_1508_0.xy;
-    r5.xy = fxo_ssa_1517_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value108 = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value109 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value110 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value111 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value108 < fxo_shared_0_2x256Value110)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value110;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value111;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value108;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value109;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s47 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s48 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s49 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x)) < asuint(uint4(fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_tmp_ssa_s49.y;
-    r2.xy = fxo_tmp_ssa_s47.xy;
-    r5.xy = fxo_tmp_ssa_s48.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_1_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_1_0[asuint(r5.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r5.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value112 = fxo_shared_0_2x256[value18].words[0];
+    uint fxo_shared_0_2x256Value113 = fxo_shared_0_2x256[value18].words[1];
+    uint fxo_shared_0_2x256Value114 = fxo_shared_0_2x256[value21].words[0];
+    uint fxo_shared_0_2x256Value115 = fxo_shared_0_2x256[value21].words[1];
+
+    if (fxo_shared_0_2x256Value112 < fxo_shared_0_2x256Value114)
+    {
+        fxo_shared_0_2x256[value18].words[0] = fxo_shared_0_2x256Value114;
+        fxo_shared_0_2x256[value18].words[1] = fxo_shared_0_2x256Value115;
+        fxo_shared_0_2x256[value21].words[0] = fxo_shared_0_2x256Value112;
+        fxo_shared_0_2x256[value21].words[1] = fxo_shared_0_2x256Value113;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1611_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s50 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(uint4((asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4((asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4((asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(uint4((asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y, (asuint(r4.yyyy) ^ asuint((64u).xxxx)).y)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1629_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1611_0.x, fxo_ssa_1611_0.x, fxo_ssa_1611_0.x, fxo_ssa_1611_0.x)) < asuint(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s52 = (asuint(r4.yyyy) ^ asuint((64u).xxxx));
-    r0.y = fxo_tmp_ssa_s52.y;
-    r2.xy = fxo_ssa_1611_0.xy;
-    r2.w = fxo_ssa_1629_0.w;
-    r4.x = fxo_tmp_ssa_s50.x;
-    r4.w = fxo_tmp_ssa_s50.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_1_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xwxx).x;
-        fxo_shared_1_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xwxx).y;
-        fxo_shared_1_0[asuint(r0.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r0.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint value22 = value17 ^ 64u;
+    uint fxo_shared_0_2x256Value116 = fxo_shared_0_2x256[value17].words[0];
+    uint fxo_shared_0_2x256Value117 = fxo_shared_0_2x256[value17].words[1];
+    uint fxo_shared_0_2x256Value118 = fxo_shared_0_2x256[value22].words[0];
+    uint fxo_shared_0_2x256Value119 = fxo_shared_0_2x256[value22].words[1];
+
+    if (fxo_shared_0_2x256Value116 < fxo_shared_0_2x256Value118)
+    {
+        fxo_shared_0_2x256[value17].words[0] = fxo_shared_0_2x256Value118;
+        fxo_shared_0_2x256[value17].words[1] = fxo_shared_0_2x256Value119;
+        fxo_shared_0_2x256[value22].words[0] = fxo_shared_0_2x256Value116;
+        fxo_shared_0_2x256[value22].words[1] = fxo_shared_0_2x256Value117;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1659_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1668_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1677_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1659_0.x, fxo_ssa_1659_0.x, fxo_ssa_1659_0.x, fxo_ssa_1659_0.x)) < asuint(uint4(fxo_ssa_1668_0.x, fxo_ssa_1668_0.x, fxo_ssa_1668_0.x, fxo_ssa_1668_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1677_0.y;
-    r2.xy = fxo_ssa_1659_0.xy;
-    r4.xy = fxo_ssa_1668_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value120 = fxo_shared_0_2x256[value16].words[0];
+    uint fxo_shared_0_2x256Value121 = fxo_shared_0_2x256[value16].words[1];
+    uint fxo_shared_0_2x256Value122 = fxo_shared_0_2x256[value19.y].words[0];
+    uint fxo_shared_0_2x256Value123 = fxo_shared_0_2x256[value19.y].words[1];
+
+    if (fxo_shared_0_2x256Value120 < fxo_shared_0_2x256Value122)
+    {
+        fxo_shared_0_2x256[value16].words[0] = fxo_shared_0_2x256Value122;
+        fxo_shared_0_2x256[value16].words[1] = fxo_shared_0_2x256Value123;
+        fxo_shared_0_2x256[value19.y].words[0] = fxo_shared_0_2x256Value120;
+        fxo_shared_0_2x256[value19.y].words[1] = fxo_shared_0_2x256Value121;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1707_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1716_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1725_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1707_0.x, fxo_ssa_1707_0.x, fxo_ssa_1707_0.x, fxo_ssa_1707_0.x)) < asuint(uint4(fxo_ssa_1716_0.x, fxo_ssa_1716_0.x, fxo_ssa_1716_0.x, fxo_ssa_1716_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1725_0.y;
-    r2.xy = fxo_ssa_1707_0.xy;
-    r4.xy = fxo_ssa_1716_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_1_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_1_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value124 = fxo_shared_0_2x256[value8].words[0];
+    uint fxo_shared_0_2x256Value125 = fxo_shared_0_2x256[value8].words[1];
+    uint fxo_shared_0_2x256Value126 = fxo_shared_0_2x256[value13.y].words[0];
+    uint fxo_shared_0_2x256Value127 = fxo_shared_0_2x256[value13.y].words[1];
+
+    if (fxo_shared_0_2x256Value124 < fxo_shared_0_2x256Value126)
+    {
+        fxo_shared_0_2x256[value8].words[0] = fxo_shared_0_2x256Value126;
+        fxo_shared_0_2x256[value8].words[1] = fxo_shared_0_2x256Value127;
+        fxo_shared_0_2x256[value13.y].words[0] = fxo_shared_0_2x256Value124;
+        fxo_shared_0_2x256[value13.y].words[1] = fxo_shared_0_2x256Value125;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1755_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s53 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1773_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1755_0.x, fxo_ssa_1755_0.x, fxo_ssa_1755_0.x, fxo_ssa_1755_0.x)) < asuint(uint4(fxo_tmp_ssa_s53.y, fxo_tmp_ssa_s53.y, fxo_tmp_ssa_s53.y, fxo_tmp_ssa_s53.y)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1773_0.y;
-    r2.xy = fxo_ssa_1755_0.xy;
-    r3.y = fxo_tmp_ssa_s53.y;
-    r3.w = fxo_tmp_ssa_s53.w;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.ywyy).x;
-        fxo_shared_1_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.ywyy).y;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x256Value128 = fxo_shared_0_2x256[value7].words[0];
+    uint fxo_shared_0_2x256Value129 = fxo_shared_0_2x256[value7].words[1];
+    uint fxo_shared_0_2x256Value130 = fxo_shared_0_2x256[value14].words[0];
+    uint fxo_shared_0_2x256Value131 = fxo_shared_0_2x256[value14].words[1];
+
+    if (fxo_shared_0_2x256Value128 < fxo_shared_0_2x256Value130)
+    {
+        fxo_shared_0_2x256[value7].words[0] = fxo_shared_0_2x256Value130;
+        fxo_shared_0_2x256[value7].words[1] = fxo_shared_0_2x256Value131;
+        fxo_shared_0_2x256[value14].words[0] = fxo_shared_0_2x256Value128;
+        fxo_shared_0_2x256[value14].words[1] = fxo_shared_0_2x256Value129;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s55 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1812_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1821_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s55.z, fxo_tmp_ssa_s55.z, fxo_tmp_ssa_s55.z, fxo_tmp_ssa_s55.z)) < asuint(uint4(fxo_ssa_1812_0.x, fxo_ssa_1812_0.x, fxo_ssa_1812_0.x, fxo_ssa_1812_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1821_0.y;
-    r1.zw = fxo_tmp_ssa_s55.zw;
-    r2.xy = fxo_ssa_1812_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_1_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
+
+    uint fxo_shared_0_2x256Value132 = fxo_shared_0_2x256[value6].words[0];
+    uint fxo_shared_0_2x256Value133 = fxo_shared_0_2x256[value6].words[1];
+    uint fxo_shared_0_2x256Value134 = fxo_shared_0_2x256[value12].words[0];
+    uint fxo_shared_0_2x256Value135 = fxo_shared_0_2x256[value12].words[1];
+
+    if (fxo_shared_0_2x256Value132 < fxo_shared_0_2x256Value134)
+    {
+        fxo_shared_0_2x256[value6].words[0] = fxo_shared_0_2x256Value134;
+        fxo_shared_0_2x256[value6].words[1] = fxo_shared_0_2x256Value135;
+        fxo_shared_0_2x256[value12].words[0] = fxo_shared_0_2x256Value132;
+        fxo_shared_0_2x256[value12].words[1] = fxo_shared_0_2x256Value133;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s57 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s58 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s59 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s57.y, fxo_tmp_ssa_s57.y, fxo_tmp_ssa_s57.y, fxo_tmp_ssa_s57.y)) < asuint(uint4(fxo_tmp_ssa_s58.x, fxo_tmp_ssa_s58.x, fxo_tmp_ssa_s58.x, fxo_tmp_ssa_s58.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_tmp_ssa_s59.y;
-    r1.yz = fxo_tmp_ssa_s57.yz;
-    r2.xy = fxo_tmp_ssa_s58.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_1_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.yzyy).x;
-        fxo_shared_1_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.yzyy).y;
+
+    uint fxo_shared_0_2x256Value136 = fxo_shared_0_2x256[value5].words[0];
+    uint fxo_shared_0_2x256Value137 = fxo_shared_0_2x256[value5].words[1];
+    uint fxo_shared_0_2x256Value138 = fxo_shared_0_2x256[value9.y].words[0];
+    uint fxo_shared_0_2x256Value139 = fxo_shared_0_2x256[value9.y].words[1];
+
+    if (fxo_shared_0_2x256Value136 < fxo_shared_0_2x256Value138)
+    {
+        fxo_shared_0_2x256[value5].words[0] = fxo_shared_0_2x256Value138;
+        fxo_shared_0_2x256[value5].words[1] = fxo_shared_0_2x256Value139;
+        fxo_shared_0_2x256[value9.y].words[0] = fxo_shared_0_2x256Value136;
+        fxo_shared_0_2x256[value9.y].words[1] = fxo_shared_0_2x256Value137;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1899_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1908_0 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_1917_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1899_0.x, fxo_ssa_1899_0.x, fxo_ssa_1899_0.x, fxo_ssa_1899_0.x)) < asuint(uint4(fxo_ssa_1908_0.z, fxo_ssa_1908_0.z, fxo_ssa_1908_0.z, fxo_ssa_1908_0.z)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1917_0.y;
-    r1.xy = fxo_ssa_1899_0.xy;
-    r1.zw = fxo_ssa_1908_0.zw;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_1_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_1_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint fxo_shared_0_2x256Value140 = fxo_shared_0_2x256[value2].words[0];
+    uint fxo_shared_0_2x256Value141 = fxo_shared_0_2x256[value2].words[1];
+    uint fxo_shared_0_2x256Value142 = fxo_shared_0_2x256[value3].words[0];
+    uint fxo_shared_0_2x256Value143 = fxo_shared_0_2x256[value3].words[1];
+
+    if (fxo_shared_0_2x256Value140 < fxo_shared_0_2x256Value142)
+    {
+        fxo_shared_0_2x256[value2].words[0] = fxo_shared_0_2x256Value142;
+        fxo_shared_0_2x256[value2].words[1] = fxo_shared_0_2x256Value143;
+        fxo_shared_0_2x256[value3].words[0] = fxo_shared_0_2x256Value140;
+        fxo_shared_0_2x256[value3].words[1] = fxo_shared_0_2x256Value141;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s60 = asuint((asfloat(uint4(fxo_shared_1_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_1_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_1_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y, fxo_tmp_ssa_s60.y)).x;
-    g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s60.z, fxo_tmp_ssa_s60.z, fxo_tmp_ssa_s60.z, fxo_tmp_ssa_s60.z)).x;
-    r0.yz = fxo_tmp_ssa_s60.yz;
-    return;
+
+    uint fxo_shared_0_2x256Value144 = fxo_shared_0_2x256[value].words[0];
+    uint fxo_shared_0_2x256Value145 = fxo_shared_0_2x256[value].words[1];
+
+    g_keys[value] = fxo_shared_0_2x256Value144;
+    g_values[value] = fxo_shared_0_2x256Value145;
 }
-
 
 [numthreads(1024, 1, 1)]
 void fxo_entry4(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
-    uint4 r9 = 0u;
-    uint4 r10 = 0u;
+    uint value = groupID.x * 4096u + groupIndex;
+    bool condition = value < g_keysCount;
+    uint keysValue = g_keys[value];
+    uint valuesValue = g_values[value];
 
-    r0.x = (((uint4(groupID, 0u).xxxx * (4096u).xxxx) + groupIndex.xxxx)).x;
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(r0.xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s2.x)) : float4(0.0f, asfloat(4294967295u), asfloat(4294967295u), 0.0f)));
-    fxo_shared_5_0[(groupID.x * 4096u + groupIndex)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x;
-    fxo_shared_5_0[(groupID.x * 4096u + groupIndex)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).y;
-    r0.yz = fxo_tmp_ssa_s4.yz;
-    r1.x = fxo_tmp_ssa_s2.x;
-    r1.y = fxo_tmp_ssa_s3.y;
-    r0.yzw = (asint((r0.xxxx + uint4(0u, 1024u, 2048u, 3072u)))).yzw;
-    uint4 fxo_tmp_ssa_s5 = asuint((asfloat(((asuint(r0.yzwy) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s6 = asuint((asfloat(g_keys[asuint(r0.yyyy).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(g_values[asuint(r0.yyyy).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s8 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s5.x, fxo_tmp_ssa_s5.x, fxo_tmp_ssa_s5.x, fxo_tmp_ssa_s5.x))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s6.x, fxo_tmp_ssa_s7.y)) : float4(asfloat(4294967295u), 0.0f, 0.0f, asfloat(4294967295u))));
-    fxo_shared_5_0[((groupID.x * 4096u + groupIndex) + 1024u)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.w, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x)).x;
-    fxo_shared_5_0[((groupID.x * 4096u + groupIndex) + 1024u)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.w, fxo_tmp_ssa_s8.x, fxo_tmp_ssa_s8.x)).y;
-    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(g_keys[asuint(r0.zzzz).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s10 = asuint((asfloat(g_values[asuint(r0.zzzz).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s11 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s5.y, fxo_tmp_ssa_s5.y, fxo_tmp_ssa_s5.y, fxo_tmp_ssa_s5.y))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s10.y, fxo_tmp_ssa_s9.x, fxo_tmp_ssa_s9.x)) : float4(asfloat(4294967295u), asfloat(4294967295u), 0.0f, 0.0f)));
-    fxo_shared_5_0[((groupID.x * 4096u + groupIndex) + 2048u)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.y, fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x)).x;
-    fxo_shared_5_0[((groupID.x * 4096u + groupIndex) + 2048u)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.y, fxo_tmp_ssa_s11.x, fxo_tmp_ssa_s11.x)).y;
-    uint4 fxo_tmp_ssa_s12 = asuint((asfloat(g_keys[asuint(r0.wwww).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s13 = asuint((asfloat(g_values[asuint(r0.wwww).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s14 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s5.z, fxo_tmp_ssa_s5.z, fxo_tmp_ssa_s5.z, fxo_tmp_ssa_s5.z))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s12.x, fxo_tmp_ssa_s13.y, fxo_tmp_ssa_s12.x, fxo_tmp_ssa_s12.x)) : float4(asfloat(4294967295u), asfloat(4294967295u), 0.0f, 0.0f)));
-    fxo_shared_5_0[((groupID.x * 4096u + groupIndex) + 3072u)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s14.x, fxo_tmp_ssa_s14.y, fxo_tmp_ssa_s14.x, fxo_tmp_ssa_s14.x)).x;
-    fxo_shared_5_0[((groupID.x * 4096u + groupIndex) + 3072u)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s14.x, fxo_tmp_ssa_s14.y, fxo_tmp_ssa_s14.x, fxo_tmp_ssa_s14.x)).y;
-    GroupMemoryBarrierWithGroupSync();
-    r1.xy = fxo_tmp_ssa_s14.xy;
-    r1.z = fxo_tmp_ssa_s5.z;
-    r1.w = fxo_tmp_ssa_s8.w;
-    r2.x = fxo_tmp_ssa_s9.x;
-    r2.y = fxo_tmp_ssa_s10.y;
-    r1.z = (groupIndex.xxxx << ((1u).xxxx & 31u)).z;
-    uint4 fxo_tmp_ssa_s15 = ((uint4)((asuint(uint4(1u, 1024u, 2048u, 1024u)) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(31u, 10u, 11u, 10u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 10u, 11u, 10u)), 32u) != 0u))) << (asuint(uint4(1u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(1u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(31u, 10u, 11u, 10u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(31u, 10u, 11u, 10u)), 32u) != 0u))) << (asuint(uint4(1u, 0u, 0u, 0u)) & 31u)))));
-    uint4 fxo_tmp_ssa_s16 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(fxo_tmp_ssa_s15.xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(fxo_tmp_ssa_s15.xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(fxo_tmp_ssa_s15.xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(fxo_tmp_ssa_s15.xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s17 = asuint((asfloat(uint4(fxo_shared_5_0[asuint((asuint(fxo_tmp_ssa_s15) ^ asuint(uint4(1u, 2047u, 4095u, 1024u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(fxo_tmp_ssa_s15) ^ asuint(uint4(1u, 2047u, 4095u, 1024u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(fxo_tmp_ssa_s15) ^ asuint(uint4(1u, 2047u, 4095u, 1024u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(fxo_tmp_ssa_s15) ^ asuint(uint4(1u, 2047u, 4095u, 1024u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s18 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s16.x, fxo_tmp_ssa_s16.x, fxo_tmp_ssa_s16.x, fxo_tmp_ssa_s16.x)) < asuint(uint4(fxo_tmp_ssa_s17.z, fxo_tmp_ssa_s17.z, fxo_tmp_ssa_s17.z, fxo_tmp_ssa_s17.z)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_tmp_ssa_s18.w;
-    r2.xyzw = fxo_tmp_ssa_s15.xyzw;
-    r3.xyzw = (asuint(fxo_tmp_ssa_s15) ^ asuint(uint4(1u, 2047u, 4095u, 1024u))).xyzw;
-    r4.xy = fxo_tmp_ssa_s16.xy;
-    r4.zw = fxo_tmp_ssa_s17.zw;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.zwzz).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.zwzz).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    r4.xyzw = ((r1.zzzz & uint4(2044u, 2040u, 2032u, 2016u))).xyzw;
-    uint4 fxo_tmp_ssa_s19 = ((uint4)((asuint(r4) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r4.xyzw = fxo_tmp_ssa_s19.xyzw;
-    r4.xyzw = (asint((r4 + uint4(2u, 4u, 8u, 16u)))).xyzw;
-    uint4 fxo_ssa_365_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s21 = asuint((asfloat(uint4(fxo_shared_5_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_383_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_365_0.x, fxo_ssa_365_0.x, fxo_ssa_365_0.x, fxo_ssa_365_0.x)) < asuint(uint4(fxo_tmp_ssa_s21.z, fxo_tmp_ssa_s21.z, fxo_tmp_ssa_s21.z, fxo_tmp_ssa_s21.z)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_383_0.w;
-    r5.xyzw = (asuint(r4.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw;
-    r6.xy = fxo_ssa_365_0.xy;
-    r6.zw = fxo_tmp_ssa_s21.zw;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.zwzz).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.zwzz).y;
-        fxo_shared_5_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_5_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_413_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s24 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_431_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_413_0.x, fxo_ssa_413_0.x, fxo_ssa_413_0.x, fxo_ssa_413_0.x)) < asuint(uint4(fxo_tmp_ssa_s24.z, fxo_tmp_ssa_s24.z, fxo_tmp_ssa_s24.z, fxo_tmp_ssa_s24.z)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_431_0.w;
-    r6.xy = fxo_ssa_413_0.xy;
-    r6.zw = fxo_tmp_ssa_s24.zw;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.zwzz).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.zwzz).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_461_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s27 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_479_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_461_0.x, fxo_ssa_461_0.x, fxo_ssa_461_0.x, fxo_ssa_461_0.x)) < asuint(uint4(fxo_tmp_ssa_s27.z, fxo_tmp_ssa_s27.z, fxo_tmp_ssa_s27.z, fxo_tmp_ssa_s27.z)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_479_0.w;
-    r6.xy = fxo_ssa_461_0.xy;
-    r6.zw = fxo_tmp_ssa_s27.zw;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.zwzz).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.zwzz).y;
-        fxo_shared_5_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_5_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_509_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_518_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_527_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_509_0.x, fxo_ssa_509_0.x, fxo_ssa_509_0.x, fxo_ssa_509_0.x)) < asuint(uint4(fxo_ssa_518_0.x, fxo_ssa_518_0.x, fxo_ssa_518_0.x, fxo_ssa_518_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_527_0.w;
-    r5.xy = fxo_ssa_509_0.xy;
-    r6.xy = fxo_ssa_518_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_557_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_566_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_575_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_557_0.x, fxo_ssa_557_0.x, fxo_ssa_557_0.x, fxo_ssa_557_0.x)) < asuint(uint4(fxo_ssa_566_0.x, fxo_ssa_566_0.x, fxo_ssa_566_0.x, fxo_ssa_566_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_575_0.w;
-    r5.xy = fxo_ssa_557_0.xy;
-    r6.xy = fxo_ssa_566_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_605_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s34 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.w, r5.w, r5.w, r5.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.w, r5.w, r5.w, r5.w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.w, r5.w, r5.w, r5.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.w, r5.w, r5.w, r5.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_623_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_605_0.x, fxo_ssa_605_0.x, fxo_ssa_605_0.x, fxo_ssa_605_0.x)) < asuint(uint4(fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.x, fxo_tmp_ssa_s34.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_623_0.w;
-    r5.xy = fxo_ssa_605_0.xy;
-    r6.xy = fxo_tmp_ssa_s34.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_5_0[asuint(r5.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_663_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s36 = asuint((asfloat(uint4(fxo_shared_5_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r4.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_681_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_663_0.x, fxo_ssa_663_0.x, fxo_ssa_663_0.x, fxo_ssa_663_0.x)) < asuint(uint4(fxo_tmp_ssa_s36.x, fxo_tmp_ssa_s36.x, fxo_tmp_ssa_s36.x, fxo_tmp_ssa_s36.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_681_0.w;
-    r5.xy = fxo_ssa_663_0.xy;
-    r6.xyzw = (asuint(r4.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw;
-    r7.xy = fxo_tmp_ssa_s36.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_711_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_720_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_729_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_711_0.x, fxo_ssa_711_0.x, fxo_ssa_711_0.x, fxo_ssa_711_0.x)) < asuint(uint4(fxo_ssa_720_0.x, fxo_ssa_720_0.x, fxo_ssa_720_0.x, fxo_ssa_720_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_729_0.w;
-    r5.xy = fxo_ssa_711_0.xy;
-    r7.xy = fxo_ssa_720_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_759_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_768_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_777_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_759_0.x, fxo_ssa_759_0.x, fxo_ssa_759_0.x, fxo_ssa_759_0.x)) < asuint(uint4(fxo_ssa_768_0.x, fxo_ssa_768_0.x, fxo_ssa_768_0.x, fxo_ssa_768_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_777_0.w;
-    r5.xy = fxo_ssa_759_0.xy;
-    r7.xy = fxo_ssa_768_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_807_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s39 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_825_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_807_0.x, fxo_ssa_807_0.x, fxo_ssa_807_0.x, fxo_ssa_807_0.x)) < asuint(uint4(fxo_tmp_ssa_s39.x, fxo_tmp_ssa_s39.x, fxo_tmp_ssa_s39.x, fxo_tmp_ssa_s39.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_825_0.w;
-    r5.xy = fxo_ssa_807_0.xy;
-    r7.xy = fxo_tmp_ssa_s39.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r6.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_855_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_864_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_873_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_855_0.x, fxo_ssa_855_0.x, fxo_ssa_855_0.x, fxo_ssa_855_0.x)) < asuint(uint4(fxo_ssa_864_0.x, fxo_ssa_864_0.x, fxo_ssa_864_0.x, fxo_ssa_864_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_873_0.w;
-    r5.xy = fxo_ssa_855_0.xy;
-    r7.xy = fxo_ssa_864_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_903_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_912_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_921_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_903_0.x, fxo_ssa_903_0.x, fxo_ssa_903_0.x, fxo_ssa_903_0.x)) < asuint(uint4(fxo_ssa_912_0.x, fxo_ssa_912_0.x, fxo_ssa_912_0.x, fxo_ssa_912_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_921_0.w;
-    r5.xy = fxo_ssa_903_0.xy;
-    r7.xy = fxo_ssa_912_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_951_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_960_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_969_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_951_0.x, fxo_ssa_951_0.x, fxo_ssa_951_0.x, fxo_ssa_951_0.x)) < asuint(uint4(fxo_ssa_960_0.x, fxo_ssa_960_0.x, fxo_ssa_960_0.x, fxo_ssa_960_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_969_0.w;
-    r5.xy = fxo_ssa_951_0.xy;
-    r7.xy = fxo_ssa_960_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_999_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1008_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1017_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_999_0.x, fxo_ssa_999_0.x, fxo_ssa_999_0.x, fxo_ssa_999_0.x)) < asuint(uint4(fxo_ssa_1008_0.x, fxo_ssa_1008_0.x, fxo_ssa_1008_0.x, fxo_ssa_1008_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1017_0.w;
-    r5.xy = fxo_ssa_999_0.xy;
-    r7.xy = fxo_ssa_1008_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r7.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r7.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    r7.xyzw = ((r1.zzzz & uint4(1984u, 1920u, 1792u, 1536u))).xyzw;
-    uint4 fxo_tmp_ssa_s45 = ((uint4)((asuint(r7) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r7.xyzw = fxo_tmp_ssa_s45.xyzw;
-    r7.xyzw = (asint((r7 + uint4(32u, 64u, 128u, 256u)))).xyzw;
-    uint4 fxo_ssa_1093_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s47 = asuint((asfloat(uint4(fxo_shared_5_0[asuint((asuint(r7.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r7.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint((asuint(r7.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r7.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1111_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1093_0.x, fxo_ssa_1093_0.x, fxo_ssa_1093_0.x, fxo_ssa_1093_0.x)) < asuint(uint4(fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x, fxo_tmp_ssa_s47.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1111_0.w;
-    r5.xy = fxo_ssa_1093_0.xy;
-    r8.xyzw = (asuint(r7.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw;
-    r9.xy = fxo_tmp_ssa_s47.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r9.xyxx).x;
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r9.xyxx).y;
-        fxo_shared_5_0[asuint(r8.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r8.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1141_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1150_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1159_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1141_0.x, fxo_ssa_1141_0.x, fxo_ssa_1141_0.x, fxo_ssa_1141_0.x)) < asuint(uint4(fxo_ssa_1150_0.x, fxo_ssa_1150_0.x, fxo_ssa_1150_0.x, fxo_ssa_1150_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1159_0.w;
-    r5.xy = fxo_ssa_1141_0.xy;
-    r9.xy = fxo_ssa_1150_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r9.xyxx).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r9.xyxx).y;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1189_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1198_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1207_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1189_0.x, fxo_ssa_1189_0.x, fxo_ssa_1189_0.x, fxo_ssa_1189_0.x)) < asuint(uint4(fxo_ssa_1198_0.x, fxo_ssa_1198_0.x, fxo_ssa_1198_0.x, fxo_ssa_1198_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1207_0.w;
-    r5.xy = fxo_ssa_1189_0.xy;
-    r9.xy = fxo_ssa_1198_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r9.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r9.xyxx).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1237_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1246_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1255_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1237_0.x, fxo_ssa_1237_0.x, fxo_ssa_1237_0.x, fxo_ssa_1237_0.x)) < asuint(uint4(fxo_ssa_1246_0.x, fxo_ssa_1246_0.x, fxo_ssa_1246_0.x, fxo_ssa_1246_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1255_0.w;
-    r5.xy = fxo_ssa_1237_0.xy;
-    r9.xy = fxo_ssa_1246_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r9.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r9.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1285_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1294_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1303_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1285_0.x, fxo_ssa_1285_0.x, fxo_ssa_1285_0.x, fxo_ssa_1285_0.x)) < asuint(uint4(fxo_ssa_1294_0.x, fxo_ssa_1294_0.x, fxo_ssa_1294_0.x, fxo_ssa_1294_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1303_0.w;
-    r5.xy = fxo_ssa_1285_0.xy;
-    r9.xy = fxo_ssa_1294_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r9.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r9.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1333_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1342_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1351_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1333_0.x, fxo_ssa_1333_0.x, fxo_ssa_1333_0.x, fxo_ssa_1333_0.x)) < asuint(uint4(fxo_ssa_1342_0.x, fxo_ssa_1342_0.x, fxo_ssa_1342_0.x, fxo_ssa_1342_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1351_0.w;
-    r5.xy = fxo_ssa_1333_0.xy;
-    r9.xy = fxo_ssa_1342_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r9.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r9.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1381_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s52 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1399_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1381_0.x, fxo_ssa_1381_0.x, fxo_ssa_1381_0.x, fxo_ssa_1381_0.x)) < asuint(uint4(fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1399_0.w;
-    r5.xy = fxo_ssa_1381_0.xy;
-    r9.xy = fxo_tmp_ssa_s52.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r9.xyxx).x;
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r9.xyxx).y;
-        fxo_shared_5_0[asuint(r8.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r8.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1429_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1438_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1447_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1429_0.x, fxo_ssa_1429_0.x, fxo_ssa_1429_0.x, fxo_ssa_1429_0.x)) < asuint(uint4(fxo_ssa_1438_0.x, fxo_ssa_1438_0.x, fxo_ssa_1438_0.x, fxo_ssa_1438_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1447_0.w;
-    r5.xy = fxo_ssa_1429_0.xy;
-    r8.xy = fxo_ssa_1438_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1477_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1486_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1495_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1477_0.x, fxo_ssa_1477_0.x, fxo_ssa_1477_0.x, fxo_ssa_1477_0.x)) < asuint(uint4(fxo_ssa_1486_0.x, fxo_ssa_1486_0.x, fxo_ssa_1486_0.x, fxo_ssa_1486_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1495_0.w;
-    r5.xy = fxo_ssa_1477_0.xy;
-    r8.xy = fxo_ssa_1486_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1525_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1534_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1543_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1525_0.x, fxo_ssa_1525_0.x, fxo_ssa_1525_0.x, fxo_ssa_1525_0.x)) < asuint(uint4(fxo_ssa_1534_0.x, fxo_ssa_1534_0.x, fxo_ssa_1534_0.x, fxo_ssa_1534_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1543_0.w;
-    r5.xy = fxo_ssa_1525_0.xy;
-    r8.xy = fxo_ssa_1534_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1573_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1582_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1591_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1573_0.x, fxo_ssa_1573_0.x, fxo_ssa_1573_0.x, fxo_ssa_1573_0.x)) < asuint(uint4(fxo_ssa_1582_0.x, fxo_ssa_1582_0.x, fxo_ssa_1582_0.x, fxo_ssa_1582_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1591_0.w;
-    r5.xy = fxo_ssa_1573_0.xy;
-    r8.xy = fxo_ssa_1582_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1621_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1630_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1639_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1621_0.x, fxo_ssa_1621_0.x, fxo_ssa_1621_0.x, fxo_ssa_1621_0.x)) < asuint(uint4(fxo_ssa_1630_0.x, fxo_ssa_1630_0.x, fxo_ssa_1630_0.x, fxo_ssa_1630_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1639_0.w;
-    r5.xy = fxo_ssa_1621_0.xy;
-    r8.xy = fxo_ssa_1630_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1669_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1678_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1687_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1669_0.x, fxo_ssa_1669_0.x, fxo_ssa_1669_0.x, fxo_ssa_1669_0.x)) < asuint(uint4(fxo_ssa_1678_0.x, fxo_ssa_1678_0.x, fxo_ssa_1678_0.x, fxo_ssa_1678_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1687_0.w;
-    r5.xy = fxo_ssa_1669_0.xy;
-    r8.xy = fxo_ssa_1678_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1717_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s57 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1735_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1717_0.x, fxo_ssa_1717_0.x, fxo_ssa_1717_0.x, fxo_ssa_1717_0.x)) < asuint(uint4(fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1735_0.w;
-    r5.xy = fxo_ssa_1717_0.xy;
-    r8.xy = fxo_tmp_ssa_s57.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r8.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r8.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1775_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s59 = asuint((asfloat(uint4(fxo_shared_5_0[asuint((asuint(r7.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r7.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint((asuint(r7.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint((asuint(r7.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1793_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1775_0.x, fxo_ssa_1775_0.x, fxo_ssa_1775_0.x, fxo_ssa_1775_0.x)) < asuint(uint4(fxo_tmp_ssa_s59.x, fxo_tmp_ssa_s59.x, fxo_tmp_ssa_s59.x, fxo_tmp_ssa_s59.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1793_0.w;
-    r5.xy = fxo_ssa_1775_0.xy;
-    r8.xy = fxo_tmp_ssa_s59.xy;
-    r9.xyzw = (asuint(r7.ywzw) ^ asuint(uint4(64u, 511u, 128u, 256u))).xyzw;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1823_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1832_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1841_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1823_0.x, fxo_ssa_1823_0.x, fxo_ssa_1823_0.x, fxo_ssa_1823_0.x)) < asuint(uint4(fxo_ssa_1832_0.x, fxo_ssa_1832_0.x, fxo_ssa_1832_0.x, fxo_ssa_1832_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1841_0.w;
-    r5.xy = fxo_ssa_1823_0.xy;
-    r8.xy = fxo_ssa_1832_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1871_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1880_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1889_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1871_0.x, fxo_ssa_1871_0.x, fxo_ssa_1871_0.x, fxo_ssa_1871_0.x)) < asuint(uint4(fxo_ssa_1880_0.x, fxo_ssa_1880_0.x, fxo_ssa_1880_0.x, fxo_ssa_1880_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1889_0.w;
-    r5.xy = fxo_ssa_1871_0.xy;
-    r8.xy = fxo_ssa_1880_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1919_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1928_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1937_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1919_0.x, fxo_ssa_1919_0.x, fxo_ssa_1919_0.x, fxo_ssa_1919_0.x)) < asuint(uint4(fxo_ssa_1928_0.x, fxo_ssa_1928_0.x, fxo_ssa_1928_0.x, fxo_ssa_1928_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1937_0.w;
-    r5.xy = fxo_ssa_1919_0.xy;
-    r8.xy = fxo_ssa_1928_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1967_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1976_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1985_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1967_0.x, fxo_ssa_1967_0.x, fxo_ssa_1967_0.x, fxo_ssa_1967_0.x)) < asuint(uint4(fxo_ssa_1976_0.x, fxo_ssa_1976_0.x, fxo_ssa_1976_0.x, fxo_ssa_1976_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_1985_0.w;
-    r5.xy = fxo_ssa_1967_0.xy;
-    r8.xy = fxo_ssa_1976_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2015_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2024_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2033_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2015_0.x, fxo_ssa_2015_0.x, fxo_ssa_2015_0.x, fxo_ssa_2015_0.x)) < asuint(uint4(fxo_ssa_2024_0.x, fxo_ssa_2024_0.x, fxo_ssa_2024_0.x, fxo_ssa_2024_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2033_0.w;
-    r5.xy = fxo_ssa_2015_0.xy;
-    r8.xy = fxo_ssa_2024_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2063_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2072_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2081_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2063_0.x, fxo_ssa_2063_0.x, fxo_ssa_2063_0.x, fxo_ssa_2063_0.x)) < asuint(uint4(fxo_ssa_2072_0.x, fxo_ssa_2072_0.x, fxo_ssa_2072_0.x, fxo_ssa_2072_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2081_0.w;
-    r5.xy = fxo_ssa_2063_0.xy;
-    r8.xy = fxo_ssa_2072_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s61 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s62 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s63 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s61.x, fxo_tmp_ssa_s61.x, fxo_tmp_ssa_s61.x, fxo_tmp_ssa_s61.x)) < asuint(uint4(fxo_tmp_ssa_s62.x, fxo_tmp_ssa_s62.x, fxo_tmp_ssa_s62.x, fxo_tmp_ssa_s62.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_tmp_ssa_s63.w;
-    r5.xy = fxo_tmp_ssa_s61.xy;
-    r8.xy = fxo_tmp_ssa_s62.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r9.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2159_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2168_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2177_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2159_0.x, fxo_ssa_2159_0.x, fxo_ssa_2159_0.x, fxo_ssa_2159_0.x)) < asuint(uint4(fxo_ssa_2168_0.x, fxo_ssa_2168_0.x, fxo_ssa_2168_0.x, fxo_ssa_2168_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2177_0.w;
-    r5.xy = fxo_ssa_2159_0.xy;
-    r8.xy = fxo_ssa_2168_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2207_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2216_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2225_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2207_0.x, fxo_ssa_2207_0.x, fxo_ssa_2207_0.x, fxo_ssa_2207_0.x)) < asuint(uint4(fxo_ssa_2216_0.x, fxo_ssa_2216_0.x, fxo_ssa_2216_0.x, fxo_ssa_2216_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2225_0.w;
-    r5.xy = fxo_ssa_2207_0.xy;
-    r8.xy = fxo_ssa_2216_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2255_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2264_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2273_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2255_0.x, fxo_ssa_2255_0.x, fxo_ssa_2255_0.x, fxo_ssa_2255_0.x)) < asuint(uint4(fxo_ssa_2264_0.x, fxo_ssa_2264_0.x, fxo_ssa_2264_0.x, fxo_ssa_2264_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2273_0.w;
-    r5.xy = fxo_ssa_2255_0.xy;
-    r8.xy = fxo_ssa_2264_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2303_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2312_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2321_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2303_0.x, fxo_ssa_2303_0.x, fxo_ssa_2303_0.x, fxo_ssa_2303_0.x)) < asuint(uint4(fxo_ssa_2312_0.x, fxo_ssa_2312_0.x, fxo_ssa_2312_0.x, fxo_ssa_2312_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2321_0.w;
-    r5.xy = fxo_ssa_2303_0.xy;
-    r8.xy = fxo_ssa_2312_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2351_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2360_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2369_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2351_0.x, fxo_ssa_2351_0.x, fxo_ssa_2351_0.x, fxo_ssa_2351_0.x)) < asuint(uint4(fxo_ssa_2360_0.x, fxo_ssa_2360_0.x, fxo_ssa_2360_0.x, fxo_ssa_2360_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2369_0.w;
-    r5.xy = fxo_ssa_2351_0.xy;
-    r8.xy = fxo_ssa_2360_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2399_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2408_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2417_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2399_0.x, fxo_ssa_2399_0.x, fxo_ssa_2399_0.x, fxo_ssa_2399_0.x)) < asuint(uint4(fxo_ssa_2408_0.x, fxo_ssa_2408_0.x, fxo_ssa_2408_0.x, fxo_ssa_2408_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2417_0.w;
-    r5.xy = fxo_ssa_2399_0.xy;
-    r8.xy = fxo_ssa_2408_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2447_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2456_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2465_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2447_0.x, fxo_ssa_2447_0.x, fxo_ssa_2447_0.x, fxo_ssa_2447_0.x)) < asuint(uint4(fxo_ssa_2456_0.x, fxo_ssa_2456_0.x, fxo_ssa_2456_0.x, fxo_ssa_2456_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2465_0.w;
-    r5.xy = fxo_ssa_2447_0.xy;
-    r8.xy = fxo_ssa_2456_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2495_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2504_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2513_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2495_0.x, fxo_ssa_2495_0.x, fxo_ssa_2495_0.x, fxo_ssa_2495_0.x)) < asuint(uint4(fxo_ssa_2504_0.x, fxo_ssa_2504_0.x, fxo_ssa_2504_0.x, fxo_ssa_2504_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2513_0.w;
-    r5.xy = fxo_ssa_2495_0.xy;
-    r8.xy = fxo_ssa_2504_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    r1.z = ((r1.zzzz & (1024u).xxxx)).z;
-    uint4 fxo_tmp_ssa_s68 = ((uint4)((asuint(r1.zzzz) & ~(((0xffffffffu >> ((32u - min(asuint((9u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((9u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint((0u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((9u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((9u).xxxx), 32u) != 0u))) << (asuint((0u).xxxx) & 31u)))));
-    r1.z = fxo_tmp_ssa_s68.z;
-    r1.z = (asint((r1.zzzz + (512u).xxxx))).z;
-    uint4 fxo_tmp_ssa_s69 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s70 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4((asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4((asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4((asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4((asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x, (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s71 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s69.x, fxo_tmp_ssa_s69.x, fxo_tmp_ssa_s69.x, fxo_tmp_ssa_s69.x)) < asuint(uint4(fxo_tmp_ssa_s70.x, fxo_tmp_ssa_s70.x, fxo_tmp_ssa_s70.x, fxo_tmp_ssa_s70.x)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s72 = (asuint(r1.zzzz) ^ asuint(uint4(1023u, 512u, 0u, 0u)));
-    r1.w = fxo_tmp_ssa_s71.w;
-    r5.xy = fxo_tmp_ssa_s72.xy;
-    r8.xy = fxo_tmp_ssa_s69.xy;
-    r10.xy = fxo_tmp_ssa_s70.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r10.xyxx).x;
-        fxo_shared_5_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r10.xyxx).y;
-        fxo_shared_5_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2625_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2634_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2643_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2625_0.x, fxo_ssa_2625_0.x, fxo_ssa_2625_0.x, fxo_ssa_2625_0.x)) < asuint(uint4(fxo_ssa_2634_0.x, fxo_ssa_2634_0.x, fxo_ssa_2634_0.x, fxo_ssa_2634_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2643_0.w;
-    r5.x = fxo_ssa_2625_0.x;
-    r5.w = fxo_ssa_2625_0.w;
-    r8.xy = fxo_ssa_2634_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r9.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2673_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2682_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2691_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2673_0.x, fxo_ssa_2673_0.x, fxo_ssa_2673_0.x, fxo_ssa_2673_0.x)) < asuint(uint4(fxo_ssa_2682_0.x, fxo_ssa_2682_0.x, fxo_ssa_2682_0.x, fxo_ssa_2682_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2691_0.w;
-    r5.x = fxo_ssa_2673_0.x;
-    r5.w = fxo_ssa_2673_0.w;
-    r8.xy = fxo_ssa_2682_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2721_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2730_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2739_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2721_0.x, fxo_ssa_2721_0.x, fxo_ssa_2721_0.x, fxo_ssa_2721_0.x)) < asuint(uint4(fxo_ssa_2730_0.x, fxo_ssa_2730_0.x, fxo_ssa_2730_0.x, fxo_ssa_2730_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2739_0.w;
-    r5.x = fxo_ssa_2721_0.x;
-    r5.w = fxo_ssa_2721_0.w;
-    r8.xy = fxo_ssa_2730_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2769_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2778_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2787_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2769_0.x, fxo_ssa_2769_0.x, fxo_ssa_2769_0.x, fxo_ssa_2769_0.x)) < asuint(uint4(fxo_ssa_2778_0.x, fxo_ssa_2778_0.x, fxo_ssa_2778_0.x, fxo_ssa_2778_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2787_0.w;
-    r5.x = fxo_ssa_2769_0.x;
-    r5.w = fxo_ssa_2769_0.w;
-    r8.xy = fxo_ssa_2778_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2817_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2826_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2835_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2817_0.x, fxo_ssa_2817_0.x, fxo_ssa_2817_0.x, fxo_ssa_2817_0.x)) < asuint(uint4(fxo_ssa_2826_0.x, fxo_ssa_2826_0.x, fxo_ssa_2826_0.x, fxo_ssa_2826_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2835_0.w;
-    r5.x = fxo_ssa_2817_0.x;
-    r5.w = fxo_ssa_2817_0.w;
-    r8.xy = fxo_ssa_2826_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2865_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2874_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2883_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2865_0.x, fxo_ssa_2865_0.x, fxo_ssa_2865_0.x, fxo_ssa_2865_0.x)) < asuint(uint4(fxo_ssa_2874_0.x, fxo_ssa_2874_0.x, fxo_ssa_2874_0.x, fxo_ssa_2874_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2883_0.w;
-    r5.x = fxo_ssa_2865_0.x;
-    r5.w = fxo_ssa_2865_0.w;
-    r8.xy = fxo_ssa_2874_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2913_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2922_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2931_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2913_0.x, fxo_ssa_2913_0.x, fxo_ssa_2913_0.x, fxo_ssa_2913_0.x)) < asuint(uint4(fxo_ssa_2922_0.x, fxo_ssa_2922_0.x, fxo_ssa_2922_0.x, fxo_ssa_2922_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2931_0.w;
-    r5.x = fxo_ssa_2913_0.x;
-    r5.w = fxo_ssa_2913_0.w;
-    r8.xy = fxo_ssa_2922_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2961_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2970_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2979_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2961_0.x, fxo_ssa_2961_0.x, fxo_ssa_2961_0.x, fxo_ssa_2961_0.x)) < asuint(uint4(fxo_ssa_2970_0.x, fxo_ssa_2970_0.x, fxo_ssa_2970_0.x, fxo_ssa_2970_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_2979_0.w;
-    r5.x = fxo_ssa_2961_0.x;
-    r5.w = fxo_ssa_2961_0.w;
-    r8.xy = fxo_ssa_2970_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3009_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3018_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3027_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3009_0.x, fxo_ssa_3009_0.x, fxo_ssa_3009_0.x, fxo_ssa_3009_0.x)) < asuint(uint4(fxo_ssa_3018_0.x, fxo_ssa_3018_0.x, fxo_ssa_3018_0.x, fxo_ssa_3018_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3027_0.w;
-    r5.x = fxo_ssa_3009_0.x;
-    r5.w = fxo_ssa_3009_0.w;
-    r8.xy = fxo_ssa_3018_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s92 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s93 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s94 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s92.x, fxo_tmp_ssa_s92.x, fxo_tmp_ssa_s92.x, fxo_tmp_ssa_s92.x)) < asuint(uint4(fxo_tmp_ssa_s93.x, fxo_tmp_ssa_s93.x, fxo_tmp_ssa_s93.x, fxo_tmp_ssa_s93.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_tmp_ssa_s94.w;
-    r5.x = fxo_tmp_ssa_s92.x;
-    r5.w = fxo_tmp_ssa_s92.w;
-    r8.xy = fxo_tmp_ssa_s93.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s95 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s96 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.y, r5.y, r5.y, r5.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.y, r5.y, r5.y, r5.y)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.y, r5.y, r5.y, r5.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.y, r5.y, r5.y, r5.y)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s97 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s95.x, fxo_tmp_ssa_s95.x, fxo_tmp_ssa_s95.x, fxo_tmp_ssa_s95.x)) < asuint(uint4(fxo_tmp_ssa_s96.x, fxo_tmp_ssa_s96.x, fxo_tmp_ssa_s96.x, fxo_tmp_ssa_s96.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_tmp_ssa_s97.w;
-    r5.x = fxo_tmp_ssa_s95.x;
-    r5.w = fxo_tmp_ssa_s95.w;
-    r8.xy = fxo_tmp_ssa_s96.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3153_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3162_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3171_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3153_0.x, fxo_ssa_3153_0.x, fxo_ssa_3153_0.x, fxo_ssa_3153_0.x)) < asuint(uint4(fxo_ssa_3162_0.x, fxo_ssa_3162_0.x, fxo_ssa_3162_0.x, fxo_ssa_3162_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3171_0.w;
-    r5.x = fxo_ssa_3153_0.x;
-    r5.w = fxo_ssa_3153_0.w;
-    r8.xy = fxo_ssa_3162_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r9.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3201_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3210_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3219_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3201_0.x, fxo_ssa_3201_0.x, fxo_ssa_3201_0.x, fxo_ssa_3201_0.x)) < asuint(uint4(fxo_ssa_3210_0.x, fxo_ssa_3210_0.x, fxo_ssa_3210_0.x, fxo_ssa_3210_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3219_0.w;
-    r5.x = fxo_ssa_3201_0.x;
-    r5.w = fxo_ssa_3201_0.w;
-    r8.xy = fxo_ssa_3210_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3249_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3258_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3267_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3249_0.x, fxo_ssa_3249_0.x, fxo_ssa_3249_0.x, fxo_ssa_3249_0.x)) < asuint(uint4(fxo_ssa_3258_0.x, fxo_ssa_3258_0.x, fxo_ssa_3258_0.x, fxo_ssa_3258_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3267_0.w;
-    r5.x = fxo_ssa_3249_0.x;
-    r5.w = fxo_ssa_3249_0.w;
-    r8.xy = fxo_ssa_3258_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3297_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3306_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3315_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3297_0.x, fxo_ssa_3297_0.x, fxo_ssa_3297_0.x, fxo_ssa_3297_0.x)) < asuint(uint4(fxo_ssa_3306_0.x, fxo_ssa_3306_0.x, fxo_ssa_3306_0.x, fxo_ssa_3306_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3315_0.w;
-    r5.x = fxo_ssa_3297_0.x;
-    r5.w = fxo_ssa_3297_0.w;
-    r8.xy = fxo_ssa_3306_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3345_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3354_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3363_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3345_0.x, fxo_ssa_3345_0.x, fxo_ssa_3345_0.x, fxo_ssa_3345_0.x)) < asuint(uint4(fxo_ssa_3354_0.x, fxo_ssa_3354_0.x, fxo_ssa_3354_0.x, fxo_ssa_3354_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3363_0.w;
-    r5.x = fxo_ssa_3345_0.x;
-    r5.w = fxo_ssa_3345_0.w;
-    r8.xy = fxo_ssa_3354_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3393_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3402_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3411_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3393_0.x, fxo_ssa_3393_0.x, fxo_ssa_3393_0.x, fxo_ssa_3393_0.x)) < asuint(uint4(fxo_ssa_3402_0.x, fxo_ssa_3402_0.x, fxo_ssa_3402_0.x, fxo_ssa_3402_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3411_0.w;
-    r5.x = fxo_ssa_3393_0.x;
-    r5.w = fxo_ssa_3393_0.w;
-    r8.xy = fxo_ssa_3402_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3441_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3450_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3459_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3441_0.x, fxo_ssa_3441_0.x, fxo_ssa_3441_0.x, fxo_ssa_3441_0.x)) < asuint(uint4(fxo_ssa_3450_0.x, fxo_ssa_3450_0.x, fxo_ssa_3450_0.x, fxo_ssa_3450_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3459_0.w;
-    r5.x = fxo_ssa_3441_0.x;
-    r5.w = fxo_ssa_3441_0.w;
-    r8.xy = fxo_ssa_3450_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3489_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3498_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3507_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3489_0.x, fxo_ssa_3489_0.x, fxo_ssa_3489_0.x, fxo_ssa_3489_0.x)) < asuint(uint4(fxo_ssa_3498_0.x, fxo_ssa_3498_0.x, fxo_ssa_3498_0.x, fxo_ssa_3498_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3507_0.w;
-    r5.x = fxo_ssa_3489_0.x;
-    r5.w = fxo_ssa_3489_0.w;
-    r8.xy = fxo_ssa_3498_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3537_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_3546_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3555_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3537_0.x, fxo_ssa_3537_0.x, fxo_ssa_3537_0.x, fxo_ssa_3537_0.x)) < asuint(uint4(fxo_ssa_3546_0.x, fxo_ssa_3546_0.x, fxo_ssa_3546_0.x, fxo_ssa_3546_0.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_ssa_3555_0.w;
-    r5.x = fxo_ssa_3537_0.x;
-    r5.w = fxo_ssa_3537_0.w;
-    r8.xy = fxo_ssa_3546_0.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s98 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s99 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s100 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s98.x, fxo_tmp_ssa_s98.x, fxo_tmp_ssa_s98.x, fxo_tmp_ssa_s98.x)) < asuint(uint4(fxo_tmp_ssa_s99.x, fxo_tmp_ssa_s99.x, fxo_tmp_ssa_s99.x, fxo_tmp_ssa_s99.x)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_tmp_ssa_s100.w;
-    r5.x = fxo_tmp_ssa_s98.x;
-    r5.w = fxo_tmp_ssa_s98.w;
-    r8.xy = fxo_tmp_ssa_s99.xy;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r8.xyxx).x;
-        fxo_shared_5_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r8.xyxx).y;
-        fxo_shared_5_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xwxx).x;
-        fxo_shared_5_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xwxx).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s101 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s102 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s103 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s101.y, fxo_tmp_ssa_s101.y, fxo_tmp_ssa_s101.y, fxo_tmp_ssa_s101.y)) < asuint(uint4(fxo_tmp_ssa_s102.y, fxo_tmp_ssa_s102.y, fxo_tmp_ssa_s102.y, fxo_tmp_ssa_s102.y)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_tmp_ssa_s103.w;
-    r2.yz = fxo_tmp_ssa_s101.yz;
-    r3.yz = fxo_tmp_ssa_s102.yz;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.yzyy).x;
-        fxo_shared_5_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.yzyy).y;
-        fxo_shared_5_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s104 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s105 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s106 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s104.y, fxo_tmp_ssa_s104.y, fxo_tmp_ssa_s104.y, fxo_tmp_ssa_s104.y)) < asuint(uint4(fxo_tmp_ssa_s105.y, fxo_tmp_ssa_s105.y, fxo_tmp_ssa_s105.y, fxo_tmp_ssa_s105.y)))) ? 0xffffffffu : 0u)));
-    r1.w = fxo_tmp_ssa_s106.w;
-    r2.yz = fxo_tmp_ssa_s104.yz;
-    r3.yz = fxo_tmp_ssa_s105.yz;
-    if (asuint((r1.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.yzyy).x;
-        fxo_shared_5_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.yzyy).y;
-        fxo_shared_5_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3729_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s107 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3747_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3729_0.z, fxo_ssa_3729_0.z, fxo_ssa_3729_0.z, fxo_ssa_3729_0.z)) < asuint(uint4(fxo_tmp_ssa_s107.y, fxo_tmp_ssa_s107.y, fxo_tmp_ssa_s107.y, fxo_tmp_ssa_s107.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_3729_0.zw;
-    r2.yz = fxo_tmp_ssa_s107.yz;
-    r2.w = fxo_ssa_3747_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r7.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r9.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r9.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3777_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s109 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3795_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3777_0.z, fxo_ssa_3777_0.z, fxo_ssa_3777_0.z, fxo_ssa_3777_0.z)) < asuint(uint4(fxo_tmp_ssa_s109.y, fxo_tmp_ssa_s109.y, fxo_tmp_ssa_s109.y, fxo_tmp_ssa_s109.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_3777_0.zw;
-    r2.yz = fxo_tmp_ssa_s109.yz;
-    r2.w = fxo_ssa_3795_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r7.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r9.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3825_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s111 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r9.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3843_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3825_0.z, fxo_ssa_3825_0.z, fxo_ssa_3825_0.z, fxo_ssa_3825_0.z)) < asuint(uint4(fxo_tmp_ssa_s111.y, fxo_tmp_ssa_s111.y, fxo_tmp_ssa_s111.y, fxo_tmp_ssa_s111.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_3825_0.zw;
-    r2.yz = fxo_tmp_ssa_s111.yz;
-    r2.w = fxo_ssa_3843_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r7.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r9.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3873_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r7.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s113 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r8.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3891_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3873_0.z, fxo_ssa_3873_0.z, fxo_ssa_3873_0.z, fxo_ssa_3873_0.z)) < asuint(uint4(fxo_tmp_ssa_s113.y, fxo_tmp_ssa_s113.y, fxo_tmp_ssa_s113.y, fxo_tmp_ssa_s113.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_3873_0.zw;
-    r2.yz = fxo_tmp_ssa_s113.yz;
-    r2.w = fxo_ssa_3891_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r7.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r8.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3921_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s115 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3939_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3921_0.z, fxo_ssa_3921_0.z, fxo_ssa_3921_0.z, fxo_ssa_3921_0.z)) < asuint(uint4(fxo_tmp_ssa_s115.y, fxo_tmp_ssa_s115.y, fxo_tmp_ssa_s115.y, fxo_tmp_ssa_s115.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_3921_0.zw;
-    r2.yz = fxo_tmp_ssa_s115.yz;
-    r2.w = fxo_ssa_3939_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r6.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_3969_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s117 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_3987_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_3969_0.z, fxo_ssa_3969_0.z, fxo_ssa_3969_0.z, fxo_ssa_3969_0.z)) < asuint(uint4(fxo_tmp_ssa_s117.y, fxo_tmp_ssa_s117.y, fxo_tmp_ssa_s117.y, fxo_tmp_ssa_s117.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_3969_0.zw;
-    r2.yz = fxo_tmp_ssa_s117.yz;
-    r2.w = fxo_ssa_3987_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r6.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_4017_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s119 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r6.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_4035_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_4017_0.z, fxo_ssa_4017_0.z, fxo_ssa_4017_0.z, fxo_ssa_4017_0.z)) < asuint(uint4(fxo_tmp_ssa_s119.y, fxo_tmp_ssa_s119.y, fxo_tmp_ssa_s119.y, fxo_tmp_ssa_s119.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_4017_0.zw;
-    r2.yz = fxo_tmp_ssa_s119.yz;
-    r2.w = fxo_ssa_4035_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r6.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_4065_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s121 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_4083_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_4065_0.z, fxo_ssa_4065_0.z, fxo_ssa_4065_0.z, fxo_ssa_4065_0.z)) < asuint(uint4(fxo_tmp_ssa_s121.y, fxo_tmp_ssa_s121.y, fxo_tmp_ssa_s121.y, fxo_tmp_ssa_s121.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_4065_0.zw;
-    r2.yz = fxo_tmp_ssa_s121.yz;
-    r2.w = fxo_ssa_4083_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_4113_0 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r2.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s123 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_4131_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_4113_0.z, fxo_ssa_4113_0.z, fxo_ssa_4113_0.z, fxo_ssa_4113_0.z)) < asuint(uint4(fxo_tmp_ssa_s123.y, fxo_tmp_ssa_s123.y, fxo_tmp_ssa_s123.y, fxo_tmp_ssa_s123.y)))) ? 0xffffffffu : 0u)));
-    r1.zw = fxo_ssa_4113_0.zw;
-    r2.yz = fxo_tmp_ssa_s123.yz;
-    r2.w = fxo_ssa_4131_0.w;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.yzyy).x;
-        fxo_shared_5_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.yzyy).y;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_5_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-    }
-    GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s125 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    g_keys[asuint(r0.xxxx).x] = asuint(uint4(fxo_tmp_ssa_s125.z, fxo_tmp_ssa_s125.z, fxo_tmp_ssa_s125.z, fxo_tmp_ssa_s125.z)).x;
-    g_values[asuint(r0.xxxx).x] = asuint(uint4(fxo_tmp_ssa_s125.w, fxo_tmp_ssa_s125.w, fxo_tmp_ssa_s125.w, fxo_tmp_ssa_s125.w)).x;
-    uint4 fxo_tmp_ssa_s126 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    g_keys[asuint(r0.yyyy).x] = asuint(uint4(fxo_tmp_ssa_s126.z, fxo_tmp_ssa_s126.z, fxo_tmp_ssa_s126.z, fxo_tmp_ssa_s126.z)).x;
-    g_values[asuint(r0.yyyy).x] = asuint(uint4(fxo_tmp_ssa_s126.w, fxo_tmp_ssa_s126.w, fxo_tmp_ssa_s126.w, fxo_tmp_ssa_s126.w)).x;
-    uint4 fxo_tmp_ssa_s127 = asuint((asfloat(uint4(fxo_shared_5_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_5_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_5_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    g_keys[asuint(uint4(r0.z, r0.z, r0.z, r0.z)).x] = asuint(uint4(fxo_tmp_ssa_s127.x, fxo_tmp_ssa_s127.x, fxo_tmp_ssa_s127.x, fxo_tmp_ssa_s127.x)).x;
-    g_values[asuint(uint4(r0.z, r0.z, r0.z, r0.z)).x] = asuint(uint4(fxo_tmp_ssa_s127.y, fxo_tmp_ssa_s127.y, fxo_tmp_ssa_s127.y, fxo_tmp_ssa_s127.y)).x;
-    g_keys[asuint(uint4(r0.w, r0.w, r0.w, r0.w)).x] = asuint(uint4(r1.x, r1.x, r1.x, r1.x)).x;
-    g_values[asuint(uint4(r0.w, r0.w, r0.w, r0.w)).x] = asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x;
-    r0.xy = fxo_tmp_ssa_s127.xy;
-    r1.zw = fxo_tmp_ssa_s126.zw;
-    return;
+    fxo_shared_0_2x4096[value].words[0] = condition ? keysValue : 0xffffffffu;
+    fxo_shared_0_2x4096[value].words[1] = condition ? valuesValue : 0xffffffffu;
+
+    uint3 value1 = value + uint3(1024u, 2048u, 3072u);
+    bool3 condition1 = value1 < g_keysCount;
+    uint keysValue1 = g_keys[value1.x];
+    uint valuesValue1 = g_values[value1.x];
+
+    fxo_shared_0_2x4096[value1.x].words[0] = condition1.x ? keysValue1 : 0xffffffffu;
+    fxo_shared_0_2x4096[value1.x].words[1] = condition1.x ? valuesValue1 : 0xffffffffu;
+
+    uint keysValue2 = g_keys[value1.y];
+    uint valuesValue2 = g_values[value1.y];
+
+    fxo_shared_0_2x4096[value1.y].words[0] = condition1.y ? keysValue2 : 0xffffffffu;
+    fxo_shared_0_2x4096[value1.y].words[1] = condition1.y ? valuesValue2 : 0xffffffffu;
+
+    uint keysValue3 = g_keys[value1.z];
+    uint valuesValue3 = g_values[value1.z];
+    uint value2 = condition1.z ? keysValue3 : 0xffffffffu;
+    uint value3 = condition1.z ? valuesValue3 : 0xffffffffu;
+
+    fxo_shared_0_2x4096[value1.z].words[0] = value2;
+    fxo_shared_0_2x4096[value1.z].words[1] = value3;
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value4 = groupIndex << 1u;
+    uint value5 = (groupIndex << 1) | 1u;
+    uint value6 = (groupIndex & 1023u) | 1024u;
+    uint value7 = (groupIndex & 2047u) | 2048u;
+    uint value8 = value5 ^ 1u;
+    uint value10 = value7 ^ 4095u;
+    uint2 value9 = value6 ^ uint2(2047u, 1024u);
+    uint fxo_shared_0_2x4096Value = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value1 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value2 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value3 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value < fxo_shared_0_2x4096Value2)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value2;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value3;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value1;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint4 value11 = value4 & uint4(2044u, 2040u, 2032u, 2016u);
+    uint value12 = ((groupIndex & 1u) | (value11.x & 0xfffffffeu)) + 2u;
+    uint value13 = ((groupIndex & 3u) | (value11.y & 0xfffffffcu)) + 4u;
+    uint value14 = ((groupIndex & 7u) | (value11.z & 0xfffffff8u)) + 8u;
+    uint value15 = ((groupIndex & 15u) | (value11.w & 0xfffffff0u)) + 16u;
+    uint value17 = value13 ^ 7u;
+    uint2 value16 = value12 ^ uint2(3u, 2u);
+    uint value18 = value14 ^ 15u;
+    uint fxo_shared_0_2x4096Value4 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value5 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value6 = fxo_shared_0_2x4096[value16.x].words[0];
+    uint fxo_shared_0_2x4096Value7 = fxo_shared_0_2x4096[value16.x].words[1];
+
+    if (fxo_shared_0_2x4096Value4 < fxo_shared_0_2x4096Value6)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value6;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value7;
+        fxo_shared_0_2x4096[value16.x].words[0] = fxo_shared_0_2x4096Value4;
+        fxo_shared_0_2x4096[value16.x].words[1] = fxo_shared_0_2x4096Value5;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value8 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value9 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value10 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value11 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value8 < fxo_shared_0_2x4096Value10)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value10;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value11;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value8;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value9;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value12 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value13 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value14 = fxo_shared_0_2x4096[value17].words[0];
+    uint fxo_shared_0_2x4096Value15 = fxo_shared_0_2x4096[value17].words[1];
+
+    if (fxo_shared_0_2x4096Value12 < fxo_shared_0_2x4096Value14)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value14;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value15;
+        fxo_shared_0_2x4096[value17].words[0] = fxo_shared_0_2x4096Value12;
+        fxo_shared_0_2x4096[value17].words[1] = fxo_shared_0_2x4096Value13;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value16 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value17 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value18 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value19 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value16 < fxo_shared_0_2x4096Value18)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value18;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value19;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value16;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value17;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value20 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value21 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value22 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value23 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value20 < fxo_shared_0_2x4096Value22)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value22;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value23;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value20;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value21;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value24 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value25 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value26 = fxo_shared_0_2x4096[value18].words[0];
+    uint fxo_shared_0_2x4096Value27 = fxo_shared_0_2x4096[value18].words[1];
+
+    if (fxo_shared_0_2x4096Value24 < fxo_shared_0_2x4096Value26)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value26;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value27;
+        fxo_shared_0_2x4096[value18].words[0] = fxo_shared_0_2x4096Value24;
+        fxo_shared_0_2x4096[value18].words[1] = fxo_shared_0_2x4096Value25;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value19 = value13 ^ 4u;
+    uint value21 = value14 ^ 8u;
+    uint2 value20 = value15 ^ uint2(31u, 16u);
+    uint fxo_shared_0_2x4096Value28 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value29 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value30 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value31 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value28 < fxo_shared_0_2x4096Value30)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value30;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value31;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value28;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value29;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value32 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value33 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value34 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value35 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value32 < fxo_shared_0_2x4096Value34)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value34;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value35;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value32;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value33;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value36 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value37 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value38 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value39 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value36 < fxo_shared_0_2x4096Value38)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value38;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value39;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value36;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value37;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value40 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value41 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value42 = fxo_shared_0_2x4096[value20.x].words[0];
+    uint fxo_shared_0_2x4096Value43 = fxo_shared_0_2x4096[value20.x].words[1];
+
+    if (fxo_shared_0_2x4096Value40 < fxo_shared_0_2x4096Value42)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value42;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value43;
+        fxo_shared_0_2x4096[value20.x].words[0] = fxo_shared_0_2x4096Value40;
+        fxo_shared_0_2x4096[value20.x].words[1] = fxo_shared_0_2x4096Value41;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value44 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value45 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value46 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value47 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value44 < fxo_shared_0_2x4096Value46)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value46;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value47;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value44;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value45;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value48 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value49 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value50 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value51 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value48 < fxo_shared_0_2x4096Value50)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value50;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value51;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value48;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value49;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value52 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value53 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value54 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value55 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value52 < fxo_shared_0_2x4096Value54)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value54;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value55;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value52;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value53;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value56 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value57 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value58 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value59 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value56 < fxo_shared_0_2x4096Value58)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value58;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value59;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value56;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value57;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint4 value22 = value4 & uint4(1984u, 1920u, 1792u, 1536u);
+    uint value23 = ((groupIndex & 31u) | (value22.x & 0xffffffe0u)) + 32u;
+    uint value24 = ((groupIndex & 63u) | (value22.y & 0xffffffc0u)) + 64u;
+    uint value25 = ((groupIndex & 127u) | (value22.z & 0xffffff80u)) + 128u;
+    uint value26 = ((groupIndex & 255u) | (value22.w & 0xffffff00u)) + 256u;
+    uint value28 = value24 ^ 127u;
+    uint2 value27 = value23 ^ uint2(63u, 32u);
+    uint value29 = value25 ^ 255u;
+    uint fxo_shared_0_2x4096Value60 = fxo_shared_0_2x4096[value23].words[0];
+    uint fxo_shared_0_2x4096Value61 = fxo_shared_0_2x4096[value23].words[1];
+    uint fxo_shared_0_2x4096Value62 = fxo_shared_0_2x4096[value27.x].words[0];
+    uint fxo_shared_0_2x4096Value63 = fxo_shared_0_2x4096[value27.x].words[1];
+
+    if (fxo_shared_0_2x4096Value60 < fxo_shared_0_2x4096Value62)
+    {
+        fxo_shared_0_2x4096[value23].words[0] = fxo_shared_0_2x4096Value62;
+        fxo_shared_0_2x4096[value23].words[1] = fxo_shared_0_2x4096Value63;
+        fxo_shared_0_2x4096[value27.x].words[0] = fxo_shared_0_2x4096Value60;
+        fxo_shared_0_2x4096[value27.x].words[1] = fxo_shared_0_2x4096Value61;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value64 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value65 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value66 = fxo_shared_0_2x4096[value20.y].words[0];
+    uint fxo_shared_0_2x4096Value67 = fxo_shared_0_2x4096[value20.y].words[1];
+
+    if (fxo_shared_0_2x4096Value64 < fxo_shared_0_2x4096Value66)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value66;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value67;
+        fxo_shared_0_2x4096[value20.y].words[0] = fxo_shared_0_2x4096Value64;
+        fxo_shared_0_2x4096[value20.y].words[1] = fxo_shared_0_2x4096Value65;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value68 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value69 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value70 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value71 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value68 < fxo_shared_0_2x4096Value70)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value70;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value71;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value68;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value69;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value72 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value73 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value74 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value75 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value72 < fxo_shared_0_2x4096Value74)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value74;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value75;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value72;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value73;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value76 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value77 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value78 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value79 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value76 < fxo_shared_0_2x4096Value78)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value78;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value79;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value76;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value77;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value80 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value81 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value82 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value83 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value80 < fxo_shared_0_2x4096Value82)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value82;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value83;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value80;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value81;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value84 = fxo_shared_0_2x4096[value24].words[0];
+    uint fxo_shared_0_2x4096Value85 = fxo_shared_0_2x4096[value24].words[1];
+    uint fxo_shared_0_2x4096Value86 = fxo_shared_0_2x4096[value28].words[0];
+    uint fxo_shared_0_2x4096Value87 = fxo_shared_0_2x4096[value28].words[1];
+
+    if (fxo_shared_0_2x4096Value84 < fxo_shared_0_2x4096Value86)
+    {
+        fxo_shared_0_2x4096[value24].words[0] = fxo_shared_0_2x4096Value86;
+        fxo_shared_0_2x4096[value24].words[1] = fxo_shared_0_2x4096Value87;
+        fxo_shared_0_2x4096[value28].words[0] = fxo_shared_0_2x4096Value84;
+        fxo_shared_0_2x4096[value28].words[1] = fxo_shared_0_2x4096Value85;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value88 = fxo_shared_0_2x4096[value23].words[0];
+    uint fxo_shared_0_2x4096Value89 = fxo_shared_0_2x4096[value23].words[1];
+    uint fxo_shared_0_2x4096Value90 = fxo_shared_0_2x4096[value27.y].words[0];
+    uint fxo_shared_0_2x4096Value91 = fxo_shared_0_2x4096[value27.y].words[1];
+
+    if (fxo_shared_0_2x4096Value88 < fxo_shared_0_2x4096Value90)
+    {
+        fxo_shared_0_2x4096[value23].words[0] = fxo_shared_0_2x4096Value90;
+        fxo_shared_0_2x4096[value23].words[1] = fxo_shared_0_2x4096Value91;
+        fxo_shared_0_2x4096[value27.y].words[0] = fxo_shared_0_2x4096Value88;
+        fxo_shared_0_2x4096[value27.y].words[1] = fxo_shared_0_2x4096Value89;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value92 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value93 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value94 = fxo_shared_0_2x4096[value20.y].words[0];
+    uint fxo_shared_0_2x4096Value95 = fxo_shared_0_2x4096[value20.y].words[1];
+
+    if (fxo_shared_0_2x4096Value92 < fxo_shared_0_2x4096Value94)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value94;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value95;
+        fxo_shared_0_2x4096[value20.y].words[0] = fxo_shared_0_2x4096Value92;
+        fxo_shared_0_2x4096[value20.y].words[1] = fxo_shared_0_2x4096Value93;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value96 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value97 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value98 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value99 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value96 < fxo_shared_0_2x4096Value98)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value98;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value99;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value96;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value97;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value100 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value101 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value102 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value103 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value100 < fxo_shared_0_2x4096Value102)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value102;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value103;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value100;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value101;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value104 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value105 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value106 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value107 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value104 < fxo_shared_0_2x4096Value106)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value106;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value107;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value104;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value105;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value108 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value109 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value110 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value111 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value108 < fxo_shared_0_2x4096Value110)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value110;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value111;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value108;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value109;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value112 = fxo_shared_0_2x4096[value25].words[0];
+    uint fxo_shared_0_2x4096Value113 = fxo_shared_0_2x4096[value25].words[1];
+    uint fxo_shared_0_2x4096Value114 = fxo_shared_0_2x4096[value29].words[0];
+    uint fxo_shared_0_2x4096Value115 = fxo_shared_0_2x4096[value29].words[1];
+
+    if (fxo_shared_0_2x4096Value112 < fxo_shared_0_2x4096Value114)
+    {
+        fxo_shared_0_2x4096[value25].words[0] = fxo_shared_0_2x4096Value114;
+        fxo_shared_0_2x4096[value25].words[1] = fxo_shared_0_2x4096Value115;
+        fxo_shared_0_2x4096[value29].words[0] = fxo_shared_0_2x4096Value112;
+        fxo_shared_0_2x4096[value29].words[1] = fxo_shared_0_2x4096Value113;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value30 = value24 ^ 64u;
+    uint value32 = value25 ^ 128u;
+    uint2 value31 = value26 ^ uint2(511u, 256u);
+    uint fxo_shared_0_2x4096Value116 = fxo_shared_0_2x4096[value24].words[0];
+    uint fxo_shared_0_2x4096Value117 = fxo_shared_0_2x4096[value24].words[1];
+    uint fxo_shared_0_2x4096Value118 = fxo_shared_0_2x4096[value30].words[0];
+    uint fxo_shared_0_2x4096Value119 = fxo_shared_0_2x4096[value30].words[1];
+
+    if (fxo_shared_0_2x4096Value116 < fxo_shared_0_2x4096Value118)
+    {
+        fxo_shared_0_2x4096[value24].words[0] = fxo_shared_0_2x4096Value118;
+        fxo_shared_0_2x4096[value24].words[1] = fxo_shared_0_2x4096Value119;
+        fxo_shared_0_2x4096[value30].words[0] = fxo_shared_0_2x4096Value116;
+        fxo_shared_0_2x4096[value30].words[1] = fxo_shared_0_2x4096Value117;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value120 = fxo_shared_0_2x4096[value23].words[0];
+    uint fxo_shared_0_2x4096Value121 = fxo_shared_0_2x4096[value23].words[1];
+    uint fxo_shared_0_2x4096Value122 = fxo_shared_0_2x4096[value27.y].words[0];
+    uint fxo_shared_0_2x4096Value123 = fxo_shared_0_2x4096[value27.y].words[1];
+
+    if (fxo_shared_0_2x4096Value120 < fxo_shared_0_2x4096Value122)
+    {
+        fxo_shared_0_2x4096[value23].words[0] = fxo_shared_0_2x4096Value122;
+        fxo_shared_0_2x4096[value23].words[1] = fxo_shared_0_2x4096Value123;
+        fxo_shared_0_2x4096[value27.y].words[0] = fxo_shared_0_2x4096Value120;
+        fxo_shared_0_2x4096[value27.y].words[1] = fxo_shared_0_2x4096Value121;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value124 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value125 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value126 = fxo_shared_0_2x4096[value20.y].words[0];
+    uint fxo_shared_0_2x4096Value127 = fxo_shared_0_2x4096[value20.y].words[1];
+
+    if (fxo_shared_0_2x4096Value124 < fxo_shared_0_2x4096Value126)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value126;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value127;
+        fxo_shared_0_2x4096[value20.y].words[0] = fxo_shared_0_2x4096Value124;
+        fxo_shared_0_2x4096[value20.y].words[1] = fxo_shared_0_2x4096Value125;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value128 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value129 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value130 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value131 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value128 < fxo_shared_0_2x4096Value130)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value130;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value131;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value128;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value129;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value132 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value133 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value134 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value135 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value132 < fxo_shared_0_2x4096Value134)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value134;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value135;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value132;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value133;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value136 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value137 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value138 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value139 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value136 < fxo_shared_0_2x4096Value138)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value138;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value139;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value136;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value137;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value140 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value141 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value142 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value143 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value140 < fxo_shared_0_2x4096Value142)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value142;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value143;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value140;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value141;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value144 = fxo_shared_0_2x4096[value26].words[0];
+    uint fxo_shared_0_2x4096Value145 = fxo_shared_0_2x4096[value26].words[1];
+    uint fxo_shared_0_2x4096Value146 = fxo_shared_0_2x4096[value31.x].words[0];
+    uint fxo_shared_0_2x4096Value147 = fxo_shared_0_2x4096[value31.x].words[1];
+
+    if (fxo_shared_0_2x4096Value144 < fxo_shared_0_2x4096Value146)
+    {
+        fxo_shared_0_2x4096[value26].words[0] = fxo_shared_0_2x4096Value146;
+        fxo_shared_0_2x4096[value26].words[1] = fxo_shared_0_2x4096Value147;
+        fxo_shared_0_2x4096[value31.x].words[0] = fxo_shared_0_2x4096Value144;
+        fxo_shared_0_2x4096[value31.x].words[1] = fxo_shared_0_2x4096Value145;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value148 = fxo_shared_0_2x4096[value25].words[0];
+    uint fxo_shared_0_2x4096Value149 = fxo_shared_0_2x4096[value25].words[1];
+    uint fxo_shared_0_2x4096Value150 = fxo_shared_0_2x4096[value32].words[0];
+    uint fxo_shared_0_2x4096Value151 = fxo_shared_0_2x4096[value32].words[1];
+
+    if (fxo_shared_0_2x4096Value148 < fxo_shared_0_2x4096Value150)
+    {
+        fxo_shared_0_2x4096[value25].words[0] = fxo_shared_0_2x4096Value150;
+        fxo_shared_0_2x4096[value25].words[1] = fxo_shared_0_2x4096Value151;
+        fxo_shared_0_2x4096[value32].words[0] = fxo_shared_0_2x4096Value148;
+        fxo_shared_0_2x4096[value32].words[1] = fxo_shared_0_2x4096Value149;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value152 = fxo_shared_0_2x4096[value24].words[0];
+    uint fxo_shared_0_2x4096Value153 = fxo_shared_0_2x4096[value24].words[1];
+    uint fxo_shared_0_2x4096Value154 = fxo_shared_0_2x4096[value30].words[0];
+    uint fxo_shared_0_2x4096Value155 = fxo_shared_0_2x4096[value30].words[1];
+
+    if (fxo_shared_0_2x4096Value152 < fxo_shared_0_2x4096Value154)
+    {
+        fxo_shared_0_2x4096[value24].words[0] = fxo_shared_0_2x4096Value154;
+        fxo_shared_0_2x4096[value24].words[1] = fxo_shared_0_2x4096Value155;
+        fxo_shared_0_2x4096[value30].words[0] = fxo_shared_0_2x4096Value152;
+        fxo_shared_0_2x4096[value30].words[1] = fxo_shared_0_2x4096Value153;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value156 = fxo_shared_0_2x4096[value23].words[0];
+    uint fxo_shared_0_2x4096Value157 = fxo_shared_0_2x4096[value23].words[1];
+    uint fxo_shared_0_2x4096Value158 = fxo_shared_0_2x4096[value27.y].words[0];
+    uint fxo_shared_0_2x4096Value159 = fxo_shared_0_2x4096[value27.y].words[1];
+
+    if (fxo_shared_0_2x4096Value156 < fxo_shared_0_2x4096Value158)
+    {
+        fxo_shared_0_2x4096[value23].words[0] = fxo_shared_0_2x4096Value158;
+        fxo_shared_0_2x4096[value23].words[1] = fxo_shared_0_2x4096Value159;
+        fxo_shared_0_2x4096[value27.y].words[0] = fxo_shared_0_2x4096Value156;
+        fxo_shared_0_2x4096[value27.y].words[1] = fxo_shared_0_2x4096Value157;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value160 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value161 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value162 = fxo_shared_0_2x4096[value20.y].words[0];
+    uint fxo_shared_0_2x4096Value163 = fxo_shared_0_2x4096[value20.y].words[1];
+
+    if (fxo_shared_0_2x4096Value160 < fxo_shared_0_2x4096Value162)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value162;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value163;
+        fxo_shared_0_2x4096[value20.y].words[0] = fxo_shared_0_2x4096Value160;
+        fxo_shared_0_2x4096[value20.y].words[1] = fxo_shared_0_2x4096Value161;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value164 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value165 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value166 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value167 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value164 < fxo_shared_0_2x4096Value166)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value166;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value167;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value164;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value165;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value168 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value169 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value170 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value171 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value168 < fxo_shared_0_2x4096Value170)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value170;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value171;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value168;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value169;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value172 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value173 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value174 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value175 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value172 < fxo_shared_0_2x4096Value174)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value174;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value175;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value172;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value173;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value176 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value177 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value178 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value179 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value176 < fxo_shared_0_2x4096Value178)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value178;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value179;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value176;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value177;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint value33 = ((groupIndex & 511u) | (value4 & 1024u & 0xfffffe00u)) + 512u;
+    uint2 value34 = value33 ^ uint2(1023u, 512u);
+    uint fxo_shared_0_2x4096Value180 = fxo_shared_0_2x4096[value33].words[0];
+    uint fxo_shared_0_2x4096Value181 = fxo_shared_0_2x4096[value33].words[1];
+    uint fxo_shared_0_2x4096Value182 = fxo_shared_0_2x4096[value34.x].words[0];
+    uint fxo_shared_0_2x4096Value183 = fxo_shared_0_2x4096[value34.x].words[1];
+
+    if (fxo_shared_0_2x4096Value180 < fxo_shared_0_2x4096Value182)
+    {
+        fxo_shared_0_2x4096[value33].words[0] = fxo_shared_0_2x4096Value182;
+        fxo_shared_0_2x4096[value33].words[1] = fxo_shared_0_2x4096Value183;
+        fxo_shared_0_2x4096[value34.x].words[0] = fxo_shared_0_2x4096Value180;
+        fxo_shared_0_2x4096[value34.x].words[1] = fxo_shared_0_2x4096Value181;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value184 = fxo_shared_0_2x4096[value26].words[0];
+    uint fxo_shared_0_2x4096Value185 = fxo_shared_0_2x4096[value26].words[1];
+    uint fxo_shared_0_2x4096Value186 = fxo_shared_0_2x4096[value31.y].words[0];
+    uint fxo_shared_0_2x4096Value187 = fxo_shared_0_2x4096[value31.y].words[1];
+
+    if (fxo_shared_0_2x4096Value184 < fxo_shared_0_2x4096Value186)
+    {
+        fxo_shared_0_2x4096[value26].words[0] = fxo_shared_0_2x4096Value186;
+        fxo_shared_0_2x4096[value26].words[1] = fxo_shared_0_2x4096Value187;
+        fxo_shared_0_2x4096[value31.y].words[0] = fxo_shared_0_2x4096Value184;
+        fxo_shared_0_2x4096[value31.y].words[1] = fxo_shared_0_2x4096Value185;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value188 = fxo_shared_0_2x4096[value25].words[0];
+    uint fxo_shared_0_2x4096Value189 = fxo_shared_0_2x4096[value25].words[1];
+    uint fxo_shared_0_2x4096Value190 = fxo_shared_0_2x4096[value32].words[0];
+    uint fxo_shared_0_2x4096Value191 = fxo_shared_0_2x4096[value32].words[1];
+
+    if (fxo_shared_0_2x4096Value188 < fxo_shared_0_2x4096Value190)
+    {
+        fxo_shared_0_2x4096[value25].words[0] = fxo_shared_0_2x4096Value190;
+        fxo_shared_0_2x4096[value25].words[1] = fxo_shared_0_2x4096Value191;
+        fxo_shared_0_2x4096[value32].words[0] = fxo_shared_0_2x4096Value188;
+        fxo_shared_0_2x4096[value32].words[1] = fxo_shared_0_2x4096Value189;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value192 = fxo_shared_0_2x4096[value24].words[0];
+    uint fxo_shared_0_2x4096Value193 = fxo_shared_0_2x4096[value24].words[1];
+    uint fxo_shared_0_2x4096Value194 = fxo_shared_0_2x4096[value30].words[0];
+    uint fxo_shared_0_2x4096Value195 = fxo_shared_0_2x4096[value30].words[1];
+
+    if (fxo_shared_0_2x4096Value192 < fxo_shared_0_2x4096Value194)
+    {
+        fxo_shared_0_2x4096[value24].words[0] = fxo_shared_0_2x4096Value194;
+        fxo_shared_0_2x4096[value24].words[1] = fxo_shared_0_2x4096Value195;
+        fxo_shared_0_2x4096[value30].words[0] = fxo_shared_0_2x4096Value192;
+        fxo_shared_0_2x4096[value30].words[1] = fxo_shared_0_2x4096Value193;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value196 = fxo_shared_0_2x4096[value23].words[0];
+    uint fxo_shared_0_2x4096Value197 = fxo_shared_0_2x4096[value23].words[1];
+    uint fxo_shared_0_2x4096Value198 = fxo_shared_0_2x4096[value27.y].words[0];
+    uint fxo_shared_0_2x4096Value199 = fxo_shared_0_2x4096[value27.y].words[1];
+
+    if (fxo_shared_0_2x4096Value196 < fxo_shared_0_2x4096Value198)
+    {
+        fxo_shared_0_2x4096[value23].words[0] = fxo_shared_0_2x4096Value198;
+        fxo_shared_0_2x4096[value23].words[1] = fxo_shared_0_2x4096Value199;
+        fxo_shared_0_2x4096[value27.y].words[0] = fxo_shared_0_2x4096Value196;
+        fxo_shared_0_2x4096[value27.y].words[1] = fxo_shared_0_2x4096Value197;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value200 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value201 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value202 = fxo_shared_0_2x4096[value20.y].words[0];
+    uint fxo_shared_0_2x4096Value203 = fxo_shared_0_2x4096[value20.y].words[1];
+
+    if (fxo_shared_0_2x4096Value200 < fxo_shared_0_2x4096Value202)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value202;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value203;
+        fxo_shared_0_2x4096[value20.y].words[0] = fxo_shared_0_2x4096Value200;
+        fxo_shared_0_2x4096[value20.y].words[1] = fxo_shared_0_2x4096Value201;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value204 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value205 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value206 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value207 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value204 < fxo_shared_0_2x4096Value206)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value206;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value207;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value204;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value205;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value208 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value209 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value210 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value211 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value208 < fxo_shared_0_2x4096Value210)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value210;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value211;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value208;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value209;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value212 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value213 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value214 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value215 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value212 < fxo_shared_0_2x4096Value214)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value214;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value215;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value212;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value213;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value216 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value217 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value218 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value219 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value216 < fxo_shared_0_2x4096Value218)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value218;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value219;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value216;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value217;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value220 = fxo_shared_0_2x4096[value6].words[0];
+    uint fxo_shared_0_2x4096Value221 = fxo_shared_0_2x4096[value6].words[1];
+    uint fxo_shared_0_2x4096Value222 = fxo_shared_0_2x4096[value9.x].words[0];
+    uint fxo_shared_0_2x4096Value223 = fxo_shared_0_2x4096[value9.x].words[1];
+
+    if (fxo_shared_0_2x4096Value220 < fxo_shared_0_2x4096Value222)
+    {
+        fxo_shared_0_2x4096[value6].words[0] = fxo_shared_0_2x4096Value222;
+        fxo_shared_0_2x4096[value6].words[1] = fxo_shared_0_2x4096Value223;
+        fxo_shared_0_2x4096[value9.x].words[0] = fxo_shared_0_2x4096Value220;
+        fxo_shared_0_2x4096[value9.x].words[1] = fxo_shared_0_2x4096Value221;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value224 = fxo_shared_0_2x4096[value33].words[0];
+    uint fxo_shared_0_2x4096Value225 = fxo_shared_0_2x4096[value33].words[1];
+    uint fxo_shared_0_2x4096Value226 = fxo_shared_0_2x4096[value34.y].words[0];
+    uint fxo_shared_0_2x4096Value227 = fxo_shared_0_2x4096[value34.y].words[1];
+
+    if (fxo_shared_0_2x4096Value224 < fxo_shared_0_2x4096Value226)
+    {
+        fxo_shared_0_2x4096[value33].words[0] = fxo_shared_0_2x4096Value226;
+        fxo_shared_0_2x4096[value33].words[1] = fxo_shared_0_2x4096Value227;
+        fxo_shared_0_2x4096[value34.y].words[0] = fxo_shared_0_2x4096Value224;
+        fxo_shared_0_2x4096[value34.y].words[1] = fxo_shared_0_2x4096Value225;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value228 = fxo_shared_0_2x4096[value26].words[0];
+    uint fxo_shared_0_2x4096Value229 = fxo_shared_0_2x4096[value26].words[1];
+    uint fxo_shared_0_2x4096Value230 = fxo_shared_0_2x4096[value31.y].words[0];
+    uint fxo_shared_0_2x4096Value231 = fxo_shared_0_2x4096[value31.y].words[1];
+
+    if (fxo_shared_0_2x4096Value228 < fxo_shared_0_2x4096Value230)
+    {
+        fxo_shared_0_2x4096[value26].words[0] = fxo_shared_0_2x4096Value230;
+        fxo_shared_0_2x4096[value26].words[1] = fxo_shared_0_2x4096Value231;
+        fxo_shared_0_2x4096[value31.y].words[0] = fxo_shared_0_2x4096Value228;
+        fxo_shared_0_2x4096[value31.y].words[1] = fxo_shared_0_2x4096Value229;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value232 = fxo_shared_0_2x4096[value25].words[0];
+    uint fxo_shared_0_2x4096Value233 = fxo_shared_0_2x4096[value25].words[1];
+    uint fxo_shared_0_2x4096Value234 = fxo_shared_0_2x4096[value32].words[0];
+    uint fxo_shared_0_2x4096Value235 = fxo_shared_0_2x4096[value32].words[1];
+
+    if (fxo_shared_0_2x4096Value232 < fxo_shared_0_2x4096Value234)
+    {
+        fxo_shared_0_2x4096[value25].words[0] = fxo_shared_0_2x4096Value234;
+        fxo_shared_0_2x4096[value25].words[1] = fxo_shared_0_2x4096Value235;
+        fxo_shared_0_2x4096[value32].words[0] = fxo_shared_0_2x4096Value232;
+        fxo_shared_0_2x4096[value32].words[1] = fxo_shared_0_2x4096Value233;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value236 = fxo_shared_0_2x4096[value24].words[0];
+    uint fxo_shared_0_2x4096Value237 = fxo_shared_0_2x4096[value24].words[1];
+    uint fxo_shared_0_2x4096Value238 = fxo_shared_0_2x4096[value30].words[0];
+    uint fxo_shared_0_2x4096Value239 = fxo_shared_0_2x4096[value30].words[1];
+
+    if (fxo_shared_0_2x4096Value236 < fxo_shared_0_2x4096Value238)
+    {
+        fxo_shared_0_2x4096[value24].words[0] = fxo_shared_0_2x4096Value238;
+        fxo_shared_0_2x4096[value24].words[1] = fxo_shared_0_2x4096Value239;
+        fxo_shared_0_2x4096[value30].words[0] = fxo_shared_0_2x4096Value236;
+        fxo_shared_0_2x4096[value30].words[1] = fxo_shared_0_2x4096Value237;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value240 = fxo_shared_0_2x4096[value23].words[0];
+    uint fxo_shared_0_2x4096Value241 = fxo_shared_0_2x4096[value23].words[1];
+    uint fxo_shared_0_2x4096Value242 = fxo_shared_0_2x4096[value27.y].words[0];
+    uint fxo_shared_0_2x4096Value243 = fxo_shared_0_2x4096[value27.y].words[1];
+
+    if (fxo_shared_0_2x4096Value240 < fxo_shared_0_2x4096Value242)
+    {
+        fxo_shared_0_2x4096[value23].words[0] = fxo_shared_0_2x4096Value242;
+        fxo_shared_0_2x4096[value23].words[1] = fxo_shared_0_2x4096Value243;
+        fxo_shared_0_2x4096[value27.y].words[0] = fxo_shared_0_2x4096Value240;
+        fxo_shared_0_2x4096[value27.y].words[1] = fxo_shared_0_2x4096Value241;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value244 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value245 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value246 = fxo_shared_0_2x4096[value20.y].words[0];
+    uint fxo_shared_0_2x4096Value247 = fxo_shared_0_2x4096[value20.y].words[1];
+
+    if (fxo_shared_0_2x4096Value244 < fxo_shared_0_2x4096Value246)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value246;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value247;
+        fxo_shared_0_2x4096[value20.y].words[0] = fxo_shared_0_2x4096Value244;
+        fxo_shared_0_2x4096[value20.y].words[1] = fxo_shared_0_2x4096Value245;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value248 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value249 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value250 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value251 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value248 < fxo_shared_0_2x4096Value250)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value250;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value251;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value248;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value249;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value252 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value253 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value254 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value255 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value252 < fxo_shared_0_2x4096Value254)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value254;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value255;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value252;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value253;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value256 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value257 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value258 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value259 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value256 < fxo_shared_0_2x4096Value258)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value258;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value259;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value256;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value257;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value260 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value261 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value262 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value263 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value260 < fxo_shared_0_2x4096Value262)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value262;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value263;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value260;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value261;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value264 = fxo_shared_0_2x4096[value7].words[0];
+    uint fxo_shared_0_2x4096Value265 = fxo_shared_0_2x4096[value7].words[1];
+    uint fxo_shared_0_2x4096Value266 = fxo_shared_0_2x4096[value10].words[0];
+    uint fxo_shared_0_2x4096Value267 = fxo_shared_0_2x4096[value10].words[1];
+
+    if (fxo_shared_0_2x4096Value264 < fxo_shared_0_2x4096Value266)
+    {
+        fxo_shared_0_2x4096[value7].words[0] = fxo_shared_0_2x4096Value266;
+        fxo_shared_0_2x4096[value7].words[1] = fxo_shared_0_2x4096Value267;
+        fxo_shared_0_2x4096[value10].words[0] = fxo_shared_0_2x4096Value264;
+        fxo_shared_0_2x4096[value10].words[1] = fxo_shared_0_2x4096Value265;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value268 = fxo_shared_0_2x4096[value6].words[0];
+    uint fxo_shared_0_2x4096Value269 = fxo_shared_0_2x4096[value6].words[1];
+    uint fxo_shared_0_2x4096Value270 = fxo_shared_0_2x4096[value9.y].words[0];
+    uint fxo_shared_0_2x4096Value271 = fxo_shared_0_2x4096[value9.y].words[1];
+
+    if (fxo_shared_0_2x4096Value268 < fxo_shared_0_2x4096Value270)
+    {
+        fxo_shared_0_2x4096[value6].words[0] = fxo_shared_0_2x4096Value270;
+        fxo_shared_0_2x4096[value6].words[1] = fxo_shared_0_2x4096Value271;
+        fxo_shared_0_2x4096[value9.y].words[0] = fxo_shared_0_2x4096Value268;
+        fxo_shared_0_2x4096[value9.y].words[1] = fxo_shared_0_2x4096Value269;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value272 = fxo_shared_0_2x4096[value33].words[0];
+    uint fxo_shared_0_2x4096Value273 = fxo_shared_0_2x4096[value33].words[1];
+    uint fxo_shared_0_2x4096Value274 = fxo_shared_0_2x4096[value34.y].words[0];
+    uint fxo_shared_0_2x4096Value275 = fxo_shared_0_2x4096[value34.y].words[1];
+
+    if (fxo_shared_0_2x4096Value272 < fxo_shared_0_2x4096Value274)
+    {
+        fxo_shared_0_2x4096[value33].words[0] = fxo_shared_0_2x4096Value274;
+        fxo_shared_0_2x4096[value33].words[1] = fxo_shared_0_2x4096Value275;
+        fxo_shared_0_2x4096[value34.y].words[0] = fxo_shared_0_2x4096Value272;
+        fxo_shared_0_2x4096[value34.y].words[1] = fxo_shared_0_2x4096Value273;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value276 = fxo_shared_0_2x4096[value26].words[0];
+    uint fxo_shared_0_2x4096Value277 = fxo_shared_0_2x4096[value26].words[1];
+    uint fxo_shared_0_2x4096Value278 = fxo_shared_0_2x4096[value31.y].words[0];
+    uint fxo_shared_0_2x4096Value279 = fxo_shared_0_2x4096[value31.y].words[1];
+
+    if (fxo_shared_0_2x4096Value276 < fxo_shared_0_2x4096Value278)
+    {
+        fxo_shared_0_2x4096[value26].words[0] = fxo_shared_0_2x4096Value278;
+        fxo_shared_0_2x4096[value26].words[1] = fxo_shared_0_2x4096Value279;
+        fxo_shared_0_2x4096[value31.y].words[0] = fxo_shared_0_2x4096Value276;
+        fxo_shared_0_2x4096[value31.y].words[1] = fxo_shared_0_2x4096Value277;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value280 = fxo_shared_0_2x4096[value25].words[0];
+    uint fxo_shared_0_2x4096Value281 = fxo_shared_0_2x4096[value25].words[1];
+    uint fxo_shared_0_2x4096Value282 = fxo_shared_0_2x4096[value32].words[0];
+    uint fxo_shared_0_2x4096Value283 = fxo_shared_0_2x4096[value32].words[1];
+
+    if (fxo_shared_0_2x4096Value280 < fxo_shared_0_2x4096Value282)
+    {
+        fxo_shared_0_2x4096[value25].words[0] = fxo_shared_0_2x4096Value282;
+        fxo_shared_0_2x4096[value25].words[1] = fxo_shared_0_2x4096Value283;
+        fxo_shared_0_2x4096[value32].words[0] = fxo_shared_0_2x4096Value280;
+        fxo_shared_0_2x4096[value32].words[1] = fxo_shared_0_2x4096Value281;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value284 = fxo_shared_0_2x4096[value24].words[0];
+    uint fxo_shared_0_2x4096Value285 = fxo_shared_0_2x4096[value24].words[1];
+    uint fxo_shared_0_2x4096Value286 = fxo_shared_0_2x4096[value30].words[0];
+    uint fxo_shared_0_2x4096Value287 = fxo_shared_0_2x4096[value30].words[1];
+
+    if (fxo_shared_0_2x4096Value284 < fxo_shared_0_2x4096Value286)
+    {
+        fxo_shared_0_2x4096[value24].words[0] = fxo_shared_0_2x4096Value286;
+        fxo_shared_0_2x4096[value24].words[1] = fxo_shared_0_2x4096Value287;
+        fxo_shared_0_2x4096[value30].words[0] = fxo_shared_0_2x4096Value284;
+        fxo_shared_0_2x4096[value30].words[1] = fxo_shared_0_2x4096Value285;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value288 = fxo_shared_0_2x4096[value23].words[0];
+    uint fxo_shared_0_2x4096Value289 = fxo_shared_0_2x4096[value23].words[1];
+    uint fxo_shared_0_2x4096Value290 = fxo_shared_0_2x4096[value27.y].words[0];
+    uint fxo_shared_0_2x4096Value291 = fxo_shared_0_2x4096[value27.y].words[1];
+
+    if (fxo_shared_0_2x4096Value288 < fxo_shared_0_2x4096Value290)
+    {
+        fxo_shared_0_2x4096[value23].words[0] = fxo_shared_0_2x4096Value290;
+        fxo_shared_0_2x4096[value23].words[1] = fxo_shared_0_2x4096Value291;
+        fxo_shared_0_2x4096[value27.y].words[0] = fxo_shared_0_2x4096Value288;
+        fxo_shared_0_2x4096[value27.y].words[1] = fxo_shared_0_2x4096Value289;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value292 = fxo_shared_0_2x4096[value15].words[0];
+    uint fxo_shared_0_2x4096Value293 = fxo_shared_0_2x4096[value15].words[1];
+    uint fxo_shared_0_2x4096Value294 = fxo_shared_0_2x4096[value20.y].words[0];
+    uint fxo_shared_0_2x4096Value295 = fxo_shared_0_2x4096[value20.y].words[1];
+
+    if (fxo_shared_0_2x4096Value292 < fxo_shared_0_2x4096Value294)
+    {
+        fxo_shared_0_2x4096[value15].words[0] = fxo_shared_0_2x4096Value294;
+        fxo_shared_0_2x4096[value15].words[1] = fxo_shared_0_2x4096Value295;
+        fxo_shared_0_2x4096[value20.y].words[0] = fxo_shared_0_2x4096Value292;
+        fxo_shared_0_2x4096[value20.y].words[1] = fxo_shared_0_2x4096Value293;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value296 = fxo_shared_0_2x4096[value14].words[0];
+    uint fxo_shared_0_2x4096Value297 = fxo_shared_0_2x4096[value14].words[1];
+    uint fxo_shared_0_2x4096Value298 = fxo_shared_0_2x4096[value21].words[0];
+    uint fxo_shared_0_2x4096Value299 = fxo_shared_0_2x4096[value21].words[1];
+
+    if (fxo_shared_0_2x4096Value296 < fxo_shared_0_2x4096Value298)
+    {
+        fxo_shared_0_2x4096[value14].words[0] = fxo_shared_0_2x4096Value298;
+        fxo_shared_0_2x4096[value14].words[1] = fxo_shared_0_2x4096Value299;
+        fxo_shared_0_2x4096[value21].words[0] = fxo_shared_0_2x4096Value296;
+        fxo_shared_0_2x4096[value21].words[1] = fxo_shared_0_2x4096Value297;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value300 = fxo_shared_0_2x4096[value13].words[0];
+    uint fxo_shared_0_2x4096Value301 = fxo_shared_0_2x4096[value13].words[1];
+    uint fxo_shared_0_2x4096Value302 = fxo_shared_0_2x4096[value19].words[0];
+    uint fxo_shared_0_2x4096Value303 = fxo_shared_0_2x4096[value19].words[1];
+
+    if (fxo_shared_0_2x4096Value300 < fxo_shared_0_2x4096Value302)
+    {
+        fxo_shared_0_2x4096[value13].words[0] = fxo_shared_0_2x4096Value302;
+        fxo_shared_0_2x4096[value13].words[1] = fxo_shared_0_2x4096Value303;
+        fxo_shared_0_2x4096[value19].words[0] = fxo_shared_0_2x4096Value300;
+        fxo_shared_0_2x4096[value19].words[1] = fxo_shared_0_2x4096Value301;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value304 = fxo_shared_0_2x4096[value12].words[0];
+    uint fxo_shared_0_2x4096Value305 = fxo_shared_0_2x4096[value12].words[1];
+    uint fxo_shared_0_2x4096Value306 = fxo_shared_0_2x4096[value16.y].words[0];
+    uint fxo_shared_0_2x4096Value307 = fxo_shared_0_2x4096[value16.y].words[1];
+
+    if (fxo_shared_0_2x4096Value304 < fxo_shared_0_2x4096Value306)
+    {
+        fxo_shared_0_2x4096[value12].words[0] = fxo_shared_0_2x4096Value306;
+        fxo_shared_0_2x4096[value12].words[1] = fxo_shared_0_2x4096Value307;
+        fxo_shared_0_2x4096[value16.y].words[0] = fxo_shared_0_2x4096Value304;
+        fxo_shared_0_2x4096[value16.y].words[1] = fxo_shared_0_2x4096Value305;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value308 = fxo_shared_0_2x4096[value5].words[0];
+    uint fxo_shared_0_2x4096Value309 = fxo_shared_0_2x4096[value5].words[1];
+    uint fxo_shared_0_2x4096Value310 = fxo_shared_0_2x4096[value8].words[0];
+    uint fxo_shared_0_2x4096Value311 = fxo_shared_0_2x4096[value8].words[1];
+
+    if (fxo_shared_0_2x4096Value308 < fxo_shared_0_2x4096Value310)
+    {
+        fxo_shared_0_2x4096[value5].words[0] = fxo_shared_0_2x4096Value310;
+        fxo_shared_0_2x4096[value5].words[1] = fxo_shared_0_2x4096Value311;
+        fxo_shared_0_2x4096[value8].words[0] = fxo_shared_0_2x4096Value308;
+        fxo_shared_0_2x4096[value8].words[1] = fxo_shared_0_2x4096Value309;
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+
+    uint fxo_shared_0_2x4096Value312 = fxo_shared_0_2x4096[value].words[0];
+    uint fxo_shared_0_2x4096Value313 = fxo_shared_0_2x4096[value].words[1];
+
+    g_keys[value] = fxo_shared_0_2x4096Value312;
+    g_values[value] = fxo_shared_0_2x4096Value313;
+
+    uint fxo_shared_0_2x4096Value314 = fxo_shared_0_2x4096[value1.x].words[0];
+    uint fxo_shared_0_2x4096Value315 = fxo_shared_0_2x4096[value1.x].words[1];
+
+    g_keys[value1.x] = fxo_shared_0_2x4096Value314;
+    g_values[value1.x] = fxo_shared_0_2x4096Value315;
+
+    uint fxo_shared_0_2x4096Value316 = fxo_shared_0_2x4096[value1.y].words[0];
+    uint fxo_shared_0_2x4096Value317 = fxo_shared_0_2x4096[value1.y].words[1];
+
+    g_keys[value1.y] = fxo_shared_0_2x4096Value316;
+    g_values[value1.y] = fxo_shared_0_2x4096Value317;
+    g_keys[value1.z] = value2;
+    g_values[value1.z] = value3;
 }
-
 
 [numthreads(512, 1, 1)]
 void fxo_entry5(uint3 groupID : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
+    uint value = groupID.x * 512u + groupIndex;
+    bool condition = value < g_keysCount;
+    uint keysValue = g_keys[value];
+    uint valuesValue = g_values[value];
 
-    r0.x = (((uint4(groupID, 0u).xxxx * (512u).xxxx) + groupIndex.xxxx)).x;
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(((asuint(r0.xxxx) < asuint(asuint(float4(g_FSQuadTCAdjust.x, g_FSQuadTCAdjust.y, asfloat(g_keysCount), 0.0f).zzzz)))) ? 0xffffffffu : 0u)));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s4 = asuint((asuint(asfloat(uint4(fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y, fxo_tmp_ssa_s1.y))) != 0u ? asfloat(uint4(fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s2.x, fxo_tmp_ssa_s3.y, fxo_tmp_ssa_s2.x)) : float4(0.0f, asfloat(4294967295u), asfloat(4294967295u), 0.0f)));
-    fxo_shared_2_0[(groupID.x * 512u + groupIndex)].words[(0u >> 2u) + 0u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).x;
-    fxo_shared_2_0[(groupID.x * 512u + groupIndex)].words[(0u >> 2u) + 1u] = asuint(uint4(fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.z, fxo_tmp_ssa_s4.y, fxo_tmp_ssa_s4.y)).y;
+    fxo_shared_0_2x512[value].words[0] = condition ? keysValue : 0xffffffffu;
+    fxo_shared_0_2x512[value].words[1] = condition ? valuesValue : 0xffffffffu;
     GroupMemoryBarrierWithGroupSync();
-    r0.yz = fxo_tmp_ssa_s4.yz;
-    r1.x = fxo_tmp_ssa_s2.x;
-    r1.y = fxo_tmp_ssa_s3.y;
-    r0.y = (groupIndex.xxxx << ((1u).xxxx & 31u)).y;
-    int4 fxo_tmp_expr_s5 = (groupIndex.xxxx * (2u).xxxx);
-    int4 fxo_tmp_expr_s6 = (fxo_tmp_expr_s5 + (1u).xxxx);
-    uint4 fxo_tmp_ssa_s7 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z, ((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx).z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s8 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4((asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w, (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s9 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x, fxo_tmp_ssa_s7.x)) < asuint(uint4(fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z, fxo_tmp_ssa_s8.z)))) ? 0xffffffffu : 0u)));
-    r0.z = asuint(((groupIndex.xxxx * (2u).xxxx) + (1u).xxxx)).z;
-    r0.w = (asuint(uint4(fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z, fxo_tmp_expr_s6.z)) ^ asuint((1u).xxxx)).w;
-    r1.xy = fxo_tmp_ssa_s7.xy;
-    r1.zw = fxo_tmp_ssa_s8.zw;
-    r2.x = fxo_tmp_ssa_s9.x;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint value1 = groupIndex << 1u;
+    uint value2 = groupIndex * 2u + 1u;
+    uint value3 = value2 ^ 1u;
+    uint fxo_shared_0_2x512Value = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value1 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value2 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value3 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value < fxo_shared_0_2x512Value2)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value2;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value3;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value1;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r1.xyzw = ((r0.yyyy & uint4(1020u, 1016u, 1008u, 992u))).xyzw;
-    uint4 fxo_tmp_ssa_s10 = ((uint4)((asuint(r1) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(1u, 2u, 3u, 4u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(1u, 2u, 3u, 4u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r1.xyzw = fxo_tmp_ssa_s10.xyzw;
-    r1.xyzw = (asint((r1 + uint4(2u, 4u, 8u, 16u)))).xyzw;
-    uint4 fxo_ssa_204_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s12 = asuint((asfloat(uint4(fxo_shared_2_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint((asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_222_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x, fxo_ssa_204_0.x)) < asuint(uint4(fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z, fxo_tmp_ssa_s12.z)))) ? 0xffffffffu : 0u)));
-    r2.xyzw = (asuint(r1.xyxz) ^ asuint(uint4(3u, 7u, 2u, 15u))).xyzw;
-    r3.xy = fxo_ssa_204_0.xy;
-    r3.zw = fxo_tmp_ssa_s12.zw;
-    r4.x = fxo_ssa_222_0.x;
-    if (asuint((r4.xxxx).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_2_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_2_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint4 value4 = value1 & uint4(1020u, 1016u, 1008u, 992u);
+    uint value5 = ((groupIndex & 1u) | (value4.x & 0xfffffffeu)) + 2u;
+    uint value6 = ((groupIndex & 3u) | (value4.y & 0xfffffffcu)) + 4u;
+    uint value7 = ((groupIndex & 7u) | (value4.z & 0xfffffff8u)) + 8u;
+    uint value8 = ((groupIndex & 15u) | (value4.w & 0xfffffff0u)) + 16u;
+    uint value10 = value6 ^ 7u;
+    uint2 value9 = value5 ^ uint2(3u, 2u);
+    uint value11 = value7 ^ 15u;
+    uint fxo_shared_0_2x512Value4 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value5 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value6 = fxo_shared_0_2x512[value9.x].words[0];
+    uint fxo_shared_0_2x512Value7 = fxo_shared_0_2x512[value9.x].words[1];
+
+    if (fxo_shared_0_2x512Value4 < fxo_shared_0_2x512Value6)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value6;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value7;
+        fxo_shared_0_2x512[value9.x].words[0] = fxo_shared_0_2x512Value4;
+        fxo_shared_0_2x512[value9.x].words[1] = fxo_shared_0_2x512Value5;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_252_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_261_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_270_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x, fxo_ssa_252_0.x)) < asuint(uint4(fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z, fxo_ssa_261_0.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_270_0.x;
-    r3.xy = fxo_ssa_252_0.xy;
-    r3.zw = fxo_ssa_261_0.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x512Value8 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value9 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value10 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value11 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value8 < fxo_shared_0_2x512Value10)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value10;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value11;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value8;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value9;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_300_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s18 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_318_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x, fxo_ssa_300_0.x)) < asuint(uint4(fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s18.z)))) ? 0xffffffffu : 0u)));
-    r2.x = fxo_ssa_318_0.x;
-    r3.xy = fxo_ssa_300_0.xy;
-    r3.zw = fxo_tmp_ssa_s18.zw;
-    if (asuint((r2.xxxx).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.zwzz).x;
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.zwzz).y;
-        fxo_shared_2_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_2_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
+
+    uint fxo_shared_0_2x512Value12 = fxo_shared_0_2x512[value6].words[0];
+    uint fxo_shared_0_2x512Value13 = fxo_shared_0_2x512[value6].words[1];
+    uint fxo_shared_0_2x512Value14 = fxo_shared_0_2x512[value10].words[0];
+    uint fxo_shared_0_2x512Value15 = fxo_shared_0_2x512[value10].words[1];
+
+    if (fxo_shared_0_2x512Value12 < fxo_shared_0_2x512Value14)
+    {
+        fxo_shared_0_2x512[value6].words[0] = fxo_shared_0_2x512Value14;
+        fxo_shared_0_2x512[value6].words[1] = fxo_shared_0_2x512Value15;
+        fxo_shared_0_2x512[value10].words[0] = fxo_shared_0_2x512Value12;
+        fxo_shared_0_2x512[value10].words[1] = fxo_shared_0_2x512Value13;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_348_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_357_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_366_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x, fxo_ssa_348_0.x)) < asuint(uint4(fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x, fxo_ssa_357_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_348_0.xy;
-    r3.xy = fxo_ssa_357_0.xy;
-    r3.z = fxo_ssa_366_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value16 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value17 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value18 = fxo_shared_0_2x512[value9.y].words[0];
+    uint fxo_shared_0_2x512Value19 = fxo_shared_0_2x512[value9.y].words[1];
+
+    if (fxo_shared_0_2x512Value16 < fxo_shared_0_2x512Value18)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value18;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value19;
+        fxo_shared_0_2x512[value9.y].words[0] = fxo_shared_0_2x512Value16;
+        fxo_shared_0_2x512[value9.y].words[1] = fxo_shared_0_2x512Value17;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_396_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_405_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_414_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x, fxo_ssa_396_0.x)) < asuint(uint4(fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x, fxo_ssa_405_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_396_0.xy;
-    r3.xy = fxo_ssa_405_0.xy;
-    r3.z = fxo_ssa_414_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value20 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value21 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value22 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value23 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value20 < fxo_shared_0_2x512Value22)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value22;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value23;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value20;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value21;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_444_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s25 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.w, r2.w, r2.w, r2.w)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_462_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x, fxo_ssa_444_0.x)) < asuint(uint4(fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x, fxo_tmp_ssa_s25.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_444_0.xy;
-    r3.xy = fxo_tmp_ssa_s25.xy;
-    r3.z = fxo_ssa_462_0.z;
-    if (asuint((r3.zzzz).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.xyxx).x;
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.xyxx).y;
-        fxo_shared_2_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value24 = fxo_shared_0_2x512[value7].words[0];
+    uint fxo_shared_0_2x512Value25 = fxo_shared_0_2x512[value7].words[1];
+    uint fxo_shared_0_2x512Value26 = fxo_shared_0_2x512[value11].words[0];
+    uint fxo_shared_0_2x512Value27 = fxo_shared_0_2x512[value11].words[1];
+
+    if (fxo_shared_0_2x512Value24 < fxo_shared_0_2x512Value26)
+    {
+        fxo_shared_0_2x512[value7].words[0] = fxo_shared_0_2x512Value26;
+        fxo_shared_0_2x512[value7].words[1] = fxo_shared_0_2x512Value27;
+        fxo_shared_0_2x512[value11].words[0] = fxo_shared_0_2x512Value24;
+        fxo_shared_0_2x512[value11].words[1] = fxo_shared_0_2x512Value25;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_502_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s27 = asuint((asfloat(uint4(fxo_shared_2_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint((asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_520_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x, fxo_ssa_502_0.x)) < asuint(uint4(fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x, fxo_tmp_ssa_s27.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_502_0.xy;
-    r2.w = fxo_ssa_520_0.w;
-    r3.xyzw = (asuint(r1.ywzw) ^ asuint(uint4(4u, 31u, 8u, 16u))).xyzw;
-    r4.xy = fxo_tmp_ssa_s27.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint value12 = value6 ^ 4u;
+    uint value14 = value7 ^ 8u;
+    uint2 value13 = value8 ^ uint2(31u, 16u);
+    uint fxo_shared_0_2x512Value28 = fxo_shared_0_2x512[value6].words[0];
+    uint fxo_shared_0_2x512Value29 = fxo_shared_0_2x512[value6].words[1];
+    uint fxo_shared_0_2x512Value30 = fxo_shared_0_2x512[value12].words[0];
+    uint fxo_shared_0_2x512Value31 = fxo_shared_0_2x512[value12].words[1];
+
+    if (fxo_shared_0_2x512Value28 < fxo_shared_0_2x512Value30)
+    {
+        fxo_shared_0_2x512[value6].words[0] = fxo_shared_0_2x512Value30;
+        fxo_shared_0_2x512[value6].words[1] = fxo_shared_0_2x512Value31;
+        fxo_shared_0_2x512[value12].words[0] = fxo_shared_0_2x512Value28;
+        fxo_shared_0_2x512[value12].words[1] = fxo_shared_0_2x512Value29;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_550_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_559_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_568_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x, fxo_ssa_550_0.x)) < asuint(uint4(fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x, fxo_ssa_559_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_550_0.xy;
-    r2.w = fxo_ssa_568_0.w;
-    r4.xy = fxo_ssa_559_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value32 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value33 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value34 = fxo_shared_0_2x512[value9.y].words[0];
+    uint fxo_shared_0_2x512Value35 = fxo_shared_0_2x512[value9.y].words[1];
+
+    if (fxo_shared_0_2x512Value32 < fxo_shared_0_2x512Value34)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value34;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value35;
+        fxo_shared_0_2x512[value9.y].words[0] = fxo_shared_0_2x512Value32;
+        fxo_shared_0_2x512[value9.y].words[1] = fxo_shared_0_2x512Value33;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_598_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_607_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_616_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x, fxo_ssa_598_0.x)) < asuint(uint4(fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x, fxo_ssa_607_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_598_0.xy;
-    r2.w = fxo_ssa_616_0.w;
-    r4.xy = fxo_ssa_607_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value36 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value37 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value38 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value39 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value36 < fxo_shared_0_2x512Value38)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value38;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value39;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value36;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value37;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_646_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s30 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_664_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x, fxo_ssa_646_0.x)) < asuint(uint4(fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x, fxo_tmp_ssa_s30.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_646_0.xy;
-    r2.w = fxo_ssa_664_0.w;
-    r4.xy = fxo_tmp_ssa_s30.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value40 = fxo_shared_0_2x512[value8].words[0];
+    uint fxo_shared_0_2x512Value41 = fxo_shared_0_2x512[value8].words[1];
+    uint fxo_shared_0_2x512Value42 = fxo_shared_0_2x512[value13.x].words[0];
+    uint fxo_shared_0_2x512Value43 = fxo_shared_0_2x512[value13.x].words[1];
+
+    if (fxo_shared_0_2x512Value40 < fxo_shared_0_2x512Value42)
+    {
+        fxo_shared_0_2x512[value8].words[0] = fxo_shared_0_2x512Value42;
+        fxo_shared_0_2x512[value8].words[1] = fxo_shared_0_2x512Value43;
+        fxo_shared_0_2x512[value13.x].words[0] = fxo_shared_0_2x512Value40;
+        fxo_shared_0_2x512[value13.x].words[1] = fxo_shared_0_2x512Value41;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_694_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_703_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_712_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x, fxo_ssa_694_0.x)) < asuint(uint4(fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x, fxo_ssa_703_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_694_0.xy;
-    r2.w = fxo_ssa_712_0.w;
-    r4.xy = fxo_ssa_703_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value44 = fxo_shared_0_2x512[value7].words[0];
+    uint fxo_shared_0_2x512Value45 = fxo_shared_0_2x512[value7].words[1];
+    uint fxo_shared_0_2x512Value46 = fxo_shared_0_2x512[value14].words[0];
+    uint fxo_shared_0_2x512Value47 = fxo_shared_0_2x512[value14].words[1];
+
+    if (fxo_shared_0_2x512Value44 < fxo_shared_0_2x512Value46)
+    {
+        fxo_shared_0_2x512[value7].words[0] = fxo_shared_0_2x512Value46;
+        fxo_shared_0_2x512[value7].words[1] = fxo_shared_0_2x512Value47;
+        fxo_shared_0_2x512[value14].words[0] = fxo_shared_0_2x512Value44;
+        fxo_shared_0_2x512[value14].words[1] = fxo_shared_0_2x512Value45;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_742_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_751_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_760_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x, fxo_ssa_742_0.x)) < asuint(uint4(fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x, fxo_ssa_751_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_742_0.xy;
-    r2.w = fxo_ssa_760_0.w;
-    r4.xy = fxo_ssa_751_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value48 = fxo_shared_0_2x512[value6].words[0];
+    uint fxo_shared_0_2x512Value49 = fxo_shared_0_2x512[value6].words[1];
+    uint fxo_shared_0_2x512Value50 = fxo_shared_0_2x512[value12].words[0];
+    uint fxo_shared_0_2x512Value51 = fxo_shared_0_2x512[value12].words[1];
+
+    if (fxo_shared_0_2x512Value48 < fxo_shared_0_2x512Value50)
+    {
+        fxo_shared_0_2x512[value6].words[0] = fxo_shared_0_2x512Value50;
+        fxo_shared_0_2x512[value6].words[1] = fxo_shared_0_2x512Value51;
+        fxo_shared_0_2x512[value12].words[0] = fxo_shared_0_2x512Value48;
+        fxo_shared_0_2x512[value12].words[1] = fxo_shared_0_2x512Value49;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_790_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_799_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_808_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x, fxo_ssa_790_0.x)) < asuint(uint4(fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x, fxo_ssa_799_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_790_0.xy;
-    r2.w = fxo_ssa_808_0.w;
-    r4.xy = fxo_ssa_799_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value52 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value53 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value54 = fxo_shared_0_2x512[value9.y].words[0];
+    uint fxo_shared_0_2x512Value55 = fxo_shared_0_2x512[value9.y].words[1];
+
+    if (fxo_shared_0_2x512Value52 < fxo_shared_0_2x512Value54)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value54;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value55;
+        fxo_shared_0_2x512[value9.y].words[0] = fxo_shared_0_2x512Value52;
+        fxo_shared_0_2x512[value9.y].words[1] = fxo_shared_0_2x512Value53;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_838_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_847_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_856_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x, fxo_ssa_838_0.x)) < asuint(uint4(fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x, fxo_ssa_847_0.x)))) ? 0xffffffffu : 0u)));
-    r2.xy = fxo_ssa_838_0.xy;
-    r2.w = fxo_ssa_856_0.w;
-    r4.xy = fxo_ssa_847_0.xy;
-    if (asuint((r2.wwww).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value56 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value57 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value58 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value59 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value56 < fxo_shared_0_2x512Value58)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value58;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value59;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value56;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value57;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    r4.xyzw = ((r0.yyyy & uint4(960u, 896u, 768u, 512u))).xyzw;
-    uint4 fxo_tmp_ssa_s36 = ((uint4)((asuint(r4) & ~(((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u))) | ((asuint(groupIndex.xxxx) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)) & (((0xffffffffu >> ((32u - min(asuint(uint4(5u, 6u, 7u, 8u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(5u, 6u, 7u, 8u)), 32u) != 0u))) << (asuint(uint4(0u, 0u, 0u, 0u)) & 31u)))));
-    r4.xyzw = fxo_tmp_ssa_s36.xyzw;
-    r4.xyzw = (asint((r4 + uint4(32u, 64u, 128u, 256u)))).xyzw;
-    uint4 fxo_ssa_932_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s38 = asuint((asfloat(uint4(fxo_shared_2_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint((asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_950_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x, fxo_ssa_932_0.x)) < asuint(uint4(fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x, fxo_tmp_ssa_s38.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_950_0.y;
-    r2.xy = fxo_ssa_932_0.xy;
-    r5.xyzw = (asuint(r4.xyxz) ^ asuint(uint4(63u, 127u, 32u, 255u))).xyzw;
-    r6.xy = fxo_tmp_ssa_s38.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r5.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint4 value15 = value1 & uint4(960u, 896u, 768u, 512u);
+    uint value16 = ((groupIndex & 31u) | (value15.x & 0xffffffe0u)) + 32u;
+    uint value17 = ((groupIndex & 63u) | (value15.y & 0xffffffc0u)) + 64u;
+    uint value18 = ((groupIndex & 127u) | (value15.z & 0xffffff80u)) + 128u;
+    uint value19 = ((groupIndex & 255u) | (value15.w & 0xffffff00u)) + 256u;
+    uint value21 = value17 ^ 127u;
+    uint2 value20 = value16 ^ uint2(63u, 32u);
+    uint value22 = value18 ^ 255u;
+    uint fxo_shared_0_2x512Value60 = fxo_shared_0_2x512[value16].words[0];
+    uint fxo_shared_0_2x512Value61 = fxo_shared_0_2x512[value16].words[1];
+    uint fxo_shared_0_2x512Value62 = fxo_shared_0_2x512[value20.x].words[0];
+    uint fxo_shared_0_2x512Value63 = fxo_shared_0_2x512[value20.x].words[1];
+
+    if (fxo_shared_0_2x512Value60 < fxo_shared_0_2x512Value62)
+    {
+        fxo_shared_0_2x512[value16].words[0] = fxo_shared_0_2x512Value62;
+        fxo_shared_0_2x512[value16].words[1] = fxo_shared_0_2x512Value63;
+        fxo_shared_0_2x512[value20.x].words[0] = fxo_shared_0_2x512Value60;
+        fxo_shared_0_2x512[value20.x].words[1] = fxo_shared_0_2x512Value61;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_980_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_989_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_998_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_980_0.x, fxo_ssa_980_0.x, fxo_ssa_980_0.x, fxo_ssa_980_0.x)) < asuint(uint4(fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x, fxo_ssa_989_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_998_0.y;
-    r2.xy = fxo_ssa_980_0.xy;
-    r6.xy = fxo_ssa_989_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value64 = fxo_shared_0_2x512[value8].words[0];
+    uint fxo_shared_0_2x512Value65 = fxo_shared_0_2x512[value8].words[1];
+    uint fxo_shared_0_2x512Value66 = fxo_shared_0_2x512[value13.y].words[0];
+    uint fxo_shared_0_2x512Value67 = fxo_shared_0_2x512[value13.y].words[1];
+
+    if (fxo_shared_0_2x512Value64 < fxo_shared_0_2x512Value66)
+    {
+        fxo_shared_0_2x512[value8].words[0] = fxo_shared_0_2x512Value66;
+        fxo_shared_0_2x512[value8].words[1] = fxo_shared_0_2x512Value67;
+        fxo_shared_0_2x512[value13.y].words[0] = fxo_shared_0_2x512Value64;
+        fxo_shared_0_2x512[value13.y].words[1] = fxo_shared_0_2x512Value65;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1028_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1037_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1046_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1028_0.x, fxo_ssa_1028_0.x, fxo_ssa_1028_0.x, fxo_ssa_1028_0.x)) < asuint(uint4(fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x, fxo_ssa_1037_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1046_0.y;
-    r2.xy = fxo_ssa_1028_0.xy;
-    r6.xy = fxo_ssa_1037_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value68 = fxo_shared_0_2x512[value7].words[0];
+    uint fxo_shared_0_2x512Value69 = fxo_shared_0_2x512[value7].words[1];
+    uint fxo_shared_0_2x512Value70 = fxo_shared_0_2x512[value14].words[0];
+    uint fxo_shared_0_2x512Value71 = fxo_shared_0_2x512[value14].words[1];
+
+    if (fxo_shared_0_2x512Value68 < fxo_shared_0_2x512Value70)
+    {
+        fxo_shared_0_2x512[value7].words[0] = fxo_shared_0_2x512Value70;
+        fxo_shared_0_2x512[value7].words[1] = fxo_shared_0_2x512Value71;
+        fxo_shared_0_2x512[value14].words[0] = fxo_shared_0_2x512Value68;
+        fxo_shared_0_2x512[value14].words[1] = fxo_shared_0_2x512Value69;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1076_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1085_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1094_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x, fxo_ssa_1076_0.x)) < asuint(uint4(fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x, fxo_ssa_1085_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1094_0.y;
-    r2.xy = fxo_ssa_1076_0.xy;
-    r6.xy = fxo_ssa_1085_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value72 = fxo_shared_0_2x512[value6].words[0];
+    uint fxo_shared_0_2x512Value73 = fxo_shared_0_2x512[value6].words[1];
+    uint fxo_shared_0_2x512Value74 = fxo_shared_0_2x512[value12].words[0];
+    uint fxo_shared_0_2x512Value75 = fxo_shared_0_2x512[value12].words[1];
+
+    if (fxo_shared_0_2x512Value72 < fxo_shared_0_2x512Value74)
+    {
+        fxo_shared_0_2x512[value6].words[0] = fxo_shared_0_2x512Value74;
+        fxo_shared_0_2x512[value6].words[1] = fxo_shared_0_2x512Value75;
+        fxo_shared_0_2x512[value12].words[0] = fxo_shared_0_2x512Value72;
+        fxo_shared_0_2x512[value12].words[1] = fxo_shared_0_2x512Value73;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1124_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1133_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1142_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1124_0.x, fxo_ssa_1124_0.x, fxo_ssa_1124_0.x, fxo_ssa_1124_0.x)) < asuint(uint4(fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x, fxo_ssa_1133_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1142_0.y;
-    r2.xy = fxo_ssa_1124_0.xy;
-    r6.xy = fxo_ssa_1133_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value76 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value77 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value78 = fxo_shared_0_2x512[value9.y].words[0];
+    uint fxo_shared_0_2x512Value79 = fxo_shared_0_2x512[value9.y].words[1];
+
+    if (fxo_shared_0_2x512Value76 < fxo_shared_0_2x512Value78)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value78;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value79;
+        fxo_shared_0_2x512[value9.y].words[0] = fxo_shared_0_2x512Value76;
+        fxo_shared_0_2x512[value9.y].words[1] = fxo_shared_0_2x512Value77;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1172_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1181_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1190_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1172_0.x, fxo_ssa_1172_0.x, fxo_ssa_1172_0.x, fxo_ssa_1172_0.x)) < asuint(uint4(fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x, fxo_ssa_1181_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1190_0.y;
-    r2.xy = fxo_ssa_1172_0.xy;
-    r6.xy = fxo_ssa_1181_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value80 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value81 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value82 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value83 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value80 < fxo_shared_0_2x512Value82)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value82;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value83;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value80;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value81;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1220_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s43 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1238_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x, fxo_ssa_1220_0.x)) < asuint(uint4(fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x, fxo_tmp_ssa_s43.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1238_0.y;
-    r2.xy = fxo_ssa_1220_0.xy;
-    r6.xy = fxo_tmp_ssa_s43.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r5.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value84 = fxo_shared_0_2x512[value17].words[0];
+    uint fxo_shared_0_2x512Value85 = fxo_shared_0_2x512[value17].words[1];
+    uint fxo_shared_0_2x512Value86 = fxo_shared_0_2x512[value21].words[0];
+    uint fxo_shared_0_2x512Value87 = fxo_shared_0_2x512[value21].words[1];
+
+    if (fxo_shared_0_2x512Value84 < fxo_shared_0_2x512Value86)
+    {
+        fxo_shared_0_2x512[value17].words[0] = fxo_shared_0_2x512Value86;
+        fxo_shared_0_2x512[value17].words[1] = fxo_shared_0_2x512Value87;
+        fxo_shared_0_2x512[value21].words[0] = fxo_shared_0_2x512Value84;
+        fxo_shared_0_2x512[value21].words[1] = fxo_shared_0_2x512Value85;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1268_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s45 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1286_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x, fxo_ssa_1268_0.x)) < asuint(uint4(fxo_tmp_ssa_s45.x, fxo_tmp_ssa_s45.x, fxo_tmp_ssa_s45.x, fxo_tmp_ssa_s45.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1286_0.y;
-    r2.xy = fxo_ssa_1268_0.xy;
-    r5.xy = fxo_tmp_ssa_s45.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_2_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value88 = fxo_shared_0_2x512[value16].words[0];
+    uint fxo_shared_0_2x512Value89 = fxo_shared_0_2x512[value16].words[1];
+    uint fxo_shared_0_2x512Value90 = fxo_shared_0_2x512[value20.y].words[0];
+    uint fxo_shared_0_2x512Value91 = fxo_shared_0_2x512[value20.y].words[1];
+
+    if (fxo_shared_0_2x512Value88 < fxo_shared_0_2x512Value90)
+    {
+        fxo_shared_0_2x512[value16].words[0] = fxo_shared_0_2x512Value90;
+        fxo_shared_0_2x512[value16].words[1] = fxo_shared_0_2x512Value91;
+        fxo_shared_0_2x512[value20.y].words[0] = fxo_shared_0_2x512Value88;
+        fxo_shared_0_2x512[value20.y].words[1] = fxo_shared_0_2x512Value89;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1316_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1325_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1334_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x, fxo_ssa_1316_0.x)) < asuint(uint4(fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x, fxo_ssa_1325_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1334_0.y;
-    r2.xy = fxo_ssa_1316_0.xy;
-    r5.xy = fxo_ssa_1325_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value92 = fxo_shared_0_2x512[value8].words[0];
+    uint fxo_shared_0_2x512Value93 = fxo_shared_0_2x512[value8].words[1];
+    uint fxo_shared_0_2x512Value94 = fxo_shared_0_2x512[value13.y].words[0];
+    uint fxo_shared_0_2x512Value95 = fxo_shared_0_2x512[value13.y].words[1];
+
+    if (fxo_shared_0_2x512Value92 < fxo_shared_0_2x512Value94)
+    {
+        fxo_shared_0_2x512[value8].words[0] = fxo_shared_0_2x512Value94;
+        fxo_shared_0_2x512[value8].words[1] = fxo_shared_0_2x512Value95;
+        fxo_shared_0_2x512[value13.y].words[0] = fxo_shared_0_2x512Value92;
+        fxo_shared_0_2x512[value13.y].words[1] = fxo_shared_0_2x512Value93;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1364_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1373_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1382_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x, fxo_ssa_1364_0.x)) < asuint(uint4(fxo_ssa_1373_0.x, fxo_ssa_1373_0.x, fxo_ssa_1373_0.x, fxo_ssa_1373_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1382_0.y;
-    r2.xy = fxo_ssa_1364_0.xy;
-    r5.xy = fxo_ssa_1373_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value96 = fxo_shared_0_2x512[value7].words[0];
+    uint fxo_shared_0_2x512Value97 = fxo_shared_0_2x512[value7].words[1];
+    uint fxo_shared_0_2x512Value98 = fxo_shared_0_2x512[value14].words[0];
+    uint fxo_shared_0_2x512Value99 = fxo_shared_0_2x512[value14].words[1];
+
+    if (fxo_shared_0_2x512Value96 < fxo_shared_0_2x512Value98)
+    {
+        fxo_shared_0_2x512[value7].words[0] = fxo_shared_0_2x512Value98;
+        fxo_shared_0_2x512[value7].words[1] = fxo_shared_0_2x512Value99;
+        fxo_shared_0_2x512[value14].words[0] = fxo_shared_0_2x512Value96;
+        fxo_shared_0_2x512[value14].words[1] = fxo_shared_0_2x512Value97;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1412_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1421_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1430_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1412_0.x, fxo_ssa_1412_0.x, fxo_ssa_1412_0.x, fxo_ssa_1412_0.x)) < asuint(uint4(fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x, fxo_ssa_1421_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1430_0.y;
-    r2.xy = fxo_ssa_1412_0.xy;
-    r5.xy = fxo_ssa_1421_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value100 = fxo_shared_0_2x512[value6].words[0];
+    uint fxo_shared_0_2x512Value101 = fxo_shared_0_2x512[value6].words[1];
+    uint fxo_shared_0_2x512Value102 = fxo_shared_0_2x512[value12].words[0];
+    uint fxo_shared_0_2x512Value103 = fxo_shared_0_2x512[value12].words[1];
+
+    if (fxo_shared_0_2x512Value100 < fxo_shared_0_2x512Value102)
+    {
+        fxo_shared_0_2x512[value6].words[0] = fxo_shared_0_2x512Value102;
+        fxo_shared_0_2x512[value6].words[1] = fxo_shared_0_2x512Value103;
+        fxo_shared_0_2x512[value12].words[0] = fxo_shared_0_2x512Value100;
+        fxo_shared_0_2x512[value12].words[1] = fxo_shared_0_2x512Value101;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1460_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1469_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.z, r2.z, r2.z, r2.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1478_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1460_0.x, fxo_ssa_1460_0.x, fxo_ssa_1460_0.x, fxo_ssa_1460_0.x)) < asuint(uint4(fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x, fxo_ssa_1469_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1478_0.y;
-    r2.xy = fxo_ssa_1460_0.xy;
-    r5.xy = fxo_ssa_1469_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value104 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value105 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value106 = fxo_shared_0_2x512[value9.y].words[0];
+    uint fxo_shared_0_2x512Value107 = fxo_shared_0_2x512[value9.y].words[1];
+
+    if (fxo_shared_0_2x512Value104 < fxo_shared_0_2x512Value106)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value106;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value107;
+        fxo_shared_0_2x512[value9.y].words[0] = fxo_shared_0_2x512Value104;
+        fxo_shared_0_2x512[value9.y].words[1] = fxo_shared_0_2x512Value105;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1508_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1517_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1526_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x, fxo_ssa_1508_0.x)) < asuint(uint4(fxo_ssa_1517_0.x, fxo_ssa_1517_0.x, fxo_ssa_1517_0.x, fxo_ssa_1517_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1526_0.y;
-    r2.xy = fxo_ssa_1508_0.xy;
-    r5.xy = fxo_ssa_1517_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value108 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value109 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value110 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value111 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value108 < fxo_shared_0_2x512Value110)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value110;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value111;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value108;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value109;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1556_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s48 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1574_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1556_0.x, fxo_ssa_1556_0.x, fxo_ssa_1556_0.x, fxo_ssa_1556_0.x)) < asuint(uint4(fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x, fxo_tmp_ssa_s48.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1574_0.y;
-    r2.xy = fxo_ssa_1556_0.xy;
-    r5.xy = fxo_tmp_ssa_s48.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
-        fxo_shared_2_0[asuint(r5.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r5.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value112 = fxo_shared_0_2x512[value18].words[0];
+    uint fxo_shared_0_2x512Value113 = fxo_shared_0_2x512[value18].words[1];
+    uint fxo_shared_0_2x512Value114 = fxo_shared_0_2x512[value22].words[0];
+    uint fxo_shared_0_2x512Value115 = fxo_shared_0_2x512[value22].words[1];
+
+    if (fxo_shared_0_2x512Value112 < fxo_shared_0_2x512Value114)
+    {
+        fxo_shared_0_2x512[value18].words[0] = fxo_shared_0_2x512Value114;
+        fxo_shared_0_2x512[value18].words[1] = fxo_shared_0_2x512Value115;
+        fxo_shared_0_2x512[value22].words[0] = fxo_shared_0_2x512Value112;
+        fxo_shared_0_2x512[value22].words[1] = fxo_shared_0_2x512Value113;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1614_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s50 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4((asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4((asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4((asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4((asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x, (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1632_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1614_0.x, fxo_ssa_1614_0.x, fxo_ssa_1614_0.x, fxo_ssa_1614_0.x)) < asuint(uint4(fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s50.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1632_0.y;
-    r2.xy = (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).xy;
-    r2.w = (asuint(r4.ywyz) ^ asuint(uint4(64u, 511u, 0u, 128u))).w;
-    r5.xy = fxo_ssa_1614_0.xy;
-    r6.xy = fxo_tmp_ssa_s50.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint value23 = value17 ^ 64u;
+    uint value24 = value19 ^ 511u;
+    uint value25 = value18 ^ 128u;
+    uint fxo_shared_0_2x512Value116 = fxo_shared_0_2x512[value17].words[0];
+    uint fxo_shared_0_2x512Value117 = fxo_shared_0_2x512[value17].words[1];
+    uint fxo_shared_0_2x512Value118 = fxo_shared_0_2x512[value23].words[0];
+    uint fxo_shared_0_2x512Value119 = fxo_shared_0_2x512[value23].words[1];
+
+    if (fxo_shared_0_2x512Value116 < fxo_shared_0_2x512Value118)
+    {
+        fxo_shared_0_2x512[value17].words[0] = fxo_shared_0_2x512Value118;
+        fxo_shared_0_2x512[value17].words[1] = fxo_shared_0_2x512Value119;
+        fxo_shared_0_2x512[value23].words[0] = fxo_shared_0_2x512Value116;
+        fxo_shared_0_2x512[value23].words[1] = fxo_shared_0_2x512Value117;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1662_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s52 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r5.z, r5.z, r5.z, r5.z)).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1680_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1662_0.x, fxo_ssa_1662_0.x, fxo_ssa_1662_0.x, fxo_ssa_1662_0.x)) < asuint(uint4(fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x, fxo_tmp_ssa_s52.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1680_0.y;
-    r5.xy = fxo_ssa_1662_0.xy;
-    r6.xy = fxo_tmp_ssa_s52.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value120 = fxo_shared_0_2x512[value16].words[0];
+    uint fxo_shared_0_2x512Value121 = fxo_shared_0_2x512[value16].words[1];
+    uint fxo_shared_0_2x512Value122 = fxo_shared_0_2x512[value20.y].words[0];
+    uint fxo_shared_0_2x512Value123 = fxo_shared_0_2x512[value20.y].words[1];
+
+    if (fxo_shared_0_2x512Value120 < fxo_shared_0_2x512Value122)
+    {
+        fxo_shared_0_2x512[value16].words[0] = fxo_shared_0_2x512Value122;
+        fxo_shared_0_2x512[value16].words[1] = fxo_shared_0_2x512Value123;
+        fxo_shared_0_2x512[value20.y].words[0] = fxo_shared_0_2x512Value120;
+        fxo_shared_0_2x512[value20.y].words[1] = fxo_shared_0_2x512Value121;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1710_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1719_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1728_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1710_0.x, fxo_ssa_1710_0.x, fxo_ssa_1710_0.x, fxo_ssa_1710_0.x)) < asuint(uint4(fxo_ssa_1719_0.x, fxo_ssa_1719_0.x, fxo_ssa_1719_0.x, fxo_ssa_1719_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1728_0.y;
-    r5.xy = fxo_ssa_1710_0.xy;
-    r6.xy = fxo_ssa_1719_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value124 = fxo_shared_0_2x512[value8].words[0];
+    uint fxo_shared_0_2x512Value125 = fxo_shared_0_2x512[value8].words[1];
+    uint fxo_shared_0_2x512Value126 = fxo_shared_0_2x512[value13.y].words[0];
+    uint fxo_shared_0_2x512Value127 = fxo_shared_0_2x512[value13.y].words[1];
+
+    if (fxo_shared_0_2x512Value124 < fxo_shared_0_2x512Value126)
+    {
+        fxo_shared_0_2x512[value8].words[0] = fxo_shared_0_2x512Value126;
+        fxo_shared_0_2x512[value8].words[1] = fxo_shared_0_2x512Value127;
+        fxo_shared_0_2x512[value13.y].words[0] = fxo_shared_0_2x512Value124;
+        fxo_shared_0_2x512[value13.y].words[1] = fxo_shared_0_2x512Value125;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1758_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1767_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1776_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1758_0.x, fxo_ssa_1758_0.x, fxo_ssa_1758_0.x, fxo_ssa_1758_0.x)) < asuint(uint4(fxo_ssa_1767_0.x, fxo_ssa_1767_0.x, fxo_ssa_1767_0.x, fxo_ssa_1767_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1776_0.y;
-    r5.xy = fxo_ssa_1758_0.xy;
-    r6.xy = fxo_ssa_1767_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value128 = fxo_shared_0_2x512[value7].words[0];
+    uint fxo_shared_0_2x512Value129 = fxo_shared_0_2x512[value7].words[1];
+    uint fxo_shared_0_2x512Value130 = fxo_shared_0_2x512[value14].words[0];
+    uint fxo_shared_0_2x512Value131 = fxo_shared_0_2x512[value14].words[1];
+
+    if (fxo_shared_0_2x512Value128 < fxo_shared_0_2x512Value130)
+    {
+        fxo_shared_0_2x512[value7].words[0] = fxo_shared_0_2x512Value130;
+        fxo_shared_0_2x512[value7].words[1] = fxo_shared_0_2x512Value131;
+        fxo_shared_0_2x512[value14].words[0] = fxo_shared_0_2x512Value128;
+        fxo_shared_0_2x512[value14].words[1] = fxo_shared_0_2x512Value129;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1806_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1815_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1824_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1806_0.x, fxo_ssa_1806_0.x, fxo_ssa_1806_0.x, fxo_ssa_1806_0.x)) < asuint(uint4(fxo_ssa_1815_0.x, fxo_ssa_1815_0.x, fxo_ssa_1815_0.x, fxo_ssa_1815_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1824_0.y;
-    r5.xy = fxo_ssa_1806_0.xy;
-    r6.xy = fxo_ssa_1815_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value132 = fxo_shared_0_2x512[value6].words[0];
+    uint fxo_shared_0_2x512Value133 = fxo_shared_0_2x512[value6].words[1];
+    uint fxo_shared_0_2x512Value134 = fxo_shared_0_2x512[value12].words[0];
+    uint fxo_shared_0_2x512Value135 = fxo_shared_0_2x512[value12].words[1];
+
+    if (fxo_shared_0_2x512Value132 < fxo_shared_0_2x512Value134)
+    {
+        fxo_shared_0_2x512[value6].words[0] = fxo_shared_0_2x512Value134;
+        fxo_shared_0_2x512[value6].words[1] = fxo_shared_0_2x512Value135;
+        fxo_shared_0_2x512[value12].words[0] = fxo_shared_0_2x512Value132;
+        fxo_shared_0_2x512[value12].words[1] = fxo_shared_0_2x512Value133;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1854_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1863_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1872_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1854_0.x, fxo_ssa_1854_0.x, fxo_ssa_1854_0.x, fxo_ssa_1854_0.x)) < asuint(uint4(fxo_ssa_1863_0.x, fxo_ssa_1863_0.x, fxo_ssa_1863_0.x, fxo_ssa_1863_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1872_0.y;
-    r5.xy = fxo_ssa_1854_0.xy;
-    r6.xy = fxo_ssa_1863_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value136 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value137 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value138 = fxo_shared_0_2x512[value9.y].words[0];
+    uint fxo_shared_0_2x512Value139 = fxo_shared_0_2x512[value9.y].words[1];
+
+    if (fxo_shared_0_2x512Value136 < fxo_shared_0_2x512Value138)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value138;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value139;
+        fxo_shared_0_2x512[value9.y].words[0] = fxo_shared_0_2x512Value136;
+        fxo_shared_0_2x512[value9.y].words[1] = fxo_shared_0_2x512Value137;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1902_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1911_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_1920_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1902_0.x, fxo_ssa_1902_0.x, fxo_ssa_1902_0.x, fxo_ssa_1902_0.x)) < asuint(uint4(fxo_ssa_1911_0.x, fxo_ssa_1911_0.x, fxo_ssa_1911_0.x, fxo_ssa_1911_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_1920_0.y;
-    r5.xy = fxo_ssa_1902_0.xy;
-    r6.xy = fxo_ssa_1911_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value140 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value141 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value142 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value143 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value140 < fxo_shared_0_2x512Value142)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value142;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value143;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value140;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value141;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s56 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s57 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s58 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s56.x, fxo_tmp_ssa_s56.x, fxo_tmp_ssa_s56.x, fxo_tmp_ssa_s56.x)) < asuint(uint4(fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x, fxo_tmp_ssa_s57.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_tmp_ssa_s58.y;
-    r5.xy = fxo_tmp_ssa_s56.xy;
-    r6.xy = fxo_tmp_ssa_s57.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.wwww).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r4.wwww).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r2.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value144 = fxo_shared_0_2x512[value19].words[0];
+    uint fxo_shared_0_2x512Value145 = fxo_shared_0_2x512[value19].words[1];
+    uint fxo_shared_0_2x512Value146 = fxo_shared_0_2x512[value24].words[0];
+    uint fxo_shared_0_2x512Value147 = fxo_shared_0_2x512[value24].words[1];
+
+    if (fxo_shared_0_2x512Value144 < fxo_shared_0_2x512Value146)
+    {
+        fxo_shared_0_2x512[value19].words[0] = fxo_shared_0_2x512Value146;
+        fxo_shared_0_2x512[value19].words[1] = fxo_shared_0_2x512Value147;
+        fxo_shared_0_2x512[value24].words[0] = fxo_shared_0_2x512Value144;
+        fxo_shared_0_2x512[value24].words[1] = fxo_shared_0_2x512Value145;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_1998_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s59 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2016_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_1998_0.x, fxo_ssa_1998_0.x, fxo_ssa_1998_0.x, fxo_ssa_1998_0.x)) < asuint(uint4(fxo_tmp_ssa_s59.x, fxo_tmp_ssa_s59.x, fxo_tmp_ssa_s59.x, fxo_tmp_ssa_s59.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2016_0.y;
-    r5.xy = fxo_ssa_1998_0.xy;
-    r6.xy = fxo_tmp_ssa_s59.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r6.xyxx).x;
-        fxo_shared_2_0[asuint(r4.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r6.xyxx).y;
-        fxo_shared_2_0[asuint(r2.wwww).x].words[(0u >> 2u) + 0u] = asuint(r5.xyxx).x;
-        fxo_shared_2_0[asuint(r2.wwww).x].words[(0u >> 2u) + 1u] = asuint(r5.xyxx).y;
+
+    uint fxo_shared_0_2x512Value148 = fxo_shared_0_2x512[value18].words[0];
+    uint fxo_shared_0_2x512Value149 = fxo_shared_0_2x512[value18].words[1];
+    uint fxo_shared_0_2x512Value150 = fxo_shared_0_2x512[value25].words[0];
+    uint fxo_shared_0_2x512Value151 = fxo_shared_0_2x512[value25].words[1];
+
+    if (fxo_shared_0_2x512Value148 < fxo_shared_0_2x512Value150)
+    {
+        fxo_shared_0_2x512[value18].words[0] = fxo_shared_0_2x512Value150;
+        fxo_shared_0_2x512[value18].words[1] = fxo_shared_0_2x512Value151;
+        fxo_shared_0_2x512[value25].words[0] = fxo_shared_0_2x512Value148;
+        fxo_shared_0_2x512[value25].words[1] = fxo_shared_0_2x512Value149;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s61 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s62 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(uint4(r2.x, r2.x, r2.x, r2.x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.x, r2.x, r2.x, r2.x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.x, r2.x, r2.x, r2.x)).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(uint4(r2.x, r2.x, r2.x, r2.x)).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_tmp_ssa_s63 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s61.y, fxo_tmp_ssa_s61.y, fxo_tmp_ssa_s61.y, fxo_tmp_ssa_s61.y)) < asuint(uint4(fxo_tmp_ssa_s62.z, fxo_tmp_ssa_s62.z, fxo_tmp_ssa_s62.z, fxo_tmp_ssa_s62.z)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_tmp_ssa_s63.y;
-    r2.y = fxo_tmp_ssa_s61.y;
-    r2.w = fxo_tmp_ssa_s61.w;
-    r4.zw = fxo_tmp_ssa_s62.zw;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r4.zwzz).x;
-        fxo_shared_2_0[asuint(r4.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r4.zwzz).y;
-        fxo_shared_2_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.ywyy).x;
-        fxo_shared_2_0[asuint(r2.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.ywyy).y;
+
+    uint fxo_shared_0_2x512Value152 = fxo_shared_0_2x512[value17].words[0];
+    uint fxo_shared_0_2x512Value153 = fxo_shared_0_2x512[value17].words[1];
+    uint fxo_shared_0_2x512Value154 = fxo_shared_0_2x512[value23].words[0];
+    uint fxo_shared_0_2x512Value155 = fxo_shared_0_2x512[value23].words[1];
+
+    if (fxo_shared_0_2x512Value152 < fxo_shared_0_2x512Value154)
+    {
+        fxo_shared_0_2x512[value17].words[0] = fxo_shared_0_2x512Value154;
+        fxo_shared_0_2x512[value17].words[1] = fxo_shared_0_2x512Value155;
+        fxo_shared_0_2x512[value23].words[0] = fxo_shared_0_2x512Value152;
+        fxo_shared_0_2x512[value23].words[1] = fxo_shared_0_2x512Value153;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2094_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r4.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s64 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r5.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2112_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2094_0.x, fxo_ssa_2094_0.x, fxo_ssa_2094_0.x, fxo_ssa_2094_0.x)) < asuint(uint4(fxo_tmp_ssa_s64.y, fxo_tmp_ssa_s64.y, fxo_tmp_ssa_s64.y, fxo_tmp_ssa_s64.y)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2112_0.y;
-    r2.xy = fxo_ssa_2094_0.xy;
-    r4.yz = fxo_tmp_ssa_s64.yz;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r4.yzyy).x;
-        fxo_shared_2_0[asuint(r4.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r4.yzyy).y;
-        fxo_shared_2_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r5.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value156 = fxo_shared_0_2x512[value16].words[0];
+    uint fxo_shared_0_2x512Value157 = fxo_shared_0_2x512[value16].words[1];
+    uint fxo_shared_0_2x512Value158 = fxo_shared_0_2x512[value20.y].words[0];
+    uint fxo_shared_0_2x512Value159 = fxo_shared_0_2x512[value20.y].words[1];
+
+    if (fxo_shared_0_2x512Value156 < fxo_shared_0_2x512Value158)
+    {
+        fxo_shared_0_2x512[value16].words[0] = fxo_shared_0_2x512Value158;
+        fxo_shared_0_2x512[value16].words[1] = fxo_shared_0_2x512Value159;
+        fxo_shared_0_2x512[value20.y].words[0] = fxo_shared_0_2x512Value156;
+        fxo_shared_0_2x512[value20.y].words[1] = fxo_shared_0_2x512Value157;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2142_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2151_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2160_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2142_0.x, fxo_ssa_2142_0.x, fxo_ssa_2142_0.x, fxo_ssa_2142_0.x)) < asuint(uint4(fxo_ssa_2151_0.x, fxo_ssa_2151_0.x, fxo_ssa_2151_0.x, fxo_ssa_2151_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2160_0.y;
-    r2.xy = fxo_ssa_2142_0.xy;
-    r4.xy = fxo_ssa_2151_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 0u] = asuint(r4.xyxx).x;
-        fxo_shared_2_0[asuint(r1.wwww).x].words[(0u >> 2u) + 1u] = asuint(r4.xyxx).y;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.wwww).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value160 = fxo_shared_0_2x512[value8].words[0];
+    uint fxo_shared_0_2x512Value161 = fxo_shared_0_2x512[value8].words[1];
+    uint fxo_shared_0_2x512Value162 = fxo_shared_0_2x512[value13.y].words[0];
+    uint fxo_shared_0_2x512Value163 = fxo_shared_0_2x512[value13.y].words[1];
+
+    if (fxo_shared_0_2x512Value160 < fxo_shared_0_2x512Value162)
+    {
+        fxo_shared_0_2x512[value8].words[0] = fxo_shared_0_2x512Value162;
+        fxo_shared_0_2x512[value8].words[1] = fxo_shared_0_2x512Value163;
+        fxo_shared_0_2x512[value13.y].words[0] = fxo_shared_0_2x512Value160;
+        fxo_shared_0_2x512[value13.y].words[1] = fxo_shared_0_2x512Value161;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2190_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_tmp_ssa_s66 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2208_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2190_0.x, fxo_ssa_2190_0.x, fxo_ssa_2190_0.x, fxo_ssa_2190_0.x)) < asuint(uint4(fxo_tmp_ssa_s66.y, fxo_tmp_ssa_s66.y, fxo_tmp_ssa_s66.y, fxo_tmp_ssa_s66.y)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2208_0.y;
-    r2.xy = fxo_ssa_2190_0.xy;
-    r3.y = fxo_tmp_ssa_s66.y;
-    r3.w = fxo_tmp_ssa_s66.w;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r3.ywyy).x;
-        fxo_shared_2_0[asuint(r1.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r3.ywyy).y;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r3.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
+
+    uint fxo_shared_0_2x512Value164 = fxo_shared_0_2x512[value7].words[0];
+    uint fxo_shared_0_2x512Value165 = fxo_shared_0_2x512[value7].words[1];
+    uint fxo_shared_0_2x512Value166 = fxo_shared_0_2x512[value14].words[0];
+    uint fxo_shared_0_2x512Value167 = fxo_shared_0_2x512[value14].words[1];
+
+    if (fxo_shared_0_2x512Value164 < fxo_shared_0_2x512Value166)
+    {
+        fxo_shared_0_2x512[value7].words[0] = fxo_shared_0_2x512Value166;
+        fxo_shared_0_2x512[value7].words[1] = fxo_shared_0_2x512Value167;
+        fxo_shared_0_2x512[value14].words[0] = fxo_shared_0_2x512Value164;
+        fxo_shared_0_2x512[value14].words[1] = fxo_shared_0_2x512Value165;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s68 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.yyyy).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2247_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r3.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2256_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s68.z, fxo_tmp_ssa_s68.z, fxo_tmp_ssa_s68.z, fxo_tmp_ssa_s68.z)) < asuint(uint4(fxo_ssa_2247_0.x, fxo_ssa_2247_0.x, fxo_ssa_2247_0.x, fxo_ssa_2247_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2256_0.y;
-    r1.zw = fxo_tmp_ssa_s68.zw;
-    r2.xy = fxo_ssa_2247_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r1.yyyy).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_2_0[asuint(r3.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
+
+    uint fxo_shared_0_2x512Value168 = fxo_shared_0_2x512[value6].words[0];
+    uint fxo_shared_0_2x512Value169 = fxo_shared_0_2x512[value6].words[1];
+    uint fxo_shared_0_2x512Value170 = fxo_shared_0_2x512[value12].words[0];
+    uint fxo_shared_0_2x512Value171 = fxo_shared_0_2x512[value12].words[1];
+
+    if (fxo_shared_0_2x512Value168 < fxo_shared_0_2x512Value170)
+    {
+        fxo_shared_0_2x512[value6].words[0] = fxo_shared_0_2x512Value170;
+        fxo_shared_0_2x512[value6].words[1] = fxo_shared_0_2x512Value171;
+        fxo_shared_0_2x512[value12].words[0] = fxo_shared_0_2x512Value168;
+        fxo_shared_0_2x512[value12].words[1] = fxo_shared_0_2x512Value169;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s70 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r1.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2295_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r2.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2304_0 = asuint((asfloat(((asuint(uint4(fxo_tmp_ssa_s70.y, fxo_tmp_ssa_s70.y, fxo_tmp_ssa_s70.y, fxo_tmp_ssa_s70.y)) < asuint(uint4(fxo_ssa_2295_0.x, fxo_ssa_2295_0.x, fxo_ssa_2295_0.x, fxo_ssa_2295_0.x)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2304_0.y;
-    r1.yz = fxo_tmp_ssa_s70.yz;
-    r2.xy = fxo_ssa_2295_0.xy;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 0u] = asuint(r2.xyxx).x;
-        fxo_shared_2_0[asuint(r1.xxxx).x].words[(0u >> 2u) + 1u] = asuint(r2.xyxx).y;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.yzyy).x;
-        fxo_shared_2_0[asuint(r2.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.yzyy).y;
+
+    uint fxo_shared_0_2x512Value172 = fxo_shared_0_2x512[value5].words[0];
+    uint fxo_shared_0_2x512Value173 = fxo_shared_0_2x512[value5].words[1];
+    uint fxo_shared_0_2x512Value174 = fxo_shared_0_2x512[value9.y].words[0];
+    uint fxo_shared_0_2x512Value175 = fxo_shared_0_2x512[value9.y].words[1];
+
+    if (fxo_shared_0_2x512Value172 < fxo_shared_0_2x512Value174)
+    {
+        fxo_shared_0_2x512[value5].words[0] = fxo_shared_0_2x512Value174;
+        fxo_shared_0_2x512[value5].words[1] = fxo_shared_0_2x512Value175;
+        fxo_shared_0_2x512[value9.y].words[0] = fxo_shared_0_2x512Value172;
+        fxo_shared_0_2x512[value9.y].words[1] = fxo_shared_0_2x512Value173;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_ssa_2334_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.zzzz).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    uint4 fxo_ssa_2343_0 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.wwww).x].words[(asuint((0u).xxxx).x >> 2) + 1u]))));
-    uint4 fxo_ssa_2352_0 = asuint((asfloat(((asuint(uint4(fxo_ssa_2334_0.x, fxo_ssa_2334_0.x, fxo_ssa_2334_0.x, fxo_ssa_2334_0.x)) < asuint(uint4(fxo_ssa_2343_0.z, fxo_ssa_2343_0.z, fxo_ssa_2343_0.z, fxo_ssa_2343_0.z)))) ? 0xffffffffu : 0u)));
-    r0.y = fxo_ssa_2352_0.y;
-    r1.xy = fxo_ssa_2334_0.xy;
-    r1.zw = fxo_ssa_2343_0.zw;
-    if (asuint((r0.yyyy).x) != 0u) {
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 0u] = asuint(r1.zwzz).x;
-        fxo_shared_2_0[asuint(r0.zzzz).x].words[(0u >> 2u) + 1u] = asuint(r1.zwzz).y;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 0u] = asuint(r1.xyxx).x;
-        fxo_shared_2_0[asuint(r0.wwww).x].words[(0u >> 2u) + 1u] = asuint(r1.xyxx).y;
+
+    uint fxo_shared_0_2x512Value176 = fxo_shared_0_2x512[value2].words[0];
+    uint fxo_shared_0_2x512Value177 = fxo_shared_0_2x512[value2].words[1];
+    uint fxo_shared_0_2x512Value178 = fxo_shared_0_2x512[value3].words[0];
+    uint fxo_shared_0_2x512Value179 = fxo_shared_0_2x512[value3].words[1];
+
+    if (fxo_shared_0_2x512Value176 < fxo_shared_0_2x512Value178)
+    {
+        fxo_shared_0_2x512[value2].words[0] = fxo_shared_0_2x512Value178;
+        fxo_shared_0_2x512[value2].words[1] = fxo_shared_0_2x512Value179;
+        fxo_shared_0_2x512[value3].words[0] = fxo_shared_0_2x512Value176;
+        fxo_shared_0_2x512[value3].words[1] = fxo_shared_0_2x512Value177;
     }
+
     GroupMemoryBarrierWithGroupSync();
-    uint4 fxo_tmp_ssa_s72 = asuint((asfloat(uint4(fxo_shared_2_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u], fxo_shared_2_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 1u], fxo_shared_2_0[asuint(r0.xxxx).x].words[(asuint((0u).xxxx).x >> 2) + 0u]))));
-    g_keys[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s72.y, fxo_tmp_ssa_s72.y, fxo_tmp_ssa_s72.y, fxo_tmp_ssa_s72.y)).x;
-    g_values[asuint(uint4(r0.x, r0.x, r0.x, r0.x)).x] = asuint(uint4(fxo_tmp_ssa_s72.z, fxo_tmp_ssa_s72.z, fxo_tmp_ssa_s72.z, fxo_tmp_ssa_s72.z)).x;
-    r0.yz = fxo_tmp_ssa_s72.yz;
-    return;
+
+    uint fxo_shared_0_2x512Value180 = fxo_shared_0_2x512[value].words[0];
+    uint fxo_shared_0_2x512Value181 = fxo_shared_0_2x512[value].words[1];
+
+    g_keys[value] = fxo_shared_0_2x512Value180;
+    g_values[value] = fxo_shared_0_2x512Value181;
 }
 
 technique Sort1024

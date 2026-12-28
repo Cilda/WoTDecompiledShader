@@ -407,6 +407,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float value12 = float(input.binormal0 >> 8u & 255u);
     float value13 = float(input.binormal0 >> 16u & 255u);
     float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
+
     output.sv_position0 = float4(input.texcoord1 * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = float4(product.x, product1.x, value6.y * ratio.x, value7.y * ratio.y);
@@ -419,6 +420,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         - 1.0, value13 * 0.007874016 - 1.0), (float3x3)g_world));
     output.texcoord6 = float4(transformed, mul(float4(transformed, 1.0), g_viewProjMat).w);
     output.texcoord7 = 0.0;
+
     return output;
 }
 
@@ -469,6 +471,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float2 sum7 = atlasNormalGlossSpecSample.yw * 2.0 - 1.0;
     float2 sum8 = (normalize(float3(sum7.yx, sqrt(1.0 - min(dot(sum7.yx, sum7.yx), 1.0)))).xy * 0.5 + 0.5) * 2.0 - 1.0;
     float2 sum9 = (sum8.x * normalize(gradientX.yx) + normalize(gradientY.yx) * sum8.y) * 0.5 + 0.5;
+
     output.sv_target0 = float4(lerp(product3.xyz * (product14 / dotProduct)
         + (product4.xyz * (product12 / dotProduct) + product13 / dotProduct * product5.xyz), dirtMapSample.xyz,
         product15), 1.0);
@@ -477,6 +480,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     output.sv_target3 = float4(1.0 - (1.0 - atlasBlendSample.w * atlasMetallicAOSample.y),
         lerp(atlasNormalGlossSpecSample.x, g_dirtParams.x * atlasNormalGlossSpecSample.x, product15),
         atlasMetallicAOSample.x, 1.0);
+
     return output;
 }
 

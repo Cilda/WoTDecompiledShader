@@ -328,11 +328,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -345,6 +347,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     float srcMapW;
     float3 sum1, sum3;
     float4 srcMapSample6, srcMapSample9, srcMapSample10, srcMapSample11, srcMapSample12;
+
     if (UseAdvancedFiltering)
     {
         float2 ratio = g_halfPixelSize.xy / g_DRRParams.xy;
@@ -354,22 +357,29 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
         float4 srcMapSample2 = tex2Dlod(g_srcMapLINEARSampler, float4(product2, 0.0, 0.0));
         float4 srcMapSample3 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product1.x, product2.y), 0.0, 0.0));
         float4 srcMapSample4 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product2.x, product1.y), 0.0, 0.0));
+
         sum1 = srcMapSample2.xyz + (srcMapSample4.xyz + (srcMapSample.xyz + srcMapSample1.xyz + srcMapSample3.xyz));
+
         float2 product3 = min(sum, ratio * 2.0 + input.texcoord1) * g_srcMapDRRParams.xy;
+
         srcMapSample6 = tex2Dlod(g_srcMapLINEARSampler, float4(product3, 0.0, 0.0));
+
         float2 product4 = min(sum, input.texcoord1 - ratio * 2.0) * g_srcMapDRRParams.xy;
         float4 srcMapSample5 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product3.x, product4.y), 0.0, 0.0));
         float4 srcMapSample7 = tex2Dlod(g_srcMapLINEARSampler, float4(product4, 0.0, 0.0));
         float4 srcMapSample8 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product4.x, product3.y), 0.0, 0.0));
+
         sum3 = srcMapSample5.xyz + srcMapSample7.xyz + srcMapSample8.xyz;
         srcMapSample9 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product.x, product4.y), 0.0, 0.0));
         srcMapSample10 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product4.x, product.y), 0.0, 0.0));
         srcMapSample11 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product3.x, product.y), 0.0, 0.0));
         srcMapSample12 = tex2Dlod(g_srcMapLINEARSampler, float4(float2(product.x, product3.y), 0.0, 0.0));
+
         if (!IsBrightPass)
         {
             float sum2 = srcMapSample2.w + (srcMapSample4.w + (srcMapSample.w + srcMapSample1.w + srcMapSample3.w));
             float sum4 = srcMapSample5.w + srcMapSample7.w + srcMapSample8.w;
+
             srcMapW = (srcMapSample12.w + (srcMapSample11.w + (srcMapSample10.w + srcMapSample9.w))) * 0.0625
                 + (sum2 * 0.125 + (srcMapSample6.w + sum4) * 0.03125);
         }
@@ -378,7 +388,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     {
         srcMapW = srcMapSample.w;
     }
+
     float3 srcMapXyz;
+
     if (UseAdvancedFiltering)
     {
         srcMapXyz = (srcMapSample12.xyz + (srcMapSample11.xyz + (srcMapSample10.xyz + srcMapSample9.xyz))) * 0.0625
@@ -388,8 +400,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     {
         srcMapXyz = srcMapSample.xyz;
     }
+
     float3 value = max(srcMapXyz, 0.0);
     float factor;
+
     if (IsBrightPass)
     {
         factor = saturate((dot(srcMapXyz, float3(0.2125, 0.7154, 0.0721)) - g_paramsPS.z
@@ -399,11 +413,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool IsBrightPass, uniform bool Us
     {
         factor = max(srcMapW, 0.0);
     }
+
     if (IsBrightPass)
     {
         value *= factor;
     }
+
     output.sv_target0 = float4(min(value, 65536.0), min(factor, 65536.0));
+
     return output;
 }
 
@@ -432,8 +449,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float4 sum4 = sum3 * 0.0625
         + (tex2D(g_prevMipMapLINEARSampler, float2(product3.x, product1.y))
         + (prevMipMapSample2 + prevMipMapSample1 + prevMipMapSample4)) * 0.125;
+
     output.sv_target0 = prevMipMapSample3 * 0.25 + sum4
         + tex2D(g_srcMapLINEARSampler, min(1.0 - g_srcMapDRRParams.zw, input.texcoord1) * g_srcMapDRRParams.xy);
+
     return output;
 }
 

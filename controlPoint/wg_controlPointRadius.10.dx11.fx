@@ -367,6 +367,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value3)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum1 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float2 factor1 = saturate(transformed1.xy / transformed1.w * float2(0.5, -0.5) + 0.5);
@@ -374,10 +375,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float sum2 = length(sum) / g_volumetricFogParams.fogDistance * value4 / g_volumetricFogParams.curveCConst + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor1, saturate(log2(sum2) * g_volumetricFogParams.curvePConst * 1.0000002 / value4)), 0.0);
+
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum1 *= volumetricFogTextureSample.w;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
@@ -385,6 +389,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord2 = transformed;
     output.texcoord3 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum1 * g_localFogForwardParams.w : sum1);
+
     return output;
 }
 
@@ -392,10 +397,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float4 diffuseMapSample = tex2D(diffuseSampler, input.texcoord0 + g_animationParams.xy);
+
     if (diffuseMapSample.w - float(alphaReference) * 0.003921569 < 0.0)
     {
         discard;
     }
+
     float4 product = diffuseMapSample * g_color;
     float sum = product.y + product.x;
     float3 sum1 = g_albedoConversions.y * pow(product.xyz, g_albedoConversions.z) + g_albedoConversions.x;
@@ -456,9 +463,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         * g_sunLight.m_ambientTint.y) * factor2 + product11.y;
     float3 product15 = (power * (factor1 * (product7 * 0.3183099 * (1.0 - value))) + factor1 * product6)
         * (g_HDRParams.y * g_sunLight.m_color.xyz);
+
     output.sv_target0 = float4((product15.x + sum14) * input.texcoord3.w + input.texcoord3.x, (product15.y + sum15)
         * input.texcoord3.w + input.texcoord3.y, (product15.z + (product14 * factor2 + product11.z))
         * input.texcoord3.w + input.texcoord3.z, product.w);
+
     return output;
 }
 

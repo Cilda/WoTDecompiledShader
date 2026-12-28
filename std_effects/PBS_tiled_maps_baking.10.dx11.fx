@@ -499,6 +499,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float value4 = float(input.binormal0 >> 8u & 255u);
     float value5 = float(input.binormal0 >> 16u & 255u);
     float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
+
     output.sv_position0 = float4(input.texcoord1 * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord2 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value * 0.007874016 - 1.0,
@@ -509,6 +510,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         - 1.0, value5 * 0.007874016 - 1.0), (float3x3)g_world));
     output.texcoord5 = float4(transformed, mul(float4(transformed, 1.0), g_viewProjMat).w);
     output.texcoord6 = 0.0;
+
     return output;
 }
 
@@ -527,6 +529,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float value;
     float2 metallicAOTile0Xy;
     float3 normalGlossSpecTile0Xyw;
+
     if (factor2 < factor && factor1 < factor)
     {
         value = product.w;
@@ -545,6 +548,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         normalGlossSpecTile0Xyw = tex2Dgrad(g_GBMTSml2Sampler, input.texcoord0.xy, gradientX, gradientY).xyw;
         metallicAOTile0Xy = tex2Dgrad(g_MAOSml2Sampler, input.texcoord0.xy, gradientX, gradientY).xy;
     }
+
     float sum = factor + 0.0;
     float sum1 = factor1 + 0.0;
     float sum2 = factor2 + 0.01;
@@ -574,6 +578,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         * saturate((sum5 * sum5 - lerp(sum6, value, factor3)) * (g_dirtColor.w * 6.0) + sum5 * sum5);
     float2 sum7 = (normalize(float3(sum3.yx, sqrt(1.0 - min(dot(sum3.yx, sum3.yx), 1.0)))).xy * 0.5 + 0.5) * 2.0 - 1.0;
     float2 sum8 = (sum7.x * normalize(gradientX.yx) + normalize(gradientY.yx) * sum7.y) * 0.5 + 0.5;
+
     output.sv_target0 = float4(lerp((product2.xyz * ratio2 + (product.xyz * ratio + product12))
         * (dotProduct1 * sum4 + 1.0), dirtMapSample.xyz * (dotProduct1 * g_dirtColor.x * sum4 + 1.0), product13), 1.0);
     output.sv_target1 = 1.0;
@@ -581,6 +586,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     output.sv_target3 = float4(1.0 - (1.0 - blendMaskSample.w * metallicAOTile0Xy.y),
         lerp(normalGlossSpecTile0Xyw.x, g_dirtColorParams.x * normalGlossSpecTile0Xyw.x, product13),
         metallicAOTile0Xy.x, 1.0);
+
     return output;
 }
 

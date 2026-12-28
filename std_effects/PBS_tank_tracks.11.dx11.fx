@@ -479,6 +479,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum11 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product11 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0 + input.texcoord7.xy;
     output.texcoord1 = normalize(mul(float3(product5.x + (sum4 + product4), product5.yz
@@ -490,6 +491,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = transformed;
     output.texcoord5 = float4(condition ? product11 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product11, condition ? sum11 * g_localFogForwardParams.w : sum11);
+
     return output;
 }
 
@@ -509,6 +511,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     float product1 = diffuseMapSample.w * diffuseMapSample.w;
     float product2 = product1 * product1;
     float value1;
+
     if (g_useNewWear)
     {
         value1 = saturate((value * 1.7 - product2 * g_repaintMetallic.w) / (1.0 - product2 * g_repaintMetallic.w));
@@ -516,8 +519,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
     else
     {
         float product3 = product2 * -g_repaintMetallic.w;
+
         value1 = saturate((product3 + value) / (product3 + 1.0));
     }
+
     float3 direction = normalize(sqrt(1.0 - min(dotProduct, 1.0)) * input.texcoord1.yzx
         + (sum * input.texcoord2.yzx + sum1 * input.texcoord3.yzx));
     float4 camoEmissionMapSample = tex2D(camoEmissionMapSampler, input.texcoord0);
@@ -528,9 +533,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
         * (saturate(dot(-g_sunLight.m_dir.yzx, direction)) * g_sunLight.m_color.xyz);
     float sum2 = product6.x + blended.x * max(dot(g_sh9[0], float4(1.0, direction)), 0.0001);
     float sum3 = product6.y + blended.y * max(dot(g_sh9[1], float4(1.0, direction)), 0.0001);
+
     output.sv_target0 = float4((sum2 * diffuseMapSample.w + product4.x) * input.texcoord5.w + input.texcoord5.x,
         (sum3 * diffuseMapSample.w + product4.y) * input.texcoord5.w + input.texcoord5.y,
         ((product6.z + product5) * diffuseMapSample.w + product4.z) * input.texcoord5.w + input.texcoord5.z, 0.0);
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
@@ -538,6 +545,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaTestEnable)
             discard;
         }
     }
+
     return output;
 }
 

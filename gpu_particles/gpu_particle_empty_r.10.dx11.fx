@@ -324,70 +324,44 @@ struct VS_INPUT
     uint sv_vertexid0 : SV_VertexID0;
 };
 
+static const float2 fxo_table0_0[6] = {
+    float2(-1.0, 1.0), float2(1.0, 1.0), float2(-1.0, -1.0), float2(-1.0, -1.0), float2(1.0, 1.0),
+    float2(1.0, -1.0)
+};
+
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
+    float3 transformed = mul(float4(asfloat(g_particlesStatic.Load3(g_lastAliveList[input.sv_vertexid0 / 6u]
+        * g_particleStride + g_fieldOffsets[0].x)), 1.0), g_viewMat).xyz;
+    float2 tableValue = fxo_table0_0[input.sv_vertexid0 % 6u];
 
-    v0.x = asfloat(input.sv_vertexid0);
+    output.sv_position0 = mul(float4(float3(tableValue * 0.1 + transformed.xy, 0.0 * 0.1 + transformed.z), 1.0),
+        g_jitteredProjMat);
+    output.texcoord0 = tableValue * float2(0.5, -0.5) + 0.5;
 
-    const uint4 fxo_dividend_57 = asuint(v0.xxxx);
-    const uint4 fxo_divisor_57 = asuint((6u).xxxx);
-    const uint4 fxo_safe_divisor_57 = max(fxo_divisor_57, 1u);
-    uint4 fxo_ssa_66_0 = asuint((asfloat(g_lastAliveList[asuint(uint4((fxo_dividend_57 / fxo_divisor_57).x, (fxo_dividend_57 / fxo_divisor_57).x, (fxo_dividend_57 / fxo_divisor_57).x, (fxo_dividend_57 / fxo_divisor_57).x)).x]).xxxx.xxxx));
-    uint4 fxo_ssa_77_0 = (((uint4(fxo_ssa_66_0.x, fxo_ssa_66_0.x, fxo_ssa_66_0.x, fxo_ssa_66_0.x) * asuint(float4(asfloat(g_particleStride), asfloat(g_systemGpuId), asfloat(g_particleBufferCapacity), asfloat((g_physicalBaseEffect) ? 0xffffffffu : 0u)).xxxx)) + asuint(float4(asfloat(g_fieldOffsets[0][0]), asfloat(g_fieldOffsets[0][1]), asfloat(g_fieldOffsets[0][2]), asfloat(g_fieldOffsets[0][3])).xxxx)));
-    uint4 fxo_ssa_88_0 = asuint((asfloat(g_particlesStatic.Load4(asuint(uint4(fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x, fxo_ssa_77_0.x)).x)).xyzx));
-    precise float4 fxo_precise_97 = (asfloat(uint4(fxo_ssa_88_0.y, fxo_ssa_88_0.y, fxo_ssa_88_0.y, fxo_ssa_88_0.y)) * float4(g_viewMat[1][0], g_viewMat[1][1], g_viewMat[1][2], g_viewMat[1][3]).xxyz);
-    uint4 fxo_ssa_97_0 = asuint((fxo_precise_97));
-    precise float4 fxo_precise_105 = mad(asfloat(uint4(fxo_ssa_88_0.x, fxo_ssa_88_0.x, fxo_ssa_88_0.x, fxo_ssa_88_0.x)), float4(g_viewMat[0][0], g_viewMat[0][1], g_viewMat[0][2], g_viewMat[0][3]).xyxz, asfloat(uint4(asuint(fxo_ssa_97_0).y, asuint(fxo_ssa_97_0).z, asuint(fxo_ssa_97_0).y, asuint(fxo_ssa_97_0).w)));
-    uint4 fxo_ssa_105_0 = asuint((fxo_precise_105));
-    precise float4 fxo_precise_115 = mad(asfloat(uint4(fxo_ssa_88_0.z, fxo_ssa_88_0.z, fxo_ssa_88_0.z, fxo_ssa_88_0.z)), float4(g_viewMat[2][0], g_viewMat[2][1], g_viewMat[2][2], g_viewMat[2][3]).xyzx, asfloat(uint4(asuint(fxo_ssa_105_0).x, asuint(fxo_ssa_105_0).y, asuint(fxo_ssa_105_0).w, asuint(fxo_ssa_105_0).x)));
-    uint4 fxo_ssa_115_0 = asuint((fxo_precise_115));
-    precise float4 fxo_precise_125 = (asfloat(uint4(asuint(fxo_ssa_115_0).x, asuint(fxo_ssa_115_0).y, asuint(fxo_ssa_115_0).z, asuint(fxo_ssa_115_0).x)) + float4(g_viewMat[3][0], g_viewMat[3][1], g_viewMat[3][2], g_viewMat[3][3]).xyzx);
-    uint4 fxo_ssa_125_0 = asuint((fxo_precise_125));
-    uint4 fxo_tmp_ssa_s1 = asuint(((0.0f).xxxx));
-    uint4 fxo_ssa_138_0 = fxo_icb_0[asuint((asfloat(uint4((fxo_dividend_57 % fxo_divisor_57).x, (fxo_dividend_57 % fxo_divisor_57).x, (fxo_dividend_57 % fxo_divisor_57).x, (fxo_dividend_57 % fxo_divisor_57).x))).x)].xyxx;
-    precise float4 fxo_precise_144 = mad(asfloat(fxo_icb_0[asuint((asfloat(uint4((fxo_dividend_57 % fxo_divisor_57).x, (fxo_dividend_57 % fxo_divisor_57).x, (fxo_dividend_57 % fxo_divisor_57).x, (fxo_dividend_57 % fxo_divisor_57).x))).x)]).xyxx, float4(0.5f, -0.5f, 0.0f, 0.0f), float4(0.5f, 0.5f, 0.0f, 0.0f));
-    o1.xy = (fxo_precise_144).xy;
-    precise float4 fxo_precise_160 = mad(asfloat(uint4(fxo_ssa_138_0.x, fxo_ssa_138_0.y, fxo_tmp_ssa_s1.z, fxo_ssa_138_0.x)), float4(0.1f, 0.1f, 0.1f, 0.0f), asfloat(uint4(asuint(fxo_ssa_125_0).x, asuint(fxo_ssa_125_0).y, asuint(fxo_ssa_125_0).z, asuint(fxo_ssa_125_0).x)));
-    uint4 fxo_ssa_160_0 = asuint((fxo_precise_160));
-    uint fxo_expr_0 = asuint(fxo_ssa_160_0).y;
-    precise float4 fxo_precise_172 = (asfloat(uint4(fxo_expr_0, fxo_expr_0, fxo_expr_0, fxo_expr_0)) * float4(g_jitteredProjMat[1][0], g_jitteredProjMat[1][1], g_jitteredProjMat[1][2], g_jitteredProjMat[1][3]));
-    uint fxo_expr_1 = asuint(fxo_ssa_160_0).x;
-    precise float4 fxo_precise_180 = mad(asfloat(uint4(fxo_expr_1, fxo_expr_1, fxo_expr_1, fxo_expr_1)), float4(g_jitteredProjMat[0][0], g_jitteredProjMat[0][1], g_jitteredProjMat[0][2], g_jitteredProjMat[0][3]), fxo_precise_172);
-    uint fxo_expr_2 = asuint(fxo_ssa_160_0).z;
-    precise float4 fxo_precise_190 = mad(asfloat(uint4(fxo_expr_2, fxo_expr_2, fxo_expr_2, fxo_expr_2)), float4(g_jitteredProjMat[2][0], g_jitteredProjMat[2][1], g_jitteredProjMat[2][2], g_jitteredProjMat[2][3]), fxo_precise_180);
-    precise float4 fxo_precise_200 = (fxo_precise_190 + float4(g_jitteredProjMat[3][0], g_jitteredProjMat[3][1], g_jitteredProjMat[3][2], g_jitteredProjMat[3][3]));
-    o0.xyzw = (fxo_precise_200).xyzw;
-    r0.xyzw = asuint(fxo_precise_190).xyzw;
-    r1.xyzw = asuint(fxo_precise_180).xyzw;
-    r2.xy = fxo_ssa_138_0.xy;
-    r2.z = fxo_tmp_ssa_s1.z;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xy;
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(0.25, 0.15, 0.0, 0.015686275);
     output.sv_target1 = float4(normalize(g_viewMat[2].xyz) * 0.5 + 0.5, 0.0);
     output.sv_target2 = 0.0;
     output.sv_target3 = 0.0;
     output.sv_target4 = 0.0;
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = float4(0.0, 0.0, 0.0, 1.0);
+
     return output;
 }
 

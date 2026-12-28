@@ -294,8 +294,10 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -309,8 +311,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float product3 = texMaskSample.w * vColor3.w;
     float value = min(saturate(1.0 - dot(float3(product, product1, product2), float3(1.0, 1.0, 1.0))), product3);
     float dotProduct = dot(float4(product, product1, product2, product3), float4(1.0, 1.0, 1.0, 1.0));
+
     output.sv_target0 = float4(vBGColor.xyz * saturate(1.0 - dotProduct)
         + (vColor3.xyz * value + (vColor2.xyz * product2 + (vColor0.xyz * product + product1 * vColor1.xyz))), 1.0);
+
     return output;
 }
 

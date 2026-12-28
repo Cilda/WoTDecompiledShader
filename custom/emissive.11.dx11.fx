@@ -325,6 +325,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product4 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product3), 1.0), 1.0, value1)
         * product2) * g_fogParams.m_scatterStartEnabled.y;
     float sum2 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float3 transformed2 = mul(float4(sum, 1.0), g_jitteredViewProjMat).xyw;
@@ -334,10 +335,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor1, saturate(log2(sum3) * g_volumetricFogParams.curvePConst * 1.0000002 / value2)), 0.0);
+
         product4 = product4 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum2 *= volumetricFogTextureSample.w;
     }
+
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = transformed1;
     output.texcoord0 = float4(input.texcoord0, 0.0, 0.0);
     output.texcoord1 = 0.0;
@@ -345,13 +349,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord3 = float4(condition ? product4 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product4, condition ? sum2 * g_localFogForwardParams.w : sum2);
     output.texcoord4 = float4(sum, transformed1.w);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 

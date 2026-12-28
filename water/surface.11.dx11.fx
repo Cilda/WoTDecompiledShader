@@ -276,15 +276,19 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float4 transformed = mul(float4(mul(float4(input.position0, 1.0), world).xyz, 1.0), g_jitteredViewProjMat);
+
     output.sv_position0 = transformed;
     output.texcoord0 = transformed.w;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 1.0;
+
     return output;
 }
 

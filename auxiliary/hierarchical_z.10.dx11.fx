@@ -359,27 +359,33 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = (min(tex2Dlod(g_debugSRVSampler, float4(input.texcoord1, 0.0, trunc(g_mip))).x,
         g_debugRemapRangeEnd) - g_debugRemapRangeStart) / g_debugRemapRangeEnd;
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
@@ -395,24 +401,30 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
     float value = max(max(max(prevMipMapSample.x,
         tex2Dlod(g_prevMipMapPOINTSampler, float4(saturate(sum) * g_prevMipMapDRRParams.xy, 0.0, 0.0)).x),
         prevMipMapSample1.x), prevMipMapSample2.x);
+
     if (0.999 - abs(value) < 0.0)
     {
         discard;
     }
+
     float2 ratio = g_farNearPlane.xz / (g_farNearPlane.xz - g_farNearPlane.zx);
+
     output.sv_target0 = value;
     output.sv_depth0 = 1.0 - (ratio.x + ratio.y / value);
+
     return output;
 }
 
 VS_OUTPUT fxo_entry4(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -425,9 +437,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input)
     float2 sum2 = sum + g_mipInvSize.xy;
     float2 sum1 = sum + 0.0;
     float4 prevMipMapSample1 = tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum1.x, sum2.y), 0.0, sum3));
+
     output.sv_target0 = max(max(max(prevMipMapSample.x, prevMipMapSample1.x),
         tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum2.x, sum1.y), 0.0, sum3)).x),
         tex2Dlod(g_prevMipMapPOINTSampler, float4(sum2, 0.0, sum3)).x);
+
     return output;
 }
 
@@ -445,8 +459,10 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT input)
         tex2Dlod(g_prevMipMapPOINTSampler, float4(sum, 0.0, 0.0)).x);
     float blended3 = lerp(g_farNearPlane.x, g_farNearPlane.z,
         tex2Dlod(g_prevMipMapPOINTSampler, float4(float2(sum1.x, sum2.y), 0.0, 0.0)).x);
+
     output.sv_target0 = max(max(max(g_farNearPlane.z / blended2, g_farNearPlane.z / blended), g_farNearPlane.z
         / blended3), g_farNearPlane.z / blended1);
+
     return output;
 }
 
@@ -459,11 +475,14 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT_1 input)
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
     bool2 condition = value3 - float(int(value3) / 8) * 8.0 != float2(3.0, 7.0);
+
     if (condition.y && condition.x)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -477,11 +496,14 @@ PS_OUTPUT fxo_entry8(VS_OUTPUT_1 input)
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
     bool2 condition1 = value3 - float(int(value3) / 8) * 8.0 != float2(4.0, 5.0);
+
     if (!condition && condition1.y && condition1.x)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -493,11 +515,14 @@ PS_OUTPUT fxo_entry9(VS_OUTPUT_1 input)
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     if (value3 - float(int(value3) / 8) * 8.0 != 1.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
@@ -509,20 +534,25 @@ PS_OUTPUT fxo_entry10(VS_OUTPUT_1 input)
     float value1 = value >= 128.0 ? value - 128.0 : value;
     float value2 = value1 >= 64.0 ? value1 - 64.0 : value1;
     float value3 = value2 >= 32.0 ? value2 - 32.0 : value2;
+
     if (value3 - float(int(value3) / 8) * 8.0 != 2.0)
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry11(VS_OUTPUT_1 input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = g_farNearPlane.z
         / lerp(g_farNearPlane.x, g_farNearPlane.z, 1.0
         - tex2D(g_hardwareDepthMapPOINTSampler, saturate(input.texcoord0) * g_hardwareDepthMapDRRParams.xy).x);
+
     return output;
 }
 

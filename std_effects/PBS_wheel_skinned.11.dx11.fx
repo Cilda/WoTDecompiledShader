@@ -540,6 +540,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum24 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
@@ -553,6 +554,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(sum1, sum2, sum3);
     output.texcoord5 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum24 * g_localFogForwardParams.w : sum24);
+
     return output;
 }
 
@@ -573,6 +575,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
     float3 direction = normalize(sqrt(1.0 - min(dotProduct, 1.0)) * input.texcoord1.yzx
         + (sum * input.texcoord2.yzx + sum1 * input.texcoord3.yzx));
     float dotProduct1 = dot(direction.zxy, normalize(normalize(g_cameraPos.xyz - input.texcoord4) - g_sunLight.m_dir));
+
     if (AlphaTestEnable)
     {
         if ((g_useNormalPackDXT1 ? normalMapSample.z : normalMapSample.x) - float(alphaReference) * 0.003921569 < 0.0)
@@ -580,6 +583,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     if (g_enableDissolve)
     {
         float2 product1 = input.texcoord0 * g_dissolveMapScale;
@@ -622,23 +626,29 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
         float sum19 = dot(float3(product11, product12, product13),
             float3(sum18, sum16 * sum4 + sum5 * sum14, sum15.y * sum3.z + sum3.w * sum13.y)) * 65.0 + 0.5
             - g_dissolveFactor;
+
         if (sum19 < 0.0)
         {
             discard;
         }
+
         float ratio = min(max(sum19, 0.0), g_dissolveEdgeWidth) / g_dissolveEdgeWidth;
+
         blended = sum19 < g_dissolveEdgeWidth
             ? (g_edgeGradient ? lerp(g_dissolveEdgeColor.xyz, blended, ratio * (ratio * ratio))
             : g_dissolveEdgeColor.xyz) : blended;
     }
+
     float product14 = max(dot(g_sh9[2], float4(1.0, direction)), 0.0001) * blended.z;
     float3 product15 = (product * pow(saturate(dotProduct1), g_specularParams.y) * 4.0 + blended)
         * (saturate(dot(-g_sunLight.m_dir.yzx, direction)) * g_sunLight.m_color.xyz);
     float sum20 = product15.x + max(dot(g_sh9[0], float4(1.0, direction)), 0.0001) * blended.x;
     float sum21 = product15.y + max(dot(g_sh9[1], float4(1.0, direction)), 0.0001) * blended.y;
+
     output.sv_target0 = float4(excludeMaskAndAOMapSample.y * sum20 * input.texcoord5.w + input.texcoord5.x,
         excludeMaskAndAOMapSample.y * sum21 * input.texcoord5.w + input.texcoord5.y, excludeMaskAndAOMapSample.y
         * (product15.z + product14) * input.texcoord5.w + input.texcoord5.z, 0.0);
+
     return output;
 }
 
@@ -655,16 +665,20 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT input)
         + dot(g_world[value1.w], input.position0) * input.blendweight0.y;
     float sum3 = 1.0 - input.blendweight0.y - input.blendweight0.x;
     int2 value2 = value.z + int2(1, 2);
+
     output.sv_position0 = mul(float4(float3(dot(g_world[value.z], input.position0) * sum3 + sum,
         dot(g_world[value2.x], input.position0) * sum3 + sum1, dot(g_world[value2.y], input.position0) * sum3 + sum2),
         1.0), g_viewProjMat);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

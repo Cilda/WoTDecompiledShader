@@ -491,6 +491,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product18 = (g_fogParams.m_colorEdgeFog.xyz * blended22
         + lerp(1.0 - min(exp2(-product17), 1.0), 1.0, value19) * product16) * g_fogParams.m_scatterStartEnabled.y;
     float sum18 = 1.0 - blended22 * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float3 transformed1 = mul(float4(sum16.xyz, 1.0), g_jitteredViewProjMat).xyw;
@@ -500,16 +501,20 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor3, saturate(log2(sum19) * g_volumetricFogParams.curvePConst * 1.0000002 / value20)), 0.0);
+
         product18 = product18 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum18 *= volumetricFogTextureSample.w;
     }
+
     bool condition3 = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = sum16;
     output.texcoord0 = input.texcoord0;
     output.texcoord2 = sum16.w;
     output.texcoord1 = float4(condition3 ? product18 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product18, condition3 ? sum18 * g_localFogForwardParams.w : sum18);
     output.texcoord3 = value2;
+
     return output;
 }
 
@@ -542,14 +547,18 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         * (secondTextureSample.w
         * (firstTextureSample.w * saturate(1.0 / value
         * (abs(hierarchicalZMapSample.x) * g_farNearPlane.x - input.texcoord2))));
+
     if (g_check)
     {
         float4 sixthTextureSample = tex2D(g_sixthTextureSampler, float2(sixthTextureW, 0.5));
+
         sixthTextureW = sixthTextureSample.w;
         product3 *= sixthTextureSample.xyz;
     }
+
     output.sv_target0 = float4(sixthTextureW
         * (product3 * g_customParams[0].x * input.texcoord1.w + input.texcoord1.xyz), sixthTextureW);
+
     return output;
 }
 

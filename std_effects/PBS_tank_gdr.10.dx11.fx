@@ -296,6 +296,87 @@ selection bool g_useBias < bool exposed = true; > = false : [true, false];
 selection bool g_useDetailMetallic < bool exposed = true; string name = "Use Detail Metallic"; string desc = "Use detail metallic map for apropriate tanks"; string groupName = "Detail Settings"; > = false : [true, false];
 selection bool g_enableDirt < bool exposed = true; string name = "Enable"; string groupName = "Dirt Settings"; > = false : [false, true];
 
+struct VisibleMeshlet
+{
+    uint vertexOffset;
+    uint colorOffset;
+    uint triangleOffset;
+    uint instanceId;
+    uint nonInstancedMaterialId;
+    uint instancedMaterialHotId;
+    uint instancedMaterialColdId;
+    uint padding;
+};
+
+struct DirtMaterialParams
+{
+    float4 tankSize;
+    float4 dirtWetParams;
+    float waterLevelWS;
+};
+
+struct EdgeDrawerMaterialParams
+{
+    uint usePreciseEdge;
+};
+
+struct VisibilityTunnelMaterialParams
+{
+    uint useVisibilityTunnel;
+};
+
+struct DissolveMaterialParams
+{
+    uint enableDissolve;
+    float dissolveFactor;
+};
+
+struct PackedMaterialInstancedDataHot
+{
+    DirtMaterialParams dirt;
+    EdgeDrawerMaterialParams edgeDrawer;
+    VisibilityTunnelMaterialParams visTunnel;
+    DissolveMaterialParams dissolve;
+};
+
+struct CamoRepaintMaterialParams
+{
+    float4 baseColor;
+    float4 repaintColor1;
+    float4 repaintColor2;
+    float4 repaintColor3;
+    float4 repaintMetallic;
+    float4 repaintGloss;
+    uint useNewWear;
+    float repaintDetailFactor;
+    float4 camoEmissionParams;
+    float4 tintTiling;
+    float4 glossCamo;
+    float4 metallicCamo;
+    float4 colorTint1;
+    float4 colorTint2;
+    float4 colorTint3;
+    float4 colorTint4;
+    float2 tintRotation;
+    float camoNormalStrength;
+    uint useNMCamoTex;
+    uint useTintColor;
+    float aging;
+    uint textureAtlasIdxAndFormat[5];
+    float4 textureAtlasOffsetAndRes[5];
+};
+
+struct GpuDecalsMaterialParams
+{
+    uint gpuDecalsBlockInfo;
+};
+
+struct PackedMaterialInstancedDataCold
+{
+    CamoRepaintMaterialParams camoRepaint;
+    GpuDecalsMaterialParams gpuDecals;
+};
+
 shared Texture2D g_GBufferChannel0 : GBufferChannel0;
 shared Texture2D g_GBufferChannel1 : GBufferChannel1;
 shared Texture2D g_GBufferChannel2 : GBufferChannel2;
@@ -395,13 +476,10 @@ StructuredBuffer g_subMeshes;
 StructuredBuffer g_meshlets;
 struct fxo_structured_element_216 { uint words[54]; };
 StructuredBuffer<fxo_structured_element_216> g_packedMaterialsBase;
-struct fxo_structured_element_360 { uint words[90]; };
-StructuredBuffer<fxo_structured_element_360> g_packedMaterialsCold;
-struct fxo_structured_element_52 { uint words[13]; };
-StructuredBuffer<fxo_structured_element_52> g_packedMaterialsHot;
+StructuredBuffer<PackedMaterialInstancedDataCold> g_packedMaterialsCold;
+StructuredBuffer<PackedMaterialInstancedDataHot> g_packedMaterialsHot;
 StructuredBuffer g_visibleSubMeshesSRV;
-struct fxo_structured_element_32 { uint words[8]; };
-StructuredBuffer<fxo_structured_element_32> g_visibleMeshlets;
+StructuredBuffer<VisibleMeshlet> g_visibleMeshlets;
 StructuredBuffer<uint> g_hashCountsAndOffsetsSRV;
 StructuredBuffer g_countersSRV;
 StructuredBuffer g_materialManifest;
@@ -612,309 +690,70 @@ struct VS_INPUT_1
 VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool EnableDirt)
 {
     VS_OUTPUT output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    float4 o4 = 0;
-    float4 o5 = 0;
-    float4 o6 = 0;
-    float4 o7 = 0;
-    float4 o8 = 0;
-    float4 o9 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
-    uint4 r7 = 0u;
-    uint4 r8 = 0u;
+    uint value = g_hashCountsAndOffsetsSRV[g_currentHashOffset] + input.sv_instanceid0;
+    uint instanceId = g_visibleMeshlets[value].instanceId;
+    uint instancedMaterialHotId = g_visibleMeshlets[value].instancedMaterialHotId;
+    uint value1 = g_visibleMeshlets[value].triangleOffset + input.sv_vertexid0;
+    uint value2 = value1 & 0xfffffffcu;
+    uint value3 = (g_meshletTriangles.Load(value2) >> (((value1 & 3u) << 3) | 0u) & 255u) * 24u
+        + g_visibleMeshlets[value].vertexOffset;
+    uint4 globalVertexBufferSample = g_globalVertexBuffer.Load4(value3);
+    uint words = g_instanceParams[instanceId].words[2];
+    uint words1 = g_instanceParams[instanceId].words[0];
+    uint words2 = g_instanceParams[instanceId].words[1];
+    uint words3 = g_instanceParams[instanceId].words[5];
+    uint words4 = g_instanceParams[instanceId].words[4];
+    uint words5 = g_instanceParams[instanceId].words[6];
+    uint words6 = g_instanceParams[instanceId].words[8];
+    uint words7 = g_instanceParams[instanceId].words[9];
+    uint words8 = g_instanceParams[instanceId].words[10];
+    float dotProduct = dot(float4(asfloat(globalVertexBufferSample.xyz), 1.0),
+        float4(asfloat(words2), asfloat(words3), asfloat(words7), asfloat(g_instanceParams[instanceId].words[13])));
+    float dotProduct1 = dot(float4(asfloat(globalVertexBufferSample.xyz), 1.0),
+        float4(asfloat(words1), asfloat(words4), asfloat(words6), asfloat(g_instanceParams[instanceId].words[12])));
+    float dotProduct2 = dot(float4(asfloat(globalVertexBufferSample.xyz), 1.0),
+        float4(asfloat(words), asfloat(words5), asfloat(words8), asfloat(g_instanceParams[instanceId].words[14])));
+    float4 transformed = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_jitteredViewProjMat);
+    float sum = float(globalVertexBufferSample.w & 255u) * 0.007874016 - 1.0;
+    float2 sum1 = float2(globalVertexBufferSample.w >> uint2(8u, 16u) & 255u) * 0.007874016 - 1.0;
 
-    v0.x = asfloat(input.sv_vertexid0);
-    v1.x = asfloat(input.sv_instanceid0);
+    output.sv_position0 = transformed;
+    output.normal0 = normalize(float3(dot(float3(sum, sum1),
+        float3(asfloat(words1), asfloat(words4), asfloat(words6))),
+        dot(float3(sum, sum1), float3(asfloat(words2), asfloat(words3), asfloat(words7))),
+        dot(float3(sum, sum1), float3(asfloat(words), asfloat(words5), asfloat(words8)))));
+    output.texcoord0 = asfloat(g_globalVertexBuffer.Load2(value3 + 16u));
+    output.texcoord1 = 0.0;
+    output.texcoord2 = uint3(g_visibleMeshlets[value].nonInstancedMaterialId,
+        g_visibleMeshlets[value].instancedMaterialColdId, instancedMaterialHotId);
+    output.texcoord9 = 0u;
+    output.texcoord4.xyz = float3(dotProduct1, dotProduct, dotProduct2);
+    output.texcoord5 = mul(float4(float3(dot(float4(asfloat(globalVertexBufferSample.xyz), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[16]), asfloat(g_instanceParams[instanceId].words[20]),
+        asfloat(g_instanceParams[instanceId].words[24]), asfloat(g_instanceParams[instanceId].words[28]))),
+        dot(float4(asfloat(globalVertexBufferSample.xyz), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[17]), asfloat(g_instanceParams[instanceId].words[21]),
+        asfloat(g_instanceParams[instanceId].words[25]), asfloat(g_instanceParams[instanceId].words[29]))),
+        dot(float4(asfloat(globalVertexBufferSample.xyz), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[18]), asfloat(g_instanceParams[instanceId].words[22]),
+        asfloat(g_instanceParams[instanceId].words[26]), asfloat(g_instanceParams[instanceId].words[30])))), 1.0),
+        g_reprojectionMat).xyw;
+    output.texcoord6 = 0.0;
+    output.texcoord7 = 0.0;
+    output.texcoord10 = 0.0;
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(g_hashCountsAndOffsetsSRV[asuint(asuint(float4(asfloat(g_currentHashOffset), asfloat(g_currentTask), asfloat(g_currentTaskCount), asfloat(g_currentTechnique)).xxxx)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 3u]))));
-    o4.y = (asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((24u).xxxx).x >> 2u) + 0u]))).y;
-    uint4 fxo_expr_0 = (fxo_tmp_ssa_s3.xxxx + asuint(v0.xxxx));
-    uint4 fxo_expr_1 = (fxo_tmp_ssa_s3.xxxx + asuint(v0.xxxx));
-    if (EnableDirt == false) {
-        uint4 fxo_ssa_143_0 = ((uint4)((asuint((0u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u))) | ((asuint(uint4(asint(fxo_expr_1).x, asint(fxo_expr_1).x, asint(fxo_expr_1).x, asint(fxo_expr_1).x)) << (asuint((3u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u)))));
-        uint4 fxo_ssa_154_0 = asuint((asfloat(g_meshletTriangles.Load4(asuint(uint4((uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z)).x)).xxxx));
-        uint4 fxo_ssa_163_0 = (uint4(fxo_ssa_154_0.z, fxo_ssa_154_0.z, fxo_ssa_154_0.z, fxo_ssa_154_0.z) >> (uint4(fxo_ssa_143_0.x, fxo_ssa_143_0.x, fxo_ssa_143_0.x, fxo_ssa_143_0.x) & 31u));
-        uint fxo_expr_2 = fxo_ssa_163_0.x;
-        uint4 fxo_expr_3 = uint4(fxo_expr_2, fxo_expr_2, fxo_expr_2, fxo_expr_2);
-        uint4 fxo_expr_4 = (fxo_expr_3 & (255u).xxxx);
-        uint4 fxo_ssa_186_0 = asuint((asfloat(g_globalVertexBuffer.Load4(asuint(uint4(((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x)).x)).xyzw));
-        uint4 fxo_expr_5 = uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x);
-        int4 fxo_expr_6 = (fxo_expr_5 * (24u).xxxx);
-        uint fxo_tmp_expr_s14 = fxo_tmp_ssa_s2.y;
-        uint4 fxo_tmp_expr_s15 = uint4(fxo_tmp_expr_s14, fxo_tmp_expr_s14, fxo_tmp_expr_s14, fxo_tmp_expr_s14);
-        int4 fxo_expr_9 = (fxo_expr_6 + fxo_tmp_expr_s15);
-        o2.xy = (asfloat(g_globalVertexBuffer.Load4(asuint(uint4(asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x)).x)).xyxx).xy;
-        uint4 fxo_tmp_ssa_s17 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s18 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s19 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s20 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s21 = asuint(((1.0f).xxxx));
-        uint4 fxo_ssa_285_0 = asuint((dot(asfloat(uint4(fxo_ssa_186_0.x, fxo_ssa_186_0.y, fxo_ssa_186_0.z, fxo_tmp_ssa_s21.w)).xyzw, asfloat(uint4(fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s20.y, fxo_tmp_ssa_s17.y)).xyzw).xxxx));
-        precise float4 fxo_precise_292 = (asfloat(uint4(fxo_ssa_285_0.y, fxo_ssa_285_0.y, fxo_ssa_285_0.y, fxo_ssa_285_0.y)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        uint4 fxo_ssa_330_0 = asuint((dot(asfloat(uint4(fxo_ssa_186_0.x, fxo_ssa_186_0.y, fxo_ssa_186_0.z, fxo_tmp_ssa_s21.w)).xyzw, asfloat(uint4(fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s20.x, fxo_tmp_ssa_s17.x)).xyzw).xxxx));
-        precise float4 fxo_precise_337 = mad(asfloat(uint4(fxo_ssa_330_0.x, fxo_ssa_330_0.x, fxo_ssa_330_0.x, fxo_ssa_330_0.x)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), fxo_precise_292);
-        uint4 fxo_ssa_347_0 = asuint((dot(asfloat(uint4(fxo_ssa_186_0.x, fxo_ssa_186_0.y, fxo_ssa_186_0.z, fxo_tmp_ssa_s21.w)).xyzw, asfloat(uint4(fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s19.z, fxo_tmp_ssa_s20.z, fxo_tmp_ssa_s17.z)).xyzw).xxxx));
-        precise float4 fxo_precise_354 = mad(asfloat(uint4(fxo_ssa_347_0.z, fxo_ssa_347_0.z, fxo_ssa_347_0.z, fxo_ssa_347_0.z)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_precise_337);
-        r0.xyz = fxo_ssa_186_0.xyz;
-        r0.w = fxo_tmp_ssa_s21.w;
-        r1.xyzw = fxo_tmp_ssa_s3.xyzw;
-        r2.xyz = fxo_tmp_ssa_s17.xyz;
-        r2.w = fxo_ssa_186_0.w;
-        r3.x = fxo_tmp_ssa_s18.z;
-        r3.y = fxo_tmp_ssa_s19.x;
-        r3.z = fxo_tmp_ssa_s20.y;
-        r3.w = fxo_tmp_ssa_s17.y;
-        r4.x = fxo_tmp_ssa_s18.x;
-        r4.y = fxo_tmp_ssa_s19.z;
-        r4.z = fxo_tmp_ssa_s20.z;
-        r4.w = fxo_tmp_ssa_s17.z;
-        r5.x = fxo_tmp_ssa_s18.y;
-        r5.y = fxo_tmp_ssa_s19.y;
-        r5.z = fxo_tmp_ssa_s20.x;
-        r5.w = fxo_tmp_ssa_s17.x;
-        r6.xyzw = asuint(fxo_precise_354).xyzw;
-        r7.x = fxo_ssa_330_0.x;
-        r7.y = fxo_ssa_285_0.y;
-        r7.z = fxo_ssa_347_0.z;
-        r8.xyzw = asuint(fxo_precise_292).xyzw;
+    if (EnableDirt)
+    {
+        float3 tankSize = g_packedMaterialsHot[instancedMaterialHotId].dirt.tankSize.xyz;
+
+        output.texcoord4.w = saturate((asfloat(globalVertexBufferSample.y) + tankSize.z - tankSize.x)
+            / (tankSize.y - tankSize.x));
     }
-    else {
-        uint4 fxo_ssa_147_0 = ((uint4)((asuint((0u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u))) | ((asuint(uint4(asint(fxo_expr_1).x, asint(fxo_expr_1).x, asint(fxo_expr_1).x, asint(fxo_expr_1).x)) << (asuint((3u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u)))));
-        uint4 fxo_ssa_158_0 = asuint((asfloat(g_meshletTriangles.Load4(asuint(uint4((uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z)).x)).xxxx));
-        uint4 fxo_ssa_167_0 = (uint4(fxo_ssa_158_0.z, fxo_ssa_158_0.z, fxo_ssa_158_0.z, fxo_ssa_158_0.z) >> (uint4(fxo_ssa_147_0.x, fxo_ssa_147_0.x, fxo_ssa_147_0.x, fxo_ssa_147_0.x) & 31u));
-        uint fxo_expr_2 = fxo_ssa_167_0.x;
-        uint4 fxo_expr_3 = uint4(fxo_expr_2, fxo_expr_2, fxo_expr_2, fxo_expr_2);
-        uint4 fxo_expr_4 = (fxo_expr_3 & (255u).xxxx);
-        uint4 fxo_ssa_190_0 = asuint((asfloat(g_globalVertexBuffer.Load4(asuint(uint4(((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x)).x)).xyzw));
-        uint4 fxo_expr_5 = uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x);
-        int4 fxo_expr_6 = (fxo_expr_5 * (24u).xxxx);
-        uint fxo_tmp_expr_s14 = fxo_tmp_ssa_s2.y;
-        uint4 fxo_tmp_expr_s15 = uint4(fxo_tmp_expr_s14, fxo_tmp_expr_s14, fxo_tmp_expr_s14, fxo_tmp_expr_s14);
-        int4 fxo_expr_9 = (fxo_expr_6 + fxo_tmp_expr_s15);
-        o2.xy = (asfloat(g_globalVertexBuffer.Load4(asuint(uint4(asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x)).x)).xyxx).xy;
-        uint4 fxo_tmp_ssa_s17 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s18 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s19 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s20 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s21 = asuint(((1.0f).xxxx));
-        uint4 fxo_ssa_289_0 = asuint((dot(asfloat(uint4(fxo_ssa_190_0.x, fxo_ssa_190_0.y, fxo_ssa_190_0.z, fxo_tmp_ssa_s21.w)).xyzw, asfloat(uint4(fxo_tmp_ssa_s18.z, fxo_tmp_ssa_s19.x, fxo_tmp_ssa_s20.y, fxo_tmp_ssa_s17.y)).xyzw).xxxx));
-        precise float4 fxo_precise_296 = (asfloat(uint4(fxo_ssa_289_0.y, fxo_ssa_289_0.y, fxo_ssa_289_0.y, fxo_ssa_289_0.y)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-        uint4 fxo_ssa_334_0 = asuint((dot(asfloat(uint4(fxo_ssa_190_0.x, fxo_ssa_190_0.y, fxo_ssa_190_0.z, fxo_tmp_ssa_s21.w)).xyzw, asfloat(uint4(fxo_tmp_ssa_s18.y, fxo_tmp_ssa_s19.y, fxo_tmp_ssa_s20.x, fxo_tmp_ssa_s17.x)).xyzw).xxxx));
-        precise float4 fxo_precise_341 = mad(asfloat(uint4(fxo_ssa_334_0.x, fxo_ssa_334_0.x, fxo_ssa_334_0.x, fxo_ssa_334_0.x)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), fxo_precise_296);
-        uint4 fxo_ssa_351_0 = asuint((dot(asfloat(uint4(fxo_ssa_190_0.x, fxo_ssa_190_0.y, fxo_ssa_190_0.z, fxo_tmp_ssa_s21.w)).xyzw, asfloat(uint4(fxo_tmp_ssa_s18.x, fxo_tmp_ssa_s19.z, fxo_tmp_ssa_s20.z, fxo_tmp_ssa_s17.z)).xyzw).xxxx));
-        precise float4 fxo_precise_358 = mad(asfloat(uint4(fxo_ssa_351_0.z, fxo_ssa_351_0.z, fxo_ssa_351_0.z, fxo_ssa_351_0.z)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_precise_341);
-        r0.xyz = fxo_ssa_190_0.xyz;
-        r0.w = fxo_tmp_ssa_s21.w;
-        r1.xyzw = fxo_tmp_ssa_s3.xyzw;
-        r2.xyz = fxo_tmp_ssa_s17.xyz;
-        r2.w = fxo_ssa_190_0.w;
-        r3.x = fxo_tmp_ssa_s18.z;
-        r3.y = fxo_tmp_ssa_s19.x;
-        r3.z = fxo_tmp_ssa_s20.y;
-        r3.w = fxo_tmp_ssa_s17.y;
-        r4.x = fxo_tmp_ssa_s18.x;
-        r4.y = fxo_tmp_ssa_s19.z;
-        r4.z = fxo_tmp_ssa_s20.z;
-        r4.w = fxo_tmp_ssa_s17.z;
-        r5.x = fxo_tmp_ssa_s18.y;
-        r5.y = fxo_tmp_ssa_s19.y;
-        r5.z = fxo_tmp_ssa_s20.x;
-        r5.w = fxo_tmp_ssa_s17.x;
-        r6.xyzw = asuint(fxo_precise_358).xyzw;
-        r7.x = fxo_ssa_334_0.x;
-        r7.y = fxo_ssa_289_0.y;
-        r7.z = fxo_ssa_351_0.z;
-        r8.xyzw = asuint(fxo_precise_296).xyzw;
+    else
+    {
+        output.texcoord4.w = transformed.w;
     }
-    o5.xyz = (asfloat(r7.xyzx)).xyz;
-    precise float4 fxo_tmp_precise_s28 = (asfloat(r6) + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-    if (EnableDirt == false) {
-        r6.xyzw = asuint(fxo_tmp_precise_s28).xyzw;
-        o0.xyzw = (asfloat(r6)).xyzw;
-        o5.w = (asfloat(r6.wwww)).w;
-    }
-    else {
-        o0.xyzw = (fxo_tmp_precise_s28).xyzw;
-    }
-    uint4 fxo_tmp_ssa_s29 = ((uint4)((asuint(r2.wwww) >> (asuint(uint4(8u, 16u, 0u, 0u)) & 31u)) & ((0xffffffffu >> ((32u - min(asuint(uint4(8u, 8u, 0u, 0u)), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint(uint4(8u, 8u, 0u, 0u)), 32u) != 0u)))));
-    if (EnableDirt == false) {
-        uint4 fxo_tmp_expr_s30 = uint4(r2.w, r2.w, r2.w, r2.w);
-        uint4 fxo_tmp_expr_s31 = (fxo_tmp_expr_s30 & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s32 = asuint((float4(uint4(fxo_tmp_expr_s31.x, fxo_tmp_expr_s31.x, fxo_tmp_expr_s31.x, fxo_tmp_expr_s31.x))));
-        uint4 fxo_tmp_ssa_s33 = asuint((float4(uint4(fxo_tmp_ssa_s29.x, fxo_tmp_ssa_s29.x, fxo_tmp_ssa_s29.y, fxo_tmp_ssa_s29.x))));
-        precise float4 fxo_tmp_precise_s34 = mad(asfloat(uint4(fxo_tmp_ssa_s32.x, fxo_tmp_ssa_s33.y, fxo_tmp_ssa_s33.z, fxo_tmp_ssa_s32.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s35 = asuint((fxo_tmp_precise_s34));
-        uint4 fxo_expr_12 = asuint(fxo_tmp_ssa_s35);
-        uint4 fxo_expr_13 = uint4(fxo_expr_12.x, fxo_expr_12.y, fxo_expr_12.z, fxo_expr_12.x);
-        float4 fxo_expr_14 = asfloat(fxo_expr_13);
-        float4 fxo_expr_15 = dot(fxo_expr_14.xyz, asfloat(r5.xyzx).xyz).xxxx;
-        uint4 fxo_expr_16 = asuint(dot(fxo_expr_14.xyz, asfloat(r3.xyzx).xyz).xxxx);
-        uint4 fxo_expr_17 = asuint(dot(fxo_expr_14.xyz, asfloat(r4.xyzx).xyz).xxxx);
-        uint4 fxo_expr_18 = uint4(asuint(fxo_expr_15).x, fxo_expr_16.y, fxo_expr_17.z, asuint(fxo_expr_15).x);
-        float4 fxo_expr_19 = asfloat(fxo_expr_18);
-        float4 fxo_expr_20 = dot(fxo_expr_19.xyz, fxo_expr_19.xyz).xxxx;
-        uint4 fxo_ssa_462_0 = asuint((rsqrt(asfloat(uint4(asuint(fxo_expr_20).x, asuint(fxo_expr_20).x, asuint(fxo_expr_20).x, asuint(fxo_expr_20).x)))));
-        uint4 fxo_expr_21 = asuint(fxo_tmp_ssa_s35);
-        uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.y, fxo_expr_21.z, fxo_expr_21.x);
-        uint4 fxo_expr_23 = asuint(dot(asfloat(fxo_expr_22).xyz, asfloat(r5.xyzx).xyz).xxxx);
-        precise float4 fxo_precise_467 = (asfloat(uint4(fxo_ssa_462_0.x, fxo_ssa_462_0.x, fxo_ssa_462_0.x, fxo_ssa_462_0.x)) * asfloat(uint4(fxo_expr_23.x, asuint(dot(asfloat(fxo_expr_22).xyz, asfloat(r3.xyzx).xyz).xxxx).y, asuint(dot(asfloat(fxo_expr_22).xyz, asfloat(r4.xyzx).xyz).xxxx).z, fxo_expr_23.x)));
-        o1.xyz = (fxo_precise_467).xyz;
-        o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        o4.w = ((0.0f).xxxx).w;
-        uint4 fxo_tmp_ssa_s48 = asuint(dot(asfloat(uint4(asuint(fxo_tmp_ssa_s35).x, asuint(fxo_tmp_ssa_s35).y, asuint(fxo_tmp_ssa_s35).z, asuint(fxo_tmp_ssa_s35).x)).xyz, asfloat(r5.xyzx).xyz).xxxx);
-        r1.x = fxo_ssa_462_0.x;
-        r2.xyz = asuint(fxo_tmp_ssa_s35).xyz;
-        r5.x = fxo_tmp_ssa_s48.x;
-        r5.y = asuint(dot(asfloat(uint4(asuint(fxo_tmp_ssa_s35).x, asuint(fxo_tmp_ssa_s35).y, asuint(fxo_tmp_ssa_s35).z, asuint(fxo_tmp_ssa_s35).x)).xyz, asfloat(r3.xyzx).xyz).xxxx).y;
-        r5.z = asuint(dot(asfloat(uint4(asuint(fxo_tmp_ssa_s35).x, asuint(fxo_tmp_ssa_s35).y, asuint(fxo_tmp_ssa_s35).z, asuint(fxo_tmp_ssa_s35).x)).xyz, asfloat(r4.xyzx).xyz).xxxx).z;
-        r6.x = fxo_tmp_ssa_s32.x;
-        r6.yz = fxo_tmp_ssa_s33.yz;
-    }
-    else {
-        uint4 fxo_tmp_ssa_s33 = asuint((float4(uint4(fxo_tmp_ssa_s29.x, fxo_tmp_ssa_s29.x, fxo_tmp_ssa_s29.y, fxo_tmp_ssa_s29.x))));
-        uint4 fxo_tmp_expr_s30 = uint4(r2.w, r2.w, r2.w, r2.w);
-        uint4 fxo_tmp_expr_s31 = (fxo_tmp_expr_s30 & (255u).xxxx);
-        uint4 fxo_tmp_ssa_s32 = asuint((float4(uint4(fxo_tmp_expr_s31.x, fxo_tmp_expr_s31.x, fxo_tmp_expr_s31.x, fxo_tmp_expr_s31.x))));
-        precise float4 fxo_tmp_precise_s34 = mad(asfloat(uint4(fxo_tmp_ssa_s32.x, fxo_tmp_ssa_s33.y, fxo_tmp_ssa_s33.z, fxo_tmp_ssa_s32.x)), float4(0.007874016f, 0.007874016f, 0.007874016f, 0.0f), float4(-1.0f, -1.0f, -1.0f, 0.0f));
-        uint4 fxo_tmp_ssa_s35 = asuint((fxo_tmp_precise_s34));
-        uint4 fxo_expr_12 = asuint(fxo_tmp_ssa_s35);
-        uint4 fxo_expr_13 = uint4(fxo_expr_12.x, fxo_expr_12.y, fxo_expr_12.z, fxo_expr_12.x);
-        float4 fxo_expr_14 = asfloat(fxo_expr_13);
-        float4 fxo_expr_15 = dot(fxo_expr_14.xyz, asfloat(r5.xyzx).xyz).xxxx;
-        uint4 fxo_expr_16 = asuint(dot(fxo_expr_14.xyz, asfloat(r3.xyzx).xyz).xxxx);
-        uint4 fxo_expr_17 = asuint(dot(fxo_expr_14.xyz, asfloat(r4.xyzx).xyz).xxxx);
-        uint4 fxo_expr_18 = uint4(asuint(fxo_expr_15).x, fxo_expr_16.y, fxo_expr_17.z, asuint(fxo_expr_15).x);
-        float4 fxo_expr_19 = asfloat(fxo_expr_18);
-        float4 fxo_expr_20 = dot(fxo_expr_19.xyz, fxo_expr_19.xyz).xxxx;
-        uint4 fxo_ssa_456_0 = asuint((rsqrt(asfloat(uint4(asuint(fxo_expr_20).x, asuint(fxo_expr_20).x, asuint(fxo_expr_20).x, asuint(fxo_expr_20).x)))));
-        uint4 fxo_expr_21 = asuint(fxo_tmp_ssa_s35);
-        uint4 fxo_expr_22 = uint4(fxo_expr_21.x, fxo_expr_21.y, fxo_expr_21.z, fxo_expr_21.x);
-        uint4 fxo_expr_23 = asuint(dot(asfloat(fxo_expr_22).xyz, asfloat(r5.xyzx).xyz).xxxx);
-        precise float4 fxo_precise_461 = (asfloat(uint4(fxo_ssa_456_0.x, fxo_ssa_456_0.x, fxo_ssa_456_0.x, fxo_ssa_456_0.x)) * asfloat(uint4(fxo_expr_23.x, asuint(dot(asfloat(fxo_expr_22).xyz, asfloat(r3.xyzx).xyz).xxxx).y, asuint(dot(asfloat(fxo_expr_22).xyz, asfloat(r4.xyzx).xyz).xxxx).z, fxo_expr_23.x)));
-        o1.xyz = (fxo_precise_461).xyz;
-        o3.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        o4.w = ((0.0f).xxxx).w;
-        uint4 fxo_tmp_ssa_s48 = asuint(dot(asfloat(uint4(asuint(fxo_tmp_ssa_s35).x, asuint(fxo_tmp_ssa_s35).y, asuint(fxo_tmp_ssa_s35).z, asuint(fxo_tmp_ssa_s35).x)).xyz, asfloat(r5.xyzx).xyz).xxxx);
-        r1.x = fxo_ssa_456_0.x;
-        r2.xyz = asuint(fxo_tmp_ssa_s35).xyz;
-        r5.x = fxo_tmp_ssa_s48.x;
-        r5.y = asuint(dot(asfloat(uint4(asuint(fxo_tmp_ssa_s35).x, asuint(fxo_tmp_ssa_s35).y, asuint(fxo_tmp_ssa_s35).z, asuint(fxo_tmp_ssa_s35).x)).xyz, asfloat(r3.xyzx).xyz).xxxx).y;
-        r5.z = asuint(dot(asfloat(uint4(asuint(fxo_tmp_ssa_s35).x, asuint(fxo_tmp_ssa_s35).y, asuint(fxo_tmp_ssa_s35).z, asuint(fxo_tmp_ssa_s35).x)).xyz, asfloat(r4.xyzx).xyz).xxxx).z;
-    }
-    o4.xz = (asfloat(r1.zzwz)).xz;
-    if (EnableDirt == false) {
-        uint4 fxo_tmp_ssa_s49 = asuint((asfloat(uint4(g_instanceParams[asuint(r1.yyyy).x].words[(asuint((64u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((64u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((64u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((64u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s50 = asuint((asfloat(uint4(g_instanceParams[asuint(r1.yyyy).x].words[(asuint((80u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((80u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((80u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((80u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s51 = asuint((asfloat(uint4(g_instanceParams[asuint(r1.yyyy).x].words[(asuint((96u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((96u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((96u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(r1.yyyy).x].words[(asuint((96u).xxxx).x >> 2u) + 2u]))));
-        uint4 fxo_tmp_ssa_s52 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_expr_s53 = uint4(fxo_tmp_ssa_s49.z, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s51.z, fxo_tmp_ssa_s52.y);
-        precise float4 fxo_tmp_expr_s54 = dot(asfloat(r0).xyzw, asfloat(fxo_tmp_expr_s53).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s55 = (asfloat(uint4(asuint(fxo_tmp_expr_s54).y, asuint(fxo_tmp_expr_s54).y, asuint(fxo_tmp_expr_s54).y, asuint(fxo_tmp_expr_s54).y)) * float4(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][2], g_reprojectionMat[1][3]).xywx);
-        uint4 fxo_tmp_ssa_s56 = asuint((fxo_tmp_precise_s55));
-        uint4 fxo_tmp_expr_s57 = uint4(fxo_tmp_ssa_s49.y, fxo_tmp_ssa_s50.y, fxo_tmp_ssa_s51.x, fxo_tmp_ssa_s52.x);
-        precise float4 fxo_tmp_expr_s58 = dot(asfloat(r0).xyzw, asfloat(fxo_tmp_expr_s57).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s59 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s58).x, asuint(fxo_tmp_expr_s58).x, asuint(fxo_tmp_expr_s58).x, asuint(fxo_tmp_expr_s58).x)), float4(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][2], g_reprojectionMat[0][3]).xywx, asfloat(uint4(asuint(fxo_tmp_ssa_s56).x, asuint(fxo_tmp_ssa_s56).y, asuint(fxo_tmp_ssa_s56).z, asuint(fxo_tmp_ssa_s56).x)));
-        uint4 fxo_tmp_ssa_s60 = asuint((fxo_tmp_precise_s59));
-        uint4 fxo_tmp_expr_s61 = uint4(fxo_tmp_ssa_s49.x, fxo_tmp_ssa_s50.z, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s52.z);
-        precise float4 fxo_tmp_expr_s62 = dot(asfloat(r0).xyzw, asfloat(fxo_tmp_expr_s61).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s63 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s62).x, asuint(fxo_tmp_expr_s62).x, asuint(fxo_tmp_expr_s62).x, asuint(fxo_tmp_expr_s62).x)), float4(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][2], g_reprojectionMat[2][3]).xywx, asfloat(uint4(asuint(fxo_tmp_ssa_s60).x, asuint(fxo_tmp_ssa_s60).y, asuint(fxo_tmp_ssa_s60).z, asuint(fxo_tmp_ssa_s60).x)));
-        uint4 fxo_tmp_ssa_s64 = asuint((fxo_tmp_precise_s63));
-        precise float4 fxo_tmp_precise_s65 = (asfloat(uint4(asuint(fxo_tmp_ssa_s64).x, asuint(fxo_tmp_ssa_s64).y, asuint(fxo_tmp_ssa_s64).z, asuint(fxo_tmp_ssa_s64).x)) + float4(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][2], g_reprojectionMat[3][3]).xywx);
-        o6.xyz = (fxo_tmp_precise_s65).xyz;
-        o7.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        o8.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        o9.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        uint4 fxo_tmp_ssa_s66 = asuint(dot(asfloat(r0).xyzw, asfloat(uint4(fxo_tmp_ssa_s49.x, fxo_tmp_ssa_s50.z, fxo_tmp_ssa_s51.w, fxo_tmp_ssa_s52.z)).xyzw).xxxx);
-        uint4 fxo_tmp_ssa_s67 = asuint(dot(asfloat(r0).xyzw, asfloat(uint4(fxo_tmp_ssa_s49.z, fxo_tmp_ssa_s50.x, fxo_tmp_ssa_s51.z, fxo_tmp_ssa_s52.y)).xyzw).xxxx);
-        r0.xyz = asuint(fxo_tmp_ssa_s64).xyz;
-        r1.x = fxo_tmp_ssa_s66.x;
-        r1.y = fxo_tmp_ssa_s67.y;
-        r1.zw = fxo_tmp_ssa_s51.zw;
-        r2.x = fxo_tmp_ssa_s49.x;
-        r2.y = fxo_tmp_ssa_s50.z;
-        r2.z = fxo_tmp_ssa_s51.w;
-        r2.w = fxo_tmp_ssa_s52.z;
-        r3.xyz = asuint(fxo_tmp_ssa_s56).xyz;
-        r3.w = fxo_tmp_ssa_s52.y;
-        r4.x = fxo_tmp_ssa_s49.y;
-        r4.y = fxo_tmp_ssa_s50.y;
-        r4.z = fxo_tmp_ssa_s51.x;
-        r4.w = fxo_tmp_ssa_s52.x;
-        r5.xyz = fxo_tmp_ssa_s52.xyz;
-    }
-    else {
-        uint4 fxo_tmp_ssa_s68 = asuint((asfloat(uint4(g_packedMaterialsHot[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_packedMaterialsHot[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_packedMaterialsHot[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_packedMaterialsHot[asuint(r1.wwww).x].words[(asuint((0u).xxxx).x >> 2u) + 2u]))));
-        precise float4 fxo_tmp_precise_s69 = (asfloat(r0.yyyy) + asfloat(uint4(fxo_tmp_ssa_s68.w, fxo_tmp_ssa_s68.w, fxo_tmp_ssa_s68.w, fxo_tmp_ssa_s68.w)));
-        uint4 fxo_tmp_ssa_s70 = asuint((fxo_tmp_precise_s69));
-        precise float4 fxo_tmp_precise_s71 = ((-asfloat(uint4(fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x))) + asfloat(uint4(asuint(fxo_tmp_ssa_s70).w, asuint(fxo_tmp_ssa_s70).w, asuint(fxo_tmp_ssa_s70).w, asuint(fxo_tmp_ssa_s70).w)));
-        uint4 fxo_tmp_ssa_s72 = asuint((fxo_tmp_precise_s71));
-        precise float4 fxo_tmp_precise_s73 = ((-asfloat(uint4(fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x, fxo_tmp_ssa_s68.x))) + asfloat(uint4(fxo_tmp_ssa_s68.z, fxo_tmp_ssa_s68.z, fxo_tmp_ssa_s68.z, fxo_tmp_ssa_s68.z)));
-        uint4 fxo_tmp_ssa_s74 = asuint((fxo_tmp_precise_s73));
-        precise float4 fxo_tmp_precise_s75 = saturate((asfloat(uint4(asuint(fxo_tmp_ssa_s72).w, asuint(fxo_tmp_ssa_s72).w, asuint(fxo_tmp_ssa_s72).w, asuint(fxo_tmp_ssa_s72).w)) / asfloat(uint4(asuint(fxo_tmp_ssa_s74).x, asuint(fxo_tmp_ssa_s74).x, asuint(fxo_tmp_ssa_s74).x, asuint(fxo_tmp_ssa_s74).x))));
-        o5.w = (fxo_tmp_precise_s75).w;
-        uint4 fxo_tmp_ssa_s76 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((64u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((64u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((64u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((64u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s77 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((80u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((80u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((80u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((80u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s78 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((96u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((96u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((96u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((96u).xxxx).x >> 2u) + 2u]))));
-        uint4 fxo_tmp_ssa_s52 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(r1.y, r1.y, r1.y, r1.y)).x].words[(asuint((112u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_expr_s79 = uint4(fxo_tmp_ssa_s76.z, fxo_tmp_ssa_s77.x, fxo_tmp_ssa_s78.z, fxo_tmp_ssa_s52.y);
-        precise float4 fxo_tmp_expr_s80 = dot(asfloat(r0).xyzw, asfloat(fxo_tmp_expr_s79).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s81 = (asfloat(uint4(asuint(fxo_tmp_expr_s80).y, asuint(fxo_tmp_expr_s80).y, asuint(fxo_tmp_expr_s80).y, asuint(fxo_tmp_expr_s80).y)) * float4(g_reprojectionMat[1][0], g_reprojectionMat[1][1], g_reprojectionMat[1][2], g_reprojectionMat[1][3]).xywx);
-        uint4 fxo_tmp_ssa_s82 = asuint((fxo_tmp_precise_s81));
-        uint4 fxo_tmp_expr_s83 = uint4(fxo_tmp_ssa_s76.y, fxo_tmp_ssa_s77.y, fxo_tmp_ssa_s78.x, fxo_tmp_ssa_s52.x);
-        precise float4 fxo_tmp_expr_s84 = dot(asfloat(r0).xyzw, asfloat(fxo_tmp_expr_s83).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s85 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s84).x, asuint(fxo_tmp_expr_s84).x, asuint(fxo_tmp_expr_s84).x, asuint(fxo_tmp_expr_s84).x)), float4(g_reprojectionMat[0][0], g_reprojectionMat[0][1], g_reprojectionMat[0][2], g_reprojectionMat[0][3]).xywx, asfloat(uint4(asuint(fxo_tmp_ssa_s82).x, asuint(fxo_tmp_ssa_s82).y, asuint(fxo_tmp_ssa_s82).z, asuint(fxo_tmp_ssa_s82).x)));
-        uint4 fxo_tmp_ssa_s86 = asuint((fxo_tmp_precise_s85));
-        uint4 fxo_tmp_expr_s87 = uint4(fxo_tmp_ssa_s76.x, fxo_tmp_ssa_s77.z, fxo_tmp_ssa_s78.w, fxo_tmp_ssa_s52.z);
-        precise float4 fxo_tmp_expr_s88 = dot(asfloat(r0).xyzw, asfloat(fxo_tmp_expr_s87).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s89 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s88).x, asuint(fxo_tmp_expr_s88).x, asuint(fxo_tmp_expr_s88).x, asuint(fxo_tmp_expr_s88).x)), float4(g_reprojectionMat[2][0], g_reprojectionMat[2][1], g_reprojectionMat[2][2], g_reprojectionMat[2][3]).xywx, asfloat(uint4(asuint(fxo_tmp_ssa_s86).x, asuint(fxo_tmp_ssa_s86).y, asuint(fxo_tmp_ssa_s86).z, asuint(fxo_tmp_ssa_s86).x)));
-        uint4 fxo_tmp_ssa_s90 = asuint((fxo_tmp_precise_s89));
-        precise float4 fxo_tmp_precise_s91 = (asfloat(uint4(asuint(fxo_tmp_ssa_s90).x, asuint(fxo_tmp_ssa_s90).y, asuint(fxo_tmp_ssa_s90).z, asuint(fxo_tmp_ssa_s90).x)) + float4(g_reprojectionMat[3][0], g_reprojectionMat[3][1], g_reprojectionMat[3][2], g_reprojectionMat[3][3]).xywx);
-        o6.xyz = (fxo_tmp_precise_s91).xyz;
-        o7.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        o8.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        o9.xyzw = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyzw;
-        uint4 fxo_tmp_ssa_s92 = asuint(dot(asfloat(r0).xyzw, asfloat(uint4(fxo_tmp_ssa_s76.x, fxo_tmp_ssa_s77.z, fxo_tmp_ssa_s78.w, fxo_tmp_ssa_s52.z)).xyzw).xxxx);
-        uint4 fxo_tmp_ssa_s93 = asuint(dot(asfloat(r0).xyzw, asfloat(uint4(fxo_tmp_ssa_s76.z, fxo_tmp_ssa_s77.x, fxo_tmp_ssa_s78.z, fxo_tmp_ssa_s52.y)).xyzw).xxxx);
-        r0.xyz = asuint(fxo_tmp_ssa_s90).xyz;
-        r1.x = fxo_tmp_ssa_s92.x;
-        r1.y = fxo_tmp_ssa_s93.y;
-        r1.zw = fxo_tmp_ssa_s78.zw;
-        r2.x = fxo_tmp_ssa_s76.x;
-        r2.y = fxo_tmp_ssa_s77.z;
-        r2.z = fxo_tmp_ssa_s78.w;
-        r2.w = fxo_tmp_ssa_s52.z;
-        r3.xyz = asuint(fxo_tmp_ssa_s82).xyz;
-        r3.w = fxo_tmp_ssa_s52.y;
-        r4.x = fxo_tmp_ssa_s76.y;
-        r4.y = fxo_tmp_ssa_s77.y;
-        r4.z = fxo_tmp_ssa_s78.x;
-        r4.w = fxo_tmp_ssa_s52.x;
-        r5.xyz = fxo_tmp_ssa_s52.xyz;
-    }
-    output.sv_position0 = o0.xyzw;
-    output.normal0 = o1.xyz;
-    output.texcoord0 = o2.xy;
-    output.texcoord1 = o3.xyzw;
-    output.texcoord2 = asuint(o4.xyz);
-    output.texcoord9 = asuint(o4.w);
-    output.texcoord4 = o5.xyzw;
-    output.texcoord5 = o6.xyz;
-    output.texcoord6 = o7.xyzw;
-    output.texcoord7 = o8.xyzw;
-    output.texcoord10 = o9.xyzw;
+
     return output;
 }
 
@@ -949,10 +788,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
     uint words13 = g_packedMaterialsBase[input.texcoord2.x].words[26];
     uint words14 = g_packedMaterialsBase[input.texcoord2.x].words[41];
     uint words15 = g_packedMaterialsBase[input.texcoord2.x].words[42];
-    uint words23 = g_packedMaterialsCold[input.texcoord2.y].words[25];
-    uint words24 = g_packedMaterialsCold[input.texcoord2.y].words[58];
-    uint words25 = g_packedMaterialsCold[input.texcoord2.y].words[59];
-    uint words27 = g_packedMaterialsCold[input.texcoord2.y].words[71];
+    float repaintDetailFactor = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.repaintDetailFactor;
+    float4 tintTiling = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.tintTiling;
+    float2 tintRotation = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.tintRotation;
+    float3 textureAtlasOffsetAndRes = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.textureAtlasOffsetAndRes[0].xyz;
     uint4 value = words >> uint4(5u, 3u, 9u, 1u) & 1u;
     float2 value2 = frac(input.texcoord0);
     float value3 = float(int(words1 >> 16u));
@@ -964,6 +803,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
         float(int(g_packedMaterialsBase[input.texcoord2.x].words[7] >> 16u))));
     bool condition1 = (words3 & 65535u) == 17u;
     float textureAtlasBC1W;
+
     if (condition1)
     {
         textureAtlasBC1W = g_textureAtlasBC1.SampleBias(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
@@ -976,6 +816,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
             float3(asfloat(words10) * value2.x + asfloat(words8), asfloat(words11) * value2.y + asfloat(words9),
             float(int(words3 >> 16u))), 2.0).w;
     }
+
     float sum = asfloat(g_packedMaterialsBase[input.texcoord2.x].words[11]) * value2.x
         + asfloat(g_packedMaterialsBase[input.texcoord2.x].words[9]);
     float sum1 = asfloat(g_packedMaterialsBase[input.texcoord2.x].words[12]) * value2.y
@@ -984,12 +825,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
         ? g_textureAtlasBC7.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared, float3(sum, sum1, value3)).xyz
         : g_textureAtlasBC1.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared, float3(sum, sum1, value3)).xyz;
     float textureAtlasBC1Y, textureAtlasBC1Z;
+
     if (condition1)
     {
         float4 textureAtlasBC1Sample1 = g_textureAtlasBC1.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
             float3(asfloat(words10) * value2.x + asfloat(words8), asfloat(words11) * value2.y + asfloat(words9),
             float(int(words3 >> 16u))));
+
         textureAtlasBC1Y = textureAtlasBC1Sample1.y;
+
         if (EnableDirt)
         {
             textureAtlasBC1Z = textureAtlasBC1Sample1.z;
@@ -1000,12 +844,15 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
         float4 textureAtlasBC3Sample1 = g_textureAtlasBC3.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
             float3(asfloat(words10) * value2.x + asfloat(words8), asfloat(words11) * value2.y + asfloat(words9),
             float(int(words3 >> 16u))));
+
         textureAtlasBC1Y = textureAtlasBC3Sample1.y;
+
         if (EnableDirt)
         {
             textureAtlasBC1Z = textureAtlasBC3Sample1.z;
         }
     }
+
     float product9 = float(words12 & 65535u) * 0.0009765774;
     uint value12 = words13 >> 16u;
     float value13 = f16tof32(words13 & 65535u);
@@ -1013,6 +860,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
     float value34 = cos(value13);
     bool4 condition = value != 0u;
     float4 textureAtlasBC3Xyzw;
+
     if (condition.y)
     {
         textureAtlasBC3Xyzw = float4(g_textureAtlasBC1.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
@@ -1024,6 +872,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
         float4 textureAtlasBC3Sample = g_textureAtlasBC3.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
             float3(asfloat(words6) * value2.x + asfloat(words4), asfloat(words7) * value2.y + asfloat(words5),
             float(int(words2 >> 16u))));
+
         if (AlphaTestEnable)
         {
             textureAtlasBC3Xyzw = textureAtlasBC3Sample;
@@ -1033,6 +882,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
             textureAtlasBC3Xyzw = float4(0.0, textureAtlasBC3Sample.yzw);
         }
     }
+
     float sum3 = (condition.y ? textureAtlasBC3Xyzw.x : textureAtlasBC3Xyzw.w) * 2.0 - 1.0;
     float sum4 = textureAtlasBC3Xyzw.y * 2.0 - 1.0;
     float value4 = sqrt(1.0 - min(dot(float2(sum3, sum4), float2(sum3, sum4)), 1.0));
@@ -1091,106 +941,123 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
     float value48 = min(textureAtlasBC1Sample.z, 0.9999);
     float product17 = textureAtlasBC1Y * textureAtlasBC1Y;
     float product18 = product17 * product17;
-    bool condition6 = g_packedMaterialsCold[input.texcoord2.y].words[24] != 0u;
+    bool condition6 = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.useNewWear != 0u;
     float2 gradientX = ddx(input.texcoord0);
     float2 gradientY = ddy(input.texcoord0);
     float3 ratio2 = (gradientY.y * ddx(input.texcoord4.xyz) - ddy(input.texcoord4.xyz) * gradientX.y)
         / (gradientX.x * gradientY.y - gradientX.y * gradientY.x);
     float3 direction = normalize(ratio2 - input.normal0 * dot(input.normal0, ratio2));
     float3 sum14 = direction * input.normal0.yzx - direction.yzx * input.normal0;
-    uint value53 = g_packedMaterialsCold[input.texcoord2.y].words[89] & 65535u;
-    float sum22 = input.texcoord0.x * asfloat(g_packedMaterialsCold[input.texcoord2.y].words[30])
-        + asfloat(g_packedMaterialsCold[input.texcoord2.y].words[32]);
-    float sum23 = input.texcoord0.y * asfloat(g_packedMaterialsCold[input.texcoord2.y].words[31])
-        + asfloat(g_packedMaterialsCold[input.texcoord2.y].words[33]);
-    float dotProduct3 = dot(float2(sum23, sum22), float2(asfloat(words24), asfloat(words25)));
-    bool condition7 = 0.0 < asfloat(words27);
-    uint value54 = g_packedMaterialsCold[input.texcoord2.y].words[64] >> 16u;
-    float value55 = frac(sum22 * asfloat(words24) - asfloat(words25) * sum23);
+    uint value53 = g_packedMaterialsCold[input.texcoord2.y].gpuDecals.gpuDecalsBlockInfo & 65535u;
+    float2 sum21 = input.texcoord0 * tintTiling.xy + tintTiling.zw;
+    float dotProduct3 = dot(sum21.yx, tintRotation);
+    bool condition7 = 0.0 < textureAtlasOffsetAndRes.z;
+    uint value54 = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.textureAtlasIdxAndFormat[0] >> 16u;
+    float value55 = frac(sum21.x * tintRotation.x - tintRotation.y * sum21.y);
     float4 value56 = condition7
         ? g_textureAtlasBC3.Sample(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
-        float3(asfloat(words27) * value55 + asfloat(g_packedMaterialsCold[input.texcoord2.y].words[69]),
-        asfloat(g_packedMaterialsCold[input.texcoord2.y].words[72]) * frac(dotProduct3)
-        + asfloat(g_packedMaterialsCold[input.texcoord2.y].words[70]), float(int(value54))))
-        : float4(1.0, 1.0, 1.0, 0.0);
+        float3(textureAtlasOffsetAndRes.z * value55 + textureAtlasOffsetAndRes.x,
+        g_packedMaterialsCold[input.texcoord2.y].camoRepaint.textureAtlasOffsetAndRes[0].w * frac(dotProduct3)
+        + textureAtlasOffsetAndRes.y, float(int(value54)))) : float4(1.0, 1.0, 1.0, 0.0);
     float3 product22 = value56.w * (value56.xyz * camoEmissionParams.x);
     float value57 = input11 ? 1.0 : -1.0;
+
     output.sv_target3 = float4(g_writeGBufferVelocityBranch ? input.sv_position0.xy * g_TAAParams.zw
         - input.texcoord5.xy / input.texcoord5.z : 0.0, 0.0, 0.0);
+
     float product4, value10, sum6;
     float2 product5;
     uint words17, words18;
+
     if (UseDetailMetallic)
     {
         uint words16 = g_packedMaterialsBase[input.texcoord2.x].words[49];
+
         words17 = g_packedMaterialsBase[input.texcoord2.x].words[52];
         words18 = g_packedMaterialsBase[input.texcoord2.x].words[53];
         product4 = asfloat(words16) * asfloat(g_packedMaterialsBase[input.texcoord2.x].words[50]) * 5.0;
         product5 = asfloat(words16) * asfloat(g_packedMaterialsBase[input.texcoord2.x].words[51]) * float2(0.35, 0.11);
+
         if (UseOldCamoDetail || !UseRepaint)
         {
             value10 = sqrt(saturate(textureAtlasBC1Sample.y - 0.22));
             sum6 = asfloat(words17) - textureAtlasBC1Sample.y;
         }
     }
-    float product2, sum24, sum25, factor6, blended, sum27, product3;
-    float2 sum26;
-    uint words19, words20, words22, value1;
+
+    float waterLevelWS, product2, sum22, sum23, factor6, blended, sum25, product3;
+    float2 dirtWetParams, sum24;
+    uint value1;
+
     if (EnableDirt || UseDetailMetallic)
     {
         product2 = asfloat(words14) * input.texcoord0.x;
         product3 = asfloat(words15) * input.texcoord0.y;
+
         if (EnableDirt)
         {
-            words19 = g_packedMaterialsHot[input.texcoord2.z].words[4];
-            words20 = g_packedMaterialsHot[input.texcoord2.z].words[5];
-            uint words21 = g_packedMaterialsHot[input.texcoord2.z].words[7];
-            words22 = g_packedMaterialsHot[input.texcoord2.z].words[8];
+            dirtWetParams = g_packedMaterialsHot[input.texcoord2.z].dirt.dirtWetParams.xy;
+
+            float dirtWetParams1 = g_packedMaterialsHot[input.texcoord2.z].dirt.dirtWetParams.w;
+
+            waterLevelWS = g_packedMaterialsHot[input.texcoord2.z].dirt.waterLevelWS;
             value1 = words >> 8u & 1u;
+
             float product20 = product2 * 0.5;
             float product21 = product3 * 0.5;
             float4 staticDirtNormalMapSample = tex2D(g_globalDirtNormalSmlSampler,
                 float2(dot(float2(product20, product21), float2(0.866, -0.5)),
                 dot(float2(product20, product21), float2(0.5, 0.866))));
-            sum24 = 1.1 - textureAtlasBC1Y;
-            sum25 = sum24 * 2.0;
-            float product23 = sum25 * sum25;
-            factor6 = saturate(product23 * product23 * 10.0 * g_envDirtColor.w * asfloat(words20)
+
+            sum22 = 1.1 - textureAtlasBC1Y;
+            sum23 = sum22 * 2.0;
+
+            float product23 = sum23 * sum23;
+
+            factor6 = saturate(product23 * product23 * 10.0 * g_envDirtColor.w * dirtWetParams.y
                 + staticDirtNormalMapSample.w);
-            blended = lerp(saturate(asfloat(words21) * 2.0), saturate(asfloat(words21) * 2.0 - 1.0), input.texcoord4.w);
-            sum26 = staticDirtNormalMapSample.xy * 2.0 - 1.0;
-            sum27 = 1.0 - dot(sum26, sum26);
+            blended = lerp(saturate(dirtWetParams1 * 2.0), saturate(dirtWetParams1 * 2.0 - 1.0), input.texcoord4.w);
+            sum24 = staticDirtNormalMapSample.xy * 2.0 - 1.0;
+            sum25 = 1.0 - dot(sum24, sum24);
         }
     }
+
     float value50, sum13, product19;
-    float3 sum11;
+    float3 repaintMetallic, repaintGloss, sum11;
+
     if (UseRepaint)
     {
-        uint words26 = g_packedMaterialsCold[input.texcoord2.y].words[68];
-        uint words28 = g_packedMaterialsCold[input.texcoord2.y].words[85];
-        uint words29 = g_packedMaterialsCold[input.texcoord2.y].words[86];
-        uint words30 = g_packedMaterialsCold[input.texcoord2.y].words[87];
-        uint words31 = g_packedMaterialsCold[input.texcoord2.y].words[88];
+        repaintMetallic = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.repaintMetallic.xyz;
+        repaintGloss = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.repaintGloss.xyz;
+
+        uint textureAtlasIdxAndFormat = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.textureAtlasIdxAndFormat[4];
+        float4 textureAtlasOffsetAndRes1 = g_packedMaterialsCold[input.texcoord2.y].camoRepaint.textureAtlasOffsetAndRes[4];
         float textureAtlasBC1X2;
-        if (0.0 < asfloat(words30))
+
+        if (0.0 < textureAtlasOffsetAndRes1.z)
         {
             textureAtlasBC1X2 = g_textureAtlasBC1.Sample(SS_FILTER_POINT_ADDRESS_CLAMP_shared,
-                float3(asfloat(words30) * value2.x + asfloat(words28), asfloat(words31) * value2.y + asfloat(words29),
-                float(int(words26 >> 16u)))).x;
+                float3(textureAtlasOffsetAndRes1.zw * value2 + textureAtlasOffsetAndRes1.xy,
+                float(int(textureAtlasIdxAndFormat >> 16u)))).x;
         }
         else
         {
             textureAtlasBC1X2 = 1.0;
         }
+
         sum11 = textureAtlasBC1X2 + float3(-0.2509804, -0.5019608, -0.0);
+
         float sum12 = value48 - 0.5;
+
         value50 = min(abs(sum12) * 2.0, 1.0);
         product19 = product17 * g_repaintGloss.w;
+
         if (!UseDetailMetallic)
         {
             sum13 = value50 * sum12 + 0.5;
         }
     }
+
     if (AlphaTestEnable)
     {
         if ((condition.y ? textureAtlasBC3Xyzw.z : textureAtlasBC3Xyzw.x) - float(int(words >> 16u))
@@ -1199,7 +1066,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
             discard;
         }
     }
-    if (g_packedMaterialsHot[input.texcoord2.z].words[10] != 0u && g_visTunnelObjectsParams.enabled != 0)
+
+    if (g_packedMaterialsHot[input.texcoord2.z].visTunnel.useVisibilityTunnel != 0u
+        && g_visTunnelObjectsParams.enabled != 0)
     {
         float factor = saturate(length(input.texcoord4.xyz - g_lodCameraPos.xyz) * g_lodCameraPos.w
             / g_visTunnelObjectsParams.workingDistance);
@@ -1211,6 +1080,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
             g_visTunnelObjectsParams.screenSpaceFactor), 1.0);
         float value7 = max(g_visTunnelObjectsParams.minimumFade, 0.1);
         float value8;
+
         if (!EnableDirt)
         {
             value8 = max(value7, value6);
@@ -1219,19 +1089,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
         {
             value8 = max(value6, value7);
         }
+
         float product = g_time.z * g_TAAParams2.y;
         uint value9 = uint(product) & 3u;
         float2 tableValue = fxo_table1_1[value9];
         float dotProduct = dot(tableValue, input.sv_position0.xy);
         float product1 = dot(float2(fxo_table1_2[value9], tableValue.x), input.sv_position0.xy) * 0.5698403;
+
         if (max(factor, value8) - frac(product * 0.41421357 + (dotProduct * 0.7548777 + product1)) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     float detailTextureW;
     float3 sum7;
     float4 detailTextureSample;
+
     if (UseDetailMetallic)
     {
         detailTextureSample = tex2D(g_detailTextureSampler, float2(product2, product3));
@@ -1242,24 +1116,31 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
     {
         detailTextureW = 0.5;
     }
+
     float textureAtlasBC1Y2, product6, textureAtlasBC1X, sum5, textureAtlasBC1Y1;
+
     if (UseDetailMetallic && UseOldCamoDetail || !UseRepaint)
     {
         sum5 = (UseDetailMetallic ? 0.8 : 1.0) - textureAtlasBC1Sample.x;
+
         if (UseDetailMetallic)
         {
             float2 factor1 = saturate(sum5 * float2(5.0, 3.0));
+
             textureAtlasBC1Y1 = saturate(lerp(textureAtlasBC1Sample.y, textureAtlasBC1Sample.y * sum7.x, value10
                 * factor1.x * saturate(sum6 * 5.0) * product4));
             product6 = saturate(1.0 - (textureAtlasBC1Y1 - asfloat(words18)) * 10.0) * factor1.y;
             textureAtlasBC1X = product6 * sum7.y * product5.x + textureAtlasBC1Sample.x;
+
             if (UseOldCamoDetail)
             {
                 textureAtlasBC1Y2 = textureAtlasBC1Y1;
             }
         }
     }
+
     float textureAtlasBC1X1;
+
     if (!UseDetailMetallic || !UseOldCamoDetail)
     {
         textureAtlasBC1Y2 = textureAtlasBC1Sample.y;
@@ -1268,17 +1149,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
     {
         textureAtlasBC1X1 = textureAtlasBC1X;
     }
+
     if (!UseDetailMetallic || !UseOldCamoDetail)
     {
         textureAtlasBC1X1 = textureAtlasBC1Sample.x;
     }
+
     float value41, value42, value43, dotProduct1, value37, dotProduct2, value44;
+
     if (condition2)
     {
-        uint words32 = g_packedMaterialsBase[input.texcoord2.x].words[45];
-        uint words33 = g_packedMaterialsBase[input.texcoord2.x].words[47];
+        uint words19 = g_packedMaterialsBase[input.texcoord2.x].words[45];
+        uint words20 = g_packedMaterialsBase[input.texcoord2.x].words[47];
         float value38, value35, value39, value36;
         float3 defaultMicroDetailAtlasYzw;
+
         if ((value.z | value11) != 0u && value30 != 127u)
         {
             value35 = f16tof32(value28 >> 16u);
@@ -1300,11 +1185,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
             value37 = 0.5;
             value39 = 1.0;
         }
+
         float value40 = textureAtlasBC1X1 >= 0.78 ? 0.0 : 1.0;
+
         if ((value23 >> 24u & 1u) != 0u)
         {
-            float factor2 = saturate((textureAtlasBC1X1 - (asfloat(words32) - 0.1)) * 5.0);
+            float factor2 = saturate((textureAtlasBC1X1 - (asfloat(words19) - 0.1)) * 5.0);
             float sum8 = 1.0 - min(factor2 * factor2 * (3.0 - factor2 * 2.0), 1.0);
+
             value35 = lerp(value35, f16tof32(value12), sum8);
             value31 = lerp(value38, value33, sum8);
             defaultMicroDetailAtlasYzw = lerp(defaultMicroDetailAtlasYzw, defaultMicroDetailAtlasSample1.yzw, sum8);
@@ -1313,16 +1201,20 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
             value37 = lerp(value37, defaultMicroDetailAtlasSample1.x < 0.05 ? 1.0 - defaultMicroDetailAtlasSample1.z
                 : defaultMicroDetailAtlasSample1.x, sum8);
         }
-        float ratio1 = 1.0 / (asfloat(g_packedMaterialsBase[input.texcoord2.x].words[46]) - asfloat(words33));
+
+        float ratio1 = 1.0 / (asfloat(g_packedMaterialsBase[input.texcoord2.x].words[46]) - asfloat(words20));
         float2 sum9 = defaultMicroDetailAtlasYzw.xz * 2.0 - 1.0;
+
         dotProduct1 = dot(float2(value32, -value31), sum9.yx);
         dotProduct2 = dot(float2(value31, value32), sum9.yx);
+
         float factor3 = saturate((1.0 - textureAtlasBC1Y2
             - (saturate(1.0 - asfloat(g_packedMaterialsBase[input.texcoord2.x].words[48])) - 0.2)) * 2.5);
         float product15 = factor3 * factor3 * (3.0 - factor3 * 2.0);
         float sum10 = 1.0 - textureAtlasBC1X1;
-        float factor4 = saturate(ratio1 * (pow(sum10, value35) - asfloat(words33)));
-        float factor5 = saturate(ratio1 * (sum10 - asfloat(words33)));
+        float factor4 = saturate(ratio1 * (pow(sum10, value35) - asfloat(words20)));
+        float factor5 = saturate(ratio1 * (sum10 - asfloat(words20)));
+
         value41 = value36 * (value40 * (product15 * (factor5 * factor5 * (3.0 - factor5 * 2.0))));
         value42 = sqrt(1.0 - min(dot(float2(dotProduct1, dotProduct2), float2(dotProduct1, dotProduct2)), 1.0));
         value43 = value40 * (product15 * (factor4 * factor4 * (3.0 - factor4 * 2.0)));
@@ -1338,9 +1230,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
         dotProduct2 = 0.0;
         value44 = 0.0;
     }
+
     float value47 = condition.x ? value44 : detailTextureW;
     float product16 = value45 * value47;
     float value49;
+
     if (UseDetailMetallic)
     {
         value49 = saturate(product16);
@@ -1349,6 +1243,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
     {
         value49 = min(product16, 1.0);
     }
+
     float sum15 = value43 * (value37 - 0.5) + 0.5;
     float sum16 = value43 * (value44 - 0.5) + 0.5;
     float sum17 = 1.0 - sum15;
@@ -1361,309 +1256,299 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
         : float3(sum3, sum4, value4);
     float value58 = condition.x ? saturate((value47 - 0.5) * value45 + 0.5) : 1.0 - value49;
     float value59;
+
     if (condition6)
     {
         if (!EnableDirt)
         {
             value1 = words >> 8u & 1u;
         }
-        float sum28 = g_repaintMetallic.w - 0.5;
-        float factor7 = saturate(sum28 * 2.0);
+
+        float sum26 = g_repaintMetallic.w - 0.5;
+        float factor7 = saturate(sum26 * 2.0);
         float product24 = -(factor7 * factor7 * (3.0 - factor7 * 2.0)) * product18;
         float factor8 = saturate((product24 + value48) / (product24 + 1.0));
         float factor9 = saturate(value48 * 3.0);
-        float sum29 = textureAtlasBC1W * 5.0 + value48;
+        float sum27 = textureAtlasBC1W * 5.0 + value48;
         float factor10 = saturate(((1.0 - g_repaintMetallic.w) * textureAtlasBC1Y - 0.4) * 10.000001);
-        float blended1 = lerp(factor8, value1 != 0u ? factor9 : saturate(sum29), factor10 * factor10
+        float blended1 = lerp(factor8, value1 != 0u ? factor9 : saturate(sum27), factor10 * factor10
             * (3.0 - factor10 * 2.0));
-        float sum30 = blended1 - 0.5;
-        value59 = lerp(1.0 - value58, blended1, min(abs(sum30) * 2.0, 1.0));
+        float sum28 = blended1 - 0.5;
+
+        value59 = lerp(1.0 - value58, blended1, min(abs(sum28) * 2.0, 1.0));
     }
     else
     {
         float product25 = product18 * -g_repaintMetallic.w;
         float factor11 = saturate((product25 + value48) / (product25 + 1.0));
-        float sum31 = factor11 - 0.5;
-        value59 = saturate(lerp(asfloat(words23) * (value58 - 0.5) + 0.5, factor11, abs(sum31) * 2.0));
+        float sum29 = factor11 - 0.5;
+
+        value59 = saturate(lerp(repaintDetailFactor * (value58 - 0.5) + 0.5, factor11, abs(sum29) * 2.0));
     }
+
     float value51, dotProduct4, ratio3;
-    uint value60, value61, value62;
+    float3 value60;
+
     if (UseRepaint)
     {
         if (UseDetailMetallic)
         {
             sum13 = lerp(detailTextureSample.w, value48, value50);
-            value51 = saturate(lerp(asfloat(words23) * (detailTextureSample.w - 0.5) + 0.5, value48, value50));
+            value51 = saturate(lerp(repaintDetailFactor * (detailTextureSample.w - 0.5) + 0.5, value48, value50));
         }
         else
         {
             value51 = max(sum13, 0.0);
         }
+
         float3 product26 = value59 * (abs(sum11) * abs(sum11) < 0.01 ? 1.0 : 0.0);
         bool4 condition8 = product26.xyzy < product26.zzxx;
         bool2 condition9 = condition8.yw && condition8.xz;
-        value60 = condition9.x ? g_packedMaterialsCold[input.texcoord2.y].words[4] : condition9.y
-            ? g_packedMaterialsCold[input.texcoord2.y].words[8] : g_packedMaterialsCold[input.texcoord2.y].words[12];
-        value61 = condition9.x ? g_packedMaterialsCold[input.texcoord2.y].words[5] : condition9.y
-            ? g_packedMaterialsCold[input.texcoord2.y].words[9] : g_packedMaterialsCold[input.texcoord2.y].words[13];
-        value62 = condition9.x ? g_packedMaterialsCold[input.texcoord2.y].words[6] : condition9.y
-            ? g_packedMaterialsCold[input.texcoord2.y].words[10] : g_packedMaterialsCold[input.texcoord2.y].words[14];
-        textureAtlasBC1X = asfloat(condition9.x ? g_packedMaterialsCold[input.texcoord2.y].words[20] : condition9.y
-            ? g_packedMaterialsCold[input.texcoord2.y].words[21] : g_packedMaterialsCold[input.texcoord2.y].words[22])
-            * value59 + (textureAtlasBC1X1 - value59 * 0.509);
-        textureAtlasBC1Y1 = asfloat(condition9.x ? g_packedMaterialsCold[input.texcoord2.y].words[16] : condition9.y
-            ? g_packedMaterialsCold[input.texcoord2.y].words[17] : g_packedMaterialsCold[input.texcoord2.y].words[18])
+
+        value60 = condition9.x ? g_packedMaterialsCold[input.texcoord2.y].camoRepaint.repaintColor1.xyz : condition9.y
+            ? g_packedMaterialsCold[input.texcoord2.y].camoRepaint.repaintColor2.xyz
+            : g_packedMaterialsCold[input.texcoord2.y].camoRepaint.repaintColor3.xyz;
+        textureAtlasBC1X = (condition9.x ? repaintGloss.x : condition9.y ? repaintGloss.y : repaintGloss.z) * value59
+            + (textureAtlasBC1X1 - value59 * 0.509);
+        textureAtlasBC1Y1 = (condition9.x ? repaintMetallic.x : condition9.y ? repaintMetallic.y : repaintMetallic.z)
             * value59 + (textureAtlasBC1Y2 - value59 * 0.23);
-        dotProduct4 = dot(float3(asfloat(value60), asfloat(value61), asfloat(value62)), float3(0.3333, 0.3333, 0.3333));
+        dotProduct4 = dot(value60, float3(0.3333, 0.3333, 0.3333));
         sum5 = ((!UseDetailMetallic || UseOldCamoDetail) ? 1.0 : 0.8) - textureAtlasBC1X;
         ratio3 = rcp(1.0 - value51);
+
         if (UseDetailMetallic && !UseOldCamoDetail)
         {
             float2 factor12 = saturate(sum5 * float2(5.0, 3.0));
             float product27 = sqrt(saturate(textureAtlasBC1Y1 - 0.22)) * factor12.x;
+
             textureAtlasBC1Y1 = saturate(lerp(textureAtlasBC1Y1, textureAtlasBC1Y1 * sum7.x, product27
                 * saturate((asfloat(words17) - textureAtlasBC1Y1) * 5.0) * product4));
             product6 = saturate(1.0 - (textureAtlasBC1Y1 - asfloat(words18)) * 10.0) * factor12.y;
             textureAtlasBC1X += product6 * sum7.y * product5.x;
         }
     }
+
     float product28;
-    float3 sum21, sum32;
+
     if (UseDetailMetallic)
     {
         product28 = product6 * sum7.z * product5.y;
+
         if (UseOldCamoDetail || !UseRepaint)
         {
             sum2 += product28;
-            if (!UseRepaint)
-            {
-                sum32 = sum2 * 2.0;
-            }
         }
     }
     else if (!UseRepaint)
     {
-        sum21 = sum2 * 2.0;
         textureAtlasBC1Y1 = textureAtlasBC1Sample.y;
         textureAtlasBC1X = textureAtlasBC1Sample.x;
     }
-    float value64;
+
+    float value62;
+
     if (UseDetailMetallic || UseRepaint)
     {
-        value64 = textureAtlasBC1X * 2.0;
+        value62 = textureAtlasBC1X * 2.0;
     }
     else
     {
-        value64 = textureAtlasBC1Sample.x * 2.0;
+        value62 = textureAtlasBC1Sample.x * 2.0;
     }
+
     if (UseDetailMetallic && (!UseOldCamoDetail || !UseRepaint))
     {
         sum5 = 1.0 - textureAtlasBC1X;
     }
-    float value73 = condition2 ? (0.5 < textureAtlasBC1X ? 1.0 - (1.0 - sum16) * sum5 * 2.0 : sum16 * value64)
+
+    float value65 = condition2 ? (0.5 < textureAtlasBC1X ? 1.0 - (1.0 - sum16) * sum5 * 2.0 : sum16 * value62)
         : textureAtlasBC1X;
-    float blended3, blended2, blended4;
+    float3 blended2;
+
     if (UseRepaint)
     {
-        float2 value63;
+        float2 value61;
+
         if (UseDetailMetallic && UseOldCamoDetail)
         {
-            value63 = sum2.xz;
+            value61 = sum2.xz;
         }
         else
         {
-            value63 = sum2.zx;
+            value61 = sum2.zx;
         }
+
         float dotProduct5 = dot(sum2, float3(0.3, 0.6, 0.1));
-        float sum33 = sum13 * ((dotProduct5 - sum2.y) * 0.6) + sum2.y;
-        float2 product29 = sum13 * ((dotProduct5 - value63) * 0.6);
-        float2 value65;
+        float sum30 = sum13 * ((dotProduct5 - sum2.y) * 0.6) + sum2.y;
+        float2 product29 = sum13 * ((dotProduct5 - value61) * 0.6);
+        float2 value63;
+
         if (UseDetailMetallic && UseOldCamoDetail)
         {
-            value65 = product29 + sum2.xz;
+            value63 = product29 + sum2.xz;
         }
         else
         {
-            value65 = product29.yx + sum2.xz;
+            value63 = product29.yx + sum2.xz;
         }
-        float sum34 = sum2.x - asfloat(g_packedMaterialsCold[input.texcoord2.y].words[0]) * value51;
-        float sum35 = sum2.y - asfloat(g_packedMaterialsCold[input.texcoord2.y].words[1]) * value51;
-        float sum36 = sum2.z - asfloat(g_packedMaterialsCold[input.texcoord2.y].words[2]) * value51;
-        float2 value66 = condition6 ? value65 : float2(sum34 * ratio3, sum36 * ratio3);
-        blended2 = lerp(value66.x, lerp(asfloat(value60), dotProduct4 + (condition6 ? 0.0 : sum34 * 1.8), product19),
-            value59);
-        blended3 = lerp(condition6 ? sum33 : sum35 * ratio3,
-            lerp(asfloat(value61), dotProduct4 + (condition6 ? 0.0 : sum35 * 1.8), product19), value59);
-        blended4 = lerp(value66.y, lerp(asfloat(value62), dotProduct4 + (condition6 ? 0.0 : sum36 * 1.8), product19),
-            value59);
+
+        float3 sum31 = sum2 - g_packedMaterialsCold[input.texcoord2.y].camoRepaint.baseColor.xyz * value51;
+
+        blended2 = lerp(condition6 ? float3(value63.x, sum30, value63.y) : sum31 * ratio3,
+            lerp(value60, dotProduct4 + (condition6 ? 0.0 : sum31 * 1.8), product19), value59);
+
         if (UseDetailMetallic && !UseOldCamoDetail)
         {
             blended2 += product28;
-            blended3 += product28;
-            blended4 += product28;
         }
     }
     else
     {
-        blended2 = sum2.x;
-        blended3 = sum2.y;
-        blended4 = sum2.z;
+        blended2 = sum2;
     }
-    float value67;
+
+    float3 value64;
+
     if (UseRepaint)
     {
-        value67 = blended2 * 2.0;
-    }
-    else if (UseDetailMetallic)
-    {
-        value67 = sum32.x;
+        value64 = blended2 * 2.0;
     }
     else
     {
-        value67 = sum21.x;
+        value64 = sum2 * 2.0;
     }
-    float value68;
-    if (UseRepaint)
-    {
-        value68 = blended3 * 2.0;
-    }
-    else if (UseDetailMetallic)
-    {
-        value68 = sum32.y;
-    }
-    else
-    {
-        value68 = sum21.y;
-    }
-    float value69;
-    if (UseRepaint)
-    {
-        value69 = blended4 * 2.0;
-    }
-    else if (UseDetailMetallic)
-    {
-        value69 = sum32.z;
-    }
-    else
-    {
-        value69 = sum21.z;
-    }
-    float value70 = condition2 ? (0.5 < blended4 ? 1.0 - sum17 * (1.0 - blended4) * 2.0 : sum15 * value69) : blended4;
-    float value71 = condition2 ? (0.5 < blended3 ? 1.0 - sum17 * (1.0 - blended3) * 2.0 : sum15 * value68) : blended3;
-    float value72 = condition2 ? (0.5 < blended2 ? 1.0 - sum17 * (1.0 - blended2) * 2.0 : sum15 * value67) : blended2;
-    float ratio4, value77;
-    float2 sum45;
-    float3 product33, blended7;
+
+    float3 product30 = condition2 ? (0.5 < blended2 ? 1.0 - sum17 * (1.0 - blended2) * 2.0 : sum15 * value64)
+        : blended2;
+    float ratio4, value69;
+    float2 sum40;
+    float3 blended5;
+
     if (EnableDirt)
     {
-        float value75;
         if (value1 != 0u)
         {
-            float value74 = min(asfloat(words20), 0.3);
-            float2 sum37 = float2(0.8, 1.0) - value73;
-            float factor13 = saturate(sum37.x * 4.0);
+            float value66 = min(dirtWetParams.y, 0.3);
+            float2 sum32 = float2(0.8, 1.0) - value65;
+            float factor13 = saturate(sum32.x * 4.0);
+            float value67;
+
             if (UseDetailMetallic || UseRepaint)
             {
-                value75 = -textureAtlasBC1Y1;
+                value67 = -textureAtlasBC1Y1;
             }
             else
             {
-                value75 = -textureAtlasBC1Sample.y;
+                value67 = -textureAtlasBC1Sample.y;
             }
-            float factor14 = saturate((value75 + 0.4) * 7.0);
-            float factor15 = saturate(1.0 - (value74 * 0.19999999 + 0.8) * (sum24 * 20.0) * value74);
-            float sum38 = factor6 - factor15;
-            float sum39 = 1.0 - factor15;
-            float product30 = saturate(textureAtlasBC1Y1 * 20.0 - 2.0)
-                * (factor14 * (factor13 * saturate(sum38 / sum39)));
-            float sum40 = 1.0 - textureAtlasBC1Z;
-            float sum41 = sum25 * (product30 * sum40 + sum37.y) + 0.1;
-            float blended5 = lerp(saturate(blended * sum41 * 10.0), 1.0,
-                saturate(1.0 - (input.texcoord4.y - asfloat(words22)) * 5.0));
-            ratio4 = sum40 * product30;
-            value77 = saturate(value75 * 5.917 + 2.366) * (blended5 * blended5);
+
+            float factor14 = saturate((value67 + 0.4) * 7.0);
+            float factor15 = saturate(1.0 - (value66 * 0.19999999 + 0.8) * (sum22 * 20.0) * value66);
+            float sum33 = factor6 - factor15;
+            float sum34 = 1.0 - factor15;
+            float product31 = saturate(textureAtlasBC1Y1 * 20.0 - 2.0)
+                * (factor14 * (factor13 * saturate(sum33 / sum34)));
+            float sum35 = 1.0 - textureAtlasBC1Z;
+            float sum36 = sum23 * (product31 * sum35 + sum32.y) + 0.1;
+            float blended3 = lerp(saturate(blended * sum36 * 10.0), 1.0,
+                saturate(1.0 - (input.texcoord4.y - waterLevelWS) * 5.0));
+
+            ratio4 = sum35 * product31;
+            value69 = saturate(value67 * 5.917 + 2.366) * (blended3 * blended3);
         }
         else
         {
-            float2 sum42 = float2(0.8, 1.0) - value73;
-            float factor16 = saturate(sum42.x * 4.0);
-            if (UseDetailMetallic)
+            float2 sum37 = float2(0.8, 1.0) - value65;
+            float factor16 = saturate(sum37.x * 4.0);
+            float value68;
+
+            if (UseDetailMetallic || UseRepaint)
             {
-                value75 = -textureAtlasBC1Y1;
+                value68 = -textureAtlasBC1Y1;
             }
-            float value76 = value75;
-            float product31 = (value75 + 0.4) * 7.0;
-            float factor17 = saturate(1.0 - lerp(1.0 - input.texcoord4.w, 1.0, asfloat(words20)) * (sum24 * 20.0)
-                * asfloat(words20));
-            float product32 = saturate(product31) * (factor16 * saturate((factor6 - factor17) / (1.0 - factor17)));
+            else
+            {
+                value68 = -textureAtlasBC1Sample.y;
+            }
+
+            float product32 = (value68 + 0.4) * 7.0;
+            float factor17 = saturate(1.0 - lerp(1.0 - input.texcoord4.w, 1.0, dirtWetParams.y) * (sum22 * 20.0)
+                * dirtWetParams.y);
+            float product33 = saturate(product32) * (factor16 * saturate((factor6 - factor17) / (1.0 - factor17)));
             float factor18 = saturate(textureAtlasBC1Y1 * 20.0 - 2.0);
-            float sum43 = 1.0 - saturate((input.texcoord4.w - asfloat(words19)) / min(asfloat(words19), 1.0));
-            ratio4 = saturate(product32 * factor18 * (1.0 - textureAtlasBC1Z) - sum43) / max(1.0 - sum43, 0.6);
-            float sum44 = sum25 * (sum42.y + ratio4) + 0.1;
-            float blended6 = lerp(saturate(blended * sum44 * 10.0), 1.0,
-                saturate(1.0 - (input.texcoord4.y - asfloat(words22)) * 5.0));
-            value77 = saturate(value76 * 5.917 + 2.366) * (blended6 * blended6);
+            float sum38 = 1.0 - saturate((input.texcoord4.w - dirtWetParams.x) / min(dirtWetParams.x, 1.0));
+
+            ratio4 = saturate(product33 * factor18 * (1.0 - textureAtlasBC1Z) - sum38) / max(1.0 - sum38, 0.6);
+
+            float sum39 = sum23 * (sum37.y + ratio4) + 0.1;
+            float blended4 = lerp(saturate(blended * sum39 * 10.0), 1.0,
+                saturate(1.0 - (input.texcoord4.y - waterLevelWS) * 5.0));
+
+            value69 = saturate(value68 * 5.917 + 2.366) * (blended4 * blended4);
         }
-        blended7 = lerp(float3(value72, value71, value70), g_envDirtColor.xyz, ratio4);
-        sum45 = value77 * float2(-0.3, -0.6) + 1.0;
-        product33 = blended7 * sum45.x;
-        value52 = lerp(value52, normalize(float3(value52.xy + sum26, sqrt(max(sum27, 0.0)) * value52.z)),
+
+        blended5 = lerp(product30, g_envDirtColor.xyz, ratio4);
+        sum40 = value69 * float2(-0.3, -0.6) + 1.0;
+        product30 = blended5 * sum40.x;
+        value52 = lerp(value52, normalize(float3(value52.xy + sum24, sqrt(max(sum25, 0.0)) * value52.z)),
             saturate(ratio4));
-        value72 = product33.x;
-        value71 = product33.y;
-        value70 = product33.z;
     }
-    float3 value78;
+
     if (g_useTankEmissive)
     {
         float4 emissiveMapSample = tex2D(g_emissiveMapSampler, input.texcoord0);
         float product34 = emissiveMapSample.w * g_emissionAlbedoCoefficient;
         float3 product35 = emissiveMapSample.xyz * g_emissionCoefficient * emissiveMapSample.w;
-        float sum46;
+        float sum41;
+
         if (EnableDirt)
         {
-            sum46 = 1.0 - ratio4;
-            product35 *= sum46;
+            sum41 = 1.0 - ratio4;
+            product35 *= sum41;
+        }
+
+        product22 += product35;
+
+        if (!EnableDirt)
+        {
+            product30 = lerp(product30, emissiveMapSample.xyz, product34);
         }
         else
         {
-            value78 = lerp(float3(value72, value71, value70), emissiveMapSample.xyz, product34);
+            product30 += sum41 * product34 * (emissiveMapSample.xyz - blended5 * sum40.x);
         }
-        if (EnableDirt)
-        {
-            value78 = sum46 * product34 * (emissiveMapSample.xyz - blended7 * sum45.x) + product33;
-        }
-        product22 += product35;
     }
-    else
-    {
-        value78 = float3(value72, value71, value70);
-    }
+
     float3 product36 = value59 * product22;
+
     if (EnableDirt)
     {
-        value73 = lerp(lerp(value73, 0.114, ratio4), (1.0 - ratio4 * 0.5) * 0.8, value77 * value77);
-        textureAtlasBC1Y1 = lerp(lerp(textureAtlasBC1Y1, 0.23137255, ratio4), 0.1689, value77);
+        value65 = lerp(lerp(value65, 0.114, ratio4), (1.0 - ratio4 * 0.5) * 0.8, value69 * value69);
+        textureAtlasBC1Y1 = lerp(lerp(textureAtlasBC1Y1, 0.23137255, ratio4), 0.1689, value69);
     }
+
     float decalsBuffer2W;
+
     if (value53 < 65535u && g_decalsBufferEnable)
     {
-        int2 value79 = int2(input.sv_position0.xy);
-        if (g_decalsBufferDepth.Load(int3(value79, 0)).x >= input.sv_position0.z
-            && value53 == g_decalsBuffer3.Load(int3(value79, 0)).x)
+        int2 value70 = int2(input.sv_position0.xy);
+
+        if (g_decalsBufferDepth.Load(int3(value70, 0)).x >= input.sv_position0.z
+            && value53 == g_decalsBuffer3.Load(int3(value70, 0)).x)
         {
-            float4 decalsBuffer0Sample = g_decalsBuffer0.Load(int3(value79, 0));
-            float4 decalsBuffer1Sample = g_decalsBuffer1.Load(int3(value79, 0));
-            float4 decalsBuffer2Sample = g_decalsBuffer2.Load(int3(value79, 0));
-            float sum47 = 1.0 - decalsBuffer2Sample.w;
-            float3 sum48 = decalsBuffer1Sample.xyz * 2.0 - 1.0;
-            value52 = normalize(float3(lerp(value52.x, dot(direction, sum48), decalsBuffer1Sample.w),
-                lerp(value52.y, dot(sum14.yzx, sum48), decalsBuffer1Sample.w),
-                lerp(value52.z, dot(input.normal0, sum48), decalsBuffer1Sample.w)));
+            float4 decalsBuffer0Sample = g_decalsBuffer0.Load(int3(value70, 0));
+            float4 decalsBuffer1Sample = g_decalsBuffer1.Load(int3(value70, 0));
+            float4 decalsBuffer2Sample = g_decalsBuffer2.Load(int3(value70, 0));
+            float sum42 = 1.0 - decalsBuffer2Sample.w;
+            float3 sum43 = decalsBuffer1Sample.xyz * 2.0 - 1.0;
+
+            value52 = normalize(float3(lerp(value52.x, dot(direction, sum43), decalsBuffer1Sample.w),
+                lerp(value52.y, dot(sum14.yzx, sum43), decalsBuffer1Sample.w),
+                lerp(value52.z, dot(input.normal0, sum43), decalsBuffer1Sample.w)));
             decalsBuffer2W = decalsBuffer2Sample.w;
-            value73 = value73 * sum47 + decalsBuffer0Sample.y;
-            textureAtlasBC1Y1 = textureAtlasBC1Y1 * sum47 + decalsBuffer0Sample.x;
-            value78 = value78 * sum47 + decalsBuffer2Sample.xyz;
+            value65 = value65 * sum42 + decalsBuffer0Sample.y;
+            textureAtlasBC1Y1 = textureAtlasBC1Y1 * sum42 + decalsBuffer0Sample.x;
+            product30 = product30 * sum42 + decalsBuffer2Sample.xyz;
         }
         else
         {
@@ -1674,102 +1559,59 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input11 : SV_IsFrontFace, uniform boo
     {
         decalsBuffer2W = 0.0;
     }
-    output.sv_target0 = float4(textureAtlasBC1Y1, value73, 0.0, ((words >> 2u & 1u) != 0u ? value46.y : value46.x)
+
+    output.sv_target0 = float4(textureAtlasBC1Y1, value65, 0.0, ((words >> 2u & 1u) != 0u ? value46.y : value46.x)
         * 0.003921569);
     output.sv_target1 = float4(normalize(value52.z * (value57 * input.normal0)
         + (value52.x * direction + sum14.yzx * value52.y)) * 0.5 + 0.5, 1.0 - textureAtlasBC1Y);
-    output.sv_target2 = float4(value78, 0.0);
+    output.sv_target2 = float4(product30, 0.0);
+
     if (EnableDirt)
     {
         bool3 condition10 = 0.0001 < product36;
-        product36 = sum45.y * lerp(product36, g_envDirtColor.xyz
+
+        product36 = sum40.y * lerp(product36, g_envDirtColor.xyz
             * (condition10.z && condition10.y && condition10.x ? 1.0 : 0.0), ratio4);
     }
+
     output.sv_target4 = float4(min(saturate(1.0 - decalsBuffer2W) * product36, 5.0) * 0.2, 0.0);
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
 {
     VS_OUTPUT_1 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    uint4 r6 = 0u;
+    uint value = g_hashCountsAndOffsetsSRV[g_currentHashOffset] + input.sv_instanceid0;
+    uint instanceId = g_visibleMeshlets[value].instanceId;
+    uint value1 = g_visibleMeshlets[value].triangleOffset + input.sv_vertexid0;
+    uint value2 = value1 & 0xfffffffcu;
+    uint value3 = (g_meshletTriangles.Load(value2) >> (((value1 & 3u) << 3) | 0u) & 255u) * 24u
+        + g_visibleMeshlets[value].vertexOffset;
+    uint3 globalVertexBufferSample = g_globalVertexBuffer.Load3(value3);
 
-    v0.x = asfloat(input.sv_vertexid0);
-    v1.x = asfloat(input.sv_instanceid0);
+    output.sv_position0 = mul(float4(float3(dot(float4(asfloat(globalVertexBufferSample), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[0]), asfloat(g_instanceParams[instanceId].words[4]),
+        asfloat(g_instanceParams[instanceId].words[8]), asfloat(g_instanceParams[instanceId].words[12]))),
+        dot(float4(asfloat(globalVertexBufferSample), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[1]), asfloat(g_instanceParams[instanceId].words[5]),
+        asfloat(g_instanceParams[instanceId].words[9]), asfloat(g_instanceParams[instanceId].words[13]))),
+        dot(float4(asfloat(globalVertexBufferSample), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[2]), asfloat(g_instanceParams[instanceId].words[6]),
+        asfloat(g_instanceParams[instanceId].words[10]), asfloat(g_instanceParams[instanceId].words[14])))), 1.0),
+        g_jitteredViewProjMat);
+    output.texcoord1 = uint2(g_visibleMeshlets[value].nonInstancedMaterialId,
+        g_visibleMeshlets[value].instancedMaterialHotId);
+    output.texcoord0 = asfloat(g_globalVertexBuffer.Load2(value3 + 16u));
 
-    uint4 fxo_tmp_ssa_s1 = asuint((asfloat(g_hashCountsAndOffsetsSRV[asuint(asuint(float4(asfloat(g_currentHashOffset), asfloat(g_currentTask), asfloat(g_currentTaskCount), asfloat(g_currentTechnique)).xxxx)).x]).xxxx.xxxx));
-    uint4 fxo_tmp_ssa_s2 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-    uint4 fxo_tmp_ssa_s3 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 3u]))));
-    uint4 fxo_expr_0 = (fxo_tmp_ssa_s3.xxxx + asuint(v0.xxxx));
-    uint4 fxo_expr_1 = (fxo_tmp_ssa_s3.xxxx + asuint(v0.xxxx));
-    uint4 fxo_ssa_104_0 = ((uint4)((asuint((0u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u))) | ((asuint(uint4(asint(fxo_expr_1).x, asint(fxo_expr_1).x, asint(fxo_expr_1).x, asint(fxo_expr_1).x)) << (asuint((3u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u)))));
-    uint4 fxo_ssa_115_0 = asuint((asfloat(g_meshletTriangles.Load4(asuint(uint4((uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z, (uint4(asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x, asint(fxo_expr_0).x) & (4294967292u).xxxx).z)).x)).xxxx));
-    uint4 fxo_ssa_124_0 = (uint4(fxo_ssa_115_0.z, fxo_ssa_115_0.z, fxo_ssa_115_0.z, fxo_ssa_115_0.z) >> (uint4(fxo_ssa_104_0.x, fxo_ssa_104_0.x, fxo_ssa_104_0.x, fxo_ssa_104_0.x) & 31u));
-    uint fxo_expr_2 = fxo_ssa_124_0.x;
-    uint4 fxo_expr_3 = uint4(fxo_expr_2, fxo_expr_2, fxo_expr_2, fxo_expr_2);
-    uint4 fxo_expr_4 = (fxo_expr_3 & (255u).xxxx);
-    uint4 fxo_ssa_147_0 = asuint((asfloat(g_globalVertexBuffer.Load4(asuint(uint4(((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x)).x)).xyzx));
-    uint4 fxo_expr_5 = uint4(fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x, fxo_expr_4.x);
-    int4 fxo_expr_6 = (fxo_expr_5 * (24u).xxxx);
-    uint fxo_tmp_expr_s14 = fxo_tmp_ssa_s2.y;
-    uint4 fxo_tmp_expr_s15 = uint4(fxo_tmp_expr_s14, fxo_tmp_expr_s14, fxo_tmp_expr_s14, fxo_tmp_expr_s14);
-    int4 fxo_expr_9 = (fxo_expr_6 + fxo_tmp_expr_s15);
-    o2.xy = (asfloat(g_globalVertexBuffer.Load4(asuint(uint4(asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x, fxo_expr_9.x) + (16u).xxxx)).x)).x)).xyxx).xy;
-    uint4 fxo_tmp_ssa_s17 = asuint(((1.0f).xxxx));
-    uint4 fxo_tmp_ssa_s18 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-    uint4 fxo_tmp_ssa_s19 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((16u).xxxx).x >> 2u) + 0u]))));
-    uint4 fxo_tmp_ssa_s20 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((32u).xxxx).x >> 2u) + 0u]))));
-    uint4 fxo_tmp_ssa_s21 = asuint((asfloat(uint4(g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(fxo_tmp_ssa_s3.xyzw.yyyy).x].words[(asuint((48u).xxxx).x >> 2u) + 0u]))));
-    r0.xyz = fxo_tmp_ssa_s18.xyz;
-    r1.xyzw = fxo_tmp_ssa_s3.xyzw;
-    r2.xyz = fxo_ssa_147_0.xyz;
-    r2.w = fxo_tmp_ssa_s17.w;
-    r3.x = fxo_tmp_ssa_s18.z;
-    r3.y = fxo_tmp_ssa_s19.x;
-    r3.z = fxo_tmp_ssa_s20.y;
-    r4.xyz = fxo_tmp_ssa_s19.xyz;
-    r5.xyz = fxo_tmp_ssa_s20.xyz;
-    r6.xyz = fxo_tmp_ssa_s21.xyz;
-    o1.xy = (asfloat(r1.zwzz)).xy;
-    r3.w = r6.yyyy.w;
-    precise float4 fxo_tmp_expr_s22 = dot(asfloat(r2).xyzw, asfloat(r3).xyzw).xxxx;
-    precise float4 fxo_tmp_precise_s23 = (asfloat(uint4(asuint(fxo_tmp_expr_s22).x, asuint(fxo_tmp_expr_s22).x, asuint(fxo_tmp_expr_s22).x, asuint(fxo_tmp_expr_s22).x)) * float4(g_jitteredViewProjMat[1][0], g_jitteredViewProjMat[1][1], g_jitteredViewProjMat[1][2], g_jitteredViewProjMat[1][3]));
-    r1.xyzw = asuint(fxo_tmp_precise_s23).xyzw;
-    r4.x = r0.yyyy.x;
-    r0.y = r4.zzzz.y;
-    r4.z = r5.xxxx.z;
-    r0.z = r5.zzzz.z;
-    r4.w = r6.xxxx.w;
-    r0.w = r6.zzzz.w;
-    precise float4 fxo_tmp_expr_s24 = dot(asfloat(r2).xyzw, asfloat(r4).xyzw).xxxx;
-    precise float4 fxo_tmp_precise_s25 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y)), float4(g_jitteredViewProjMat[0][0], g_jitteredViewProjMat[0][1], g_jitteredViewProjMat[0][2], g_jitteredViewProjMat[0][3]), asfloat(r1));
-    precise float4 fxo_tmp_expr_s26 = dot(asfloat(r2).xyzw, asfloat(r0).xyzw).xxxx;
-    precise float4 fxo_tmp_precise_s27 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s26).x, asuint(fxo_tmp_expr_s26).x, asuint(fxo_tmp_expr_s26).x, asuint(fxo_tmp_expr_s26).x)), float4(g_jitteredViewProjMat[2][0], g_jitteredViewProjMat[2][1], g_jitteredViewProjMat[2][2], g_jitteredViewProjMat[2][3]), fxo_tmp_precise_s25);
-    precise float4 fxo_tmp_precise_s28 = (fxo_tmp_precise_s27 + float4(g_jitteredViewProjMat[3][0], g_jitteredViewProjMat[3][1], g_jitteredViewProjMat[3][2], g_jitteredViewProjMat[3][3]));
-    o0.xyzw = (fxo_tmp_precise_s28).xyzw;
-    r0.xyzw = asuint(fxo_tmp_precise_s27).xyzw;
-    r1.xyzw = asuint(fxo_tmp_precise_s25).xyzw;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord1 = asuint(o1.xy);
-    output.texcoord0 = o2.xy;
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
 {
     PS_OUTPUT_1 output;
-    if (g_packedMaterialsHot[input.texcoord1.y].words[9] != 0u)
+
+    if (g_packedMaterialsHot[input.texcoord1.y].edgeDrawer.usePreciseEdge != 0u)
     {
         uint words = g_packedMaterialsBase[input.texcoord1.x].words[0];
         uint words1 = g_packedMaterialsBase[input.texcoord1.x].words[6];
@@ -1779,9 +1621,11 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
         uint words5 = g_packedMaterialsBase[input.texcoord1.x].words[16];
         bool condition = (words >> 3u & 1u) != 0u;
         float textureAtlasBC3X, textureAtlasBC1Z;
+
         if (condition)
         {
             float2 value = frac(input.texcoord0);
+
             textureAtlasBC3X = 0.0;
             textureAtlasBC1Z = g_textureAtlasBC1.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
                 float3(asfloat(words4) * value.x + asfloat(words2), asfloat(words5) * value.y + asfloat(words3),
@@ -1790,270 +1634,77 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input)
         else
         {
             float2 value1 = frac(input.texcoord0);
+
             textureAtlasBC3X = g_textureAtlasBC3.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
                 float3(asfloat(words4) * value1.x + asfloat(words2), asfloat(words5) * value1.y + asfloat(words3),
                 float(int(words1 >> 16u)))).x;
             textureAtlasBC1Z = 0.0;
         }
+
         if ((condition ? textureAtlasBC1Z : textureAtlasBC3X) - float(int(words >> 16u)) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 
 VS_OUTPUT_2 fxo_entry4(VS_INPUT_1 input, uniform int ShadowAlgo)
 {
     VS_OUTPUT_2 output;
-    float4 v0 = 0;
-    float4 v1 = 0;
-    float4 o0 = 0;
-    float4 o1 = 0;
-    float4 o2 = 0;
-    float4 o3 = 0;
-    uint4 r0 = 0u;
-    uint4 r1 = 0u;
-    uint4 r2 = 0u;
-    uint4 r3 = 0u;
-    uint4 r4 = 0u;
-    uint4 r5 = 0u;
-    if (ShadowAlgo == 0) {
-    }
-    else if (ShadowAlgo == 1 || ShadowAlgo == 2) {
-    }
-    else {
-        uint4 r6 = 0u;
+    uint value = g_hashCountsAndOffsetsSRV[g_currentHashOffset] + input.sv_instanceid0;
+    uint instanceId = g_visibleMeshlets[value].instanceId;
+    uint value1 = g_visibleMeshlets[value].triangleOffset + input.sv_vertexid0;
+    uint value2 = value1 & 0xfffffffcu;
+    uint value3 = (g_meshletTriangles.Load(value2) >> (((value1 & 3u) << 3) | 0u) & 255u) * 24u
+        + g_visibleMeshlets[value].vertexOffset;
+    uint3 globalVertexBufferSample = g_globalVertexBuffer.Load3(value3);
+    float dotProduct = dot(float4(asfloat(globalVertexBufferSample), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[1]), asfloat(g_instanceParams[instanceId].words[5]),
+        asfloat(g_instanceParams[instanceId].words[9]), asfloat(g_instanceParams[instanceId].words[13])));
+    float dotProduct1 = dot(float4(asfloat(globalVertexBufferSample), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[2]), asfloat(g_instanceParams[instanceId].words[6]),
+        asfloat(g_instanceParams[instanceId].words[10]), asfloat(g_instanceParams[instanceId].words[14])));
+    float dotProduct2 = dot(float4(asfloat(globalVertexBufferSample), 1.0),
+        float4(asfloat(g_instanceParams[instanceId].words[0]), asfloat(g_instanceParams[instanceId].words[4]),
+        asfloat(g_instanceParams[instanceId].words[8]), asfloat(g_instanceParams[instanceId].words[12])));
+    float4 transformed = mul(float4(float3(dotProduct2, dotProduct, dotProduct1), 1.0), g_viewProjMat);
 
-        v0.x = asfloat(input.sv_vertexid0);
-        v1.x = asfloat(input.sv_instanceid0);
-
-        uint4 fxo_tmp_ssa_s1 = asuint((asfloat(g_hashCountsAndOffsetsSRV[asuint(asuint(float4(asfloat(g_currentHashOffset), asfloat(g_currentTask), asfloat(g_currentTaskCount), asfloat(g_currentTechnique)).xxxx)).x]).xxxx.xxxx));
-        uint4 fxo_tmp_ssa_s2 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s3 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u]))));
-        uint fxo_expr_0 = fxo_tmp_ssa_s3.x;
-        uint4 fxo_expr_1 = uint4(fxo_expr_0, fxo_expr_0, fxo_expr_0, fxo_expr_0);
-        uint4 fxo_expr_2 = (fxo_expr_1 + asuint(v0.xxxx));
-        uint fxo_expr_3 = fxo_tmp_ssa_s3.x;
-        uint4 fxo_expr_4 = uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3);
-        uint4 fxo_expr_5 = (fxo_expr_4 + asuint(v0.xxxx));
-        uint4 fxo_ssa_110_0 = ((uint4)((asuint((0u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u))) | ((asuint(uint4(asint(fxo_expr_5).x, asint(fxo_expr_5).x, asint(fxo_expr_5).x, asint(fxo_expr_5).x)) << (asuint((3u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u)))));
-        uint4 fxo_ssa_121_0 = asuint((asfloat(g_meshletTriangles.Load4(asuint(uint4((uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x)).x)).xxxx));
-        uint4 fxo_ssa_130_0 = (uint4(fxo_ssa_121_0.x, fxo_ssa_121_0.x, fxo_ssa_121_0.x, fxo_ssa_121_0.x) >> (uint4(fxo_ssa_110_0.x, fxo_ssa_110_0.x, fxo_ssa_110_0.x, fxo_ssa_110_0.x) & 31u));
-        uint fxo_expr_6 = fxo_ssa_130_0.x;
-        uint4 fxo_expr_7 = uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6);
-        uint4 fxo_expr_8 = (fxo_expr_7 & (255u).xxxx);
-        uint4 fxo_ssa_153_0 = asuint((asfloat(g_globalVertexBuffer.Load4(asuint(uint4(((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x)).x)).xyzx));
-        uint4 fxo_expr_9 = uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x);
-        int4 fxo_expr_10 = (fxo_expr_9 * (24u).xxxx);
-        uint fxo_tmp_expr_s16 = fxo_tmp_ssa_s2.y;
-        uint4 fxo_tmp_expr_s17 = uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16);
-        int4 fxo_expr_13 = (fxo_expr_10 + fxo_tmp_expr_s17);
-        o1.xy = (asfloat(g_globalVertexBuffer.Load4(asuint(uint4(asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x)).x)).xyxx).xy;
-        uint4 fxo_tmp_ssa_s19 = asuint(((1.0f).xxxx));
-        uint4 fxo_tmp_ssa_s20 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s21 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s22 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s23 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u]))));
-        r0.xyz = fxo_tmp_ssa_s23.xyz;
-        r0.w = fxo_tmp_ssa_s3.w;
-        r1.xyz = fxo_ssa_153_0.xyz;
-        r1.w = fxo_tmp_ssa_s19.w;
-        r2.xyz = fxo_tmp_ssa_s20.xyz;
-        r3.x = fxo_tmp_ssa_s20.z;
-        r3.y = fxo_tmp_ssa_s21.x;
-        r3.z = fxo_tmp_ssa_s22.y;
-        r4.xyz = fxo_tmp_ssa_s21.xyz;
-        r5.xyz = fxo_tmp_ssa_s22.xyz;
-        o3.x = (asfloat(r0.wwww)).x;
-        r3.w = r0.yyyy.w;
-        precise float4 fxo_expr_14 = dot(asfloat(r1).xyzw, asfloat(r3).xyzw).xxxx;
-        precise float4 fxo_precise_259 = (asfloat(uint4(asuint(fxo_expr_14).y, asuint(fxo_expr_14).y, asuint(fxo_expr_14).y, asuint(fxo_expr_14).y)) * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]));
-        precise float4 fxo_expr_15 = dot(asfloat(r1).xyzw, asfloat(r3).xyzw).xxxx;
-        precise float4 fxo_precise_267 = (asfloat(uint4(asuint(fxo_expr_15).y, asuint(fxo_expr_15).y, asuint(fxo_expr_15).y, asuint(fxo_expr_15).y)) * float4(g_asmIndexTexMat[1][0], g_asmIndexTexMat[1][1], g_asmIndexTexMat[1][2], g_asmIndexTexMat[1][3]).xyzx);
-        uint4 fxo_ssa_267_0 = asuint((fxo_precise_267));
-        uint4 fxo_tmp_ssa_s26 = asuint(dot(asfloat(r1).xyzw, asfloat(r3).xyzw).xxxx);
-        r0.y = fxo_tmp_ssa_s26.y;
-        r3.xyzw = asuint(fxo_precise_259).xyzw;
-        r6.xyz = asuint(fxo_ssa_267_0).xyz;
-        r4.x = r2.yyyy.x;
-        r2.y = r4.zzzz.y;
-        r4.z = r5.xxxx.z;
-        r2.z = r5.zzzz.z;
-        r4.w = r0.xxxx.w;
-        r2.w = r0.zzzz.w;
-        precise float4 fxo_expr_16 = dot(asfloat(r1).xyzw, asfloat(r4).xyzw).xxxx;
-        precise float4 fxo_precise_319 = mad(asfloat(uint4(asuint(fxo_expr_16).y, asuint(fxo_expr_16).y, asuint(fxo_expr_16).y, asuint(fxo_expr_16).y)), float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]), asfloat(r3));
-        precise float4 fxo_expr_17 = dot(asfloat(r1).xyzw, asfloat(r4).xyzw).xxxx;
-        precise float4 fxo_precise_329 = mad(asfloat(uint4(asuint(fxo_expr_17).y, asuint(fxo_expr_17).y, asuint(fxo_expr_17).y, asuint(fxo_expr_17).y)), float4(g_asmIndexTexMat[0][0], g_asmIndexTexMat[0][1], g_asmIndexTexMat[0][2], g_asmIndexTexMat[0][3]).xxyz, asfloat(r6.xxyz));
-        uint4 fxo_ssa_329_0 = asuint((fxo_precise_329));
-        precise float4 fxo_expr_18 = dot(asfloat(r1).xyzw, asfloat(r2).xyzw).xxxx;
-        precise float4 fxo_precise_339 = mad(asfloat(uint4(asuint(fxo_expr_18).x, asuint(fxo_expr_18).x, asuint(fxo_expr_18).x, asuint(fxo_expr_18).x)), float4(g_asmIndexTexMat[2][0], g_asmIndexTexMat[2][1], g_asmIndexTexMat[2][2], g_asmIndexTexMat[2][3]).xxyz, asfloat(uint4(asuint(fxo_ssa_329_0).y, asuint(fxo_ssa_329_0).y, asuint(fxo_ssa_329_0).z, asuint(fxo_ssa_329_0).w)));
-        uint4 fxo_ssa_339_0 = asuint((fxo_precise_339));
-        precise float4 fxo_expr_19 = dot(asfloat(r1).xyzw, asfloat(r2).xyzw).xxxx;
-        precise float4 fxo_precise_349 = mad(asfloat(uint4(asuint(fxo_expr_19).x, asuint(fxo_expr_19).x, asuint(fxo_expr_19).x, asuint(fxo_expr_19).x)), float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]), fxo_precise_319);
-        precise float4 fxo_precise_359 = (fxo_precise_349 + float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]));
-        precise float4 fxo_precise_367 = (asfloat(uint4(asuint(fxo_ssa_339_0).y, asuint(fxo_ssa_339_0).z, asuint(fxo_ssa_339_0).w, asuint(fxo_ssa_339_0).y)) + float4(g_asmIndexTexMat[3][0], g_asmIndexTexMat[3][1], g_asmIndexTexMat[3][2], g_asmIndexTexMat[3][3]).xyzx);
-        o2.xyz = (fxo_precise_367).xyz;
-        uint4 fxo_tmp_ssa_s42 = asuint(dot(asfloat(r1).xyzw, asfloat(r2).xyzw).xxxx);
-        r0.x = fxo_tmp_ssa_s42.x;
-        r0.yzw = asuint(fxo_ssa_339_0).yzw;
-        r1.xyzw = asuint(fxo_precise_359).xyzw;
+    if (ShadowAlgo == 0)
+    {
+        output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * transformed.w + transformed.z;
     }
-    if (ShadowAlgo == 0) {
-
-        v0.x = asfloat(input.sv_vertexid0);
-        v1.x = asfloat(input.sv_instanceid0);
-
-        uint4 fxo_tmp_ssa_s1 = asuint((asfloat(g_hashCountsAndOffsetsSRV[asuint(asuint(float4(asfloat(g_currentHashOffset), asfloat(g_currentTask), asfloat(g_currentTaskCount), asfloat(g_currentTechnique)).xxxx)).x]).xxxx.xxxx));
-        uint4 fxo_tmp_ssa_s2 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s3 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u]))));
-        uint fxo_expr_0 = fxo_tmp_ssa_s3.x;
-        uint4 fxo_expr_1 = uint4(fxo_expr_0, fxo_expr_0, fxo_expr_0, fxo_expr_0);
-        uint4 fxo_expr_2 = (fxo_expr_1 + asuint(v0.xxxx));
-        uint fxo_expr_3 = fxo_tmp_ssa_s3.x;
-        uint4 fxo_expr_4 = uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3);
-        uint4 fxo_expr_5 = (fxo_expr_4 + asuint(v0.xxxx));
-        uint4 fxo_ssa_110_0 = ((uint4)((asuint((0u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u))) | ((asuint(uint4(asint(fxo_expr_5).x, asint(fxo_expr_5).x, asint(fxo_expr_5).x, asint(fxo_expr_5).x)) << (asuint((3u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u)))));
-        uint4 fxo_ssa_121_0 = asuint((asfloat(g_meshletTriangles.Load4(asuint(uint4((uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x)).x)).xxxx));
-        uint4 fxo_ssa_130_0 = (uint4(fxo_ssa_121_0.x, fxo_ssa_121_0.x, fxo_ssa_121_0.x, fxo_ssa_121_0.x) >> (uint4(fxo_ssa_110_0.x, fxo_ssa_110_0.x, fxo_ssa_110_0.x, fxo_ssa_110_0.x) & 31u));
-        uint fxo_expr_6 = fxo_ssa_130_0.x;
-        uint4 fxo_expr_7 = uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6);
-        uint4 fxo_expr_8 = (fxo_expr_7 & (255u).xxxx);
-        uint4 fxo_ssa_153_0 = asuint((asfloat(g_globalVertexBuffer.Load4(asuint(uint4(((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x)).x)).xyzx));
-        uint4 fxo_expr_9 = uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x);
-        int4 fxo_expr_10 = (fxo_expr_9 * (24u).xxxx);
-        uint fxo_tmp_expr_s16 = fxo_tmp_ssa_s2.y;
-        uint4 fxo_tmp_expr_s17 = uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16);
-        int4 fxo_expr_13 = (fxo_expr_10 + fxo_tmp_expr_s17);
-        o1.xy = (asfloat(g_globalVertexBuffer.Load4(asuint(uint4(asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x)).x)).xyxx).xy;
-        uint4 fxo_tmp_ssa_s19 = asuint(((1.0f).xxxx));
-        uint4 fxo_tmp_ssa_s20 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s21 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s22 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s23 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u]))));
-        r0.xyz = fxo_tmp_ssa_s23.xyz;
-        r0.w = fxo_tmp_ssa_s3.w;
-        r1.xyz = fxo_ssa_153_0.xyz;
-        r1.w = fxo_tmp_ssa_s19.w;
-        r2.xyz = fxo_tmp_ssa_s20.xyz;
-        r3.x = fxo_tmp_ssa_s20.z;
-        r3.y = fxo_tmp_ssa_s21.x;
-        r3.z = fxo_tmp_ssa_s22.y;
-        r4.xyz = fxo_tmp_ssa_s21.xyz;
-        r5.xyz = fxo_tmp_ssa_s22.xyz;
-        o3.x = (asfloat(r0.wwww)).x;
-        r3.w = r0.yyyy.w;
-        precise float4 fxo_tmp_expr_s24 = dot(asfloat(r1).xyzw, asfloat(r3).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s25 = (asfloat(uint4(asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y)) * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]));
-        uint4 fxo_tmp_ssa_s26 = asuint(dot(asfloat(r1).xyzw, asfloat(r3).xyzw).xxxx);
-        r0.y = fxo_tmp_ssa_s26.y;
-        r3.xyzw = asuint(fxo_tmp_precise_s25).xyzw;
-        r4.x = r2.yyyy.x;
-        r2.y = r4.zzzz.y;
-        r4.z = r5.xxxx.z;
-        r2.z = r5.zzzz.z;
-        r4.w = r0.xxxx.w;
-        r2.w = r0.zzzz.w;
-        precise float4 fxo_tmp_expr_s27 = dot(asfloat(r1).xyzw, asfloat(r4).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s28 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s27).y, asuint(fxo_tmp_expr_s27).y, asuint(fxo_tmp_expr_s27).y, asuint(fxo_tmp_expr_s27).y)), float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]), asfloat(r3));
-        precise float4 fxo_tmp_expr_s29 = dot(asfloat(r1).xyzw, asfloat(r2).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s30 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s29).x, asuint(fxo_tmp_expr_s29).x, asuint(fxo_tmp_expr_s29).x, asuint(fxo_tmp_expr_s29).x)), float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]), fxo_tmp_precise_s28);
-        precise float4 fxo_tmp_precise_s31 = (fxo_tmp_precise_s30 + float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]));
-        precise float4 fxo_tmp_precise_s32 = (float4(g_shadowAlgoParams.x, g_shadowAlgoParams.y, g_shadowAlgoParams.z, g_shadowAlgoParams.w).xxxx + (1e-04f).xxxx);
-        uint4 fxo_tmp_ssa_s33 = asuint((fxo_tmp_precise_s32));
-        precise float4 fxo_tmp_precise_s34 = mad(asfloat(uint4(asuint(fxo_tmp_ssa_s33).x, asuint(fxo_tmp_ssa_s33).x, asuint(fxo_tmp_ssa_s33).x, asuint(fxo_tmp_ssa_s33).x)), fxo_tmp_precise_s31.wwww, fxo_tmp_precise_s31.zzzz);
-        o0.z = (fxo_tmp_precise_s34).z;
-        r0.xyzw = asuint(fxo_tmp_precise_s31).xyzw;
-        r1.x = asuint(fxo_tmp_ssa_s33).x;
-        r1.yzw = asuint(fxo_tmp_precise_s28).yzw;
-        o0.xyw = (asfloat(r0.xyxw)).xyw;
-        o2.w = (asfloat(r0.zzzz)).w;
-        o2.xyz = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyz;
+    else
+    {
+        output.sv_position0.z = transformed.z;
     }
-    else if (ShadowAlgo == 1 || ShadowAlgo == 2) {
 
-        v0.x = asfloat(input.sv_vertexid0);
-        v1.x = asfloat(input.sv_instanceid0);
+    output.sv_position0.xyw = transformed.xyw;
+    output.texcoord0 = asfloat(g_globalVertexBuffer.Load2(value3 + 16u));
 
-        uint4 fxo_tmp_ssa_s1 = asuint((asfloat(g_hashCountsAndOffsetsSRV[asuint(asuint(float4(asfloat(g_currentHashOffset), asfloat(g_currentTask), asfloat(g_currentTaskCount), asfloat(g_currentTechnique)).xxxx)).x]).xxxx.xxxx));
-        uint4 fxo_tmp_ssa_s2 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s3 = asuint((asfloat(uint4(g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 0u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 1u], g_visibleMeshlets[asuint(uint4(asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x, asint((uint4(fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x, fxo_tmp_ssa_s1.x) + asuint(v1.xxxx))).x)).x].words[(asuint((8u).xxxx).x >> 2u) + 2u]))));
-        uint fxo_expr_0 = fxo_tmp_ssa_s3.x;
-        uint4 fxo_expr_1 = uint4(fxo_expr_0, fxo_expr_0, fxo_expr_0, fxo_expr_0);
-        uint4 fxo_expr_2 = (fxo_expr_1 + asuint(v0.xxxx));
-        uint fxo_expr_3 = fxo_tmp_ssa_s3.x;
-        uint4 fxo_expr_4 = uint4(fxo_expr_3, fxo_expr_3, fxo_expr_3, fxo_expr_3);
-        uint4 fxo_expr_5 = (fxo_expr_4 + asuint(v0.xxxx));
-        uint4 fxo_ssa_110_0 = ((uint4)((asuint((0u).xxxx) & ~(((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u))) | ((asuint(uint4(asint(fxo_expr_5).x, asint(fxo_expr_5).x, asint(fxo_expr_5).x, asint(fxo_expr_5).x)) << (asuint((3u).xxxx) & 31u)) & (((0xffffffffu >> ((32u - min(asuint((2u).xxxx), 32u)) & 31u)) & ((0u).xxxx - uint4(min(asuint((2u).xxxx), 32u) != 0u))) << (asuint((3u).xxxx) & 31u)))));
-        uint4 fxo_ssa_121_0 = asuint((asfloat(g_meshletTriangles.Load4(asuint(uint4((uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x, (uint4(asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x, asint(fxo_expr_2).x) & (4294967292u).xxxx).x)).x)).xxxx));
-        uint4 fxo_ssa_130_0 = (uint4(fxo_ssa_121_0.x, fxo_ssa_121_0.x, fxo_ssa_121_0.x, fxo_ssa_121_0.x) >> (uint4(fxo_ssa_110_0.x, fxo_ssa_110_0.x, fxo_ssa_110_0.x, fxo_ssa_110_0.x) & 31u));
-        uint fxo_expr_6 = fxo_ssa_130_0.x;
-        uint4 fxo_expr_7 = uint4(fxo_expr_6, fxo_expr_6, fxo_expr_6, fxo_expr_6);
-        uint4 fxo_expr_8 = (fxo_expr_7 & (255u).xxxx);
-        uint4 fxo_ssa_153_0 = asuint((asfloat(g_globalVertexBuffer.Load4(asuint(uint4(((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x, ((uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x) * (24u).xxxx) + uint4(fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y, fxo_tmp_ssa_s2.y)).x)).x)).xyzx));
-        uint4 fxo_expr_9 = uint4(fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x, fxo_expr_8.x);
-        int4 fxo_expr_10 = (fxo_expr_9 * (24u).xxxx);
-        uint fxo_tmp_expr_s16 = fxo_tmp_ssa_s2.y;
-        uint4 fxo_tmp_expr_s17 = uint4(fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16, fxo_tmp_expr_s16);
-        int4 fxo_expr_13 = (fxo_expr_10 + fxo_tmp_expr_s17);
-        o1.xy = (asfloat(g_globalVertexBuffer.Load4(asuint(uint4(asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x, asint((uint4(fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x, fxo_expr_13.x) + (16u).xxxx)).x)).x)).xyxx).xy;
-        uint4 fxo_tmp_ssa_s19 = asuint(((1.0f).xxxx));
-        uint4 fxo_tmp_ssa_s20 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((0u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s21 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((16u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s22 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((32u).xxxx).x >> 2u) + 0u]))));
-        uint4 fxo_tmp_ssa_s23 = asuint((asfloat(uint4(g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 1u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 2u], g_instanceParams[asuint(uint4(fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z, fxo_tmp_ssa_s3.z)).x].words[(asuint((48u).xxxx).x >> 2u) + 0u]))));
-        r0.xyz = fxo_tmp_ssa_s23.xyz;
-        r0.w = fxo_tmp_ssa_s3.w;
-        r1.xyz = fxo_ssa_153_0.xyz;
-        r1.w = fxo_tmp_ssa_s19.w;
-        r2.xyz = fxo_tmp_ssa_s20.xyz;
-        r3.x = fxo_tmp_ssa_s20.z;
-        r3.y = fxo_tmp_ssa_s21.x;
-        r3.z = fxo_tmp_ssa_s22.y;
-        r4.xyz = fxo_tmp_ssa_s21.xyz;
-        r5.xyz = fxo_tmp_ssa_s22.xyz;
-        o3.x = (asfloat(r0.wwww)).x;
-        r3.w = r0.yyyy.w;
-        precise float4 fxo_tmp_expr_s24 = dot(asfloat(r1).xyzw, asfloat(r3).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s25 = (asfloat(uint4(asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y, asuint(fxo_tmp_expr_s24).y)) * float4(g_viewProjMat[1][0], g_viewProjMat[1][1], g_viewProjMat[1][2], g_viewProjMat[1][3]));
-        uint4 fxo_tmp_ssa_s26 = asuint(dot(asfloat(r1).xyzw, asfloat(r3).xyzw).xxxx);
-        r0.y = fxo_tmp_ssa_s26.y;
-        r3.xyzw = asuint(fxo_tmp_precise_s25).xyzw;
-        r4.x = r2.yyyy.x;
-        r2.y = r4.zzzz.y;
-        r4.z = r5.xxxx.z;
-        r2.z = r5.zzzz.z;
-        r4.w = r0.xxxx.w;
-        r2.w = r0.zzzz.w;
-        precise float4 fxo_tmp_expr_s27 = dot(asfloat(r1).xyzw, asfloat(r4).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s28 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s27).y, asuint(fxo_tmp_expr_s27).y, asuint(fxo_tmp_expr_s27).y, asuint(fxo_tmp_expr_s27).y)), float4(g_viewProjMat[0][0], g_viewProjMat[0][1], g_viewProjMat[0][2], g_viewProjMat[0][3]), asfloat(r3));
-        precise float4 fxo_tmp_expr_s29 = dot(asfloat(r1).xyzw, asfloat(r2).xyzw).xxxx;
-        precise float4 fxo_tmp_precise_s30 = mad(asfloat(uint4(asuint(fxo_tmp_expr_s29).x, asuint(fxo_tmp_expr_s29).x, asuint(fxo_tmp_expr_s29).x, asuint(fxo_tmp_expr_s29).x)), float4(g_viewProjMat[2][0], g_viewProjMat[2][1], g_viewProjMat[2][2], g_viewProjMat[2][3]), fxo_tmp_precise_s28);
-        precise float4 fxo_tmp_precise_s31 = (fxo_tmp_precise_s30 + float4(g_viewProjMat[3][0], g_viewProjMat[3][1], g_viewProjMat[3][2], g_viewProjMat[3][3]));
-        r0.xyzw = asuint(fxo_tmp_precise_s31).xyzw;
-        r1.xyzw = asuint(fxo_tmp_precise_s28).xyzw;
-        o0.xyzw = (asfloat(r0)).xyzw;
-        o2.w = (asfloat(r0.zzzz)).w;
-        o2.xyz = (float4(0.0f, 0.0f, 0.0f, 0.0f)).xyz;
+    if (ShadowAlgo != 3)
+    {
+        output.texcoord1.xyz = 0.0;
     }
-    else {
-        o0.xyzw = (asfloat(r1)).xyzw;
-        o2.w = (asfloat(r1.zzzz)).w;
+    else
+    {
+        output.texcoord1.xyz = mul(float4(float3(dotProduct2, dotProduct, dotProduct1), 1.0), g_asmIndexTexMat).xyz;
     }
-    o3.y = ((0.0f).xxxx).y;
-    output.sv_position0 = o0.xyzw;
-    output.texcoord0 = o1.xy;
-    output.texcoord1 = o2.xyzw;
-    output.texcoord2 = asuint(o3.x);
-    output.texcoord3 = asuint(o3.y);
+
+    output.texcoord1.w = transformed.z;
+    output.texcoord2 = g_visibleMeshlets[value].nonInstancedMaterialId;
+    output.texcoord3 = 0u;
+
     return output;
 }
 
 PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform int ShadowAlgo)
 {
     PS_OUTPUT_2 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -2062,6 +1713,7 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (AlphaTestEnable)
     {
         uint words = g_packedMaterialsBase[input.texcoord2].words[0];
@@ -2072,9 +1724,11 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
         uint words5 = g_packedMaterialsBase[input.texcoord2].words[16];
         bool condition = (words >> 3u & 1u) != 0u;
         float textureAtlasBC3X, textureAtlasBC1Z;
+
         if (condition)
         {
             float2 value = frac(input.texcoord0);
+
             textureAtlasBC3X = 0.0;
             textureAtlasBC1Z = g_textureAtlasBC1.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
                 float3(asfloat(words4) * value.x + asfloat(words2), asfloat(words5) * value.y + asfloat(words3),
@@ -2083,28 +1737,33 @@ PS_OUTPUT_2 fxo_entry5(VS_OUTPUT_2 input, uniform bool AlphaTestEnable, uniform 
         else
         {
             float2 value1 = frac(input.texcoord0);
+
             textureAtlasBC3X = g_textureAtlasBC3.Sample(SS_FILTER_ANISOTROPIC_ADDRESS_CLAMP_shared,
                 float3(asfloat(words4) * value1.x + asfloat(words2), asfloat(words5) * value1.y + asfloat(words3),
                 float(int(words1 >> 16u)))).x;
             textureAtlasBC1Z = 0.0;
         }
+
         if ((condition ? textureAtlasBC1Z : textureAtlasBC3X) - float(int(words >> 16u)) * 0.003921569 < 0.0)
         {
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

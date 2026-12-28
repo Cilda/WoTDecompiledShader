@@ -290,24 +290,30 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float sum = input.texcoord0.y * 2.0 - 1.0;
+
     output.sv_position0 = float4(input.position0.xy, 1.0, 1.0);
     output.texcoord0 = float2((input.texcoord0.x * 2.0 - 0.049999952) * 0.52631575,
         (g_screen.y / g_screen.x * sum + 0.95000005) * 0.52631575);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2D(backgroundSampler, input.texcoord0);
+
     return output;
 }
 
 VS_OUTPUT fxo_entry2(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 1.0, 1.0);
     output.texcoord0 = float2(input.texcoord0.x * 2.0 - 1.0, g_screen.y / g_screen.x * (input.texcoord0.y * 2.0 - 1.0));
+
     return output;
 }
 
@@ -315,7 +321,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT output;
     float product = (min(max(length(input.texcoord0), 0.6), 0.95000005) - 0.6) * 2.857143;
+
     output.sv_target0 = float4(0.0, 0.0, 0.0, product * product);
+
     return output;
 }
 

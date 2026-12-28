@@ -398,10 +398,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         + tex2Dlod(atlasTilesHMSampler,
         float4(float2(lerp(product, sum3 * g_atlasDescHM.tex.x, sum1.x),
         lerp(product1, (sum2 - 0.5) * g_atlasDescHM.tex.y, sum1.y)), 0.0, 0.0)).x - 0.1;
+
     output.sv_position0 = input.position0.w * g_viewProjMat[3]
         + mul(float3(input.position0.x, sum4, input.position0.z), (float3x4)g_viewProjMat);
     output.texcoord0 = input.texcoord0;
     output.texcoord1 = float4(input.position0.x, sum4, input.position0.zw);
+
     return output;
 }
 
@@ -416,18 +418,22 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool StripesEnabled)
     float value1 = max(dot(g_sh9[0].xy, float2(1.0, 1.0)), 0.0001);
     float value2 = max(dot(g_sh9[1].xy, float2(1.0, 1.0)), 0.0001);
     float3 product1 = saturate(-g_sunLight.m_dir.y) * value.xyz * g_sunLight.m_color.xyz;
+
     output.sv_target0.xyz = float3(product1.x + value1 * value.x, product1.y + value2 * value.y, product1.z
         + max(dotProduct, 0.0001) * value.z);
+
     if (StripesEnabled)
     {
         float sum = input.texcoord0.y * (g_wallHeight / g_wallParams.z) + floor(g_wallLength / g_wallParams.z)
             * input.texcoord0.x;
+
         output.sv_target0.w = saturate(round(abs(frac(sum) * 2.0 - 1.0) + (g_wallParams.w - 0.5))) * product;
     }
     else
     {
         output.sv_target0.w = product;
     }
+
     return output;
 }
 

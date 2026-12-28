@@ -326,6 +326,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     bool2 condition = input.sv_vertexid0 == uint2(0u, 3u);
     float4 value;
+
     if ((condition.y || condition.x) && 1u < input.sv_instanceid0)
     {
         float2 ratio = float2(input.sv_instanceid0 + uint2(0xffffffffu, 0xfffffffeu)) * g_step
@@ -338,6 +339,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float3 direction1 = normalize(g_cameraPos.xyz - sum2 * 0.5);
         float3 product1 = direction * g_step;
         float3 product2 = normalize(direction1.yzx * direction.zxy - direction.yzx * direction1.zxy) * g_step;
+
         value = mul(float4(sum2 * 0.5
             + (input.position0.z * (direction1 * g_step)
             + (product2 * input.position0.y - input.position0.x * 1.0 * product1)), 1.0), g_viewProjMat);
@@ -354,10 +356,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float3 direction3 = normalize(g_cameraPos.xyz - sum5 * 0.5);
         float3 direction4 = normalize(direction3.yzx * direction2.zxy - direction2.yzx * direction3.zxy);
         float3 product3 = direction2 * g_step;
+
         value = mul(float4(sum5 * 0.5
             + (input.position0.z * (direction3 * g_step)
             + (input.position0.x * product3 + direction4 * g_step * input.position0.y)), 1.0), g_viewProjMat);
     }
+
     float4 factor = saturate((value.xzxz - g_fogParams.m_innerBB) * g_fogParams.m_outerBB);
     float2 value1 = max(factor.yw, factor.xz);
     float value2 = 0.0 != g_fogParams.m_colorEdgeFog.w
@@ -376,6 +380,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float3 product8 = (g_fogParams.m_colorEdgeFog.xyz * blended + lerp(1.0 - min(exp2(-product7), 1.0), 1.0, value2)
         * product6) * g_fogParams.m_scatterStartEnabled.y;
     float sum7 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
+
     if (g_volumetricFogParams.fogEnabled != 0u)
     {
         float3 transformed = mul(float4(value.xyz, 1.0), g_jitteredViewProjMat).xyw;
@@ -385,15 +390,19 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             + 1.0;
         float4 volumetricFogTextureSample = g_volumetricFogTexture.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
             float3(factor1, saturate(log2(sum8) * g_volumetricFogParams.curvePConst * 1.0000002 / value3)), 0.0);
+
         product8 = product8 * volumetricFogTextureSample.w + volumetricFogTextureSample.xyz;
         sum7 *= volumetricFogTextureSample.w;
     }
+
     bool condition1 = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = value;
     output.texcoord0 = input.texcoord0;
     output.texcoord2 = value.w;
     output.texcoord1 = float4(condition1 ? product8 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product8, condition1 ? sum7 * g_localFogForwardParams.w : sum7);
+
     return output;
 }
 
@@ -404,8 +413,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         * g_farNearPlane.x - input.texcoord2;
     float value = max(g_customParams[2].x, 0.0001);
     float4 textureSample = tex2D(textureSampler, input.texcoord0);
+
     output.sv_target0 = float4(textureSample.xyz * g_customParams[1].w * input.texcoord1.w + input.texcoord1.xyz,
         saturate(1.0 / value * sum) * textureSample.w * g_customParams[0].w);
+
     return output;
 }
 

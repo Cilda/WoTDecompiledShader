@@ -553,11 +553,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     VS_OUTPUT output;
     uint value = uint(input.position0.z) * 3u;
     uint value1 = value + 1u;
+
     output.sv_position0 = float4(input.position0.xy * g_quadConstants[value].xy + g_quadConstants[value].zw
         + g_params.xy, 0.0, 1.0);
     output.texcoord0 = (input.position0.xy * float2(0.5, -0.5) + 0.5) * g_quadConstants[value1].xy
         + g_quadConstants[value1].zw;
     output.texcoord1 = g_quadConstants[value + 2u];
+
     return output;
 }
 
@@ -576,34 +578,42 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     float4 sum2 = input.texcoord0.xyxy + g_neighborhoodSampleOffsets[3];
     float4 srcTextureSample2 = tex2Dlod(g_srcTextureSampler, float4(sum2.xy, 0.0, 0.0));
     float4 srcTextureSample3 = tex2Dlod(g_srcTextureSampler, float4(sum2.zw, 0.0, 0.0));
+
     output.sv_target0 = float4(min(min(srcTextureSample3.x, min(value1, srcTextureSample2.x)),
         tex2Dlod(g_srcTextureSampler, float4(input.texcoord0 + g_neighborhoodSampleOffsets[4].xy, 0.0, 0.0)).x)
         + input.texcoord1.x, 0.0, 0.0, 0.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(tex2Dlod(g_depthSrcSampler, float4(input.texcoord0, 0.0, 0.0)).x + input.texcoord1.x,
         0.0, 0.0, 0.0);
+
     return output;
 }
 
 PS_OUTPUT_1 fxo_entry3(VS_OUTPUT input)
 {
     PS_OUTPUT_1 output;
+
     output.sv_depth0 = saturate(tex2Dlod(g_srcTextureSampler, float4(input.texcoord0, 0.0, 0.0)).x * input.texcoord1.z
         + (tex2Dlod(g_depthSrcSampler, float4(input.texcoord0, 0.0, 0.0)).x + input.texcoord1.y));
+
     return output;
 }
 
 VS_OUTPUT_1 fxo_entry4(VS_INPUT_1 input)
 {
     VS_OUTPUT_1 output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -623,6 +633,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     float3 sum = input.texcoord0 * product1 + g_cameraPos.xyz;
     bool4 condition = int(value3 - float(int(value3) / 8) * 8.0) == int4(1, 4, 7, 3);
     float value8;
+
     if (condition.x)
     {
         float value4 = min(length(product2) * 0.01, 1.0);
@@ -637,6 +648,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         float product4 = (value6 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
         float sum3 = (value6 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
         float sum4 = (value7 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5;
+
         value8 = max(value4 * 0.2
             + tex2Dlod(atlasTilesHMSampler,
             float4(float2(lerp(product3, sum4 * g_atlasDescHM.tex.x, sum2.x),
@@ -646,11 +658,13 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         value8 = sum.y;
     }
+
     float2 gradientX = ddx(sum.xz);
     float gradientX1 = ddx(value8);
     float gradientY = ddy(value8);
     float2 gradientY1 = ddy(sum.xz);
     float2 value10;
+
     if (condition.y)
     {
         float3 direction = normalize(float3(gradientX1 * gradientY1.y - gradientX.y * gradientY, gradientX.y
@@ -661,6 +675,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         float product5 = value9 * value9;
         float3 product6 = direction
             * (value9 * product5 * g_asmDerivedFovBias * 0.175 + min(max((vectorLength - 1000.0) * 0.005, 0.0), 2.0));
+
         value10 = product6.xz + sum.xz;
         value8 += product6.y;
     }
@@ -668,12 +683,15 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         value10 = sum.xz;
     }
+
     if (condition.z)
     {
         float3 product7 = -g_invViewMat[2].xyz * (gBufferChannel0Sample.x * 20.0 - 10.0);
+
         value8 += product7.y;
         value10 += product7.xz;
     }
+
     float3 transformed = mul(float4(float3(value10.x, value8, value10.y), 1.0), g_asmDistantIndexTexMat).xyz;
     float4 asmDistantIndexTextureSample = tex2Dlod(g_asmDistantIndexSampler, float4(transformed.xy, 0.0, 0.0));
     float3 transformed1 = mul(float4(float3(value10.x, value8, value10.y), 1.0), g_asmIndexTexMat).xyz;
@@ -687,14 +705,19 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     float sum7 = value12.z + value13.z;
     float2 factor12 = saturate((abs((transformed.xy + g_asmCoverageOffset.xy) * g_asmCoverageOffset.z * 2.0 - 1.0)
         - 0.75) * 4.0);
+
     output.sv_target0.xw = 0.0;
+
     float asmDepthAtlasTextureSample4, asmDepthAtlasTextureSample7, product11, product9;
     float2 product14, factor5;
+
     if (Filter == 2)
     {
         product9 = g_asmParams.y * -1.2;
         product11 = g_asmParams.y * -0.84;
+
         float factor2 = saturate(product11 + sum6.y);
+
         product14 = g_asmParams.x * float2(0.84, -0.84);
         factor5 = saturate(product14 + sum6.x);
         asmDepthAtlasTextureSample4 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
@@ -702,9 +725,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         asmDepthAtlasTextureSample7 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
             float2(factor5.x, factor2), sum7);
     }
+
     float factor1, asmDepthAtlasTextureSample, sum8, asmDepthAtlasTextureSample1, asmDepthAtlasTextureSample3,
         asmDepthAtlasTextureSample5, asmDepthAtlasTextureSample6, product10, product12, product13, value15;
     float3 product8, factor;
+
     if (Filter == 1 || Filter == 2)
     {
         product8 = g_asmParams.xyx * (Filter == 1 ? float3(-0.6, -0.6, 0.6) : float3(-1.2, 1.2, 1.2));
@@ -715,9 +740,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             float2(factor.z, factor1), sum7);
         product12 = g_asmParams.x * 0.0;
         product13 = g_asmParams.y * (Filter == 1 ? 0.6 : 0.84);
+
         float factor3 = saturate(product12 + sum6.x);
         float factor4 = saturate(product13 + sum6.y);
         float value16;
+
         if (Filter == 1)
         {
             value16 = factor3;
@@ -726,8 +753,10 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         {
             value16 = factor5.x;
         }
+
         asmDepthAtlasTextureSample5 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
             float2(value16, factor4), sum7);
+
         if (Filter == 2)
         {
             sum8 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, saturate(sum6),
@@ -741,6 +770,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         value15 = sum6.x;
     }
+
     if (Filter == 1 || Filter == 2)
     {
         value15 = factor.x;
@@ -749,13 +779,16 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         factor1 = sum6.y;
     }
+
     if (Filter == 1)
     {
         factor1 = factor.y;
     }
+
     float asmDepthAtlasTextureSample2 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
         float2(value15, factor1), sum7);
     float sum9, asmDepthAtlasTextureX;
+
     if (Filter == 2)
     {
         asmDepthAtlasTextureX = asmDepthAtlasTextureSample7 * 0.11105
@@ -774,20 +807,25 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         asmDepthAtlasTextureX = asmDepthAtlasTextureSample2;
     }
+
     if (BlendInDistantShadows)
     {
         float value17 = frac(abs(tex2Dlod(g_asmIndexSampler, float4(value13.xy, 0.0, 3.0)).w));
+
         if (0.0 < value17)
         {
             float sum10 = value17 * 2.0;
             float2 sum11 = floor(abs(asmDistantIndexTextureSample.w)) * g_asmParams.xy * transformed.xy
                 + asmDistantIndexTextureSample.xy;
             float sum12 = transformed.z + asmDistantIndexTextureSample.z;
+
             if (Filter == 0 || Filter == 3 || Filter == 4)
             {
                 product10 = g_asmParams.y * 0.0;
             }
+
             float2 value18;
+
             if (Filter != 2)
             {
                 value18 = g_asmParams.x * float2(1.2, -1.2);
@@ -796,6 +834,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             {
                 value18 = product8.xz;
             }
+
             float factor7 = saturate(product10 + sum11.y);
             float2 factor6 = saturate(value18 + sum11.x);
             float product15 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
@@ -803,6 +842,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             float product16 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 float2(factor6.y, factor7), sum12) * 0.110858;
             float value19;
+
             if (Filter != 2)
             {
                 value19 = product15;
@@ -812,23 +852,30 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
                 value19 = product16;
                 product16 = product15;
             }
+
             float sum13 = product16 + (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 saturate(sum11), sum12) * 0.120892 + value19);
+
             if (Filter == 0 || Filter == 3 || Filter == 4)
             {
                 product12 = g_asmParams.x * 0.0;
             }
+
             float factor8 = saturate(product12 + sum11.x);
+
             if (Filter != 2)
             {
                 product13 = g_asmParams.y * -0.84;
             }
+
             float factor11 = saturate(product13 + sum11.y);
             float value20;
             float3 product20;
+
             if (Filter != 2)
             {
                 float2 product17 = g_asmParams.y * float2(1.2, -1.2);
+
                 product20 = g_asmParams.xyx * float3(0.84, 0.84, -0.84);
                 product9 = product17.x;
                 value20 = product17.y;
@@ -837,11 +884,13 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             {
                 value20 = product8.y;
             }
+
             float product18 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 float2(factor8, saturate(product9 + sum11.y)), sum12) * 0.110858;
             float product19 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 float2(factor8, saturate(value20 + sum11.y)), sum12) * 0.110858;
             float2 value21;
+
             if (Filter != 2)
             {
                 product11 = product20.y;
@@ -851,6 +900,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             {
                 value21 = product14.yx;
             }
+
             float factor10 = saturate(product11 + sum11.y);
             float2 factor9 = saturate(value21 + sum11.x);
             float product21 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
@@ -858,6 +908,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             float product22 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 float2(factor9.y, factor10), sum12) * 0.11105;
             float value22;
+
             if (Filter != 2)
             {
                 value22 = product22 + (product21 + (product19 + (product18 + sum13)));
@@ -866,10 +917,12 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             {
                 value22 = product18 + (product19 + sum13);
             }
+
             float sum14 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 float2(factor9.x, factor11), sum12) * 0.11105
                 + (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 float2(factor9.y, factor11), sum12) * 0.11105 + value22);
+
             if (Filter == 0 || Filter == 3 || Filter == 4)
             {
                 asmDepthAtlasTextureX = lerp(asmDepthAtlasTextureSample2, sum14, sum10);
@@ -884,7 +937,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             }
         }
     }
+
     float value23;
+
     if (BlendInDistantShadows || Filter != 1)
     {
         value23 = lerp(asmDepthAtlasTextureX, 1.0, value14);
@@ -893,7 +948,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         value23 = value14 * (1.0 - sum9 * 0.33333334) + asmDepthAtlasTextureX;
     }
+
     float sum15 = (asmDistantIndexTextureSample.w != 0.0 ? -value23 : -1.0) + (1.0 - max(factor12.y, factor12.x));
+
     if (BlendInDistantShadows || Filter == 2)
     {
         output.sv_target0.z = saturate(sum15);
@@ -902,7 +959,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         output.sv_target0.z = max(sum15, 0.0);
     }
+
     float product23;
+
     if (CloudsShadowMode != 0)
     {
         product23 = tex2Dlod(g_cloudsShadowMap0SmlSampler,
@@ -913,6 +972,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         output.sv_target0.y = 0.0;
     }
+
     if (CloudsShadowMode == 1)
     {
         output.sv_target0.y = saturate(product23);
@@ -924,6 +984,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             float4(mul(float4(float3(value10.x, value8, value10.y), 1.0), g_cloudsShadowProjMat1).xy, 0.0, 0.0)).w
             * g_cloudsShadowParams.y);
     }
+
     return output;
 }
 
@@ -944,6 +1005,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     float3 sum = input.texcoord0 * product1 + g_cameraPos.xyz;
     bool3 condition = value4 == int3(1, 4, 7);
     float value9;
+
     if (condition.x)
     {
         float value5 = min(length(product2) * 0.01, 1.0);
@@ -958,6 +1020,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         float product4 = (value7 * g_atlasDescHM.tex.z + g_atlasDescHM.tex.w + 0.5) * g_atlasDescHM.tex.y;
         float sum3 = (value7 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w;
         float sum4 = (value8 + 1.0) * g_atlasDescHM.tex.z - g_atlasDescHM.tex.w - 0.5;
+
         value9 = max(value5 * 0.2
             + tex2Dlod(atlasTilesHMSampler,
             float4(float2(lerp(product3, sum4 * g_atlasDescHM.tex.x, sum2.x),
@@ -967,11 +1030,13 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         value9 = sum.y;
     }
+
     float2 gradientX = ddx(sum.xz);
     float gradientX1 = ddx(value9);
     float gradientY = ddy(value9);
     float2 gradientY1 = ddy(sum.xz);
     float2 value11;
+
     if (condition.y)
     {
         float3 direction = normalize(float3(gradientX1 * gradientY1.y - gradientX.y * gradientY, gradientX.y
@@ -982,6 +1047,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         float product5 = value10 * value10;
         float3 product6 = direction
             * (value10 * product5 * g_asmDerivedFovBias * 0.175 + min(max((vectorLength - 1000.0) * 0.005, 0.0), 2.0));
+
         value11 = product6.xz + sum.xz;
         value9 += product6.y;
     }
@@ -989,16 +1055,20 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         value11 = sum.xz;
     }
+
     if (condition.z)
     {
         float3 product7 = -g_invViewMat[2].xyz * (gBufferChannel0Sample.x * 20.0 - 10.0);
+
         value9 += product7.y;
         value11 += product7.xz;
     }
+
     float3 transformed = mul(float4(float3(value11.x, value9, value11.y), 1.0), g_asmDistantIndexTexMat).xyz;
     float3 transformed1 = mul(float4(float3(value11.x, value9, value11.y), 1.0), g_asmIndexTexMat).xyz;
     float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(transformed1.xy, 0.0, 0.0));
     float blended;
+
     if (value4 != 3 && asmIndexTextureSample.w != 0.0 && transformed1.z < g_params.w)
     {
         float4 asmIndexTextureSample1 = tex2Dlod(g_asmIndexSampler, float4(transformed1.xy, 0.0, 3.0));
@@ -1009,14 +1079,17 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         float value12 = 0.0 < asmIndexTextureSample1.w
             ? saturate(sum7 - tex2Dlod(g_asmDemSampler, float4(product8 + sum6, 0.0, 0.0)).x) : 0.0;
         float value13;
+
         if (Filter == 4)
         {
             float4 layerIndexSample = tex2Dlod(g_layerIndexSampler, float4(transformed1.xy, 0.0, g_params.z));
             float2 sum8 = floor(abs(layerIndexSample.w)) * g_asmParams.xy * transformed1.xy + layerIndexSample.xy;
             float sum9 = transformed1.z + layerIndexSample.z;
+
             value13 = 0.0 < layerIndexSample.w
                 ? saturate(sum9 - tex2Dlod(g_asmDemSampler, float4(product8 + sum8, 0.0, 0.0)).x) : 0.0;
         }
+
         if (0.0 < value12)
         {
             float value14 = frac(abs(asmIndexTextureSample.w));
@@ -1026,6 +1099,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             float value19 = floor(value15 * 3.0);
             float sum11 = value15 * 3.0 - value19;
             float value21;
+
             if (0.001 < sum11)
             {
                 float4 asmIndexTextureSample2 = tex2Dlod(g_asmIndexSampler,
@@ -1050,6 +1124,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
                     sum13) * 0.110858 + (asmDepthAtlasTextureSample1 * 0.110858 + sum14));
                 float asmDepthAtlasTextureSample2 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, factor2.zy, sum13);
                 float factor3 = saturate(sum12.y - product9.y * 0.84);
+
                 value21 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                     float2(factor2.x, factor3), sum13) * 0.11105
                     + (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
@@ -1059,7 +1134,9 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             {
                 value21 = 1.0;
             }
+
             float value22;
+
             if (sum11 < 0.999)
             {
                 float4 asmIndexTextureSample3 = tex2Dlod(g_asmIndexSampler, float4(transformed1.xy, 0.0, value19));
@@ -1083,6 +1160,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
                     sum17) * 0.110858 + (asmDepthAtlasTextureSample4 * 0.110858 + sum18));
                 float asmDepthAtlasTextureSample5 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, factor6.zy, sum17);
                 float factor7 = saturate(sum16.y - product10.y * 0.84);
+
                 value22 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                     float2(factor6.x, factor7), sum17) * 0.11105
                     + (g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
@@ -1092,12 +1170,15 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             {
                 value22 = 1.0;
             }
+
             blended = lerp(value22, value21, sum11);
+
             if (Filter == 4)
             {
                 float value16 = max(saturate(g_params.x * value13 + g_params.y), sum10);
                 float value18 = min(value16 * 10.0 + 0.5, 1.0);
                 float value20 = floor(value16 * 3.0);
+
                 if (0.0 < blended * value13)
                 {
                     float4 layerIndexSample1 = tex2Dlod(g_layerIndexSampler, float4(transformed1.xy, 0.0, value20));
@@ -1152,6 +1233,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
                         sum26) * 0.11105 + (asmDepthAtlasTextureSample10 * 0.110858 + sum27));
                     float factor15 = saturate(product15 + sum25.y);
                     float asmDepthAtlasTextureSample11 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, float2(factor14.z, factor15), sum26);
+
                     blended = min(blended, lerp(sum24,
                         g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                         float2(factor14.x, factor15), sum26) * 0.11105
@@ -1163,10 +1245,12 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
         {
             blended = 1.0;
         }
+
         if (BlendInDistantShadows)
         {
             float value23 = frac(abs(asmIndexTextureSample1.w));
             float sum29 = value23 * 2.0;
+
             if (0.0 < value23)
             {
                 float4 asmDistantIndexTextureSample = tex2Dlod(g_asmDistantIndexSampler,
@@ -1192,6 +1276,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
                 float asmDepthAtlasTextureSample14 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, factor18.zy, sum31);
                 float factor19 = saturate(sum30.y - g_asmParams.y * 0.84);
                 float asmDepthAtlasTextureSample15 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, float2(factor18.z, factor19), sum31);
+
                 blended = condition1 ? lerp(blended,
                     g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                     float2(factor18.x, factor19), sum31) * 0.11105
@@ -1203,6 +1288,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     else
     {
         float4 asmDistantIndexTextureSample1 = tex2Dlod(g_asmDistantIndexSampler, float4(transformed.xy, 0.0, 0.0));
+
         if (asmDistantIndexTextureSample1.w != 0.0)
         {
             float2 sum34 = floor(abs(asmDistantIndexTextureSample1.w)) * g_asmParams.xy * transformed.xy
@@ -1224,6 +1310,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             float factor23 = saturate(sum34.y - g_asmParams.y * 0.84);
             float asmDepthAtlasTextureSample19 = g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared, float2(factor22.z, factor23), sum35);
             float value24 = frac(abs(asmDistantIndexTextureSample1.w));
+
             blended = lerp(g_asmDepthAtlasTexture.SampleCmpLevelZero(SS_ASMDEPTHATLASSAMPLERLINEAR_shared,
                 float2(factor22.x, factor23), sum35) * 0.11105
                 + (asmDepthAtlasTextureSample19 * 0.11105 + (asmDepthAtlasTextureSample18 * 0.11105 + sum37)), 1.0,
@@ -1234,10 +1321,14 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             blended = 1.0;
         }
     }
+
     float2 factor24 = saturate((abs((transformed.xy + g_asmCoverageOffset.xy) * g_asmCoverageOffset.z * 2.0 - 1.0)
         - 0.75) * 4.0);
+
     output.sv_target0.xzw = float3(0.0, saturate(1.0 - max(factor24.y, factor24.x) - blended), 0.0);
+
     float product17;
+
     if (CloudsShadowMode != 0)
     {
         product17 = tex2Dlod(g_cloudsShadowMap0SmlSampler,
@@ -1248,6 +1339,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
     {
         output.sv_target0.y = 0.0;
     }
+
     if (CloudsShadowMode == 1)
     {
         output.sv_target0.y = saturate(product17);
@@ -1259,6 +1351,7 @@ PS_OUTPUT fxo_entry6(VS_OUTPUT_1 input, uniform bool BlendInDistantShadows, unif
             float4(mul(float4(float3(value11.x, value9, value11.y), 1.0), g_cloudsShadowProjMat1).xy, 0.0, 0.0)).w
             * g_cloudsShadowParams.y);
     }
+
     return output;
 }
 

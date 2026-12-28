@@ -449,6 +449,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float value9, value10;
     float3 value12, value13, value14, transformed;
     float4 value11;
+
     if (g_VATmode == 1)
     {
         float sum = float(input.normal0 & 255u) * 0.007874016 - 1.0;
@@ -498,6 +499,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
         float product8 = product5.y * sum27;
         float sum28 = product5.y * sum26 - product5.z * sum25;
         float sum29 = product5.z * sum27 - product5.x * sum26;
+
         transformed = mul(float4(lerp(posTextureSample1.xyz, posTextureSample.xyz, value1) * 0.01
             + ((product5.yzx * sum14.zxy - sum14.yzx * product5.zxy) * 2.0 + input.position0.xyz), 1.0), g_world).xyz;
         value9 = input.texcoord0.x * g_scaleU + g_offsetU;
@@ -513,12 +515,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     else
     {
         transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
+
         float value3 = float(input.normal0 >> 8u & 255u);
         float value4 = float(input.normal0 >> 16u & 255u);
         float value5 = float(input.tangent0 >> 8u & 255u);
         float value6 = float(input.tangent0 >> 16u & 255u);
         float value7 = float(input.binormal0 >> 8u & 255u);
         float value8 = float(input.binormal0 >> 16u & 255u);
+
         value9 = input.texcoord0.x * g_scaleU + g_offsetU;
         value11 = mul(float4(transformed, 1.0), g_viewProjMat);
         value12 = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value3 * 0.007874016 - 1.0,
@@ -529,12 +533,14 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
             value8 * 0.007874016 - 1.0), (float3x3)g_world));
         value10 = input.texcoord0.y * g_scaleV + g_offsetV;
     }
+
     output.sv_position0 = value11;
     output.normal0 = value12;
     output.tangent0 = value13;
     output.texcoord5 = value14;
     output.texcoord0 = float4(input.texcoord0, value9, value10);
     output.texcoord3 = transformed;
+
     return output;
 }
 
@@ -542,26 +548,32 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input6 : SV_IsFrontFace, uniform bool
     uniform bool DitherTestEnable, uniform bool WriteGBufferVelocity)
 {
     PS_OUTPUT output;
+
     output.sv_target3 = 0.0;
     output.sv_target4 = 0.0;
+
     if (DitherTestEnable)
     {
         float4 ditherTextureSample = tex2Dlod(g_ditherTextureSampler,
             float4(input.sv_position0.xy * 0.0078125, 0.0, 0.0));
         float value = frac(g_time.z * 1.618034 + ditherTextureSample.x);
         float value1 = min(value, 1.0 - value);
+
         if (g_ditherCoeff * 0.01
             - min(max(0.0 != g_TAAParams2.y ? value1 * 2.0 : ditherTextureSample.x, 0.0001), 0.9999) < 0.0)
         {
             discard;
         }
     }
+
     bool value8, value7;
     float value9, value4, value5, value6, value11, value10;
     float3 product, diffuseMapXyz, value3;
+
     if (g_PixelShaderMode == 0)
     {
         product = (input6 ? 1.0 : -1.0) * input.normal0;
+
         float4 product1 = albedoHeightTile0.Sample(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, input.texcoord0.zw)
             * g_tile0Tint;
         float4 product2 = albedoHeightTile1.Sample(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, input.texcoord0.zw)
@@ -580,6 +592,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input6 : SV_IsFrontFace, uniform bool
         float value2, albedoHeightTile0W;
         float2 metallicAOTile0Xy;
         float3 normalGlossSpecTile0Xyw;
+
         if (factor2 < factor && factor1 < factor)
         {
             value2 = product1.w;
@@ -610,6 +623,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input6 : SV_IsFrontFace, uniform bool
             metallicAOTile0Xy = metallicAOTile2.SampleGrad(SS_FILTER_TAA_AUTO_ADDRESS_WRAP_shared, input.texcoord0.zw,
                 gradientX, gradientY).xy;
         }
+
         float sum1 = factor + 0.0;
         float sum2 = factor1 + 0.0;
         float sum3 = factor2 + 0.01;
@@ -638,6 +652,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input6 : SV_IsFrontFace, uniform bool
         float factor3 = saturate(sum6 * 10.0);
         float product14 = dirtMapSample.w
             * saturate((sum6 * sum6 - lerp(sum7, value2, factor3)) * (g_dirtColor.w * 6.0) + sum6 * sum6);
+
         if (AlphaTestEnable)
         {
             if (1.0 - float(alphaReference) * 0.003921569 < 0.0)
@@ -645,6 +660,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input6 : SV_IsFrontFace, uniform bool
                 discard;
             }
         }
+
         value4 = 1.0;
         value5 = 1.0 - blendMaskSample.w * metallicAOTile0Xy.y;
         value6 = dynamicObject ? 5.0 : 4.0;
@@ -673,13 +689,16 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input6 : SV_IsFrontFace, uniform bool
         value11 = 0.0;
         value10 = 0.0;
     }
+
     float2 metallicGlossMapXy;
+
     if (g_PixelShaderMode == 1)
     {
         float4 normalMapSample = normalMap.Sample(SS_FILTER_AUTO_ADDRESS_AUTO_shared, input.texcoord0.xy);
         float sum8 = (g_useNormalPackDXT1 ? normalMapSample.x : normalMapSample.w) * 2.0 - 1.0;
         float sum9 = normalMapSample.y * 2.0 - 1.0;
         float sum10 = 1.0 - min(dot(float2(sum8, sum9), float2(sum8, sum9)), 1.0);
+
         value4 = 0.0;
         value5 = 0.0;
         value6 = dynamicObject ? 5.0 : 4.0;
@@ -695,11 +714,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input6 : SV_IsFrontFace, uniform bool
     {
         metallicGlossMapXy = float2(value9, value10);
     }
+
     float sum11 = value4 * 8.0 + value6;
     float value12 = value7 ? sum11 + 128.0 : sum11;
+
     output.sv_target0 = float4(metallicGlossMapXy.yx, value11, (value8 ? value12 + 64.0 : value12) * 0.003921569);
     output.sv_target1 = float4(value3 * 0.5 + 0.5, value5);
     output.sv_target2 = float4(diffuseMapXyz, 0.0);
+
     return output;
 }
 
@@ -708,6 +730,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     VS_OUTPUT_1 output;
     float3 transformed;
     float4 value3;
+
     if (g_VATmode == 1)
     {
         bool condition = g_Loop == 1;
@@ -730,6 +753,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
         float4 value2 = dot(sum4.xyyw, sum3.xyyw) >= 0.0 ? product4 + product3 : product4 - product3;
         float4 product5 = 1.0 / length(value2) * value2;
         float3 sum5 = sum * product5.w + (product5.yzx * sum.zxy - sum.yzx * product5.zxy);
+
         transformed = mul(float4(lerp(posTextureSample1.xyz, posTextureSample.xyz, value1) * 0.01
             + ((product5.yzx * sum5.zxy - sum5.yzx * product5.zxy) * 2.0 + input.position0.xyz), 1.0), g_world).xyz;
         value3 = mul(float4(transformed, 1.0), g_viewProjMat);
@@ -739,6 +763,7 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
         transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
         value3 = mul(float4(transformed, 1.0), g_viewProjMat);
     }
+
     if (ShadowAlgo == 0)
     {
         output.sv_position0.z = (g_shadowAlgoParams.x + 0.0001) * value3.w + value3.z;
@@ -747,8 +772,10 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.sv_position0.z = value3.z;
     }
+
     output.sv_position0.xyw = value3.xyw;
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
+
     if (ShadowAlgo != 3)
     {
         output.texcoord1.xyz = 0.0;
@@ -757,7 +784,9 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input, uniform int ShadowAlgo)
     {
         output.texcoord1.xyz = mul(float4(transformed, 1.0), g_asmIndexTexMat).xyz;
     }
+
     output.texcoord1.w = value3.z;
+
     return output;
 }
 
@@ -765,6 +794,7 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
     uniform int ShadowAlgo)
 {
     PS_OUTPUT_1 output;
+
     if (ShadowAlgo <= 1)
     {
         output.sv_target0 = input.texcoord1.w;
@@ -773,6 +803,7 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
     {
         output.sv_target0 = min(max(abs(ddy(input.texcoord1.w)), abs(ddx(input.texcoord1.w))), 1.0);
     }
+
     if (DitherTestEnable)
     {
         if (g_ditherCoeff * 0.01
@@ -782,18 +813,21 @@ PS_OUTPUT_1 fxo_entry3(VS_OUTPUT_1 input, uniform bool AlphaTestEnable, uniform 
             discard;
         }
     }
+
     if (ShadowAlgo == 3)
     {
         float4 asmIndexTextureSample = tex2Dlod(g_asmIndexSampler, float4(input.texcoord1.xy, 0.0, 2.0));
         float2 sum = floor(abs(asmIndexTextureSample.w)) * g_asmParams.xy * input.texcoord1.xy
             + asmIndexTextureSample.xy;
         float sum1 = asmIndexTextureSample.z + input.texcoord1.z;
+
         if (sum1 < tex2Dlod(g_asmDemSampler, float4(g_asmParams.xy * 0.5 + sum, 0.0, 0.0)).x + 0.004
             && 0.0 < asmIndexTextureSample.w)
         {
             discard;
         }
     }
+
     return output;
 }
 

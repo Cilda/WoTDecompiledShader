@@ -295,11 +295,13 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz
         - ((g_cameraDirsWS[2].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.x
         + (g_cameraDirsWS[1].xyz - g_cameraDirsWS[0].xyz) * g_TAAParams.y);
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -316,18 +318,23 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool BUseAlphaBlend)
     float product2 = dot(srcMapSample, fxo_table1_0[value.y]) * g_visibilityMask.y;
     float product3 = dot(srcMapSample, fxo_table1_0[value.z]) * g_visibilityMask.z;
     float2 product4 = g_ranges.xy * 0.003921569;
+
     if (BUseAlphaBlend)
     {
         float3 product1 = (1.0 - srcMapSample.w) * g_backColor.xyz;
+
         product = product * srcMapSample.w + product1.x;
         product3 = product3 * srcMapSample.w + product1.z;
         product2 = product2 * srcMapSample.w + product1.y;
     }
+
     float dotProduct = dot(float3(product, product2, product3), float3(0.2125, 0.7154, 0.0721));
     bool condition = product4.y < dotProduct;
     bool condition1 = dotProduct < product4.x;
+
     output.sv_target0 = float4(condition1 ? 0.0 : condition ? 1.0 : product, condition1 ? 0.0 : condition ? 0.0
         : product2, condition1 ? 1.0 : condition ? 0.0 : product3, 0.0);
+
     return output;
 }
 
@@ -344,21 +351,26 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input, uniform bool BUseAlphaBlend)
     float product2 = dot(srcMapSample, fxo_table2_0[value.y]) * g_visibilityMask.y;
     float product3 = dot(srcMapSample, fxo_table2_0[value.z]) * g_visibilityMask.z;
     float4 product4 = g_ranges * 0.003921569;
+
     if (BUseAlphaBlend)
     {
         float3 product1 = (1.0 - srcMapSample.w) * g_backColor.xyz;
+
         product = product * srcMapSample.w + product1.x;
         product3 = product3 * srcMapSample.w + product1.z;
         product2 = product2 * srcMapSample.w + product1.y;
     }
+
     float dotProduct = dot(float3(product, product2, product3), float3(0.2125, 0.7154, 0.0721));
     bool condition = product4.w < dotProduct;
     float value1 = condition ? 1.0 : product;
     float value2 = condition ? 0.0 : product2;
     bool condition1 = dotProduct < product4.x;
     bool condition2 = product4.z >= dotProduct && dotProduct >= product4.y;
+
     output.sv_target0 = float4(condition1 ? 0.0 : condition2 ? 1.0 : value1, condition1 ? 0.0 : condition2 ? 1.0
         : value2, condition1 ? 1.0 : condition2 ? 0.0 : condition ? 0.0 : product3, 0.0);
+
     return output;
 }
 

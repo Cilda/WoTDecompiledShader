@@ -429,6 +429,8 @@ Texture2D g_cascadeTM0;
 Texture2D g_cascadeTM1;
 Texture2D g_outlandTileAtlas;
 
+#define FXO_MAXANISOTROPY(x0) (x0 == 1) ? 1 : (x0 == 6) ? 2 : (x0 == 7) ? 4 : (x0 == 8) ? 8 : 16
+
 sampler atlasIndirectHMSampler = sampler_state
 {
     Texture = g_atlasIndirectHM;
@@ -574,7 +576,7 @@ sampler g_vtAtlas0TextureSmlOrigSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -589,7 +591,7 @@ sampler g_vtAtlas0TextureSmlShiftSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -634,7 +636,7 @@ sampler g_vtSlowCacheAtlas0TextureSmlOrigSampler = sampler_state
         MinFilter = (g_vtColorPassFilter == 1) ? LINEAR : ANISOTROPIC;
         MagFilter = LINEAR;
         MipFilter = LINEAR;
-        MaxAnisotropy = (g_vtColorPassFilter == 1) ? 1 : (g_vtColorPassFilter == 6) ? 2 : (g_vtColorPassFilter == 7) ? 4 : (g_vtColorPassFilter == 8) ? 8 : 16;
+        MaxAnisotropy = FXO_MAXANISOTROPY(g_vtColorPassFilter);
         MipLODBias = 0.0;
     };
 };
@@ -677,16 +679,20 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float product1 = value4.y * (value3.y * (value3.x * value4.x));
     float4 value5 = condition2 ? g_cascadeDesc[1].bound : condition ? g_cascadeDesc[0].bound : 0.0;
     float cascadeHM0X;
+
     if (!((condition2 ? (product1 * product1 == 0.0 ? 2 : 1) : value2) != 0))
     {
         float2 ratio = (sum1 - value5.xy) / (value5.zw - value5.xy);
+
         cascadeHM0X = tex2Dlod(cascadeHM0Sampler, float4(float2(ratio.x, 1.0 - ratio.y), 0.0, 0.0)).x;
     }
     else
     {
         float2 ratio1 = (sum1 - value5.xy) / (value5.zw - value5.xy);
+
         cascadeHM0X = tex2Dlod(cascadeHM1Sampler, float4(float2(ratio1.x, 1.0 - ratio1.y), 0.0, 0.0)).x;
     }
+
     float4 transformed = mul(float4(float3(sum1.x, cascadeHM0X, sum1.y), 1.0), g_viewProjMat);
     float4 factor = saturate((sum1.xyxy - g_fogParams.m_innerBB) * g_fogParams.m_outerBB);
     float2 value6 = max(factor.yw, factor.xz);
@@ -709,10 +715,12 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float2 value10 = max(sum1 - value9.xy, 0.0);
     float2 value11 = max(value9.zw - sum1, 0.0);
     float product4 = value11.y * (value10.y * (value11.x * value10.x));
+
     output.sv_position0 = float4(transformed.xy, product4 * product4 == 0.0 ? -10000.0 : transformed.z, transformed.w);
     output.texcoord0 = float3(sum1.x, cascadeHM0X, sum1.y);
     output.texcoord4 = float4(condition3 ? product3 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product3, condition3 ? sum4 * g_localFogForwardParams.w : sum4);
+
     return output;
 }
 
@@ -743,6 +751,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     bool condition3 = value6 != 0u;
     float cascadeNM0X, value7;
     float2 sum2;
+
     if (!condition3)
     {
         sum2 = cascadeNM0Sample.yw * 2.0 - 1.0;
@@ -755,8 +764,10 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         cascadeNM0X = cascadeNM1Sample.x;
         value7 = sqrt(1.0 - min(dot(sum2.yx, sum2.yx), 1.0));
     }
+
     float value23, value25, value22, value24;
     int value29, value26, value27, value28;
+
     if (!condition3)
     {
         float product2 = ratio.x * g_cascadeTMSize.x;
@@ -782,6 +793,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float value14 = frac(product3);
         float sum7 = 1.0 - value14;
         float sum8 = 1.0 - value13;
+
         value23 = value10 * 0.003921569 * (value13 * sum7);
         value29 = int(sum6 - floor(sum6 * 0.0625) * 16.0);
         value25 = value12 * 0.003921569 * (value14 * value13);
@@ -816,6 +828,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         float value21 = frac(product7);
         float sum13 = 1.0 - value21;
         float sum14 = 1.0 - value20;
+
         value23 = value17 * 0.003921569 * (value20 * sum13);
         value29 = int(sum12 - floor(sum12 * 0.0625) * 16.0);
         value25 = value19 * 0.003921569 * (value21 * value20);
@@ -825,6 +838,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         value28 = int(sum11 - floor(sum11 * 0.0625) * 16.0);
         value24 = value18 * 0.003921569 * (value21 * sum14);
     }
+
     int value30 = value26 / 2;
     int value31 = value26 % 2 << 1;
     float dotProduct = dot(g_outlandTileLayout.tileOffset[value30].xz, fxo_table1_0[value31]);
@@ -868,9 +882,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
         * (saturate(dot(-g_sunLight.m_dir.xzy, float3(sum2.yx, value7))) * g_sunLight.m_color.xyz);
     float sum16 = product16.x + max(dot(g_sh9[0].wzyx, float4(sum2.yx, value7, 1.0)), 0.0001);
     float sum17 = product16.y + max(dot(g_sh9[1].wzyx, float4(sum2.yx, value7, 1.0)), 0.0001);
+
     output.sv_target0 = float4(sum15.x * sum16 * input.texcoord4.w + input.texcoord4.x, sum15.y * sum17
         * input.texcoord4.w + input.texcoord4.y, sum15.z * (product16.z + value38) * input.texcoord4.w
         + input.texcoord4.z, 1.0);
+
     return output;
 }
 
@@ -894,26 +910,33 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
     float4 value5 = condition2 ? g_cascadeDesc[1].bound : condition ? g_cascadeDesc[0].bound : 0.0;
     int value6 = condition2 ? (product1 * product1 == 0.0 ? 2 : 1) : value2;
     float cascadeHM0X;
+
     if (value6 == 0)
     {
         float2 ratio = (sum1 - value5.xy) / (value5.zw - value5.xy);
+
         cascadeHM0X = tex2Dlod(cascadeHM0Sampler, float4(float2(ratio.x, 1.0 - ratio.y), 0.0, 0.0)).x;
     }
     else
     {
         float2 ratio1 = (sum1 - value5.xy) / (value5.zw - value5.xy);
+
         cascadeHM0X = tex2Dlod(cascadeHM1Sampler, float4(float2(ratio1.x, 1.0 - ratio1.y), 0.0, 0.0)).x;
     }
+
     float2 sum3 = value5.zw - value5.xy;
     float product2 = min(sum3.y, sum3.x) * 0.1;
     float2 value7 = min(condition2 ? value4 : condition ? value1 : 0.0, condition2 ? value3 : condition ? value : 0.0);
     float product3 = (1.0 - min(min(value7.y, value7.x) / product2, 1.0)) * (g_cascadesCount != 0 ? 1.0 : 0.0);
+
     if (value6 + 1 < g_cascadesCount && 0.0 < product3)
     {
         float2 ratio2 = sum2 / (g_cascadeDesc[1].bound.zw - g_cascadeDesc[1].bound.xy);
+
         cascadeHM0X = lerp(cascadeHM0X,
             tex2Dlod(cascadeHM1Sampler, float4(float2(ratio2.x, 1.0 - ratio2.y), 0.0, 0.0)).x, product3);
     }
+
     float4 transformed = mul(float4(float3(sum1.x, cascadeHM0X, sum1.y), 1.0), g_viewProjMat);
     float4 factor = saturate((sum1.xyxy - g_fogParams.m_innerBB) * g_fogParams.m_outerBB);
     float2 value8 = max(factor.yw, factor.xz);
@@ -936,10 +959,12 @@ VS_OUTPUT fxo_entry2(VS_INPUT input)
     float2 value12 = max(sum1 - value11.xy, 0.0);
     float2 value13 = max(value11.zw - sum1, 0.0);
     float product6 = value13.y * (value12.y * (value13.x * value12.x));
+
     output.sv_position0 = float4(transformed.xy, product6 * product6 == 0.0 ? -10000.0 : transformed.z, transformed.w);
     output.texcoord0 = float3(sum1.x, cascadeHM0X, sum1.y);
     output.texcoord4 = float4(condition3 ? product5 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product5, condition3 ? sum6 * g_localFogForwardParams.w : sum6);
+
     return output;
 }
 
@@ -1082,6 +1107,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
         + dot(g_outlandTileLayout.tileOffset[value36].yw, fxo_table3_0[value43 - 1])));
     float cascadeNM0X;
     float3 value46;
+
     if (1 < g_cascadesCount && 0.0 < product11)
     {
         float2 sum18 = cascadeNM1Sample.yw * 2.0 - 1.0;
@@ -1096,6 +1122,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
         float dotProduct3 = dot(float4(product18, product19, product20, product21), float4(1.0, 1.0, 1.0, 1.0));
         float ratio4 = product18 / dotProduct3;
         float ratio5 = product19 / dotProduct3;
+
         sum11 = lerp(sum11, outlandTileAtlasSample7.xyz * (product21 / dotProduct3)
             + (outlandTileAtlasSample6.xyz * (product20 / dotProduct3)
             + (outlandTileAtlasSample4.xyz * ratio4 + ratio5 * outlandTileAtlasSample5.xyz)), product11);
@@ -1108,13 +1135,16 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT input)
         cascadeNM0X = cascadeNM0Sample.x;
         value46 = float3(sum4.yx, value);
     }
+
     float value47 = max(dot(g_sh9[2].wzyx, float4(value46, 1.0)), 0.0001);
     float3 product22 = cascadeNM0X * (saturate(dot(-g_sunLight.m_dir.xzy, value46)) * g_sunLight.m_color.xyz);
     float sum21 = product22.x + max(dot(g_sh9[0].wzyx, float4(value46, 1.0)), 0.0001);
     float sum22 = product22.y + max(dot(g_sh9[1].wzyx, float4(value46, 1.0)), 0.0001);
+
     output.sv_target0 = float4(sum11.x * sum21 * input.texcoord4.w + input.texcoord4.x, sum11.y * sum22
         * input.texcoord4.w + input.texcoord4.y, sum11.z * (product22.z + value47) * input.texcoord4.w
         + input.texcoord4.z, 1.0);
+
     return output;
 }
 
@@ -1159,10 +1189,12 @@ VS_OUTPUT fxo_entry4(VS_INPUT input)
     float sum8 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product5 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = float4(transformed.xy, product2 * product2 == 0.0 ? -10000.0 : transformed.z, transformed.w);
     output.texcoord0 = float3(sum1.x, atlasTilesHMSample.x, sum1.y);
     output.texcoord4 = float4(condition ? product5 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product5, condition ? sum8 * g_localFogForwardParams.w : sum8);
+
     return output;
 }
 
@@ -1173,10 +1205,12 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     bool2 condition;
     float dotProduct, dotProduct1, dotProduct2, dotProduct3, value1;
     float2 gradientY, gradientX, sum2, sum;
+
     if (VtSingleIndirectionTex)
     {
         float2 transformed = mul(float4(input.texcoord0, 1.0), g_vtFrustum0IndirectionTexMat).xy;
         float2 product = transformed * g_vtFrustum0Params.x;
+
         gradientX = ddx(product);
         gradientY = ddy(product);
         dotProduct = dot(gradientY, gradientY);
@@ -1186,19 +1220,25 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     else
     {
         float4 transformed1 = mul(float4(input.texcoord0, 1.0), g_vtFrustum1IndirectionTexMat);
+
         sum = transformed1.xy - floor(transformed1.xy);
+
         float2 product1 = transformed1.xy * g_vtFrustum1Params.x;
+
         gradientY = ddx(product1);
         gradientX = ddy(product1);
         dotProduct2 = dot(gradientY, gradientY);
         dotProduct3 = dot(gradientX, gradientX);
         condition = transformed1.zw == saturate(transformed1.zw);
+
         if (VtColorPassFilter != 1)
         {
             value1 = log2(min(dotProduct3, dotProduct2));
         }
     }
+
     float value;
+
     if (VtColorPassFilter != 1 && VtSingleIndirectionTex)
     {
         value1 = log2(min(dotProduct, dotProduct1));
@@ -1207,45 +1247,57 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     {
         value = log2(max(dotProduct3, dotProduct2));
     }
+
     if (VtSingleIndirectionTex)
     {
         value = log2(max(dotProduct, dotProduct1));
     }
+
     float sum1 = max(value * 0.5 - 0.5, 0.0);
+
     if (VtColorPassFilter != 1)
     {
         sum1 -= min(sum1 - max(value1 * 0.5 - 0.5, 0.0), VtColorPassFilter == 6 ? 1.0 : VtColorPassFilter == 7 ? 2.0
             : VtColorPassFilter == 8 ? 3.0 : 4.0);
     }
+
     float value3;
     float4 vtFrustum0IndirectionTextureSample, vtFrustum1IndirectionTextureXyzw;
+
     if (!VtSingleIndirectionTex)
     {
         if (condition.y && condition.x && sum1 < g_vtFrustum1Params.y)
         {
             float value4 = floor(sum1);
+
             vtFrustum1IndirectionTextureXyzw = tex2Dlod(g_vtIndirectionTexture1Sampler, float4(sum, 0.0, value4));
         }
         else
         {
             vtFrustum1IndirectionTextureXyzw = 0.0;
         }
+
         if (vtFrustum1IndirectionTextureXyzw.w == 0.0)
         {
             float2 transformed2 = mul(float4(input.texcoord0, 1.0), g_vtFrustum0IndirectionTexMat).xy;
+
             sum = transformed2 - floor(transformed2);
             vtFrustum1IndirectionTextureXyzw = tex2Dlod(g_vtIndirectionTexture0Sampler,
                 float4(sum, 0.0, floor(sum1 - g_vtFrustum1Params.y)));
         }
+
         value3 = frac(abs(vtFrustum1IndirectionTextureXyzw.w));
     }
     else
     {
         float value2 = floor(sum1);
+
         vtFrustum0IndirectionTextureSample = tex2Dlod(g_vtIndirectionTexture0Sampler, float4(sum2, 0.0, value2));
         value3 = frac(abs(vtFrustum0IndirectionTextureSample.w));
     }
+
     float vtFrustum0IndirectionTextureZ;
+
     if (!VtSingleIndirectionTex)
     {
         vtFrustum0IndirectionTextureZ = vtFrustum1IndirectionTextureXyzw.z;
@@ -1254,18 +1306,23 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     {
         vtFrustum0IndirectionTextureZ = vtFrustum0IndirectionTextureSample.z;
     }
+
     float factor = saturate(frac((g_vtParams.x + 65536.0 - vtFrustum0IndirectionTextureZ) * 0.000015259022)
         * g_vtParams.y * g_vtParams.z);
     float product2;
     float2 value5, product5;
+
     if (VtColorPassFilter != 1)
     {
         product2 = value3 * 16.0;
+
         if (!VtUseSlowAndFastCaches)
         {
             float2 product3 = exp2(-product2) * g_vtAtlas0Params.xy;
             float2 product4 = gradientY * product3;
+
             product5 = gradientX * product3;
+
             if (!VtSingleIndirectionTex)
             {
                 value5 = product4;
@@ -1277,8 +1334,10 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
             }
         }
     }
+
     float2 value6;
     float3 vtAtlas0TextureXyz;
+
     if (!VtUseSlowAndFastCaches)
     {
         if (!VtSingleIndirectionTex)
@@ -1298,6 +1357,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         {
             float2 sum3 = floor(abs(vtFrustum0IndirectionTextureSample.w)) * g_vtSlowCacheAtlas0Params.xy * sum2
                 + vtFrustum0IndirectionTextureSample.xy;
+
             vtAtlas0TextureXyz = tex2Dlod(g_vtSlowCacheAtlas0TextureSmlOrigSampler,
                 float4(sum3, 0.0, min(1.0 - factor + max(sum1 - value3 * 16.0, 0.0), 1.0))).xyz;
         }
@@ -1306,9 +1366,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
             float2 sum4 = floor(abs(vtFrustum0IndirectionTextureSample.w)) * g_vtAtlas0Params.xy * sum2
                 + vtFrustum0IndirectionTextureSample.xy;
             float2 product7, product8;
+
             if (VtColorPassFilter != 1)
             {
                 float2 product6 = exp2(-product2) * g_vtAtlas0Params.xy;
+
                 product7 = gradientX * product6;
                 product8 = gradientY * product6;
             }
@@ -1317,6 +1379,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
                 vtAtlas0TextureXyz = tex2Dlod(g_vtAtlas0TextureSmlOrigSampler,
                     float4(sum4, 0.0, min(1.0 - factor + max(sum1 - value3 * 16.0, 0.0), 1.0))).xyz;
             }
+
             if (VtColorPassFilter != 1)
             {
                 vtAtlas0TextureXyz = lerp(tex2Dgrad(g_vtAtlas0TextureSmlOrigSampler, sum4, product7, product8).xyz,
@@ -1328,6 +1391,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     {
         float2 sum5 = floor(abs(vtFrustum1IndirectionTextureXyzw.w)) * g_vtSlowCacheAtlas0Params.xy * sum
             + vtFrustum1IndirectionTextureXyzw.xy;
+
         vtAtlas0TextureXyz = tex2Dlod(g_vtSlowCacheAtlas0TextureSmlOrigSampler,
             float4(sum5, 0.0, min(1.0 - factor + max(sum1 - value3 * 16.0, 0.0), 1.0))).xyz;
     }
@@ -1336,9 +1400,11 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         float2 sum6 = floor(abs(vtFrustum1IndirectionTextureXyzw.w)) * g_vtAtlas0Params.xy * sum
             + vtFrustum1IndirectionTextureXyzw.xy;
         float2 product10, product11;
+
         if (VtColorPassFilter != 1)
         {
             float2 product9 = exp2(-product2) * g_vtAtlas0Params.xy;
+
             product10 = gradientY * product9;
             product11 = gradientX * product9;
         }
@@ -1347,12 +1413,14 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
             vtAtlas0TextureXyz = tex2Dlod(g_vtAtlas0TextureSmlOrigSampler,
                 float4(sum6, 0.0, min(1.0 - factor + max(sum1 - value3 * 16.0, 0.0), 1.0))).xyz;
         }
+
         if (VtColorPassFilter != 1)
         {
             vtAtlas0TextureXyz = lerp(tex2Dgrad(g_vtAtlas0TextureSmlOrigSampler, sum6, product10, product11).xyz,
                 tex2Dgrad(g_vtAtlas0TextureSmlShiftSampler, sum6, product10, product11).xyz, factor);
         }
     }
+
     if (!VtUseSlowAndFastCaches)
     {
         if (VtColorPassFilter == 1)
@@ -1366,7 +1434,9 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
                 tex2Dgrad(g_vtAtlas0TextureSmlShiftSampler, value6, value5, product5).xyz, factor);
         }
     }
+
     output.sv_target0 = float4(vtAtlas0TextureXyz * input.texcoord4.w + input.texcoord4.xyz, 1.0);
+
     return output;
 }
 
@@ -1403,16 +1473,20 @@ VS_OUTPUT fxo_entry6(VS_INPUT input)
     float product3 = value7.y * (value6.y * (value7.x * value6.x));
     float4 value8 = condition2 ? g_cascadeDesc[1].bound : condition ? g_cascadeDesc[0].bound : 0.0;
     float cascadeHM0X;
+
     if (!((condition2 ? (product3 * product3 == 0.0 ? 2 : 1) : value5) != 0))
     {
         float2 ratio = (sum1 - value8.xy) / (value8.zw - value8.xy);
+
         cascadeHM0X = tex2Dlod(cascadeHM0Sampler, float4(float2(ratio.x, 1.0 - ratio.y), 0.0, 0.0)).x;
     }
     else
     {
         float2 ratio1 = (sum1 - value8.xy) / (value8.zw - value8.xy);
+
         cascadeHM0X = tex2Dlod(cascadeHM1Sampler, float4(float2(ratio1.x, 1.0 - ratio1.y), 0.0, 0.0)).x;
     }
+
     float2 value9 = min(max(sum1 - g_atlasDescHM.bound.xy, 0.0), max(g_atlasDescHM.bound.zw - sum1, 0.0));
     float value10 = min(value9.y, value9.x);
     float blended = lerp(atlasTilesHMSample.x, cascadeHM0X, (1.0 - min(value10 / g_cascadeTransitionRange, 1.0))
@@ -1439,10 +1513,12 @@ VS_OUTPUT fxo_entry6(VS_INPUT input)
     float2 value15 = max(sum1 - value14.xy, 0.0);
     float2 value16 = max(value14.zw - sum1, 0.0);
     float product6 = value16.y * (value15.y * (value16.x * value15.x));
+
     output.sv_position0 = float4(transformed.xy, product6 * product6 == 0.0 ? -10000.0 : transformed.z, transformed.w);
     output.texcoord0 = float3(sum1.x, blended, sum1.y);
     output.texcoord4 = float4(condition3 ? product5 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product5, condition3 ? sum8 * g_localFogForwardParams.w : sum8);
+
     return output;
 }
 
@@ -1474,6 +1550,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     bool condition4 = value13 != 0u;
     float cascadeNM0X, value14;
     float2 sum5;
+
     if (!condition4)
     {
         sum5 = cascadeNM0Sample.yw * 2.0 - 1.0;
@@ -1486,8 +1563,10 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         cascadeNM0X = cascadeNM1Sample.x;
         value14 = sqrt(1.0 - min(dot(sum5.yx, sum5.yx), 1.0));
     }
+
     float value29, value30, value32, value31;
     int value33, value34, value35, value36;
+
     if (!condition4)
     {
         float product8 = ratio.x * g_cascadeTMSize.x;
@@ -1513,6 +1592,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         float value21 = frac(product9);
         float sum10 = 1.0 - value21;
         float sum11 = 1.0 - value20;
+
         value29 = value16 * 0.003921569 * (sum10 * sum11);
         value33 = int(sum6 - floor(sum6 * 0.0625) * 16.0);
         value30 = value17 * 0.003921569 * (value20 * sum10);
@@ -1547,6 +1627,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         float value28 = frac(product13);
         float sum16 = 1.0 - value28;
         float sum17 = 1.0 - value27;
+
         value29 = value23 * 0.003921569 * (sum16 * sum17);
         value33 = int(sum12 - floor(sum12 * 0.0625) * 16.0);
         value30 = value24 * 0.003921569 * (value27 * sum16);
@@ -1556,6 +1637,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         value36 = int(sum15 - floor(sum15 * 0.0625) * 16.0);
         value31 = value25 * 0.003921569 * (value28 * sum17);
     }
+
     int value37 = value33 / 2;
     int value38 = value33 % 2 << 1;
     float dotProduct4 = dot(g_outlandTileLayout.tileOffset[value37].xz, fxo_table7_0[value38]);
@@ -1607,11 +1689,15 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     bool2 condition;
     float dotProduct, dotProduct1, dotProduct2, dotProduct3, value1;
     float2 sum, gradientY, gradientX, sum1;
+
     if (VtSingleIndirectionTex)
     {
         float2 transformed = mul(float4(input.texcoord0, 1.0), g_vtFrustum0IndirectionTexMat).xy;
+
         sum = transformed - floor(transformed);
+
         float2 product = transformed * g_vtFrustum0Params.x;
+
         gradientX = ddx(product);
         gradientY = ddy(product);
         dotProduct = dot(gradientX, gradientX);
@@ -1620,19 +1706,25 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     else
     {
         float4 transformed1 = mul(float4(input.texcoord0, 1.0), g_vtFrustum1IndirectionTexMat);
+
         sum1 = transformed1.xy - floor(transformed1.xy);
+
         float2 product1 = transformed1.xy * g_vtFrustum1Params.x;
+
         gradientY = ddx(product1);
         gradientX = ddy(product1);
         dotProduct2 = dot(gradientY, gradientY);
         dotProduct3 = dot(gradientX, gradientX);
         condition = transformed1.zw == saturate(transformed1.zw);
+
         if (VtColorPassFilter != 1)
         {
             value1 = log2(min(dotProduct3, dotProduct2));
         }
     }
+
     float value;
+
     if (VtColorPassFilter != 1 && VtSingleIndirectionTex)
     {
         value1 = log2(min(dotProduct1, dotProduct));
@@ -1641,45 +1733,57 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     {
         value = log2(max(dotProduct3, dotProduct2));
     }
+
     if (VtSingleIndirectionTex)
     {
         value = log2(max(dotProduct1, dotProduct));
     }
+
     float sum2 = max(value * 0.5 - 0.5, 0.0);
+
     if (VtColorPassFilter != 1)
     {
         sum2 -= min(sum2 - max(value1 * 0.5 - 0.5, 0.0), VtColorPassFilter == 6 ? 1.0 : VtColorPassFilter == 7 ? 2.0
             : VtColorPassFilter == 8 ? 3.0 : 4.0);
     }
+
     float value3;
     float4 vtFrustum0IndirectionTextureSample, vtFrustum1IndirectionTextureXyzw;
+
     if (!VtSingleIndirectionTex)
     {
         if (condition.y && condition.x && sum2 < g_vtFrustum1Params.y)
         {
             float value4 = floor(sum2);
+
             vtFrustum1IndirectionTextureXyzw = tex2Dlod(g_vtIndirectionTexture1Sampler, float4(sum1, 0.0, value4));
         }
         else
         {
             vtFrustum1IndirectionTextureXyzw = 0.0;
         }
+
         if (vtFrustum1IndirectionTextureXyzw.w == 0.0)
         {
             float2 transformed2 = mul(float4(input.texcoord0, 1.0), g_vtFrustum0IndirectionTexMat).xy;
+
             sum1 = transformed2 - floor(transformed2);
             vtFrustum1IndirectionTextureXyzw = tex2Dlod(g_vtIndirectionTexture0Sampler,
                 float4(sum1, 0.0, floor(sum2 - g_vtFrustum1Params.y)));
         }
+
         value3 = frac(abs(vtFrustum1IndirectionTextureXyzw.w));
     }
     else
     {
         float value2 = floor(sum2);
+
         vtFrustum0IndirectionTextureSample = tex2Dlod(g_vtIndirectionTexture0Sampler, float4(sum, 0.0, value2));
         value3 = frac(abs(vtFrustum0IndirectionTextureSample.w));
     }
+
     float vtFrustum0IndirectionTextureZ;
+
     if (!VtSingleIndirectionTex)
     {
         vtFrustum0IndirectionTextureZ = vtFrustum1IndirectionTextureXyzw.z;
@@ -1688,18 +1792,23 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     {
         vtFrustum0IndirectionTextureZ = vtFrustum0IndirectionTextureSample.z;
     }
+
     float factor = saturate(frac((g_vtParams.x + 65536.0 - vtFrustum0IndirectionTextureZ) * 0.000015259022)
         * g_vtParams.y * g_vtParams.z);
     float product2;
     float2 value6, product5;
+
     if (VtColorPassFilter != 1)
     {
         product2 = value3 * 16.0;
+
         if (!VtUseSlowAndFastCaches)
         {
             float2 product3 = exp2(-product2) * g_vtAtlas0Params.xy;
             float2 product4 = gradientY * product3;
+
             product5 = gradientX * product3;
+
             if (!VtSingleIndirectionTex)
             {
                 value6 = product4;
@@ -1711,8 +1820,10 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
             }
         }
     }
+
     float2 value5;
     float3 vtAtlas0TextureXyz;
+
     if (!VtUseSlowAndFastCaches)
     {
         if (!VtSingleIndirectionTex)
@@ -1732,6 +1843,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         {
             float2 sum22 = floor(abs(vtFrustum0IndirectionTextureSample.w)) * g_vtSlowCacheAtlas0Params.xy * sum
                 + vtFrustum0IndirectionTextureSample.xy;
+
             vtAtlas0TextureXyz = tex2Dlod(g_vtSlowCacheAtlas0TextureSmlOrigSampler,
                 float4(sum22, 0.0, min(1.0 - factor + max(sum2 - value3 * 16.0, 0.0), 1.0))).xyz;
         }
@@ -1740,9 +1852,11 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
             float2 sum23 = floor(abs(vtFrustum0IndirectionTextureSample.w)) * g_vtAtlas0Params.xy * sum
                 + vtFrustum0IndirectionTextureSample.xy;
             float2 product26, product27;
+
             if (VtColorPassFilter != 1)
             {
                 float2 product25 = exp2(-product2) * g_vtAtlas0Params.xy;
+
                 product26 = gradientX * product25;
                 product27 = gradientY * product25;
             }
@@ -1751,6 +1865,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
                 vtAtlas0TextureXyz = tex2Dlod(g_vtAtlas0TextureSmlOrigSampler,
                     float4(sum23, 0.0, min(1.0 - factor + max(sum2 - value3 * 16.0, 0.0), 1.0))).xyz;
             }
+
             if (VtColorPassFilter != 1)
             {
                 vtAtlas0TextureXyz = lerp(tex2Dgrad(g_vtAtlas0TextureSmlOrigSampler, sum23, product26, product27).xyz,
@@ -1762,6 +1877,7 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
     {
         float2 sum24 = floor(abs(vtFrustum1IndirectionTextureXyzw.w)) * g_vtSlowCacheAtlas0Params.xy * sum1
             + vtFrustum1IndirectionTextureXyzw.xy;
+
         vtAtlas0TextureXyz = tex2Dlod(g_vtSlowCacheAtlas0TextureSmlOrigSampler,
             float4(sum24, 0.0, min(1.0 - factor + max(sum2 - value3 * 16.0, 0.0), 1.0))).xyz;
     }
@@ -1770,9 +1886,11 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
         float2 sum25 = floor(abs(vtFrustum1IndirectionTextureXyzw.w)) * g_vtAtlas0Params.xy * sum1
             + vtFrustum1IndirectionTextureXyzw.xy;
         float2 product29, product30;
+
         if (VtColorPassFilter != 1)
         {
             float2 product28 = exp2(-product2) * g_vtAtlas0Params.xy;
+
             product29 = gradientY * product28;
             product30 = gradientX * product28;
         }
@@ -1781,12 +1899,14 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
             vtAtlas0TextureXyz = tex2Dlod(g_vtAtlas0TextureSmlOrigSampler,
                 float4(sum25, 0.0, min(1.0 - factor + max(sum2 - value3 * 16.0, 0.0), 1.0))).xyz;
         }
+
         if (VtColorPassFilter != 1)
         {
             vtAtlas0TextureXyz = lerp(tex2Dgrad(g_vtAtlas0TextureSmlOrigSampler, sum25, product29, product30).xyz,
                 tex2Dgrad(g_vtAtlas0TextureSmlShiftSampler, sum25, product29, product30).xyz, factor);
         }
     }
+
     if (!VtUseSlowAndFastCaches)
     {
         if (VtColorPassFilter == 1)
@@ -1800,10 +1920,12 @@ PS_OUTPUT fxo_entry7(VS_OUTPUT input, uniform int VtColorPassFilter, uniform boo
                 tex2Dgrad(g_vtAtlas0TextureSmlShiftSampler, value5, value6, product5).xyz, factor);
         }
     }
+
     output.sv_target0 = float4(lerp(vtAtlas0TextureXyz.x, sum18.x * sum20, product23) * input.texcoord4.w
         + input.texcoord4.x, lerp(vtAtlas0TextureXyz.y, sum18.y * sum21, product23) * input.texcoord4.w
         + input.texcoord4.y, lerp(vtAtlas0TextureXyz.z, sum18.z * (product24.z + value46), product23)
         * input.texcoord4.w + input.texcoord4.z, 1.0);
+
     return output;
 }
 

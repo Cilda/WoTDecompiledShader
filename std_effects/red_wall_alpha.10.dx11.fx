@@ -460,6 +460,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     float sum11 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product3 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum8.x, sum6, sum8.y), 1.0), g_viewProjMat);
     output.texcoord0 = float4(lerp(transformed.y, transformed.x, input.texcoord0.x), input.texcoord0.y,
         input.position0.x + 0.5, 0.5 - input.position0.z * 1.0);
@@ -468,10 +469,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     output.texcoord2.xz = sum8;
     output.texcoord3 = float4(condition ? product3 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product3, condition ? sum11 * g_localFogForwardParams.w : sum11);
+
     float value3;
+
     if (EnableDistanceFade == 1)
     {
         float2 sum7 = g_cameraPos.xz - transformed;
+
         value3 = max((1.0 - saturate(length(float3(sum7.x, g_cameraPos.y - sum4, sum7.y)) / g_redWallParams.x))
             * g_redWallParams.y, g_redWallParams2.x);
     }
@@ -479,6 +483,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     {
         value3 = g_redWallParams2.x;
     }
+
     if (EnableDistanceFade != 0)
     {
         output.texcoord2.y = 1.0 - (1.0 - input.texcoord0.y) * (g_redWallParams.y / value3);
@@ -487,6 +492,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform int EnableDistanceFade)
     {
         output.texcoord2.y = input.texcoord0.y;
     }
+
     return output;
 }
 
@@ -496,10 +502,12 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableCenterPoint, uniform bo
     bool4 condition = 0.5 < g_wallVisibility;
     bool2 condition1 = 0.99 < input.texcoord1.xz && condition.xz;
     bool2 condition2 = input.texcoord1.xz < -0.99 && condition.yw;
+
     if (condition2.y || condition1.y || condition2.x || condition1.x)
     {
         discard;
     }
+
     float product = max(g_sh9[0].y + g_sh9[0].x - g_sh9[6].x, 0.0001) * g_sunLight.m_ambientTint.x;
     float product1 = max(g_sh9[1].y + g_sh9[1].x - g_sh9[6].y, 0.0001) * g_sunLight.m_ambientTint.y;
     float product2 = max(g_sh9[2].y + g_sh9[2].x - g_sh9[6].z, 0.0001) * g_sunLight.m_ambientTint.z;
@@ -509,24 +517,32 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableCenterPoint, uniform bo
         * (saturate(-g_sunLight.m_dir.y) * 0.3183099 * g_wallColor.xyz);
     float sum3 = 1.0 - tex2Dlod(g_borderMaskSmlSampler, float4(input.texcoord0.zw, 0.0, 0.0)).y;
     float factor;
+
     if (!EnableCenterPoint)
     {
         factor = saturate(input.texcoord2.y);
     }
+
     float value;
     float2 value1;
+
     if (EnableStripes)
     {
         value = floor((input.texcoord0.y * g_redWallParams.y + input.texcoord0.x) * 0.7071);
+
         float sum = value * 2.0;
+
         value1 = sum >= -sum ? float2(2.0, 0.5) : float2(-2.0, -0.5);
     }
+
     float sum2, factor2, value2;
+
     if (EnableCenterPoint)
     {
         float sum1 = 1.0 - input.texcoord2.y;
         float factor1 = saturate(g_centerPointParams.x / g_redWallParams.y);
         float blended = lerp(g_redWallParams.z, g_centerPointParams.y, saturate(sum1 / factor1));
+
         sum2 = blended - saturate((sum1 - factor1) / (1.0 - factor1)) * blended;
         factor2 = saturate(1.0 / (sum2 - g_groundLineParams.y)
             * (sum1 * g_redWallParams.y * g_groundLineParams.x - g_groundLineParams.y));
@@ -535,11 +551,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableCenterPoint, uniform bo
     {
         value2 = (g_wallColor.w + 1.0) * (factor * factor * factor * g_redWallParams.z);
     }
+
     if (EnableCenterPoint)
     {
         value2 = max(sum2, factor2 * factor2 * (3.0 - factor2 * 2.0));
     }
+
     float value3;
+
     if (!EnableStripes)
     {
         value3 = sum3;
@@ -548,13 +567,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool EnableCenterPoint, uniform bo
     {
         value3 = abs(frac(value1.y * value) * value1.x);
     }
+
     float product4 = value3 * value2;
+
     if (EnableStripes)
     {
         product4 *= sum3;
     }
+
     output.sv_target0 = float4(product * g_wallColor.x * factor3 + product3.x, product1 * g_wallColor.y * factor3
         + product3.y, product2 * g_wallColor.z * factor3 + product3.z, saturate(product4));
+
     return output;
 }
 

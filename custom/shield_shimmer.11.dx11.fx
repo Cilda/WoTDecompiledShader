@@ -348,6 +348,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool UseTime)
     float3 transformed = mul(float4(input.position0.xyz, 1.0), g_world).xyz;
     float3 sum = g_cameraPos.xyz - transformed;
     float2 value;
+
     if (UseTime)
     {
         value = g_time.x * g_distortionUVSpeedAmount.xy;
@@ -356,7 +357,9 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool UseTime)
     {
         value = g_distortionUVSpeedAmount.xy;
     }
+
     float2 value1;
+
     if (UseTime)
     {
         value1 = g_time.x * g_phaseUVSpeedScale.xy;
@@ -365,6 +368,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool UseTime)
     {
         value1 = g_phaseUVSpeedScale.xy;
     }
+
     float value2 = float(input.normal0 >> 8u & 255u);
     float value3 = float(input.normal0 >> 16u & 255u);
     float3 direction = normalize(mul(float3(float(input.normal0 & 255u) * 0.007874016 - 1.0, value2 * 0.007874016
@@ -373,6 +377,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool UseTime)
     float power = pow(sum1, float(g_fresnelPower));
     float3 direction1 = normalize(mul(direction, (float3x3)g_viewMat));
     float2 product = power * direction1.xz;
+
     output.sv_position0 = mul(float4(transformed, 1.0), g_viewProjMat);
     output.texcoord0 = float4((value + input.texcoord0) * g_distortionUVScale.xy, (value1 + input.texcoord0)
         * g_phaseUVSpeedScale.zw);
@@ -380,6 +385,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool UseTime)
     output.texcoord3 = 1.0 - sum1;
     output.texcoord2 = 0.0;
     output.texcoord4 = 1.0 / g_lodCameraPos.w + 1.0 / length(sum);
+
     return output;
 }
 
@@ -392,6 +398,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaFresnelEnable, uniform b
     float sum6 = product1.z + 0.0;
     float sum7 = input.texcoord2.w * g_distortionNormalAmount * 1.0 + 0.0;
     float sum1;
+
     if (!UseTime)
     {
         sum1 = sum * 2.0 + g_distortionFrequency;
@@ -400,6 +407,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaFresnelEnable, uniform b
     {
         sum1 = g_time.x * g_distortionFrequency + sum * 2.0;
     }
+
     float value = floor(sum1);
     float2 sum2 = g_distortionMap.Sample(SS_FILTER_AUTO_ADDRESS_AUTO_shared, input.texcoord0.xy - g_distortionFrames.xy
         * value + g_distortionFrames.zw).xy - 0.5;
@@ -407,15 +415,19 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform bool AlphaFresnelEnable, uniform b
     float2 sum4 = g_distortionMap.Sample(SS_FILTER_AUTO_ADDRESS_AUTO_shared, input.texcoord0.xy - g_distortionFrames.xy
         * floor(sum1 - 0.5)).xy - 0.5;
     float2 sum5 = product1.xy + product * lerp(sum4 * 2.0, sum2 * 2.0, (sin(sum3) + 1.0) * 0.5);
+
     if (AlphaFresnelEnable)
     {
         float4 fresnelMapSample = tex2D(g_fresnelMapSampler, float2(input.texcoord3, 0.5));
+
         sum5 *= fresnelMapSample.w;
         sum6 *= fresnelMapSample.w;
         sum7 *= fresnelMapSample.w;
     }
+
     output.sv_target0 = float4(sum5 * input.texcoord4 * g_effectPower, sum6 * input.texcoord4 * g_effectPower, sum7
         * input.texcoord4 * g_effectPower);
+
     return output;
 }
 

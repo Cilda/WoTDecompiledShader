@@ -317,25 +317,31 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum = g_heightOffset + g_worldCenter.y;
     float2 tableValue = fxo_table0_0[input.sv_vertexid0 % 6u];
     float2 sum1 = g_worldBounds.xz * tableValue * 0.5 + g_worldCenter.xz;
+
     output.sv_position0 = mul(float4(float3(sum1.x, sum, sum1.y), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = float3(sum1.x, sum, sum1.y);
     output.texcoord1 = tableValue * 0.5 + 0.5;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(saturate(g_windMap.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
         (input.texcoord0 - g_worldCorner.xyz - g_worldCenter.xyz) * g_worldBoundsInv.xyz, 0.0).xyz * 0.5 + 0.5), 1.0);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(length(g_windMap.SampleLevel(SS_FILTER_LINEAR_ADDRESS_CLAMP_shared,
         (input.texcoord0 - g_worldCorner.xyz - g_worldCenter.xyz) * g_worldBoundsInv.xyz, 0.0).xyz), 0.0, 0.0, 1.0);
+
     return output;
 }
 

@@ -328,11 +328,13 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool PhysicalTracks)
     VS_OUTPUT output;
     float2 direction;
     float4 rotationTextureSample, transformTextureSample;
+
     if (!PhysicalTracks)
     {
         float2 product = g_transformParams.xy * 0.5;
         float sum = product.x + input.texcoord8.x * g_transformParams.x;
         float sum1 = product.y + g_transformParams.y * g_transformParams.z;
+
         rotationTextureSample = tex2Dlod(g_rotationSampler, float4(float2(sum, sum1), 0.0, 0.0));
         transformTextureSample = tex2Dlod(g_transformSampler, float4(float2(sum, sum1), 0.0, 0.0));
         direction = normalize(float2(rotationTextureSample.z - rotationTextureSample.x * 0.0, rotationTextureSample.x
@@ -352,6 +354,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool PhysicalTracks)
         float value5 = g_advancedPhysicalTrack ? input.texcoord7.y : -ratio.y;
         float product2 = (g_advancedPhysicalTrack ? vectorLength : vectorLength1) * input.position0.z;
         float3 value1 = g_advancedPhysicalTrack ? sum2 / vectorLength : float3(0.0, 1.0, 0.0);
+
         output.sv_position0 = mul(float4(float3(dot(float4(input.position0.xy, product2, 1.0),
             float4(value1.y, value2, value3, value)),
             dot(float4(input.position0.xy, product2, 1.0), float4(value1.z, value4, value5, input.texcoord8.y)),
@@ -360,6 +363,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool PhysicalTracks)
             ? input.texcoord7.z : product1, g_advancedPhysicalTrack ? input.texcoord8.z : input.texcoord8.x))), 1.0),
             g_MVPMat);
     }
+
     if (!PhysicalTracks)
     {
         output.sv_position0 = input.position0.w * g_MVPMat[3]
@@ -368,13 +372,16 @@ VS_OUTPUT fxo_entry0(VS_INPUT input, uniform bool PhysicalTracks)
             dot(input.position0.yzw, float3(direction.y, rotationTextureSample.z, transformTextureSample.z))),
             (float3x4)g_MVPMat);
     }
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = g_edgeDrawerData;
+
     return output;
 }
 

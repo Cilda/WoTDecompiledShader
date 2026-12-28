@@ -324,6 +324,7 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = mul(float4((input.binormal0.xzy * input.color1.y
         + (input.normal0.xzy * input.color1.x + input.texcoord6.xzy)) * abs(input.texcoord0.x)
         + (normalize(input.position0 - g_cameraPos.xyz) * input.texcoord1.y + input.position0), 1.0), g_viewProjMat);
@@ -332,6 +333,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord3 = abs(input.texcoord0.x) * input.normal0;
     output.texcoord5 = input.texcoord2.z;
     output.texcoord4 = abs(input.texcoord0.x) * input.binormal0;
+
     return output;
 }
 
@@ -341,13 +343,17 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int ParticleDebugMode)
     float4 blended = lerp(tex2D(ColorSampler, input.texcoord0.xy), tex2D(ColorSampler, input.texcoord0.zw),
         input.texcoord5);
     float product = blended.w * input.color0.w;
+
     if (product < 0.0001)
     {
         discard;
     }
+
     float2 sum = blended.xy * 2.0 - 1.0;
+
     output.sv_target0 = float4((input.texcoord3.xy * sum.x + sum.y * input.texcoord4.xy) * input.color0.xy, blended.z,
         product);
+
     return output;
 }
 
@@ -357,13 +363,17 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float4 blended = lerp(tex2D(ColorSampler, input.texcoord0.xy), tex2D(ColorSampler, input.texcoord0.zw),
         input.texcoord5);
     float product = blended.w * input.color0.w;
+
     if (product < 0.0001)
     {
         discard;
     }
+
     float2 sum = blended.xy * 2.0 - 1.0;
+
     output.sv_target0 = float4((input.texcoord3.xy * sum.x + sum.y * input.texcoord4.xy) * input.color0.xy, blended.z,
         product);
+
     return output;
 }
 

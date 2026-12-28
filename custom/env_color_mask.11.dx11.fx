@@ -323,9 +323,11 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
     float3 transformed = mul(input.position0.xyz, (float3x3)g_world);
+
     output.sv_position0 = mul(float4(normalize(transformed) * length(transformed) + g_world[3].xyz, 1.0),
         g_viewProjMat);
     output.texcoord0 = float3(length(g_world[0].xyz), length(g_world[1].xyz), length(g_world[2].xyz));
+
     return output;
 }
 
@@ -343,15 +345,21 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
     float factor = saturate(1.0 / (1.0 - g_fadeMinMultiplier)
         * (dot(float3(ratio, ratio1, ratio2), float3(ratio, ratio1, ratio2)) - g_fadeMinMultiplier));
     float sum1 = 1.0 - (3.0 - factor * 2.0) * (factor * factor);
+
     output.sv_target1 = float4(0.5, 0.5, 0.5, 0.0);
     output.sv_target3 = 0.0;
     output.sv_target4 = 0.0;
+
     float4 maskTextureSample;
+
     if (TextureMode != 0)
     {
         float value = sqrt(1.0 - ratio1 * ratio1);
+
         maskTextureSample = tex2D(g_maskTextureSampler, float2(ratio / value * 0.5 + 0.5, 0.5 - ratio2 / value * 0.5));
+
         float maskTextureX;
+
         if (TextureMode == 1)
         {
             maskTextureX = maskTextureSample.x;
@@ -360,10 +368,14 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
         {
             maskTextureX = maskTextureSample.w;
         }
+
         sum1 *= maskTextureX;
     }
+
     float product2 = sum1 * g_maskColor.w;
+
     output.sv_target0 = float4(0.0, 0.0, 0.0, product2);
+
     if (TextureMode != 2)
     {
         output.sv_target2.xyz = g_maskColor.xyz;
@@ -372,7 +384,9 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, uniform int TextureMode)
     {
         output.sv_target2.xyz = maskTextureSample.xyz;
     }
+
     output.sv_target2.w = product2;
+
     return output;
 }
 

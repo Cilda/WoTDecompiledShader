@@ -354,17 +354,21 @@ struct VS_INPUT_2
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy * 0.5 + float2(-0.5, 0.5), 0.0, 1.0);
     output.texcoord0 = 0.0;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = float4(((tex2Dlod(g_hardwareDepthMapPOINTSampler, float4(input.texcoord1, 0.0, 0.0)).x
         - g_nearFarPlane.x) / (g_nearFarPlane.y - g_nearFarPlane.x)).xxx, 1.0);
+
     return output;
 }
 
@@ -374,10 +378,12 @@ VS_OUTPUT_1 fxo_entry2(VS_INPUT_1 input)
     float dotProduct = dot(float2(input.position0.y, g_probePosition.y), float2(1.0, 1.0));
     float dotProduct1 = dot(float2(input.position0.x, g_probePosition.x), float2(1.0, 1.0));
     float dotProduct2 = dot(float2(input.position0.z, g_probePosition.z), float2(1.0, 1.0));
+
     output.sv_position0 = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = normalize(float3(dotProduct1 - g_probePosition.x, dotProduct - g_probePosition.y, dotProduct2
         - g_probePosition.z));
     output.texcoord1 = float3(dotProduct1, dotProduct, dotProduct2);
+
     return output;
 }
 
@@ -392,19 +398,25 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     float blended, dotProduct, dotProduct4, dotProduct5, sum1, dotProduct1, dotProduct2, sum3, sum2, blended4;
     float2 sum;
     float4 shGrid3DSample;
+
     if (ShGridQuality != 3)
     {
         sum = input.texcoord1.xz * g_shGridSize.zw - g_shGridSize.xy;
+
         bool2 condition = sum < 0.0;
         bool condition1 = condition.y || condition.x;
         bool2 condition2 = 1.0 < sum;
+
         shGrid3DSample = g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum, 0.8125), 0.0);
         blended = lerp(saturate((input.texcoord1.y - shGrid3DSample.w) * g_shGridFade), 1.0, condition2.y
             || condition2.x || condition1 ? 1.0 : 0.0);
+
         float4 shGrid3DSample1 = g_shGrid3D.SampleLevel(g_SH3DSml_shared,
             float3(sum, ShGridQuality <= 1 ? 0.3125 : 0.9375), 0.0);
+
         dotProduct4 = dot(-direction1.yzx, direction.yzx);
         dotProduct5 = dot(direction1.yzx, direction.yzx);
+
         if (ShGridQuality <= 1)
         {
             float4 blended1 = lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum, 0.0625), 0.0), g_sh9[0],
@@ -412,6 +424,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
             float4 blended2 = lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum, 0.1875), 0.0), g_sh9[1],
                 blended);
             float4 blended3 = lerp(shGrid3DSample1, g_sh9[2], blended);
+
             sum1 = dot(blended1.yzw, direction.yzx) + blended1.x;
             sum2 = dot(blended2.yzw, direction.yzx) + blended2.x;
             sum3 = dot(blended3.yzw, direction.yzx) + blended3.x;
@@ -424,17 +437,22 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
             blended4 = lerp(dot(shGrid3DSample1, float4(1.0, direction.yzx)), 1.0, blended);
         }
     }
+
     float sum5, dotProduct3, sum6, sum7;
     float3 product1;
     float4 product;
+
     if (ShGridQuality == 0 || ShGridQuality == 3)
     {
         product = direction.yzzx * direction.xyzz;
+
         float sum4 = direction.x * direction.x - direction.y * direction.y;
         float3 product2 = g_sh9[6].xyz * sum4;
+
         sum5 = product2.x + dot(g_sh9[3], product);
         sum6 = product2.y + dot(g_sh9[4], product);
         sum7 = product2.z + dot(g_sh9[5], product);
+
         if (ShGridQuality == 0)
         {
             product1 = lerp(shGrid3DSample.xyz, g_sh9[6].xyz, blended) * sum4;
@@ -448,7 +466,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
             dotProduct5 = dot(direction1, direction);
         }
     }
+
     float value1;
+
     if (ShGridQuality != 3)
     {
         value1 = dotProduct4 * 2.0;
@@ -457,8 +477,10 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         value1 = dotProduct3 * 2.0;
     }
+
     float value3 = abs(dotProduct5) * 2.0;
     float value4 = min(value3, 1.0);
+
     if (ShGridQuality == 0)
     {
         sum1 += product1.x + dot(lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum, 0.4375), 0.0), g_sh9[3],
@@ -472,12 +494,16 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         sum1 = sum5 + (dot(g_sh9[0].wyz, direction) + g_sh9[0].x);
     }
+
     float value6 = max(sum1, 0.0001);
+
     if (ShGridQuality == 2)
     {
         value6 *= blended4;
     }
+
     float product3 = value6 * g_sunLight.m_ambientTint.x;
+
     if (ShGridQuality == 0)
     {
         sum3 += product1.z + dot(lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum, 0.6875), 0.0), g_sh9[5],
@@ -491,12 +517,16 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         sum3 = sum7 + (dot(g_sh9[2].wyz, direction) + g_sh9[2].x);
     }
+
     float value7 = max(sum3, 0.0001);
+
     if (ShGridQuality == 2)
     {
         value7 *= blended4;
     }
+
     float product4 = value7 * g_sunLight.m_ambientTint.z;
+
     if (ShGridQuality == 0)
     {
         sum2 += product1.y + dot(lerp(g_shGrid3D.SampleLevel(g_SH3DSml_shared, float3(sum, 0.5625), 0.0), g_sh9[4],
@@ -510,11 +540,14 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         sum2 = sum6 + (dot(g_sh9[1].wyz, direction) + g_sh9[1].x);
     }
+
     float value9 = max(sum2, 0.0001);
+
     if (ShGridQuality == 2)
     {
         value9 *= blended4;
     }
+
     float product5 = value9 * g_sunLight.m_ambientTint.y;
     float4 pMREMSample = g_PMREM.SampleLevel(g_PMREMSml_shared, value2.x
         * (direction * -value1 - direction1 - input.texcoord0 * value) + direction, (value4 * 0.5 + 0.5) * value5);
@@ -523,6 +556,7 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     float blended5 = lerp(envBRDFLutSample.y, envBRDFLutSample.x, value2.x);
     float factor = saturate(value2.w + envBRDFLutSample.z);
     float value8;
+
     if (ShGridQuality <= 1)
     {
         blended4 = min(value6 / max(dotProduct, 0.0001), 1.0);
@@ -532,7 +566,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         value8 = blended4;
     }
+
     float value10;
+
     if (ShGridQuality <= 1)
     {
         value10 = min(value9 / max(dotProduct1, 0.0001), 1.0);
@@ -541,7 +577,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         value10 = blended4;
     }
+
     float value11;
+
     if (ShGridQuality != 3)
     {
         value11 = product6.x * blended4;
@@ -550,7 +588,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         value11 = product6.x;
     }
+
     float value12;
+
     if (ShGridQuality != 3)
     {
         value12 = product6.z * value8;
@@ -559,7 +599,9 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         value12 = product6.z;
     }
+
     float value13;
+
     if (ShGridQuality != 3)
     {
         value13 = product6.y * value10;
@@ -568,11 +610,14 @@ PS_OUTPUT fxo_entry3(VS_OUTPUT_1 input, uniform int ShGridQuality)
     {
         value13 = product6.y;
     }
+
     float product7 = value13 * value2.z;
     float product8 = value11 * value2.z * blended5 * value2.x * 0.125;
     float product9 = value12 * value2.z * blended5 * value2.x;
+
     output.sv_target0 = float4(product3 * factor + product8, product5 * factor + product7 * blended5 * value2.x
         * 0.125, product4 * factor + product9 * 0.125, 1.0);
+
     return output;
 }
 
@@ -582,28 +627,34 @@ VS_OUTPUT_1 fxo_entry4(VS_INPUT_2 input)
     float dotProduct = dot(float2(input.position0.y, input.texcoord4.y), float2(0.4, 1.0));
     float dotProduct1 = dot(float2(input.position0.x, input.texcoord4.x), float2(0.4, 1.0));
     float dotProduct2 = dot(float2(input.position0.z, input.texcoord4.z), float2(0.4, 1.0));
+
     output.sv_position0 = mul(float4(float3(dotProduct1, dotProduct, dotProduct2), 1.0), g_jitteredViewProjMat);
     output.texcoord0 = normalize(float3(dotProduct1 - input.texcoord4.x, dotProduct - input.texcoord4.y, dotProduct2
         - input.texcoord4.z));
     output.texcoord1 = float3(dotProduct1, dotProduct, dotProduct2);
+
     return output;
 }
 
 VS_OUTPUT fxo_entry5(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry6(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = lerp(g_nearFarPlane.x, g_nearFarPlane.y,
         tex2Dlod(g_hardwareDepthMapPOINTSampler,
         float4(input.texcoord1 * float2(-1.0, 1.0) + float2(1.0, 0.0), 0.0, 0.0)).x);
+
     return output;
 }
 

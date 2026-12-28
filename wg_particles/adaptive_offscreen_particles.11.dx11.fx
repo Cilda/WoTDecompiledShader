@@ -369,9 +369,11 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -380,6 +382,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     PS_OUTPUT output;
     float value1;
     float3 value;
+
     if (input.texcoord1.y < 0.0125)
     {
         if (input.texcoord1.x < ceil(tex2Dlod(g_particlesOverdrawnScreensRTSampler,
@@ -397,6 +400,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
     else
     {
         float2 value2;
+
         if (input.texcoord1.y < 0.025 && 0.0125 < input.texcoord1.y)
         {
             if (input.texcoord1.x < tex2Dlod(g_particlesScalerRTSampler, float4(float2(0.5, 0.5), 0.0, 0.0)).x)
@@ -414,29 +418,37 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input)
             {
                 discard;
             }
+
             value2 = 0.0;
         }
+
         value = float3(value2.x, 0.0, 0.0);
         value1 = value2.y;
     }
+
     output.sv_target0 = float4(value, value1);
+
     return output;
 }
 
 PS_OUTPUT fxo_entry2(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
 VS_OUTPUT fxo_entry3(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(0.5 < tex2Dlod(g_particlesScalerRTSampler, float4(float2(0.5, 0.5), 0.0, 0.0)).x
         ? -1.0 : input.position0.xy, 0.0, 1.0);
     output.texcoord0 = g_cameraDirsWS[uint(input.position0.z)].xyz;
     output.texcoord1 = input.texcoord0;
+
     return output;
 }
 
@@ -445,10 +457,12 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     PS_OUTPUT output;
     float4 particlesOverdrawDownscaledRTSample = tex2Dlod(g_particlesOverdrawDownscaledRTSampler,
         float4(input.texcoord1, 0.0, 0.0));
+
     if (particlesOverdrawDownscaledRTSample.x < 0.0001)
     {
         discard;
     }
+
     float2 factor = saturate(input.texcoord1);
     float2 product = factor * g_DRRParams.xy;
     float4 hierarchicalZMapSample = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product, 0.0);
@@ -492,11 +506,13 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
         || product3 < abs(abs(hierarchicalZMapSample.x) - abs(hierarchicalZMapSample7.x));
     float4 hierarchicalZMapSample8 = g_hierarchicalZMap.SampleLevel(SS_FILTER_POINT_ADDRESS_CLAMP_shared, product2
         + product1, 0.0);
+
     if ((condition5 || product3 < abs(abs(hierarchicalZMapSample.x) - abs(hierarchicalZMapSample8.x)))
         && particlesOverdrawDownscaledRTSample.w + 0.001 >= min(value5, abs(hierarchicalZMapSample8.x)))
     {
         discard;
     }
+
     float4 srcMapSample = tex2Dlod(g_srcMapLINEARSampler, float4(product, 0.0, 0.0));
     float4 srcMap2Sample = tex2Dlod(g_srcMap2LINEARSampler, float4(product, 0.0, 0.0));
     float3 sum3 = g_screen.zwz * float3(0.5, 0.5, -0.5) + product.xyx;
@@ -510,24 +526,30 @@ PS_OUTPUT fxo_entry4(VS_OUTPUT input)
     float value8 = max(max(srcMapSample2.z, srcMapSample2.y), srcMapSample2.x);
     float value9 = max(max(max(max(max(srcMapSample3.z, srcMapSample3.y), srcMapSample3.x),
         max(max(srcMapSample4.z, srcMapSample4.y), srcMapSample4.x)), value8), value7);
+
     if (value6 * 0.1 < abs(value9 - value6) && (1.0 < value9 || 0.05 < srcMap2Sample.w))
     {
         discard;
     }
+
     output.sv_target0 = 0.0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform bool ShowDebug)
 {
     PS_OUTPUT output;
+
     if (tex2Dlod(g_particlesOverdrawDownscaledRTSampler, float4(input.texcoord1, 0.0, 0.0)).x < 0.0001)
     {
         discard;
     }
+
     if (!ShowDebug)
     {
         float2 product = saturate(input.texcoord1) * g_DRRParams.xy;
+
         output.sv_target0 = float4(tex2Dlod(g_srcMapLINEARSampler, float4(product, 0.0, 0.0)).xyz,
             tex2Dlod(g_srcMap2LINEARSampler, float4(product, 0.0, 0.0)).w);
     }
@@ -535,6 +557,7 @@ PS_OUTPUT fxo_entry5(VS_OUTPUT input, uniform bool ShowDebug)
     {
         output.sv_target0 = float4(1.0, 0.0, 0.0, 1.0);
     }
+
     return output;
 }
 

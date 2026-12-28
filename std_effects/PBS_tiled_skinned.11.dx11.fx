@@ -468,6 +468,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     float sum24 = 1.0 - blended * g_fogParams.m_scatterStartEnabled.y;
     float3 product2 = blended * g_fogParams.m_colorEdgeFog.xyz * g_fogParams.m_scatterStartEnabled.y;
     bool condition = 0.0 != g_localFogForwardEnable.x;
+
     output.sv_position0 = mul(float4(float3(sum1, sum2, sum3), 1.0), g_viewProjMat);
     output.texcoord0 = float4(input.texcoord0, input.texcoord1);
     output.texcoord1 = normalize(float3(dot(world6.xyz, float3(sum4, sum5, sum6)) * sum + sum7,
@@ -481,6 +482,7 @@ VS_OUTPUT fxo_entry0(VS_INPUT input)
     output.texcoord4 = float3(sum1, sum2, sum3);
     output.texcoord5 = float4(condition ? product2 * g_localFogForwardParams.w + g_localFogForwardParams.xyz
         : product2, condition ? sum24 * g_localFogForwardParams.w : sum24);
+
     return output;
 }
 
@@ -530,9 +532,11 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
     float3 product22 = saturate(dotProduct2) * g_sunLight.m_color.xyz * (blendMaskSample.w * 0.5 + 0.5);
     float sum3 = product22.x + blendMaskSample.w * max(dot(g_sh9[0], float4(1.0, product17.yzx)), 0.0001);
     float sum4 = product22.y + blendMaskSample.w * max(dot(g_sh9[1], float4(1.0, product17.yzx)), 0.0001);
+
     output.sv_target0 = float4((blended.x * sum3 + product20.x) * input.texcoord5.w + input.texcoord5.x,
         (blended.y * sum4 + product20.y) * input.texcoord5.w + input.texcoord5.y,
         (blended.z * (product22.z + product21) + product20.z) * input.texcoord5.w + input.texcoord5.z, 0.0);
+
     if (DitherTestEnable)
     {
         float2 product = input.sv_position0.xy * 4.0;
@@ -549,11 +553,13 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
         bool condition2 = value2 == 5u;
         float value6 = value2 == 2u ? 0.1764706 : value2 == 3u ? 0.64705884 : value2 == 4u ? 0.7647059 : condition2
             ? 0.29411766 : value5;
+
         if (g_ditherCoeff * 0.01 - (value2 == 0u ? 0.05882353 : value2 == 1u ? 0.5294118 : value6) - 0.0001 < 0.0)
         {
             discard;
         }
     }
+
     if (AlphaTestEnable)
     {
         if (1.0 - float(alphaReference) * 0.003921569 < 0.0)
@@ -561,6 +567,7 @@ PS_OUTPUT fxo_entry1(VS_OUTPUT input, bool input7 : SV_IsFrontFace, uniform bool
             discard;
         }
     }
+
     return output;
 }
 

@@ -300,15 +300,19 @@ struct VS_INPUT
 VS_OUTPUT fxo_entry0(VS_INPUT input)
 {
     VS_OUTPUT output;
+
     output.sv_position0 = float4(input.position0.xy, 0.0, 1.0);
     output.texcoord0 = input.texcoord0;
+
     return output;
 }
 
 PS_OUTPUT fxo_entry1(VS_OUTPUT input)
 {
     PS_OUTPUT output;
+
     output.sv_target0 = tex2D(g_FlatMapSampler, input.texcoord0);
+
     return output;
 }
 
@@ -318,8 +322,10 @@ PS_OUTPUT fxo_entry2(VS_OUTPUT input)
     float product = input.texcoord0.x * 6.2831855;
     float product1 = (input.texcoord0.y - 0.5) * 3.1415927;
     float value = cos(product1);
+
     output.sv_target0 = g_CubeMap.Sample(g_CubeMapSampler_shared,
         float3(-(cos(product) * value), -sin(product1), -(sin(product) * value)));
+
     return output;
 }
 
